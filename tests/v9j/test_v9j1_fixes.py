@@ -110,8 +110,10 @@ with sync_playwright() as p:
     chk(T+"B2 etichetta n1 = «Mostra il risultato su APS-C 1.5x →»", s["n1"] == "Mostra il risultato su APS-C 1.5x →", s["n1"])
     chk(T+"B2 nessun pulsante «Avanti: formato del sensore»", "formato del sensore" not in pg.evaluate("document.body.innerText"))
     chk(T+"B2 popover chiuso a flusso completo", s["pop"] == -1, s)
-    settle(pg); t = top_of(pg, "#rapido")
-    chk(T+"B2 scheda del risultato in vista (non «Perché cambia»)", t is not None and -5 <= t <= 200, t)
+    settle(pg); t = top_of(pg, "#rapido"); vh = pg.evaluate("innerHeight")
+    # Same rule as showResult(): no scroll when the result card already starts in the upper 60% of the
+    # viewport (font metrics differ between machines, so the card can land just above that line).
+    chk(T+"B2 scheda del risultato in vista (non «Perché cambia»)", t is not None and -5 <= t <= max(200, vh * .6), (t, vh))
     ph = top_of(pg, "#pairH")
     chk(T+"B2 «Perché cambia» non in cima", ph is None or ph > 300, ph)
     chk(T+"B2 risultato 23 mm f/2 su APS-C 1.5x = 35 mm f/3,1", pg.evaluate("$('qFoc').innerText") == "35 mm" and pg.evaluate("$('qAp').innerText") == "f/3,1")
