@@ -15,27 +15,29 @@ sudo install -d <INSTALL_DIR> <INSTALL_DIR>/resolving-power
 # from a checkout of this repository
 python3 scripts/set-site-url.py https://<SERVER_NAME>/      # your public URL (see README)
 sudo install -m 644 tools/updater/sensorlens_web_server.py tools/updater/sensorlens_update.py \
-     tools/updater/conta-foto.py <INSTALL_DIR>/
+     tools/updater/conta-foto.py tools/updater/sensorlens_cameras_update.py \
+     tools/updater/camera-specs.json <INSTALL_DIR>/
 sudo install -m 644 tools/resolving-power/*.py <INSTALL_DIR>/resolving-power/
 sudo cp -a site/. <DOCROOT>/obiettivi/
 sudo chown -R <SERVICE_USER>:<SERVICE_USER> <DOCROOT>/obiettivi
 ```
 
 The service user must be able to write `<DOCROOT>/obiettivi/` (`lenses.json`, `lens-img/`,
-`update-status.json`) and `<CACHE_DIR>`. It needs no other write access.
+`fotocamere.json`, `cam-img/`, `update-status.json`) and `<CACHE_DIR>`. It needs no other write access.
 
 ### 1.2 systemd units
 
 ```bash
-for f in deploy/systemd/sensorlens-{web,catalog,sources,update-alert}.service \
-         deploy/systemd/sensorlens-{catalog,sources}.timer; do
+for f in deploy/systemd/sensorlens-{web,catalog,sources,cameras,update-alert}.service \
+         deploy/systemd/sensorlens-{catalog,sources,cameras}.timer; do
   sed -e 's#<SERVICE_USER>#sensorlens#g' -e 's#<INSTALL_DIR>#/opt/sensorlens#g' \
       -e 's#<DOCROOT>#/srv/sensorlens#g' -e 's#<CACHE_DIR>#/var/cache/sensorlens#g' \
       -e 's#<BIND_ADDR>#127.0.0.1#g' -e 's#<PORT>#8099#g' "$f" \
     | sudo tee /etc/systemd/system/$(basename "$f") >/dev/null
 done
 sudo systemctl daemon-reload
-sudo systemctl enable --now sensorlens-web.service sensorlens-catalog.timer sensorlens-sources.timer
+sudo systemctl enable --now sensorlens-web.service sensorlens-catalog.timer sensorlens-sources.timer \
+     sensorlens-cameras.timer
 systemctl status sensorlens-web.service --no-pager
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8099/obiettivi/        # 200
 ```
@@ -89,11 +91,11 @@ journalctl -u sensorlens-ddns.service -n 20 --no-pager   # never shows the URL
 
 ```bash
 B=https://<SERVER_NAME>
-for p in / /sw.js /manifest.webmanifest /lenses.json /icon-maskable-192.png /screenshots/mobile-1.png; do
+for p in / /sw.js /manifest.webmanifest /lenses.json /fotocamere.json /icon-maskable-192.png /screenshots/mobile-1.png; do
   printf '%s ' "$p"; curl -so /dev/null -w '%{http_code} %{content_type}\n' $B$p; done   # all 200
 curl -sI $B/sw.js | grep -i -E '^cache-control|^content-type'        # no-cache, javascript
 curl -sI $B/ | grep -i '^content-security-policy'                    # contains worker-src 'self'
-for p in /obiettivi/ /index.v0.html /lenses.json.bak-1; do
+for p in /obiettivi/ /index.v0.html /lenses.json.bak-1 /cam-img/x.txt; do
   printf '%s ' "$p"; curl -so /dev/null -w '%{http_code}\n' $B$p; done                  # all 404
 curl -so /dev/null -w '%{http_code}\n' -X POST $B/                   # 405
 ```
@@ -127,6 +129,13 @@ cp -p manifest.webmanifest manifest.v<prev>.webmanifest
 mv manifest.webmanifest.new manifest.webmanifest
 mv index.html.new index.html      # last
 ```
+
+Upgrading from 0.9.0 to 0.10.0: add the two new vhost locations (`location = /fotocamere.json` and
+`location ~* ^/cam-img/...`, see `deploy/nginx/sensorlens`), copy `fotocamere.json` and `cam-img/` before
+`sw.js` and `index.html`, install `sensorlens_cameras_update.py`, `camera-specs.json` and the
+`sensorlens-cameras` units, then `sudo systemctl daemon-reload && sudo systemctl enable --now
+sensorlens-cameras.timer`. Do not run the camera updater with `--force` right away if you want to keep the
+shipped `fotocamere.json` until the first nightly run.
 
 Backups start with a dot and live outside `sites-enabled/`, so nginx never loads them. Backups of the page
 (`index.v*.html`) are not in the vhost allowlist, so they are never public. No restart of

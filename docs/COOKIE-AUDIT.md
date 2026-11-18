@@ -37,6 +37,13 @@ All keys use the `equivFF.` prefix, stay on the same origin and are never sent t
 | `equivFF.suono` | dial sound on or off |
 | `equivFF.flow` | calculator steps already completed |
 | `equivFF.mp` | megapixels entered for the resolving power |
+| `equivFF.camera` | camera chosen in step 1 (catalogue identifier), since 0.10.0 |
+| `equivFF.origine` | whether step 1 was completed with a camera (`cam`) or a sensor format (`fmt`), since 0.10.0 |
+| `equivFF.mpAuto` | identifier of the camera that filled in the resolution (so a manual value is never overwritten), since 0.10.0 |
+| `equivFF.passo1` | last open tab of step 1 (camera or format), since 0.10.0 |
+
+Known gap: `site/privacy-cookie.html` (Italian, unchanged in 0.10.0) does not list the four keys added in
+0.10.0 yet and still names the format "APS-C Fuji" in one example. Update it with the next site release.
 
 `equivFF.theme` with value `"system"` is removed (the system setting is followed).
 

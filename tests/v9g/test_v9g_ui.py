@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Prove UI v9g: modale guida, cookie audit runtime, screenshot, 23 mm f/1.8."""
+"""Prove UI v9g: modale guida, cookie audit runtime, screenshot, 23 mm f/1.8.
+Updated in 0.10.0 (v9j): format label "APS-C 1.5x" (was "APS-C Fuji")."""
 import json, os, sys, time, hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -88,7 +89,7 @@ def shots(pg, tag):
 
 def main():
     with sync_playwright() as p:
-        # --- 23 mm f/1.8 APS-C Fuji = 35 mm f/2.8 ---
+        # --- 23 mm f/1.8 APS-C 1.5x = 35 mm f/2.8 ---
         b,ctx,pg,errs,sc,third = launch(p,1280,900)
         pg.evaluate("""()=>{
           if(typeof setMode==='function')setMode('mm');
@@ -108,9 +109,9 @@ def main():
           };
         }""")
         # engine result fields
-        chk("23 mm f/1.8 APS-C Fuji: focale equivalente 35",
+        chk("23 mm f/1.8 APS-C 1.5x: focale equivalente 35",
             eq and ("35" in (eq.get("rFoc") or "")), eq)
-        chk("23 mm f/1.8 APS-C Fuji: apertura ~2,8",
+        chk("23 mm f/1.8 APS-C 1.5x: apertura ~2,8",
             eq and (("2,8" in (eq.get("rAp") or "")) or ("2.8" in (eq.get("rAp") or ""))), eq)
         chk("23 mm: niente pageerror", not errs, errs)
 

@@ -1,0 +1,20 @@
+/* ===== v9j.1: fotocamera scelta → formato e risoluzione in sola lettura ===== */
+body.cam-lock #paneC .field,body.cam-lock #paneC .filters,body.cam-lock #cres{display:none!important}
+body.cam-lock #ed2,body.cam-lock #ed3{display:none!important}
+.cam-lock-hint{display:none!important}
+body.cam-lock .cam-lock-hint:not([hidden]){display:block!important;margin:0;grid-column:3;grid-row:1 / span 2;
+  justify-self:end;align-self:center;font:600 .75rem var(--font);color:var(--mut);padding:0;white-space:nowrap}
+.csel .cact{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.csel .cact .rce{margin-top:0}
+.csel .clock{margin:8px 0 0;color:var(--ink);font-size:.82rem;line-height:1.45}
+.cagain{display:inline-flex;align-items:center;font:600 .9rem var(--font);color:var(--cta-ink);background:var(--cta-bg);
+  border:1px solid var(--cta-bg);border-radius:999px;padding:8px 16px;cursor:pointer;line-height:1.2}
+.cagain:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#tabF:disabled{cursor:not-allowed;color:var(--mut)}
+#chips .chip:disabled{cursor:not-allowed}
+body.cam-lock .rowx[aria-disabled=true]{cursor:default}
+body.cam-lock .rowx[aria-disabled=true]:hover{background:transparent;border-color:transparent}
+body.cam-lock .rowx[aria-disabled=true]:active{transform:none}
+body.cam-lock #mpIn[readonly]{background:var(--bg2);cursor:default}
+body.cam-lock #mpHint,body.cam-lock #mpPresets,body.cam-lock .mp-actions{display:none!important}
+body.cam-lock #camSeg{display:none!important}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v9i: verifica installabilità PWA con Chrome vero.
+"""v9j (0.10.0): verifica installabilità PWA con Chrome vero (era tests/v9i/test_v9i_pwa.py).
 Simulated real origin: the host from site/manifest.webmanifest "id" (or $SITE_ORIGIN)
 is mapped to 127.0.0.1:$TLS_PORT (sim_nginx.py applies the vhost allowlist and headers). Controlli: manifest caricato e
 senza errori, nessuna violazione CSP, SW registrato e attivo con scope '/',
@@ -59,18 +59,19 @@ with sync_playwright() as p:
     chk("nessun errore in console",not errs,errs[:3])
     # icone e screenshot raggiungibili tramite allowlist e decodificabili
     F=lambda u: pg.evaluate("""async(u)=>{const r=await fetch(u,{cache:'no-store'});const h={};r.headers.forEach((v,k)=>h[k]=v);return {s:r.status,h}}""",u)
-    for u in ("icon-maskable-192.png","icon-maskable-512.png","screenshots/mobile-1.png","screenshots/desktop-1.png","sw.js","manifest.webmanifest"):
+    CAMIMG=pg.evaluate("()=>{const c=visCam.db().L.find(c=>c.img);return c&&c.img}")
+    for u in ("icon-maskable-192.png","icon-maskable-512.png","screenshots/mobile-1.png","screenshots/desktop-1.png","sw.js","manifest.webmanifest","fotocamere.json",CAMIMG):
         r=F(ORIGIN+u); chk(f"GET /{u} 200 (allowlist simulata)",r["s"]==200,r["s"])
-    for u in ("index.v9h.html","obiettivi/","screenshots/x.txt"):
+    for u in ("index.v9h.html","obiettivi/","screenshots/x.txt","cam-img/x.txt","cam-img/../index.html.bak"):
         r=F(ORIGIN+u); chk(f"GET /{u} 404 (fuori allowlist)",r["s"]==404,r["s"])
     r=F(ORIGIN+"sw.js"); h=r["h"]
     chk("sw.js Cache-Control no-cache",h.get("cache-control")=="no-cache",h.get("cache-control"))
     chk("sw.js MIME JavaScript","javascript" in h.get("content-type",""),h.get("content-type"))
     chk("CSP header con worker-src 'self'","worker-src 'self'" in h.get("content-security-policy",""))
     keys=pg.evaluate("caches.keys()")
-    chk("cache versionate sensorlens-v9i-1-*",set(keys)>={"sensorlens-v9i-1-core"} and all(k.startswith("sensorlens-v9i-1-") for k in keys),keys)
-    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9i-1-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
-    chk("precache pagina e dati",{"/","/lenses.json","/update-status.json","/manifest.webmanifest"}<=set(pre),pre)
+    chk("cache versionate sensorlens-v9j-2-*",set(keys)>={"sensorlens-v9j-2-core"} and all(k.startswith("sensorlens-v9j-2-") for k in keys),keys)
+    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9j-2-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
+    chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest"}<=set(pre),pre)
     # pulizia vecchie cache: crea una cache finta 'sensorlens-v9h-0-core', forza update+activate di un SW nuovo non serve: verifichiamo la logica con una cache finta e un nuovo SW registrato con query
     # network-first per i dati: il SW non deve rispondere dalla cache quando la rete c'è
     stamp=pg.evaluate("""async()=>{const r=await fetch('update-status.json',{cache:'no-cache'});return r.headers.get('date')}""")
@@ -82,6 +83,8 @@ with sync_playwright() as p:
         t=pg.title(); chk("avvio offline dalla cache",t.startswith("SensorLens"),t)
         ok=pg.evaluate("""async()=>{try{const r=await fetch('lenses.json');return r.ok}catch(e){return false}}""")
         chk("lenses.json disponibile offline (ultima copia)",ok)
+        ok=pg.evaluate("""async()=>{try{const r=await fetch('fotocamere.json');return r.ok&&(await r.json()).cameras.length>0}catch(e){return false}}""")
+        chk("fotocamere.json disponibile offline (ultima copia)",ok)
     except Exception as e: chk("avvio offline dalla cache",False,str(e)[:200])
     ctx.set_offline(False)
     # standalone simulato: display-mode emulato via CDP + viewport senza barra del browser
@@ -91,18 +94,18 @@ with sync_playwright() as p:
     except Exception as e: print("info display-mode non emulabile",e)
     pg.set_viewport_size({"width":390,"height":800}); pg.reload(wait_until="load"); pg.wait_for_timeout(1200)
     pg.evaluate("window.scrollTo(0,0)")
-    pg.screenshot(path=f"{OUT}/v9i-standalone-simulata-390.png")
+    pg.screenshot(path=f"{OUT}/v9j-standalone-simulata-390.png")
     ctx.close()
     # pulizia delle cache vecchie: profilo nuovo, cache finta di versione precedente, poi registrazione
     prof2=tempfile.mkdtemp(prefix="sl-pwa2-")
     ctx=p.chromium.launch_persistent_context(prof2,**BROWSER,args=ARGS)
     pg=ctx.pages[0] if ctx.pages else ctx.new_page()
     pg.goto(ORIGIN+"robots.txt")  # pagina fuori dal sito, nessun SW ancora
-    pg.evaluate("caches.open('sensorlens-v9h-0-core').then(c=>c.put('/x',new Response('x')))")
+    pg.evaluate("caches.open('sensorlens-v9j-1-core').then(c=>c.put('/x',new Response('x')))")
     pg.goto(ORIGIN,wait_until="load")
     pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(800)
     keys=pg.evaluate("caches.keys()")
-    chk("activate cancella le cache di versioni precedenti","sensorlens-v9h-0-core" not in keys,keys)
+    chk("activate cancella le cache di versioni precedenti (sensorlens-v9j-1-*)","sensorlens-v9j-1-core" not in keys and any(k.startswith("sensorlens-v9j-2-") for k in keys),keys)
     ctx.close(); shutil.rmtree(prof,True); shutil.rmtree(prof2,True)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

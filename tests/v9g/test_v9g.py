@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Prove v9e: motore invariato, richieste 1-8, overflow, contrasto, tema."""
+"""Prove v9e: motore invariato, richieste 1-8, overflow, contrasto, tema.
+Updated in 0.10.0 (v9j): format label "APS-C 1.5x" (was "APS-C Fuji") and the obsolete "Adatto"
+verdict check replaced by "Consigliato dal produttore" (official manufacturer sources only)."""
 import json, os, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -86,7 +88,7 @@ def overflow(pg):
 
 def main():
     with sync_playwright() as p:
-        # ---- engine grid 2280 + 23mm f/1.8 APS-C Fuji ----
+        # ---- engine grid 2280 + 23mm f/1.8 APS-C 1.5x ----
         b,ctx,pg,errs = launch(p)
         goto(pg)
         grid = pg.evaluate("""() => {
@@ -99,8 +101,8 @@ def main():
           return {n:out.length, out, exp, crop: Object.fromEntries(F.map(f=>[f.id,f.c]))};
         }""")
         chk("grid 2280", grid["n"]==2280, grid["n"])
-        chk("23mm f/1.8 APS-C Fuji focale", grid["exp"]["foc"]=="35 mm", grid["exp"])
-        chk("23mm f/1.8 APS-C Fuji apertura", grid["exp"]["ap"] in ("f/2,8","f/2.8"), grid["exp"])
+        chk("23mm f/1.8 APS-C 1.5x focale", grid["exp"]["foc"]=="35 mm", grid["exp"])
+        chk("23mm f/1.8 APS-C 1.5x apertura", grid["exp"]["ap"] in ("f/2,8","f/2.8"), grid["exp"])
         # exact 8 EXP from v73 via choose after manual
         pg.evaluate("""()=>{
           setMode('mm');
@@ -236,7 +238,7 @@ def main():
         hid = pg.evaluate("()=>$('rpCard')&&$('rpCard').hidden")
         chk("senza risoluzione: card nascosta", hid is True or hid is None, hid)
 
-        # set 40 MP, pick XF 23 LM WR, APS-C Fuji → adatto
+        # set 40 MP, pick XF 23 LM WR, APS-C 1.5x → consigliato dal produttore
         ok2, info2 = pick(pg, "XF 23mm f/1.4 R LM WR", "XF 23mm f/1.4 R LM WR")
         chk("trovato XF 23 LM WR", ok2, info2)
         if ok2:
@@ -256,7 +258,9 @@ def main():
               };
             }""")
             chk("card RP visibile con 40 MP e obiettivo", rp["hidden"] is False, rp)
-            chk("XF23 LM WR 40MP è Adatto", rp["level"]=="adatto" and "Adatto" in rp["title"], rp)
+            # 0.10.0 (v9j): the old "Adatto" label is gone; the positive verdict now reads
+            # "Consigliato dal produttore" and is given only from official manufacturer sources.
+            chk("XF23 LM WR 40MP è «Consigliato dal produttore»", rp["level"]=="adatto" and rp["title"]=="Consigliato dal produttore" and "Adatto" not in rp["title"], rp)
             chk("fonte citata con URL", "fujifilm" in (rp["href"]+rp["src"]).lower(), rp)
             chk("passo pixel geometria", "µm" in rp["sensor"] or "μm" in rp["sensor"] or "um" in rp["sensor"].lower(), rp)
             chk("Adatto senza valori inventati P-MPix", "P-MPix" not in rp["txt"] or "dichiarati" in (rp["src"]+rp["txt"]), rp)
@@ -348,7 +352,7 @@ def main():
         pg.wait_for_timeout(400)
         lab = pg.evaluate("()=>({lab:($('qLogoLab')&&$('qLogoLab').innerText)||'', brands:[...document.querySelectorAll('#qLogos .qlogo, #qLogos button')].map(b=>b.getAttribute('data-brand')||b.getAttribute('aria-label')), ready:FL.ready})")
         chk("etichetta generica APS-C", lab.get("ready") and lab["lab"]=="Fotocamere con sensore APS-C", lab)
-        chk("case APS-C Fuji: Fujifilm Sony Nikon Pentax", lab["brands"]==["Fujifilm","Sony","Nikon","Pentax"], lab)
+        chk("case APS-C 1.5x: Fujifilm Sony Nikon Pentax", lab["brands"]==["Fujifilm","Sony","Nikon","Pentax"], lab)
 
         pg.evaluate("()=>{choose('apsc-canon'); try{complete(2)}catch(e){}}")
         pg.wait_for_timeout(200)
@@ -507,7 +511,7 @@ def main():
         ctx.close(); b.close()
 
         WRAP_JS="""()=>{
-          const long={vb1:"7 Artisan 35mm T/1.05", vb2:"T/1,05", vb3:"APS-C Fuji", vb4:"40,2 MP"};
+          const long={vb1:"7 Artisan 35mm T/1.05", vb2:"T/1,05", vb3:"APS-C 1.5x", vb4:"40,2 MP"};
           for(const [id,v] of Object.entries(long)){
             const el=$(id); if(!el) continue;
             el.textContent=v; el.removeAttribute("data-empty");
@@ -606,7 +610,7 @@ def main():
             chk(f"fascia {w}: {expect_cols} colonne", info["cols"]==expect_cols, info)
             chk(f"fascia {w}: hint e Modifica non si sovrappongono", not info["overlap"] and not info["ed1vis"], info)
             chk(f"fascia {w}: hint visibile a destra, senza coprire il valore", info["hintVis"] and info["hintRight"] and not info["valOverlap"] and "T/1,05" in (info.get("v2") or {}).get("t",""), {k:info[k] for k in ("hintVis","hintRight","valOverlap","hint","v2")})
-            for vid, want in (("vb2","T/1,05"),("vb3","APS-C Fuji"),("vb4","40,2 MP")):
+            for vid, want in (("vb2","T/1,05"),("vb3","APS-C 1.5x"),("vb4","40,2 MP")):
                 chk(f"fascia {w}: {vid} intero «{want}»", want in (info["texts"].get(vid) or ""), info["texts"])
             ctx.close(); b.close()
 
