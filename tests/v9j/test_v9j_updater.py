@@ -91,15 +91,15 @@ chk("A7 IV: formato ff dalle misure ufficiali", a7.get("fmt") == "ff" and a7["st
 chk("A7 IV: MP ufficiali, fonte e data", a7["mp"] == 33.0 and a7["src"].startswith("https://www.sony.com") and a7["chk"] == "2026-11-18", a7)
 chk("A6400: APS-C 1.5x (id interno apsc-fuji)", C["sony-a6400"].get("fmt") == "apsc-fuji", C["sony-a6400"])
 c1d = C["canon-1d-mark-iv"]
-chk("APS-H: dati ufficiali ma formato non previsto (fx), nessun formato assegnato", c1d["st"] == "fx" and "fmt" not in c1d and c1d.get("sl") == "APS-H", c1d)
+chk("v9j.3 APS-H 27,9×18,6: dati ufficiali → formato apsh-129, niente etichetta «fx»", c1d["st"] == "ok" and c1d.get("fmt") == "apsh-129" and "sl" not in c1d, c1d)
 q7 = C["pentax-q7"]
 chk("senza dati: st=nd, niente formato né MP (nessuna stima)", q7["st"] == "nd" and not any(k in q7 for k in ("fmt", "mp", "sw", "sh", "src")), q7)
 chk("fmt_decl diverso da ff ignorato → nd", C["sony-prova-1"]["st"] == "nd" and "mp" not in C["sony-prova-1"], C["sony-prova-1"])
 p2 = C["sony-prova-2"]
 chk("fmt_decl ff con testo ufficiale → ok senza misure inventate", p2["st"] == "ok" and p2["fmt"] == "ff" and "sw" not in p2 and p2.get("fd") == "35 mm full frame", p2)
 chk("specifica senza data di controllo → nd", C["sony-prova-3"]["st"] == "nd", C["sony-prova-3"])
-chk("contatori coerenti", d["with_data"] == sum(c["st"] == "ok" for c in d["cameras"]) and d["other_format"] == 1 and
-    d["without_data"] == d["count"] - d["with_data"] - 1, (d["with_data"], d["other_format"], d["without_data"]))
+chk("contatori coerenti", d["with_data"] == sum(c["st"] == "ok" for c in d["cameras"]) and d["other_format"] == 0 and
+    d["without_data"] == d["count"] - d["with_data"], (d["with_data"], d["other_format"], d["without_data"]))
 chk("foto con percorso locale cam-img/ (nessuna origine esterna)", all(c["img"].startswith("cam-img/") and c["img"].endswith(".webp") for c in d["cameras"] if "img" in c))
 chk("link RCE relativo alla base", a7["u"] == "/scheda-prodotto/sony-a7-iv/" and d["base"] == "https://www.rcefoto.com", a7["u"])
 st = json.load(open(os.path.join(site, "update-status.json")))
@@ -118,6 +118,8 @@ chk("RCE 500: fotocamere.json invariato", open(out, "rb").read() == good)
 s2 = json.load(open(os.path.join(cache, "sensorlens", "cameras-state.json")))
 chk("RCE 500: stato errore registrato", s2["state"] == "error" and s2["last_error"], s2)
 chk("RCE 500: update-status cameras.state=error", json.load(open(os.path.join(site, "update-status.json")))["cameras"]["state"] == "error")
+_pub = json.load(open(os.path.join(site, "update-status.json")))["cameras"]
+chk("RCE 500: public last_error is generic (no server paths)", _pub["last_error"] and "/" not in _pub["last_error"] and _pub["last_error"] != s2["last_error"], _pub)
 # 4) risposta incompleta (poche fotocamere) → resta il vecchio
 MODE["status"] = 200; MODE["n"] = 10
 shutil.rmtree(os.path.join(cache, "sensorlens", "cameras-html"))
@@ -143,7 +145,7 @@ chk("fmt_for 22.3×14.9 → apsc-canon", U.fmt_for(22.3, 14.9) == "apsc-canon")
 chk("fmt_for 17.4×13.0 → m43", U.fmt_for(17.4, 13.0) == "m43")
 chk("fmt_for 43.8×32.9 → gfx", U.fmt_for(43.8, 32.9) == "gfx")
 chk("fmt_for 13.2×8.8 → 1in", U.fmt_for(13.2, 8.8) == "1in")
-chk("fmt_for 27.9×18.6 (APS-H) → None", U.fmt_for(27.9, 18.6) is None)
+chk("v9j.3 fmt_for 27.9×18.6 (APS-H) → apsh-129", U.fmt_for(27.9, 18.6) == "apsh-129")
 chk("fmt_for 24.9×18.7 (Super35/4:3) → None", U.fmt_for(24.9, 18.7) is None)
 # regola delle 2 fonti, unità
 S2 = lambda u, mp=24.2, sw=23.5, sh=15.6, q="riga", d="2026-11-18": {"url": u, "quote": q, "checked": d, "mp": mp, "sw": sw, "sh": sh}

@@ -1,11 +1,11 @@
-/* SensorLens service worker (v9j.2). Solo stessa origine, nessuna terza parte.
+/* SensorLens service worker (v9j.4). Solo stessa origine, nessuna terza parte.
    - Pagine (navigazioni) e dati JSON: prima la rete, cache solo se offline,
      così il catalogo aggiornato dall'updater non resta mai vecchio.
    - Miniature lens-img/ e cam-img/ (nomi con hash, immutabili): prima la cache.
    - Foto hero e icone: subito dalla cache, aggiornate in background.
    - Cache versionata: all'attivazione le versioni precedenti vengono cancellate. */
 "use strict";
-const VERSION = "sensorlens-v9j-3";
+const VERSION = "sensorlens-v9j-5";
 const CORE = VERSION + "-core";
 const RUNTIME = VERSION + "-runtime";
 const PRECACHE = [

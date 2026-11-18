@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Prove UI v9g: modale guida, cookie audit runtime, screenshot, 23 mm f/1.8.
-Updated in 0.10.0 (v9j): format label "APS-C 1.5x" (was "APS-C Fuji")."""
+Updated in 0.10.0 (v9j): format label "APS-C 1.5x" (was "APS-C Fuji").
+Updated in 0.11.0: privacy page dated 18 November 2026 (0.10.0 storage keys, service worker, camera catalogue)."""
 import json, os, sys, time, hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -308,7 +309,7 @@ def main():
             hasNoCookie: /non impostano cookie/i.test(t) || /non usa cookie/i.test(t),
             hasRCE: /RCE Foto/.test(t),
             hasAuthor: !!AUTHOR && t.includes(AUTHOR),
-            hasDate: /13 novembre 2026/.test(t)
+            hasDate: /Ultimo aggiornamento: 18 novembre 2026/.test(t)
           };
         }""", author)
         pg.screenshot(path=str(OUT/"v9g-privacy-1280.png"), full_page=True)

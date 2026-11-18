@@ -5,7 +5,10 @@ Motore di calcolo (script_v8) invariato: il controllo è in tests/v9j/test_v9j_c
 
 Input:  $SENSORLENS_BUILD_DIR/index.v9i.html = site/index.html of 0.9.0 (sha256 be710ff9...),
         for example: git show 0ea60fb:site/index.html > .build/index.v9i.html
-        site/fotocamere.json (camera list embedded in the page).
+        camera list embedded in the page: $SENSORLENS_BUILD_DIR/fotocamere.v9j.json if present (the 0.10.0
+        catalogue, sha256 e2cc4b46...: git show b074d23:site/fotocamere.json > .build/fotocamere.v9j.json),
+        otherwise site/fotocamere.json. From 0.11.0 on site/fotocamere.json is the newer catalogue, so the
+        byte-identical 0.10.0 chain needs the 0.10.0 file.
 Output: $SENSORLENS_BUILD_DIR/index.v9j.html (default build directory: .build/ in the repository)."""
 import hashlib, json, os, re, sys
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -110,7 +113,8 @@ css = open(os.path.join(HERE, "v9j.css"), encoding="utf-8").read()
 rep("</head>", "<style>\n" + css + "\n</style>\n</head>")
 
 # 8) Dati fotocamere incorporati + modulo v9j (prima della registrazione del service worker)
-cam = json.load(open(os.path.join(REPO, "site", "fotocamere.json"), encoding="utf-8"))
+_cam_v9j = os.path.join(ROOT, "fotocamere.v9j.json")
+cam = json.load(open(_cam_v9j if os.path.exists(_cam_v9j) else os.path.join(REPO, "site", "fotocamere.json"), encoding="utf-8"))
 camjs = json.dumps(cam, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("<!--", "<\\u0021--")
 mod = open(os.path.join(HERE, "v9j_module.js"), encoding="utf-8").read()
 assert "</script" not in mod.lower()

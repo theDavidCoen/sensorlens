@@ -139,16 +139,30 @@ def parse_page(s):
                     "url": u.group(1), "img_url": img_url})
     return out
 
+PHOTO_HOST = "media.rcefoto.com"
+
+def is_photo_url(u):
+    """True only for https://media.rcefoto.com/... (parsed URL: scheme https, exact hostname, default port,
+    no user info). A substring check would also accept e.g. https://media.rcefoto.com.example.net/."""
+    try:
+        p = urllib.parse.urlsplit((u or "").strip())
+        port = p.port
+    except ValueError:
+        return False
+    return (p.scheme == "https" and p.hostname == PHOTO_HOST and port in (None, 443)
+            and p.username is None and p.password is None)
+
 def first_img(body):
     """Prima URL media.rcefoto.com dal data-srcset (o src) della card di elenco: nessuna scheda prodotto extra."""
     for m in re.finditer(r'(?:data-)?srcset="([^"]+)"', body, re.I):
         raw = html.unescape(m.group(1))
         for part in raw.split(","):
-            url = part.strip().split()[0]
-            if "media.rcefoto.com" in url:
+            url = part.strip().split()[0] if part.strip() else ""
+            if is_photo_url(url):
                 return url
     m = re.search(r'(?:data-)?src="(https://media\.rcefoto\.com/[^"]+)"', body, re.I)
-    return html.unescape(m.group(1)) if m else ""
+    url = html.unescape(m.group(1)) if m else ""
+    return url if is_photo_url(url) else ""
 
 def img_key(url):
     return hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
@@ -311,7 +325,7 @@ class ImgBank:
         jobs = []
         for it in items or []:
             src = (it.get("img_url") or "").strip()
-            if not src or "media.rcefoto.com" not in src: continue
+            if not is_photo_url(src): continue
             jobs.append((src, os.path.join(self.dest, img_key(src) + ".webp")))
         # dedup
         seen, uniq = set(), []

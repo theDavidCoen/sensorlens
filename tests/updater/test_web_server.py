@@ -218,6 +218,25 @@ def test_conta_foto():
         shutil.rmtree(site, ignore_errors=True)
 
 
+def test_photo_host(S):
+    """Thumbnails only from https://media.rcefoto.com (parsed URL, not a substring match)."""
+    good = ["https://media.rcefoto.com/a/b.jpg", "https://MEDIA.rcefoto.com/x.webp", "https://media.rcefoto.com:443/x.jpg"]
+    bad = ["http://media.rcefoto.com/a.jpg", "https://media.rcefoto.com.evil.example/a.jpg",
+           "https://evil.example/media.rcefoto.com/a.jpg", "https://media.rcefoto.com@evil.example/a.jpg",
+           "https://user:pw@media.rcefoto.com/a.jpg", "https://media.rcefoto.com:8443/a.jpg",
+           "//media.rcefoto.com/a.jpg", "https://xmedia.rcefoto.com/a.jpg", "", None, "https://[::1/a"]
+    chk("server: is_photo_url accepts only https://media.rcefoto.com",
+        all(S.is_photo_url(u) for u in good) and not [u for u in bad if S.is_photo_url(u)],
+        [u for u in bad if S.is_photo_url(u)])
+    chk("server: first_img rejects a host that only contains media.rcefoto.com",
+        S.first_img('<img data-srcset="https://media.rcefoto.com.evil.example/a.jpg 400w">') == ""
+        and S.first_img('<img data-srcset="https://media.rcefoto.com/ok.jpg 400w">') == "https://media.rcefoto.com/ok.jpg")
+    with tempfile.TemporaryDirectory() as td:
+        bank = S.ImgBank(os.path.join(td, "lens-img"), os.path.join(td, "src"), delay=0)
+        bank.start([{"img_url": "https://media.rcefoto.com.evil.example/a.jpg"}, {"img_url": "http://media.rcefoto.com/b.jpg"}])
+        chk("server: no thumbnail job for photos from other hosts", bank._th is None, bank._th)
+
+
 def test_updater_suite():
     r = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "test_updater.py")],
                        capture_output=True, text=True)
@@ -252,6 +271,7 @@ def main() -> int:
     test_server_cache_arg()
     test_server_http()
     test_conta_foto()
+    test_photo_host(S)
     test_updater_suite()
     test_no_host_specific_paths()
     print(f"\nPASS {len(OK)}  FAIL {len(FAIL)}")

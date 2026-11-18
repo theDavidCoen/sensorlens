@@ -42,8 +42,9 @@ All keys use the `equivFF.` prefix, stay on the same origin and are never sent t
 | `equivFF.mpAuto` | identifier of the camera that filled in the resolution (so a manual value is never overwritten), since 0.10.0 |
 | `equivFF.passo1` | last open tab of step 1 (camera or format), since 0.10.0 |
 
-Known gap: `site/privacy-cookie.html` (Italian, unchanged in 0.10.0) does not list the four keys added in
-0.10.0 yet and still names the format "APS-C Fuji" in one example. Update it with the next site release.
+`site/privacy-cookie.html` (Italian) lists all of these keys since 0.11.0 (it also describes the service worker
+cache and the camera catalogue, and its example format is "APS-C 1.5x"). In 0.11.0 the page also rewrites a
+stored `equivFF.formato` value `mf48` (a format id that existed only in the first 0.11.0 cut) to `mf49`.
 
 `equivFF.theme` with value `"system"` is removed (the system setting is followed).
 
@@ -53,7 +54,7 @@ No occurrence in the code. Empty at runtime.
 
 ## 5. Service worker cache (since v9i)
 
-`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*`) of the page, its static files and the last JSON data,
+`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0) of the page, its static files and the last JSON data,
 only to open the app offline. Same origin, no identifiers, nothing sent anywhere.
 
 ## 6. Third-party resources

@@ -3,7 +3,7 @@
 A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
 **RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
 
-Current version: **0.10.0** (internal names v9j, v9j.1 and v9j.2), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+Current version: **0.11.0** (internal name v9j.3), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
 
 SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
 a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
@@ -19,8 +19,9 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
 ## Features
 
 - **Equivalence calculator**: equivalent focal length, equivalent aperture (depth of field), crop factor,
-  table from 1" to medium format (Micro Four Thirds, APS-C Canon, APS-C 1.5x, full frame, GFX 44x33,
-  Hasselblad H6D 53x40, 6x6).
+  table of 12 formats from 1" to 6x6 (Micro Four Thirds, APS-C 1.6x, APS-C 1.5x, Super 35 1.46x, APS-H 1.29x,
+  APS-H 1.26x, full frame, Medio formato 44×33, 49×37 and 53×40, 6x6). Format names are neutral (no brand
+  names); sizes of the formats added in 0.11.0 and their official sources are in [docs/FORMATS.md](docs/FORMATS.md).
 - **Camera first**: the first step is "Fotocamera o formato". Choosing a camera from the RCE Foto used-camera
   catalogue (312 bodies, local photos in `cam-img/`, refreshed every night) fills in the sensor format and the
   resolution and locks them; "Ricomincia" starts over. Choosing a sensor format keeps the resolution manual and
@@ -29,7 +30,7 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
 - **RCE Foto lens catalogue** (used lenses, about 1800 items) with links to the shop pages, brand filter
   (logos), thumbnails (`lens-img/`), refreshed every night by the updater.
 - **"How much you frame"** and **"Sensor format"** views: frames drawn at a common scale on sample photos
-  (portrait, landscape, street, architecture, animals); formats larger than full frame (GFX, H6D, 6x6)
+  (portrait, landscape, street, architecture, animals); formats larger than full frame (medium format, 6x6)
   share a single scale.
 - **Lens resolving power**: only from official, dated sources (for example the Fujifilm list of lenses
   for 40 MP sensors), otherwise "Dato non disponibile" (data not available). Full guide in a modal dialog.
@@ -103,7 +104,7 @@ Units in `deploy/systemd/`:
 | --- | --- | --- |
 | `sensorlens-catalog.timer` -> `.service` | daily 03:17 (+ up to 30 min random) | `sensorlens_web_server.py --once`: downloads the used-lens catalogue from rcefoto.com (honours robots.txt, pauses between requests, declared User-Agent), updates `lenses.json` atomically, downloads/refreshes thumbnails in `lens-img/`, re-runs the match with `resolving-power.json`. |
 | `sensorlens-sources.timer` -> `.service` | Mondays 04:50 (+ up to 30 min) | `--sources`: checks the official resolving-power sources and records only candidates **to review** (no value is written automatically). |
-| `sensorlens-cameras.timer` -> `.service` | daily 03:57 (+ up to 15 min) | `sensorlens_cameras_update.py`: downloads the used-camera listings from rcefoto.com (same robots.txt rules, pause and User-Agent as the lens refresh, same lock), rewrites `fotocamere.json` atomically with sensor data only from `camera-specs.json`, refreshes thumbnails in `cam-img/`, records models without verified data in `<CACHE_DIR>/sensorlens/cameras-pending.json` for manual review. |
+| `sensorlens-cameras.timer` -> `.service` | daily 03:57 (+ up to 15 min) | `sensorlens_cameras_update.py`: downloads the used-camera listings from rcefoto.com (same robots.txt rules, pause and User-Agent as the lens refresh, same lock), rewrites `fotocamere.json` atomically with sensor data only from `camera-specs.json`, refreshes thumbnails in `cam-img/`, records models without verified data in `<CACHE_DIR>/sensorlens/cameras-pending.json` for manual review. Version 1.2 (0.11.0) uses the same 13-format table as the page. |
 | `sensorlens-update-alert.service` | `OnFailure` of the units above | Writes `<CACHE_DIR>/sensorlens/ALERT` and updates `update-status.json`. |
 
 Safeguards: file lock against parallel runs, plausibility check (minimum number of lenses and at least
@@ -158,18 +159,27 @@ differs from the reference value below; that is expected.
 
 ## Build
 
-`site/index.html` is the reference file of version 0.10.0
-(sha256 `c2f7afbe75c4b0630379fb7039852a89cd28e25a54d3d7ea8fa251f9b56bf7cb`).
+`site/index.html` is the reference file of version 0.11.0
+(sha256 `942cc2d9205d4f10963046433ff875ff0d9f44f30141f70b98cf96186f5e4b46`).
 
-It is rebuilt from the 0.9.0 page with three verifiable patches, `src/v9j/build_v9j.py` (camera step, label
-changes), `src/v9j1/build_v9j1.py` (fixes) and `src/v9j2/build_v9j2.py` (wording):
+It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
+changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
+(neutral format names, new formats; first 0.11.0 cut) and `src/v9j4/build_v9j4.py` (review fixes: no 48x36
+format, short summary labels, camera catalogue of the updater 1.3):
 
 ```bash
 mkdir -p .build && git show 0ea60fb:site/index.html > .build/index.v9i.html   # 0.9.0 page, sha256 be710ff9...
+git show b074d23:site/fotocamere.json > .build/fotocamere.v9j.json            # 0.10.0 camera catalogue, sha256 e2cc4b46...
 python3 src/v9j/build_v9j.py      # -> .build/index.v9j.html  (sha256 0472617f...)
 python3 src/v9j1/build_v9j1.py    # -> .build/index.v9j1.html (sha256 801bb492...)
-python3 src/v9j2/build_v9j2.py    # -> .build/index.v9j2.html (sha256 c2f7afbe..., same as site/index.html)
+python3 src/v9j2/build_v9j2.py    # -> .build/index.v9j2.html (sha256 c2f7afbe..., 0.10.0)
+git show 4f2fc81:site/fotocamere.json > .build/fotocamere.v9j3.json           # first 0.11.0 cut catalogue, sha256 7328ebb7...
+python3 src/v9j3/build_v9j3.py    # -> .build/index.v9j3.html (sha256 5b3eabc4..., first 0.11.0 cut)
+python3 src/v9j4/build_v9j4.py    # -> .build/index.v9j4.html (sha256 942cc2d9..., same as site/index.html)
 ```
+
+`tests/v9j4/test_v9j4_formats.py` runs this chain in a temporary directory and checks the result byte for byte
+(it needs the git history; CI checks out with `fetch-depth: 0`).
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
 original build environment (comments and source-path metadata only; no content shown on the page changed).
@@ -201,16 +211,18 @@ By hand:
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1 --directory site &
 export URL=http://127.0.0.1:8765/index.html
-python3 tests/v9g/test_v9g.py          # engine, parity, accessibility, CSP     (expected: PASS 1043, FAIL 0)
+python3 tests/v9g/test_v9g.py          # engine, parity, accessibility, CSP     (expected: PASS 1443, FAIL 0)
 python3 tests/v9g/test_v9g_ui.py       # modal dialog, privacy page, layout     (expected: PASS 113, FAIL 0)
 python3 tests/v9i/test_v9i_frames.py   # common-scale frames (6x6 > H6D > GFX) (expected: 1893 PASS, 0 FAIL)
 python3 tests/v9j/test_v9j_cameras.py  # camera step, data rules, engine lines  (expected: 85 PASS)
 python3 tests/v9j/test_v9j1_fixes.py   # camera card, lens step, lock, restart (expected: PASS 144 / FAIL 0)
 python3 tests/v9j/test_v9j2_text.py    # "Consigliato dal produttore" wording   (expected: PASS 18  FAIL 0)
+python3 tests/v9j4/test_v9j4_formats.py # formats, engine data, build chain     (expected: 119 PASS, 0 FAIL)
+python3 tests/v9j4/test_v9j4_review.py  # H3DII-39, mf48 migration, strip, host   (expected: 44 PASS, 0 FAIL)
 # PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
 #   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 36 PASS, 0 FAIL)
 python3 tests/updater/test_web_server.py            # origin server + lens updater (offline)
-python3 tests/v9j/test_v9j_updater.py               # camera updater against a local fake RCE (offline)
+python3 tests/v9j/test_v9j_updater.py               # camera updater against a local fake RCE (offline, 66 PASS)
 python3 tests/resolving-power/test_potere_risolvente.py
 ```
 
