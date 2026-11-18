@@ -1,0 +1,4931 @@
+{
+ "version": "1.0.0",
+ "updated_at": "2026-11-18",
+ "rule": "Prima scelta: pagine ufficiali del produttore (anche PDF ufficiali, museo del produttore, pagine ufficiali archiviate su web.archive.org); MP effettivi e dimensioni del sensore come scritti, con la riga citata. Se una fonte ufficiale non esiste: sourceType unofficial-corroborated solo con almeno 2 fonti indipendenti e credibili che concordano (MP entro l'arrotondamento, stesso formato); Wikipedia solo come terza conferma. Modelli assenti = dati non disponibili.",
+ "models": {
+  "canon-1dx-mark-iii": {
+   "name": "Canon EOS 1DX Mark III",
+   "mp": 20.1,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    5472,
+    3648
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-1d-x-mark-iii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 20.1 M | Total Pixels | Approx. 21.4 M",
+    "sensor": "Image Sensor | Type | 36 x 24 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-250d": {
+   "name": "Canon EOS 250D",
+   "mp": 24.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-250d/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.10 megapixels | Total Pixels | Approx. 25.80 megapixels",
+    "sensor": "Image Sensor | Type | 22.3 mm x 14.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-5d-mark-iv": {
+   "name": "Canon EOS 5D Mark IV",
+   "mp": 30.4,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    6720,
+    4480
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-5d-mark-iv/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 30.4 megapixels | Total Pixels | Approx. 31.7 megapixels",
+    "sensor": "Image Sensor | Type | 36 x 24 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-800d": {
+   "name": "Canon 800D",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-800d/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.20 megapixels | Total Pixels | Approx. 25.80 megapixels",
+    "sensor": "Image Sensor | Type | 22.3mm x 14.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-850d": {
+   "name": "Canon EOS 850D",
+   "mp": 24.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-850d/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.10 megapixels | Total Pixels | Approx. 25.80 megapixels",
+    "sensor": "Image Sensor | Type | 22.3mm x 14.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-90d": {
+   "name": "Canon EOS 90D",
+   "mp": 32.5,
+   "sw": 22.3,
+   "sh": 14.8,
+   "px": [
+    6960,
+    4640
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-90d/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 32.5 MP | Total Pixels | Approx. 34.4 MP",
+    "sensor": "Image Sensor | Type | 22.3mm x 14.8mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-2000d": {
+   "name": "Canon EOS 2000D",
+   "mp": 24.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-2000d/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.1 megapixels | Total Pixels | Approx. 24.7 megapixels",
+    "sensor": "Image Sensor | Type | Approx. 22.3 mm x 14.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-200d": {
+   "name": "Canon EOS 200D",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-200d/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.20 megapixels | Total Pixels | Approx. 25.80 megapixels",
+    "sensor": "Image Sensor | Type | 22.3mm x 14.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-4000d": {
+   "name": "Canon EOS 4000D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    5184,
+    3456
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-4000d/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 18.0 megapixels | Total Pixels | Approx. 18.7 megapixels",
+    "sensor": "Image Sensor | Type | Approx. 22.3 mm x 14.9 mm | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-6d-mark-ii": {
+   "name": "Canon EOS 6D Mark II",
+   "mp": 26.2,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-6d-mark-ii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 26.2 megapixels | Total Pixels | Approx. 27.1 megapixels",
+    "sensor": "Image Sensor | Type | Approx. 35.9 x 24.0 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-77d": {
+   "name": "Canon EOS 77D",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-77d/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.20 megapixels | Total Pixels | Approx. 25.80 megapixels",
+    "sensor": "Image Sensor | Type | 22.3mm x 14.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-m200": {
+   "name": "Canon EOS M200",
+   "mp": 24.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-m200/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.1 megapixels | Total Pixels | Approx 25.8 megapixels",
+    "sensor": "Image Sensor | Type | 22.3 x 14.9mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-m3": {
+   "name": "Canon EOS M3",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-m3/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.2 megapixels | Total Pixels | Approx. 24.7 megapixels",
+    "sensor": "Image Sensor | Type | 22.3 x 14.9mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-m5": {
+   "name": "Canon EOS M5",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-m5/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.2 megapixels | Total Pixels | Approx. 25.8 megapixels",
+    "sensor": "Image Sensor | Type | 22.3 x 14.9mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-m50-mark-ii": {
+   "name": "Canon EOS M50 Mark II",
+   "mp": 24.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-m50-mark-ii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.1 megapixels | Total Pixels | Approx 25.8 megapixels",
+    "sensor": "Image Sensor | Type | 22.3 x 14.9mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-m50": {
+   "name": "Canon EOS M50",
+   "mp": 24.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-m50/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.1 megapixels | Total Pixels | Approx 25.8 megapixels",
+    "sensor": "Image Sensor | Type | 22.3 x 14.9mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-m6-mark-ii": {
+   "name": "Canon EOS M6 Mark II",
+   "mp": 32.5,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6960,
+    4640
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-m6-mark-ii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 32.5 Megapixels | Total Pixels | Approx. 34.4 Megapixels",
+    "sensor": "Image Sensor | Type | 22.3 x 14.9mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-m6": {
+   "name": "Canon EOS M6",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-m6/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.2 megapixels | Total Pixels | Approx. 25.8 megapixels",
+    "sensor": "Image Sensor | Type | 22.3 x 14.9mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r": {
+   "name": "Canon EOS R",
+   "mp": 30.3,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    6720,
+    4480
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 30.3 megapixels | Total Pixels | Approx. 31.7 megapixels",
+    "sensor": "Image Sensor | Type | 36 x 24 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r1": {
+   "name": "Canon EOS R1",
+   "mp": 24.2,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r1/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.2 megapixels | Total Pixels | Approx. 26.7 megapixels",
+    "sensor": "Image Sensor | Type | 36 x 24 mm Full Frame back-illuminated stacked CMOS sensor | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r10": {
+   "name": "CANON EOS R10",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r10/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | 24.2MP | Total Pixels | 25.5MP",
+    "sensor": "Image Sensor | Type | Approx. 22.3 × 14.9 mm (APS-C) CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r3": {
+   "name": "Canon EOS R3",
+   "mp": 24.1,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r3/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.1 megapixels | Total Pixels | Approx. 26.7 megapixels",
+    "sensor": "Image Sensor | Type | 36 x 24 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r5-mark-ii": {
+   "name": "Canon EOS R5 Mark II",
+   "mp": 45.0,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    8192,
+    5464
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r5-mark-ii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 45 megapixels | Total Pixels | Approx. 50.3 megapixels",
+    "sensor": "Image Sensor | Type | 36 x 24 mm Full Frame back-illuminated stacked CMOS sensor | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r5": {
+   "name": "Canon EOS R5",
+   "mp": 45.0,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    8192,
+    5464
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r5/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 45 megapixels | Total Pixels | Approx. 47.1 megapixels",
+    "sensor": "Image Sensor | Type | 36 x 24 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r50": {
+   "name": "CANON EOS R50",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r50/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | 24.2MP | Total Pixels | 25.5MP",
+    "sensor": "Image Sensor | Type | Approx. 22.3 × 14.9 mm (APS-C) CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r6-mark-ii": {
+   "name": "Canon EOS R6 Mark II",
+   "mp": 24.2,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r6-mark-ii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.2megapixels | Total Pixels | Approx. 25.6 megapixels",
+    "sensor": "Image Sensor | Type | 35.9 x 23.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r6-mark-iii": {
+   "name": "Canon EOS R6 Mark III",
+   "mp": 32.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6960,
+    4640
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r6-mark-iii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 32.5 megapixels | Total Pixels | Approx. 34.2 megapixels",
+    "sensor": "Image Sensor | Type | 35.9 x 23.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r6": {
+   "name": "Canon EOS R6",
+   "mp": 20.1,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    5472,
+    3648
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r6/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 20.1 megapixels | Total Pixels | Approx. 21.4 megapixels",
+    "sensor": "Image Sensor | Type | 35.9 x 23.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r7": {
+   "name": "Canon EOS R7",
+   "mp": 32.5,
+   "sw": 22.3,
+   "sh": 14.8,
+   "px": [
+    6960,
+    4640
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r7/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | 32.5MP | Total Pixels | 34.4MP",
+    "sensor": "Image Sensor | Type | Approx. 22.3 × 14.8 mm (APS-C) CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-r8": {
+   "name": "CANON EOS R8",
+   "mp": 24.2,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r8/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.2megapixels | Total Pixels | Approx. 25.6 megapixels",
+    "sensor": "Image Sensor | Type | 35.9 x 23.9 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-eos-rp": {
+   "name": "Canon EOS RP",
+   "mp": 26.2,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-rp/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 26.2 Megapixels | Total Pixels | Approx. 27.1 Megapixels",
+    "sensor": "Image Sensor | Type | 35.9 x 24 mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-r100": {
+   "name": "Canon EOS R100",
+   "mp": 24.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r100/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 24.1 megapixels | Total Pixels | Approx 25.8 megapixels",
+    "sensor": "Image Sensor | Type | 22.3 x 14.9mm CMOS | Effective Pixels"
+   },
+   "sourceType": "official"
+  },
+  "canon-r5c": {
+   "name": "Canon EOS R5C",
+   "mp": 45.0,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    8192,
+    5464
+   ],
+   "src": "https://www.canon-europe.com/cameras/eos-r5c/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels | Video Mode: | Approx. 35.40 megapixels (8192 x 4320): When resolution is 8192 x 4320, 4096 x 2160, or 2048 x 1080 | Approx. 33.20 megapixels (7680 x 4320): When resolution is 7680 x 4320, 3840 x 2160, ",
+    "sensor": "Image Sensor | Sensor | 3:2 Full Frame CMOS sensor (36 x 24mm) | Filter"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-gfx-100": {
+   "name": "Fujifilm GFX100",
+   "mp": 102.0,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    11648,
+    8736
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/gfx100/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 102 million pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 43.8mm×32.9mm Bayer array with primary color filter | Number Of Effective Pixels | 102 million pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-gfx-100s": {
+   "name": "Fujifilm GFX100S",
+   "mp": 102.0,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    11648,
+    8736
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/gfx100s/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 102 million pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 43.8mm×32.9mm Bayer array with primary color filter | Number Of Effective Pixels | 102 million pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-gfx-100sii": {
+   "name": "Fujifilm GFX100S II",
+   "mp": 102.0,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    11648,
+    8736
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/gfx100s-ii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 102 million pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 43.8mm×32.9mm GFX 102MP CMOS II with primary color filter | Number Of Effective Pixels | 102 million pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-gfx-50-s-ii": {
+   "name": "Fujifilm GFX50S II",
+   "mp": 51.4,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    8256,
+    6192
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/gfx50s-ii/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 51.4 million pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 43.8mm×32.9mm Bayer array with primary color filter | Number Of Effective Pixels | 51.4 million pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-gfx-50s": {
+   "name": "Fujifilm GFX 50S",
+   "mp": 51.4,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    8256,
+    6192
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/gfx-50s/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 51.4 million pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 43.8mm×32.9mm Bayer array with primary color filter | Number Of Effective Pixels | 51.4 million pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-gfx100-ii": {
+   "name": "Fujifilm GFX100 II",
+   "mp": 102.0,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    11648,
+    8736
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/gfx100-ii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 102 million pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 43.8mm×32.9mm GFX 102MP CMOS II HS with primary color filter | Number Of Effective Pixels | 102 million pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-gfx50r": {
+   "name": "Fujifilm GFX 50R",
+   "mp": 51.4,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    8256,
+    6192
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/gfx-50r/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t51.4 million pixels | Image sensor\t43.8mm×32.9mm Bayer array with primary color filter | Sensor Cleaning System\tUltra Sonic Vibration | Storage media\tSD Card (-2GB) / SDHC Card (-32GB) / SDXC C",
+    "sensor": "Image sensor\t43.8mm×32.9mm Bayer array with primary color filter | Sensor Cleaning System\tUltra Sonic Vibration | Storage media\tSD Card (-2GB) / SDHC Card (-32GB) / SDXC Card (-256GB) UHS-I / UHS-II*1 | File format\tStill"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-e4": {
+   "name": "Fujifilm X-E4",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-e4/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t26.1 millions pixels | Image sensor\t23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary color filter | Sensor Cleaning System\tUltra Sonic Vibration | Storage media\tSD Card (~2GB) / SDHC Card (~",
+    "sensor": "Image sensor\t23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary color filter | Sensor Cleaning System\tUltra Sonic Vibration | Storage media\tSD Card (~2GB) / SDHC Card (~32GB) / SDXC Card (~2TB) | UHS-I *1"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-e5": {
+   "name": "Fujifilm X-E5",
+   "mp": 40.2,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    7728,
+    5152
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-e5/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 40.2 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.7mm (APS-C) X-Trans CMOS 5 HR with primary color filter | Number Of Effective Pixels | 40.2 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-h2": {
+   "name": "Fujifilm X-H2",
+   "mp": 40.2,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    7728,
+    5152
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-h2/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 40.2 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.7mm (APS-C) X-Trans CMOS 5 HR with primary color filter | Number Of Effective Pixels | 40.2 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-h2s": {
+   "name": "Fujifilm X-H2S",
+   "mp": 26.16,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-h2s/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 26.16 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.6mm (APS-C) X-Trans CMOS 5 HS with primary color filter | Number Of Effective Pixels | 26.16 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-m5": {
+   "name": "Fujifilm X-M5",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-m5/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 26.1 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary color filter | Number Of Effective Pixels | 26.1 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-pro-3": {
+   "name": "Fujifilm X-PRO3",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-pro3/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t26.1 millions pixels | Image sensor\t23.5mm×15.6mm (APS-C) X-Trans CMOS 4 with primary color filter. | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD memory card (~2GB) / SDHC m",
+    "sensor": "Image sensor\t23.5mm×15.6mm (APS-C) X-Trans CMOS 4 with primary color filter. | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD memory card (~2GB) / SDHC memory card (~32GB) / SDXC memory card (~512GB) | U"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-s20": {
+   "name": "Fujifilm X-S20",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-s20/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 26.1 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary color filter | Number Of Effective Pixels | 26.1 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t2": {
+   "name": "Fujifilm X-T2",
+   "mp": 24.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t2/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t24.3 millions pixels | Image sensor\t23.6mm x 15.6mm(APS-C)X-Trans CMOS III with primary color filter. | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD Card (-2G) / SDHC Card (-",
+    "sensor": "Image sensor\t23.6mm x 15.6mm(APS-C)X-Trans CMOS III with primary color filter. | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD Card (-2G) / SDHC Card (-32G) / SDXC Card (-256G) UHS-I / UHS-II*1 | File f"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t200": {
+   "name": "fujifilm X-T200",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": null,
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t200/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t24.2 million pixels *1 | Image sensor\t23.5mm x 15.7mm (APS-C) CMOS with primary color filter | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD Card (-2GB) / SDHC Card (-32GB) / ",
+    "sensor": "Image sensor\t23.5mm x 15.7mm (APS-C) CMOS with primary color filter | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD Card (-2GB) / SDHC Card (-32GB) / SDXC Card (-256GB) UHS-I *2 | File format"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t3": {
+   "name": "Fujifilm X-T3",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t3/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t26.1 Megapixels | Image sensor\t23.5mm×15.6mm (APS-C) X-Trans CMOS 4 with primary color filter. | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD memory card (-2GB) / SDHC memory",
+    "sensor": "Image sensor\t23.5mm×15.6mm (APS-C) X-Trans CMOS 4 with primary color filter. | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD memory card (-2GB) / SDHC memory card (-32GB) / SDXC memory card (-512GB) | U"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t30-ii": {
+   "name": "Fujifilm X-T30 II",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t30-ii/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 26.1 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary color filter | Number Of Effective Pixels | 26.1 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t30-iii": {
+   "name": "Fujifilm X-T30 III",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t30-iii/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 26.1 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary color filter | Number Of Effective Pixels | 26.1 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t30": {
+   "name": "Fujifilm X-T30",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t30/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t26.1 million pixels | Image sensor\t23.5mm×15.6mm (APS-C) X-Trans CMOS 4 with primary color filter | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD Card (-2G) / SDHC Card (-32G)",
+    "sensor": "Image sensor\t23.5mm×15.6mm (APS-C) X-Trans CMOS 4 with primary color filter | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD Card (-2G) / SDHC Card (-32G) / SDXC Card (-512G) UHS-I | File format of still"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t4": {
+   "name": "Fujifilm X-T4",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6240,
+    4160
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t4/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t26.1 millions pixels | Image sensor\t23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary color filter. | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD memory card ( - 2GB) / SD",
+    "sensor": "Image sensor\t23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary color filter. | Sensor Cleaning system\tUltra Sonic Vibration | Storage media\tSD memory card ( - 2GB) / SDHC memory card ( - 32GB) / SDXC memory card ( - 51"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t5": {
+   "name": "Fujifilm X-T5",
+   "mp": 40.2,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    7728,
+    5152
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t5/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 40.2 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.7mm (APS-C) X-Trans CMOS 5 HR with primary color filter | Number Of Effective Pixels | 40.2 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-t50": {
+   "name": "Fujifilm X-T50",
+   "mp": 40.2,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    7728,
+    5152
+   ],
+   "src": "https://www.fujifilm-x.com/global/products/cameras/x-t50/specifications/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number Of Effective Pixels | 40.2 millions pixels | Sensor Cleaning System | Ultra Sonic Vibration",
+    "sensor": "Image Sensor | 23.5mm x 15.7mm (APS-C) X-Trans CMOS 5 HR with primary color filter | Number Of Effective Pixels | 40.2 millions pixels"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d3": {
+   "name": "Nikon D3",
+   "mp": 12.1,
+   "sw": 36.0,
+   "sh": 23.9,
+   "px": [
+    4256,
+    2832
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d3/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 12.1メガピクセル | 撮像素子 | 36.0×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 36.0×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数 | 12.87メガピクセル"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d300": {
+   "name": "Nikon D300",
+   "mp": 12.3,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    4288,
+    2848
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d300/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 12.3メガピクセル | 撮像素子方式 | 23.6×15.8mmサイズCMOSセンサー",
+    "sensor": "撮像素子方式 | 23.6×15.8mmサイズCMOSセンサー | 総画素数 | 13.1メガピクセル"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d3000": {
+   "name": "Nikon D3000",
+   "mp": 10.2,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    3872,
+    2592
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d3000/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数 | 10.2メガピクセル | 撮像素子",
+    "sensor": "撮像素子 | 撮像素子 | 23.6×15.8 mmサイズCCDセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d300s": {
+   "name": "Nikon D300s",
+   "mp": 12.3,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    4288,
+    2848
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d300s/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数 | 12.3メガピクセル | 撮像素子",
+    "sensor": "撮像素子 | 撮像素子 | 23.6×15.8 mmサイズCMOSセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d3200": {
+   "name": "Nikon D3200",
+   "mp": 24.16,
+   "sw": 23.2,
+   "sh": 15.4,
+   "px": [
+    6016,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d3200/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 2416万画素（24.2メガピクセル） | 撮像素子 | 方式",
+    "sensor": "撮像素子 | 方式 | 23.2×15.4 mmサイズCMOSセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d3300": {
+   "name": "Nikon D3300",
+   "mp": 24.16,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d3300/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2416万画素 | 撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2478万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（別売Capture NX 2必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d3400": {
+   "name": "Nikon D3400",
+   "mp": 24.16,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d3400/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2416万画素 | 撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2472万画素 | ダスト低減機能\tイメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d3500": {
+   "name": "Nikon D3500",
+   "mp": 24.16,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d3500/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2416万画素 | 撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2478万画素 | ダスト低減機能\tイメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d3s": {
+   "name": "Nikon D3s",
+   "mp": 12.1,
+   "sw": 36.0,
+   "sh": 23.9,
+   "px": [
+    4256,
+    2832
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d3s/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数 | 12.1メガピクセル | 撮像素子",
+    "sensor": "撮像素子 | 撮像素子 | 36.0×23.9 mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d4": {
+   "name": "Nikon D4",
+   "mp": 16.2,
+   "sw": 36.0,
+   "sh": 23.9,
+   "px": [
+    4928,
+    3280
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d4/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 16.2メガピクセル | 撮像素子 | 撮像素子方式",
+    "sensor": "撮像素子 | 撮像素子方式 | 36.0×23.9 mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d40": {
+   "name": "Nikon D40",
+   "mp": 6.1,
+   "sw": 23.7,
+   "sh": 15.6,
+   "px": null,
+   "src": "https://nij.nikon.com/products/lineup/slr/d40/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 6.1 メガピクセル | 撮像素子 | 23.7×15.6mmサイズ、原色CCD、総画素数6.24メガピクセル、ニコンDXフォーマット",
+    "sensor": "撮像素子 | 23.7×15.6mmサイズ、原色CCD、総画素数6.24メガピクセル、ニコンDXフォーマット | 記録画素 | [ L ]3008×2000ピクセル、[ M ]2256×1496ピクセル、[ S ]1504×1000ピクセル"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d40x": {
+   "name": "Nikon D40x",
+   "mp": 10.2,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": null,
+   "src": "https://nij.nikon.com/products/lineup/slr/d40x/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 10.2メガピクセル | 撮像素子 | 23.6×15.8mmサイズ、原色CCD、総画素数10.75メガピクセル、ニコンDXフォーマット",
+    "sensor": "撮像素子 | 23.6×15.8mmサイズ、原色CCD、総画素数10.75メガピクセル、ニコンDXフォーマット | 記録画素 | [ L ]3872×2592ピクセル、[ M ]2896×1944ピクセル、[ S ]1936×1296ピクセル"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d4s": {
+   "name": "Nikon D4s",
+   "mp": 16.23,
+   "sw": 36.0,
+   "sh": 23.9,
+   "px": [
+    4928,
+    3280
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d4s/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t1623万画素 | 撮像素子 | 撮像素子\t36.0×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t36.0×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t1661万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（別売Capture NX 2必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d5": {
+   "name": "Nikon D5",
+   "mp": 20.82,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    5568,
+    3712
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d5/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2082万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t2133万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d500": {
+   "name": "Nikon D500",
+   "mp": 20.88,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    5568,
+    3712
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d500/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2088万画素 | 撮像素子 | 撮像素子\t23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2151万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d5000": {
+   "name": "Nikon D5000",
+   "mp": 12.3,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    4288,
+    2848
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d5000/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数 | 12.3メガピクセル | 撮像素子",
+    "sensor": "撮像素子 | 撮像素子 | 23.6×15.8 mmサイズCMOSセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d5100": {
+   "name": "Nikon D5100",
+   "mp": 16.2,
+   "sw": 23.6,
+   "sh": 15.6,
+   "px": [
+    4928,
+    3264
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d5100/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数 | 16.2メガピクセル | 撮像素子",
+    "sensor": "撮像素子 | 方式 | 23.6×15.6 mmサイズCMOSセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d5200": {
+   "name": "Nikon D5200",
+   "mp": 24.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d5200/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 2410万画素 | 撮像素子 | 方式",
+    "sensor": "撮像素子 | 方式 | 23.5×15.6mmサイズCMOSセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d5300": {
+   "name": "Nikon D5300",
+   "mp": 24.16,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d5300/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2416万画素 | 撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2478万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（別売Capture NX 2必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d5500": {
+   "name": "Nikon D5500",
+   "mp": 24.16,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d5500/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2416万画素 | 撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2478万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d5600": {
+   "name": "Nikon D5600",
+   "mp": 24.16,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d5600/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2416万画素 | 撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2478万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d6": {
+   "name": "Nikon D6",
+   "mp": 20.82,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    5568,
+    3712
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d6/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2082万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t2133万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d60": {
+   "name": "Nikon D60",
+   "mp": 10.2,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    3872,
+    2592
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d60/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 10.2メガピクセル | 撮像素子 | 23.6×15.8mmサイズCCDセンサー",
+    "sensor": "撮像素子 | 23.6×15.8mmサイズCCDセンサー | 総画素数 | 10.75メガピクセル"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d600": {
+   "name": "Nikon D600",
+   "mp": 24.26,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    6016,
+    4016
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d600/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 2426万画素（24.3メガピクセル） | 撮像素子 | 方式",
+    "sensor": "撮像素子 | 方式 | 35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d610": {
+   "name": "Nikon D610",
+   "mp": 24.26,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    6016,
+    4016
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d610/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2426万画素 | 撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t2466万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dまたは、別売Capture NX 2必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d70": {
+   "name": "Nikon D70",
+   "mp": 6.1,
+   "sw": 23.7,
+   "sh": 15.6,
+   "px": [
+    3008,
+    2000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d70/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 6.1 メガピクセル | 撮像素子 | 23.7×15.6mm サイズ原色CCD、総画素数6.24メガピクセル、ニコンDXフォーマット",
+    "sensor": "撮像素子 | 23.7×15.6mm サイズ原色CCD、総画素数6.24メガピクセル、ニコンDXフォーマット | 記録画素数 | 3008×2000ピクセル[L]、2240×1488 ピクセル[M]、1504×1000 ピクセル[S]"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d700": {
+   "name": "Nikon D700",
+   "mp": 12.1,
+   "sw": 36.0,
+   "sh": 23.9,
+   "px": [
+    4256,
+    2832
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d700/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 12.1メガピクセル | 撮像素子 | 36.0×23.9 mmサイズCMOSセンサー、ニコンFX フォーマット",
+    "sensor": "撮像素子 | 36.0×23.9 mmサイズCMOSセンサー、ニコンFX フォーマット | 総画素数 | 12.87メガピクセル"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d7000": {
+   "name": "Nikon D7000",
+   "mp": 16.2,
+   "sw": 23.6,
+   "sh": 15.6,
+   "px": [
+    4928,
+    3264
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d7000/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数 | 16.2メガピクセル | 撮像素子",
+    "sensor": "撮像素子 | 方式 | 23.6×15.6 mmサイズCMOSセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d70s": {
+   "name": "Nikon D70s",
+   "mp": 6.1,
+   "sw": 23.7,
+   "sh": 15.6,
+   "px": [
+    3008,
+    2000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d70s/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 6.1 メガピクセル | 撮像素子 | 23.7× 15.6mm サイズ原色CCD、総画素数6.24 メガピクセル、ニコンDX フォーマット",
+    "sensor": "撮像素子 | 23.7× 15.6mm サイズ原色CCD、総画素数6.24 メガピクセル、ニコンDX フォーマット | 記録画素数 | 3008×2000 ピクセル[ L ]、2240×1488 ピクセル[ M ]、1504×1000 ピクセル[ S ]"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d7100": {
+   "name": "Nikon D7100",
+   "mp": 24.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d7100/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2410万画素 | 撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2471万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dまたは、別売Capture NX 2必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d7200": {
+   "name": "Nikon D7200",
+   "mp": 24.16,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d7200/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2416万画素 | 撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2472万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d750": {
+   "name": "Nikon D750",
+   "mp": 24.32,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    6016,
+    4016
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d750/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2432万画素 | 撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t2493万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d7500": {
+   "name": "Nikon D7500",
+   "mp": 20.88,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    5568,
+    3712
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d7500/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2088万画素 | 撮像素子 | 撮像素子\t23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当）",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズのFXフォーマット（35mm判相当）での画角に相当） | 総画素数\t2151万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d780": {
+   "name": "Nikon D780",
+   "mp": 24.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6048,
+    4024
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d780/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2450万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t2528万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d80": {
+   "name": "Nikon D80",
+   "mp": 10.2,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    3872,
+    2592
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d80/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 10.2メガピクセル | 撮像素子 | 23.6x15.8mmサイズ、原色CCD、総画素数10.75メガピクセル、ニコンDXフォーマット",
+    "sensor": "撮像素子 | 23.6x15.8mmサイズ、原色CCD、総画素数10.75メガピクセル、ニコンDXフォーマット | 記録画素 | [L] 3872x2592ピクセル、[M] 2896x1944ピクセル、"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d810": {
+   "name": "Nikon D810",
+   "mp": 36.35,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    7360,
+    4912
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d810/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t3635万画素 | 撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t3709万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d850": {
+   "name": "Nikon D850",
+   "mp": 45.75,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    8256,
+    5504
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d850/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t4575万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t4689万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d90": {
+   "name": "Nikon D90",
+   "mp": 12.3,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    4288,
+    2848
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d90/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数 | 12.3メガピクセル | 撮像素子",
+    "sensor": "撮像素子 | 撮像素子 | 23.6×15.8mmサイズCMOSセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-df": {
+   "name": "Nikon Df",
+   "mp": 16.25,
+   "sw": 36.0,
+   "sh": 23.9,
+   "px": [
+    4928,
+    3280
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/df/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t1625万画素 | 撮像素子 | 撮像素子\t36.0×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t36.0×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t1661万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（別売Capture NX 2必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z-fc": {
+   "name": "Nikon Z fc",
+   "mp": 20.9,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": null,
+   "src": "https://imaging.nikon.com/imaging/lineup/mirrorless/z_fc/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Nikon DX-format CMOS image sensor featuring 20.9 effective megapixels and ISO 100-51200*1, rendering clear details and textures without noise in any situation. | Eye-Detection AF and Animal-Detection AF*2 that automatica",
+    "sensor": "Image sensor | Type | 23.5 x 15.7 mm CMOS sensor (Nikon DX format) | Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z30": {
+   "name": "Nikon Z30",
+   "mp": 20.88,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    5568,
+    3712
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z30/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2088万画素 | 撮像素子 | 撮像素子\t23.5×15.7mmサイズCMOSセンサー、APS-Cサイズ/DXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.7mmサイズCMOSセンサー、APS-Cサイズ/DXフォーマット | 総画素数\t2151万画素 | ダスト低減機能\tイメージダストオフデータ取得（NX Studioが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z5-ii": {
+   "name": "Nikon Z5 II",
+   "mp": 24.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6048,
+    4032
+   ],
+   "src": "https://imaging.nikon.com/imaging/lineup/mirrorless/z5_2/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective pixels | Effective pixels | 24.5 million | Image sensor",
+    "sensor": "Image sensor | Type | 35.9 x 23.9 mm CMOS sensor (full-frame/FX-format) | Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z5": {
+   "name": "Nikon Z5",
+   "mp": 24.32,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6016,
+    4016
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z5/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2432万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t2493万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z50-ii": {
+   "name": "Nikon Z50 II",
+   "mp": 20.9,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    5568,
+    3712
+   ],
+   "src": "https://imaging.nikon.com/imaging/lineup/mirrorless/z50_2/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective pixels | Effective pixels | 20.9 million | Image sensor",
+    "sensor": "Image sensor | Type | 23.5 × 15.7 mm CMOS sensor (Nikon DX format) | Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z50": {
+   "name": "Nikon Z50",
+   "mp": 20.88,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    5568,
+    3712
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z50/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2088万画素 | 撮像素子 | 撮像素子\t23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット | 総画素数\t2151万画素 | ダスト低減機能\tイメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z6-ii": {
+   "name": "Nikon Z6 II",
+   "mp": 24.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6048,
+    4024
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z6_2/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2450万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t2528万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z6-iii": {
+   "name": "Nikon Z6 III",
+   "mp": 24.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6048,
+    4032
+   ],
+   "src": "https://imaging.nikon.com/imaging/lineup/mirrorless/z6_3/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "The world's first*1 partially-stacked CMOS sensor, featuring 24.5 effective megapixels, achieves an approximately 3.5x faster readout than the Z6II. | Pre-Release Capture at up to 120 fps allows capture up to 1 sec befor",
+    "sensor": "Image sensor | Type | 35.9 × 23.9 mm CMOS sensor (full-frame/FX-format) | Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z6": {
+   "name": "Nikon Z6",
+   "mp": 24.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6048,
+    4024
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z6/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2450万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t2528万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z7-ii": {
+   "name": "Nikon Z7 II",
+   "mp": 45.75,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    8256,
+    5504
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z7_2/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t4575万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t4689万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z7": {
+   "name": "Nikon Z7",
+   "mp": 45.75,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    8256,
+    5504
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z7/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t4575万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t4689万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（Capture NX-Dが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z8": {
+   "name": "Nikon Z8",
+   "mp": 45.71,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    8256,
+    5504
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z8/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t4571万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット | 総画素数\t5237万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（NX Studioが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-z9": {
+   "name": "Nikon Z9",
+   "mp": 45.71,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    8256,
+    5504
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/z9/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t4571万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット | 総画素数\t5237万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（NX Studioが必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-zf": {
+   "name": "Nikon Zf",
+   "mp": 24.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6048,
+    4032
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/zf/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t2450万画素 | 撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット | 総画素数\t2528万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（NX Studioが必要）"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-5": {
+   "name": "OM System OM-5",
+   "mp": 20.37,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/om/om5/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数\tカメラ部有効画素数 約2037万画素 / 総画素数 約2177万画素 | アスペクト比\t4:3 | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式",
+    "sensor": "撮像画面サイズ\t17.4 mm x 13.0 mm （マイクロフォーサーズ） | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型 Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m1-ii": {
+   "name": "Olympus OM-D E-M1 II",
+   "mp": 20.37,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em1mk2/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数 / アスペクト比\tカメラ部有効画素数 2037万画素 / 総画素数 約2177万画素 / 1.33（4:3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF2.0、Exif2.3",
+    "sensor": "撮像画面サイズ\t17.4 mm x 13.0 mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m1-iii": {
+   "name": "Olympus OM-D E-M1 III",
+   "mp": 20.37,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em1mk3/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数\tカメラ部有効画素数 約2037万画素 / 総画素数 約2177万画素 | アスペクト比\t4:3 | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式",
+    "sensor": "撮像画面サイズ\t17.4 mm x 13.0 mm （マイクロフォーサーズ） | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m10-ii": {
+   "name": "Olympus OM-D E-M10 II",
+   "mp": 16.05,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    4608,
+    3456
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em10mk2/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数/アスペクト比\tカメラ部有効画素数 1605万画素 / 総画素数 約1720万画素 / 1.33 （4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF、DPOF準拠 / Exif対応、PRINT Image Matching III、MPO準拠",
+    "sensor": "撮像画面サイズ\t17.3 mm x 13.0 mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型 Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m10-iii": {
+   "name": "Olympus OM-D E-M10 III",
+   "mp": 16.05,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    4608,
+    3456
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em10mk3/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数 / アスペクト比\tカメラ部有効画素数 約 1605万画素（総画素数 約 1720万画素）/ 1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF 2.0、Exif 2.3",
+    "sensor": "撮像画面サイズ\t17.3 mm×13.0 mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m10-iv": {
+   "name": "Olympus OM-D E-M10 IV",
+   "mp": 20.3,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em10mk4/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数\tカメラ部有効画素数 約2030万画素 / 総画素数 約2177万画素 | アスペクト比\t4：3 | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式",
+    "sensor": "撮像画面サイズ\t17.4mm×13.0mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m1x": {
+   "name": "Olympus OM-D E-M1X",
+   "mp": 20.37,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em1x/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数／アスペクト比\tカメラ部有効画素数 約2037万画素／総画素数 約2177万画素／1.33（4:3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF2.0、Exif2.31",
+    "sensor": "撮像画面サイズ\t17.4 mm × 13.0 mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m5-ii": {
+   "name": "Olympus OM-D E-M5 II",
+   "mp": 16.05,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    4608,
+    3456
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em5mk2/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数／アスペクト比\tカメラ部有効画素数1605万画素、総画素数約1720万画素／1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF、DPOF準拠/Exif対応、PRINT ImageMatching III、MPO準拠",
+    "sensor": "撮像画面サイズ\t17.3mm x 13.0mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m5-iii": {
+   "name": "Olympus OM-D E-M5 III",
+   "mp": 20.37,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em5mk3/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数／アスペクト比\tカメラ部有効画素数2037万画素／総画素数 約2177万画素／1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF2.0、Exif2.31",
+    "sensor": "撮像画面サイズ\t17.4 mm×13.0 mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOSセンサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-system-om-1-ii": {
+   "name": "OM System OM-1 II",
+   "mp": 20.37,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/om/om1mk2/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数\tカメラ部有効画素数 約2037万画素 / 総画素数 約2293万画素 | アスペクト比\t4:3 | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式",
+    "sensor": "撮像画面サイズ\t17.4 mm x 13.0 mm （マイクロフォーサーズ） | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型 裏面照射積層型 Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-system-om-1": {
+   "name": "OM System OM-1",
+   "mp": 20.37,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/om/om1/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数\tカメラ部有効画素数 約2037万画素 / 総画素数 約2293万画素 | アスペクト比\t4:3 | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式",
+    "sensor": "撮像画面サイズ\t17.4 mm x 13.0 mm （マイクロフォーサーズ） | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型 裏面照射積層型 Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-pen-e-p7": {
+   "name": "Olympus Pen E-P7",
+   "mp": 20.3,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/pen/ep7/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数\tカメラ部有効画素数 約2030万画素 / 総画素数 約2177万画素 | アスペクト比\t4:3 | 防塵対応\tスーパーソニックウェーブフィルター（SSWF: 超音波防塵フィルター） | 静止画記録方式",
+    "sensor": "撮像画面サイズ\t17.4mm×13.0mm （マイクロフォーサーズ） | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-pen-e-pl10": {
+   "name": "Olympus PEN E-PL10",
+   "mp": 16.05,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    4608,
+    3456
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/pen/epl10/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数／アスペクト比\tカメラ部有効画素数 約1605万画素（総画素数 約1720万画素）／1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF 2.0、Exif 2.3",
+    "sensor": "撮像画面サイズ\t17.3mm × 13.0mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOSセンサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-pen-e-pl9": {
+   "name": "Olympus PEN E-PL9",
+   "mp": 16.05,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    4608,
+    3456
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/pen/epl9/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数／アスペクト比\tカメラ部有効画素数：約1605万画素（総画素数：約1720万画素）／1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF 2.0、Exif 2.3",
+    "sensor": "撮像画面サイズ\t17.3 mm × 13.0 mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型 Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "olympus-pen-f": {
+   "name": "Olympus PEN-F",
+   "mp": 20.3,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/pen/penf/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数／アスペクト比\tカメラ部有効画素数 2030万画素 / 総画素数 約2177万画素 / 1.33 (4:3) | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF、DPOF準拠／Exif対応、PRINT Image Matching III、MPO準拠",
+    "sensor": "撮像画面サイズ\t17.4 mm×13.0 mm | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "om-system-om-3": {
+   "name": "OM System OM-3",
+   "mp": 20.37,
+   "sw": 17.4,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/om/om3/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "画素数\tカメラ部有効画素数 約2037万画素 / 総画素数 約2293万画素 | アスペクト比\t4:3 | 防塵対応\tスーパーソニックウェーブフィルター（SSWF: 超音波防塵フィルター） | 静止画記録方式",
+    "sensor": "撮像画面サイズ\t17.4 mm x 13.0 mm （マイクロフォーサーズ） | レンズマウント\tマイクロフォーサーズマウント | 撮像センサー | 形式\t4/3型 裏面照射積層型 Live MOS センサー"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-g9-ii": {
+   "name": "Panasonic G9 II",
+   "mp": 25.21,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    5776,
+    4336
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-g9m2.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 25.21 megapixels / 26.52 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | Live MOS sensor (17.3 x 13.0 mm) | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-g90": {
+   "name": "Panasonic G90",
+   "mp": 20.3,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-g90.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels | 20.30 megapixels | Color filter | Primary color filter",
+    "sensor": "Image sensor size | 17.3 x 13.0 mm (in 4:3 aspect ratio) | Lens mount | Micro Four Thirds mount"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-g97": {
+   "name": "Panasonic G97",
+   "mp": 20.3,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-g97.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | Approx. 20.3 megapixels / Approx. 21.8 megapixels | Aspect ratio / Color filter | 4:3 / Primary color filter",
+    "sensor": "IMAGE SENSOR | Type | CMOS sensor (17.3 x 13.0 mm) | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-gh6": {
+   "name": "Panasonic GH6",
+   "mp": 25.21,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    5776,
+    4336
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-gh6.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 25.21 megapixels / 26.52 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | Live MOS sensor (17.3 x 13.0 mm) | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-gh7": {
+   "name": "Panasonic GH7",
+   "mp": 25.2,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    5776,
+    4336
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-gh7.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | Approx. 25.2 megapixels / Approx. 26.5 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | BSI CMOS sensor (17.3 x 13.0 mm) | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-lumix-gh5-ii": {
+   "name": "Panasonic Lumix GH5 II",
+   "mp": 20.33,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    5184,
+    3888
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-gh5m2.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 20.33 megapixels / 21.77 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | Live MOS sensor (17.3 x 13.0 mm) | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s1-iie": {
+   "name": "Panasonic S1 IIE",
+   "mp": 24.2,
+   "sw": 35.8,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1m2es.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 24.2 megapixels / 25.3 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (35.8mm x 23.8mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s1": {
+   "name": "Panasonic S1",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 24.20 megapixels / 25.28 megapixels | Aspect ratio / Color filter | 3:2 / Primary color filter",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (35.6mm x 23.8mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s1h": {
+   "name": "Panasonic S1H",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1h.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 24.20 megapixels / 25.28 megapixels | Aspect ratio / Color filter | 3:2 / Primary color filter",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (35.6mm x 23.8mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s1r-ii": {
+   "name": "Panasonic S1R II",
+   "mp": 44.3,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    8144,
+    5424
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1rm2.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 44.3 megapixels / 45.9 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (35.8mm x 23.9mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s1r": {
+   "name": "Panasonic S1R",
+   "mp": 47.3,
+   "sw": 36.0,
+   "sh": 24.0,
+   "px": [
+    8368,
+    5584
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1r.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 47.30 megapixels / 50.44 megapixels | Aspect ratio / Color filter | 3:2 / Primary color filter",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (36.0 x 24.0mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s5-ii": {
+   "name": "Panasonic S5 II",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s5m2.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 24.20 megapixels / 25.28 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (35.6mm x 23.8mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s5-iix": {
+   "name": "Panasonic S5 IIX",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s5m2x.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 24.20 megapixels / 25.28 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (35.6mm x 23.8mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s5": {
+   "name": "Panasonic S5",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s5.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 24.20 megapixels / 25.28 megapixels | Aspect ratio / Color filter | 3:2 / Primary color filter",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (35.6mm x 23.8mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "panasonic-s9": {
+   "name": "Panasonic S9",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s9.specs.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | Approx. 24.20 megapixels / Approx. 25.30 megapixels | AR (Anti Reflection) coating | Yes",
+    "sensor": "IMAGE SENSOR | Type | 35mm full-frame (35.6mm x 23.8mm) CMOS sensor | Camera effective pixels / Total pixels"
+   },
+   "sourceType": "official"
+  },
+  "pentax-k-1-mark-ii": {
+   "name": "Pentax K-1 Mark II",
+   "mp": 36.4,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    7360,
+    4912
+   ],
+   "src": "https://www.ricoh-imaging.co.jp/english/products/k-1-2/spec/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels\tApprox. 36.40 megapixels | Total Pixels\tApprox. 36.77 megapixels | Dust Removal\tImage sensor cleaning using ultrasonic vibrations \"DR II\" | Sensitivity",
+    "sensor": "Image Capture Unit\tImage Sensor\tPrimary color filter, CMOS. Size: 35.9 x 24.0 (mm) | Effective Pixels\tApprox. 36.40 megapixels | Total Pixels\tApprox. 36.77 megapixels | Dust Removal\tImage sensor cleaning using ultrasonic"
+   },
+   "sourceType": "official"
+  },
+  "pentax-k-3-iii": {
+   "name": "Pentax K-3 III",
+   "mp": 25.73,
+   "sw": 23.3,
+   "sh": 15.5,
+   "px": [
+    6192,
+    4128
+   ],
+   "src": "https://www.ricoh-imaging.co.jp/english/products/k-3-3/spec/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels\tApprox. 25.73 megapixels | Total Pixels\tApprox. 26.78 megapixels | Dust Removal\tImage sensor cleaning using ultrasonic vibrations \"DR II\" | Sensitivity",
+    "sensor": "Image Sensor\tPrimary color filter, CMOS. Size: 23.3 x 15.5 (mm) | Effective Pixels\tApprox. 25.73 megapixels | Total Pixels\tApprox. 26.78 megapixels | Dust Removal\tImage sensor cleaning using ultrasonic vibrations \"DR II\""
+   },
+   "sourceType": "official"
+  },
+  "pentax-k-50": {
+   "name": "Pentax K-50",
+   "mp": 16.28,
+   "sw": 23.7,
+   "sh": 15.7,
+   "px": [
+    4928,
+    3264
+   ],
+   "src": "https://www.ricoh-imaging.co.jp/english/products/k-50/spec/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Effective Pixels:\tApprox.16.28 megapixels | Total Pixels:\tApprox. 16.49megapixels | Dust Removal:\tSP coating and CMOS sensor operations | Sensitivity (Standard output):\tAUTO/100 to 51200 (EV steps can be set to 1EV, 1/2E",
+    "sensor": "Unit\tImage Sensor:\tPrimary color filter, CMOS. Size: 23.7×15.7 (mm) | Effective Pixels:\tApprox.16.28 megapixels | Total Pixels:\tApprox. 16.49megapixels | Dust Removal:\tSP coating and CMOS sensor operations"
+   },
+   "sourceType": "official"
+  },
+  "sigma-bf": {
+   "name": "Sigma BF",
+   "mp": 24.6,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6016,
+    4012
+   ],
+   "src": "https://www.sigma-global.com/en/cameras/bf/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera Effective Pixels / Total Pixels | Approx. 24.6 MP / Approx. 25.3 MP | Aspect Ratio | 3:2",
+    "sensor": "Image Sensor | Type | 35 mm full-frame (35.9 mm x 23.9 mm) Back-illuminated CMOS sensor | Camera Effective Pixels / Total Pixels"
+   },
+   "sourceType": "official"
+  },
+  "sigma-fp": {
+   "name": "Sigma FP",
+   "mp": 24.6,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": null,
+   "src": "https://www.sigma-global.com/en/cameras/fp/",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Camera Effective Pixels / Total Pixels | Approx. 24.6 MP / Approx. 25.3 MP | Aspect Ratio | 3:2",
+    "sensor": "Image Sensor Type | 35 mm full-frame (35.9 mm x 23.9 mm) Back-illuminated CMOS sensor | Camera Effective Pixels / Total Pixels | Approx. 24.6 MP / Approx. 25.3 MP"
+   },
+   "sourceType": "official"
+  },
+  "sigma-sd-quattro": {
+   "name": "Sigma SD Quattro",
+   "mp": 19.61,
+   "sw": 23.4,
+   "sh": 15.5,
+   "px": [
+    5424,
+    3616
+   ],
+   "note": "Sensore Foveon X3 a tre strati: Sigma dichiara circa 29,5 MP «effettivi» sommando gli strati; qui si usa la dimensione dell'immagine registrata (RAW-DNG 3:2 HIGH, 5.424 × 3.616 px = 19,6 MP).",
+   "src": "https://www.sigma-global.com/en/cameras/sd-quattro/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "RAW - DNG [3:2] HIGH | 5,424×3,616",
+    "sensor": "Image Sensor Size | 23.4×15.5mm",
+    "foveon": "FOVEON X3® Direct Image Sensor (CMOS)",
+    "sigma_effective": "Effective Pixels | Approx. 29.5MP | TOP | 5,440×3,616"
+   }
+  },
+  "sony-a1-ii": {
+   "name": "Sony A1 II",
+   "mp": 50.1,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    8640,
+    5760
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-1m2/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 50.1 megapixels max. 1, Movies: Approx. 42.0 megapixels max. 1 | Image Sensor | ANTI-DUST SYSTEM",
+    "sensor": "SENSOR TYPE | 35-mm full frame (35.9 x 24.0 mm), Exmor RS CMOS sensor | COLOR TEMPERATURE RANGE | 2,500 K–9,900 K"
+   },
+   "sourceType": "official"
+  },
+  "sony-a1": {
+   "name": "Sony A1",
+   "mp": 50.1,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    8640,
+    5760
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-1/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 50.1 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [4:3]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35-mm full frame (35.9 x 24.0 mm), Exmor RS CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a6000": {
+   "name": "Sony A6000",
+   "mp": 24.3,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": null,
+   "src": "https://www.sony.com/electronics/support/x/ilce-6000/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | 24.3 MP | Recording (movie) | RECORDING FORMAT",
+    "sensor": "SENSOR | APS-C type (23.5 x 15.6 mm) | Image Sensor | SENSOR TYPE"
+   },
+   "sourceType": "official"
+  },
+  "sony-a6100": {
+   "name": "Sony A6100",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-6100/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | APS-C type (23.5 x 15.6 mm), Exmor® CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a6300": {
+   "name": "Sony A6300",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-6300/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE QUALITY MODES",
+    "sensor": "SENSOR | APS-C type (23.5 x 15.6 mm) Exmor® CMOS sensor | Image Sensor | SENSOR TYPE"
+   },
+   "sourceType": "official"
+  },
+  "sony-a6400": {
+   "name": "Sony A6400",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-6400/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | APS-C type (23.5 x 15.6 mm), Exmor® CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a6500": {
+   "name": "Sony A6500",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-6500/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | APS-C type (23.5 x 15.6 mm), Exmor® CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a6600": {
+   "name": "Sony A6600",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-6600/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | APS-C type (23.5 x 15.6 mm), Exmor® CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a6700": {
+   "name": "Sony A6700",
+   "mp": 26.0,
+   "sw": 23.3,
+   "sh": 15.5,
+   "px": [
+    6192,
+    4128
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-6700/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 26.0 megapixels max. 1, Movies: Approx. 19.9 megapixels max. 1 | OPTICAL LOW-PASS FILTER | -",
+    "sensor": "SENSOR TYPE | APS-C type (23.3 x 15.5 mm), Exmor R CMOS sensor | NUMBER OF PIXELS (TOTAL) | Approx. 27.0 megapixels"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7-ii": {
+   "name": "Sony A7 II",
+   "mp": 24.3,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7m2/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | 24.3 MP | Recording (still images) | IMAGE QUALITY MODES",
+    "sensor": "SENSOR | 35 mm full frame (35.8 x 23.9 mm) Exmor® CMOS sensor | Image Sensor | SENSOR TYPE"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7-iii": {
+   "name": "Sony A7 III",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7m3/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35 mm full frame (35.6 × 23.8 mm), Exmor R® CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7-iv": {
+   "name": "Sony A7 IV",
+   "mp": 33.0,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": null,
+   "src": "https://www.sony.com/electronics/support/x/ilce-7m4/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 33.0 megapixels | Recording (still images) | SOFT SKIN EFFECT",
+    "sensor": "Image Sensor | SENSOR TYPE | 35 mm full frame (35.9 x 23.9 mm), Exmor R CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7-v-2": {
+   "name": "Sony A7 V",
+   "mp": 33.0,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    7008,
+    4672
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7m5/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 33.0 megapixels max. 1, Movies: Approx. 27.6 megapixels max. 1 | OPTICAL LOW-PASS FILTER | Yes",
+    "sensor": "SENSOR TYPE | 35 mm full frame (35.9 x 23.9 mm), Exmor RS CMOS sensor | NUMBER OF PIXELS (TOTAL) | Approx. 35.7 megapixels"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7": {
+   "name": "Sony A7",
+   "mp": 24.3,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | 24.3 MP | Recording (still images) | IMAGE QUALITY MODES",
+    "sensor": "SENSOR | 35 mm full frame (35.8 x 23.9 mm) Exmor™ CMOS sensor | Image Sensor | SENSOR TYPE"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7c-ii": {
+   "name": "Sony A7C II",
+   "mp": 33.0,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    7008,
+    4672
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7cm2/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 33.0 megapixels max. 1, Movies: Approx. 27.6 megapixels max. 1 | Recording (still images) | IMAGE SIZE (PIXELS) [3:2]",
+    "sensor": "SENSOR TYPE | 35 mm full frame (35.9 x 23.9 mm), Exmor R CMOS sensor | COLOR TEMPERATURE RANGE | 2,500 K–9,900 K"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7c-r": {
+   "name": "Sony A7C R",
+   "mp": 61.0,
+   "sw": 35.7,
+   "sh": 23.8,
+   "px": [
+    9504,
+    6336
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7cr/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 61.0 megapixels max. 1, Movies: Approx. 50.8 megapixels max. 1 | Image Sensor | ANTI-DUST SYSTEM",
+    "sensor": "SENSOR TYPE | 35 mm full frame (35.7 x 23.8 mm), Exmor R CMOS sensor | COLOR TEMPERATURE RANGE | 2,500 K–9,900 K"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7c": {
+   "name": "Sony A7C",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7c/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [4:3]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35-mm full frame (35.6 x 23.8 mm), Exmor R CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7r-ii": {
+   "name": "Sony A7R II",
+   "mp": 42.4,
+   "sw": null,
+   "sh": null,
+   "px": null,
+   "src": "https://www.sony.com/electronics/support/x/ilce-7rm2/specifications",
+   "checked": "2026-11-18",
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm full-frame",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | 42.4 MP | Recording (still images) | IMAGE QUALITY MODES",
+    "sensor": "SENSOR | 35 mm full-frame (1.41\" x 0.94\"), Exmor R® CMOS sensor | Image Sensor"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7r-iii": {
+   "name": "Sony A7R III",
+   "mp": 42.4,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": null,
+   "src": "https://www.sony.com/electronics/support/x/ilce-7rm3/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 42.4 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [16:9]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35 mm full frame (35.9 x 24.0 mm), Exmor R CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7r-iv": {
+   "name": "Sony A7R IV",
+   "mp": 61.0,
+   "sw": 35.7,
+   "sh": 23.8,
+   "px": [
+    9504,
+    6336
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7rm4/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 61.0 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35 mm full frame (35.7×23.8mm), Exmor R CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7r-iva": {
+   "name": "Sony A7R IV(A)",
+   "mp": 61.0,
+   "sw": 35.7,
+   "sh": 23.8,
+   "px": [
+    9504,
+    6336
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7rm4a/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 61.0 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35 mm full frame (35.7×23.8mm), Exmor R CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7r-v": {
+   "name": "Sony A7R V",
+   "mp": 61.0,
+   "sw": 35.7,
+   "sh": 23.8,
+   "px": [
+    9504,
+    6336
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7rm5/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 61.0 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [3:2]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35 mm full frame (35.7 x 23.8 mm), Exmor R CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7r-vi": {
+   "name": "Sony A7R VI",
+   "mp": 66.8,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    9984,
+    6656
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7rm6/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 66.8 megapixels max. 1, Movies: Approx. 55.8 megapixels max. 1 | Image Sensor | ANTI-DUST SYSTEM",
+    "sensor": "SENSOR TYPE | 35-mm full frame (35.9 x 24.0 mm), Exmor RS CMOS sensor | COLOR TEMPERATURE RANGE | 2,500 K–9,900 K"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7r": {
+   "name": "Sony A7R",
+   "mp": 36.4,
+   "sw": null,
+   "sh": null,
+   "px": [
+    7360,
+    4912
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7r/specifications",
+   "checked": "2026-11-18",
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm full frame",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | 36.4MP | Recording (still images) | IMAGE QUALITY MODES",
+    "sensor": "SENSOR | 35 mm full frame Exmor® CMOS sensor | Image Sensor"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7riiia": {
+   "name": "Sony A7RIII(A)",
+   "mp": 42.4,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": null,
+   "src": "https://www.sony.com/electronics/support/x/ilce-7rm3a/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 42.4 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [16:9]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35 mm full frame (35.9 x 24.0 mm), Exmor R CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7s-ii": {
+   "name": "Sony A7S II",
+   "mp": 12.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    4240,
+    2832
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7sm2/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx.12.2 MP | Recording (still images) | IMAGE QUALITY MODES",
+    "sensor": "SENSOR | 35 mm full frame (35.6 x 23.8 mm), Exmor® CMOS sensor | Image Sensor | SENSOR TYPE"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7s-iii": {
+   "name": "Sony A7S III",
+   "mp": 12.1,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    4240,
+    2832
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7sm3/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 12.1 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [4:3]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35 mm full frame (35.6 × 23.8 mm), Exmor R® CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a7s": {
+   "name": "Sony A7S",
+   "mp": 12.2,
+   "sw": null,
+   "sh": null,
+   "px": [
+    4240,
+    2832
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-7s/specifications",
+   "checked": "2026-11-18",
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm full frame",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | 12.2 MP | Sensor | IMAGE SENSOR ASPECT RATIO",
+    "sensor": "SENSOR | 35 mm full frame Exmor® CMOS sensor | Recording (still images)"
+   },
+   "sourceType": "official"
+  },
+  "sony-a9-ii": {
+   "name": "Sony A9 II",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-9m2/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35mm full frame (35.6×23.8mm), Exmor RS CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-a9-iii": {
+   "name": "Sony A9 III",
+   "mp": 24.6,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": null,
+   "src": "https://www.sony.com/electronics/support/x/ilce-9m3/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 24.6 megapixels max., Movies: Approx. 20.3 megapixels max.[[F_DI0209]] | OPTICAL LOW-PASS FILTER | Yes",
+    "sensor": "SENSOR TYPE | 35 mm full frame (35.6 x 23.8 mm), Exmor RS CMOS sensor | NUMBER OF PIXELS (TOTAL) | Approx. 25.2 megapixels"
+   },
+   "sourceType": "official"
+  },
+  "sony-a9": {
+   "name": "Sony A9",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilce-9/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [SWEEP PANORAMA]",
+    "sensor": "Image Sensor | SENSOR TYPE | 35mm full frame (35.6×23.8mm), Exmor RS CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "sony-fx2": {
+   "name": "Sony FX2",
+   "mp": 33.0,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    7008,
+    4672
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilme-fx2/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 33.0 megapixels max. 1, Movies: Approx. 27.6 megapixels max. 1 | LATITUDE | 15+ stops (S-Log3)",
+    "sensor": "SENSOR TYPE | 35 mm full frame (35.9 x 23.9 mm), Exmor R CMOS sensor | NUMBER OF PIXELS (TOTAL) | Approx. 34.1 megapixels"
+   },
+   "sourceType": "official"
+  },
+  "sony-fx3": {
+   "name": "Sony FX3",
+   "mp": 12.1,
+   "sw": 35.6,
+   "sh": 23.8,
+   "px": null,
+   "src": "https://www.sony.com/electronics/support/x/ilme-fx3/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Approx. 12.1 megapixels (effective) for Still",
+    "sensor": "SENSOR TYPE | 35 mm full frame (35.6 x 23.8 mm), Exmor R CMOS sensor | Slow & Quick Motion | XAVC S-I"
+   },
+   "sourceType": "official"
+  },
+  "sony-fx30-cinema-line": {
+   "name": "SONY FX30 Cinema Line",
+   "mp": 26.0,
+   "sw": 23.3,
+   "sh": 15.5,
+   "px": [
+    6192,
+    4128
+   ],
+   "src": "https://www.sony.com/electronics/support/x/ilme-fx30/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Approx. 26.0 megapixels (effective) for Still",
+    "sensor": "SENSOR TYPE | APS-C type (23.3 x 15.5 mm), Exmor R CMOS sensor | Slow & Quick Motion | XAVC S-I"
+   },
+   "sourceType": "official"
+  },
+  "sony-zv-e10-ii": {
+   "name": "Sony ZV-E10 II",
+   "mp": 26.0,
+   "sw": 23.3,
+   "sh": 15.5,
+   "px": [
+    6192,
+    4128
+   ],
+   "src": "https://www.sony.com/electronics/support/x/zv-e10m2/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Still images: Approx. 26.0 megapixels max. 1, Movies: Approx. 19.9 megapixels max. 1 | OPTICAL LOW-PASS FILTER | -",
+    "sensor": "SENSOR TYPE | APS-C type (23.3 x 15.5 mm), Exmor R CMOS sensor | NUMBER OF PIXELS (TOTAL) | Approx. 27.0 megapixels"
+   },
+   "sourceType": "official"
+  },
+  "sony-zv-e10": {
+   "name": "Sony ZV-E10",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.6,
+   "px": null,
+   "src": "https://www.sony.com/electronics/support/x/zv-e10/specifications",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "NUMBER OF PIXELS (EFFECTIVE) | Approx. 24.2 megapixels | Recording (still images) | IMAGE SIZE (PIXELS) [4:3]",
+    "sensor": "Image Sensor | SENSOR TYPE | APS-C type (23.5 x 15.6 mm), Exmor CMOS sensor | ASPECT RATIO"
+   },
+   "sourceType": "official"
+  },
+  "fujifilm-x-a5": {
+   "name": "Fujifilm X-A5",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.7,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://fujifilm-dsc.com/en/manual/x-a5/technical_notes/spec/index.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "Number of effective pixels\t24.2 million pixels | Image sensor | 23.5mm x 15.7mm (APS-C) CMOS with primary color filter | Sensor Cleaning system",
+    "sensor": "Image sensor | 23.5mm x 15.7mm (APS-C) CMOS with primary color filter | Sensor Cleaning system | Ultra Sonic Vibration"
+   },
+   "sourceType": "official"
+  },
+  "nikon-1-j1": {
+   "name": "Nikon 1 J1",
+   "mp": 10.1,
+   "sw": 13.2,
+   "sh": 8.8,
+   "px": [
+    3872,
+    2592
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/j1/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 10.1メガピクセル | 撮像素子 | 方式",
+    "sensor": "撮像素子 | 方式 | 13.2×8.8mmサイズCMOSセンサー | 記録形式"
+   },
+   "sourceType": "official"
+  },
+  "nikon-1-v1": {
+   "name": "Nikon 1 V1",
+   "mp": 10.1,
+   "sw": 13.2,
+   "sh": 8.8,
+   "px": [
+    3872,
+    2592
+   ],
+   "src": "https://nij.nikon.com/products/lineup/mirrorless/v1/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 10.1メガピクセル | 撮像素子 | 方式",
+    "sensor": "撮像素子 | 方式 | 13.2×8.8mmサイズCMOSセンサー | ダスト低減機能"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d3100": {
+   "name": "Nikon D3100",
+   "mp": 14.2,
+   "sw": 23.1,
+   "sh": 15.4,
+   "px": [
+    4608,
+    3072
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d3100/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数 | 14.2メガピクセル | 撮像素子",
+    "sensor": "撮像素子 | 方式 | 23.1×15.4 mmサイズCMOSセンサー | 総画素数"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d800": {
+   "name": "Nikon D800",
+   "mp": 36.3,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    7360,
+    4912
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d800d800e/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t3630万画素 | 撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t3677万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（別売Capture NX 2必要）"
+   },
+   "sourceType": "official"
+  },
+  "nikon-d800e": {
+   "name": "Nikon D800E",
+   "mp": 36.3,
+   "sw": 35.9,
+   "sh": 24.0,
+   "px": [
+    7360,
+    4912
+   ],
+   "src": "https://nij.nikon.com/products/lineup/slr/d800d800e/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "有効画素数 | 有効画素数\t3630万画素 | 撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット",
+    "sensor": "撮像素子 | 撮像素子\t35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット | 総画素数\t3677万画素 | ダスト低減機能\tイメージセンサークリーニング、イメージダストオフデータ取得（別売Capture NX 2必要）"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m1": {
+   "name": "Olympus OM-D E-M1",
+   "mp": 16.28,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    4608,
+    3456
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em1/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "形式／画素数／アスペクト比\t4/3型Live MOSセンサー／カメラ部有効画素数 1628万画素、総画素数 約1685万画素／1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF、DPOF準拠／Exif対応、PRINT Image Matching Ⅲ、MPO準拠",
+    "sensor": "撮像画面サイズ／レンズマウント\t17.3mm×13.0mm／マイクロフォーサーズマウント | 撮像センサー | 形式／画素数／アスペクト比\t4/3型Live MOSセンサー／カメラ部有効画素数 1628万画素、総画素数 約1685万画素／1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター）"
+   },
+   "sourceType": "official"
+  },
+  "olympus-om-d-e-m10": {
+   "name": "Olympus OM-D E-M10",
+   "mp": 16.05,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    4608,
+    3456
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em10/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "形式／画素数／アスペクト比\t4/3型Live MOS センサー／カメラ部有効画素数 1605万画素、総画素数 約1720万画素／1.33（4:3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF、DPOF準拠／Exif対応、PRINT Image Matching Ⅲ、MPO準拠",
+    "sensor": "撮像画面サイズ／レンズマウント\t17.3mm×13.0mm／マイクロフォーサーズマウント | 撮像センサー | 形式／画素数／アスペクト比\t4/3型Live MOS センサー／カメラ部有効画素数 1605万画素、総画素数 約1720万画素／1.33（4:3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター）"
+   },
+   "sourceType": "official"
+  },
+  "olympus-pen-e-pl6": {
+   "name": "Olympus PEN E-PL6",
+   "mp": 16.05,
+   "sw": 17.3,
+   "sh": 13.0,
+   "px": [
+    4608,
+    3456
+   ],
+   "src": "https://jp.omsystem.com/product/dslr/pen/epl6/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "形式／画素数／アスペクト比\t4/3型Live MOSセンサー／カメラ部有効画素数 1605万画素、総画素数 約1720万画素／1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター） | 静止画記録方式 | 記録フォーマット\tDCF、DPOF準拠／Exif対応、PRINT Image Matching Ⅲ、MPO準拠",
+    "sensor": "撮像画面サイズ／レンズマウント\t17.3mm×13.0mm／マイクロフォーサーズマウント | 撮像センサー | 形式／画素数／アスペクト比\t4/3型Live MOSセンサー／カメラ部有効画素数 1605万画素、総画素数 約1720万画素／1.33（4：3） | 防塵対応\tスーパーソニックウェーブフィルター（SSWF：超音波防塵フィルター）"
+   },
+   "sourceType": "official"
+  },
+  "sony-a100": {
+   "name": "Sony A100",
+   "mp": 10.2,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    3872,
+    2592
+   ],
+   "src": "https://www.sony.jp/ichigan/products/archive/DSLR-A100/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "カメラ有効画素数\t1020万画素 | 総画素数\t1080万画素 | 撮像素子アスペクト比\t3：2 | アンチダスト機能\t帯電防止コートおよびCCDシフト駆動による",
+    "sensor": "撮像素子\t23.6×15.8mm（APS-Cサイズ）インターレーススキャンCCD | カメラ有効画素数\t1020万画素 | 総画素数\t1080万画素 | 撮像素子アスペクト比\t3：2"
+   },
+   "sourceType": "official"
+  },
+  "sony-a230": {
+   "name": "Sony A230",
+   "mp": 10.2,
+   "sw": 23.6,
+   "sh": 15.8,
+   "px": [
+    3872,
+    2592
+   ],
+   "src": "https://www.sony.jp/ichigan/products/archive/DSLR-A230/spec.html",
+   "checked": "2026-11-18",
+   "evidence": {
+    "mp": "カメラ有効画素数\t1020万画素 | 総画素数\t1080万画素 | 撮像素子アスペクト比\t3：2 | アンチダスト機能\t帯電防止コートおよびイメージセンサーシフト駆動による",
+    "sensor": "撮像素子\tAPS-Cサイズ（23.6×15.8mm）CCD | カメラ有効画素数\t1020万画素 | 総画素数\t1080万画素 | 撮像素子アスペクト比\t3：2"
+   },
+   "sourceType": "official"
+  },
+  "canon-1000d": {
+   "name": "Canon EOS 1000D",
+   "mp": 10.1,
+   "sw": 22.2,
+   "sh": 14.8,
+   "src": "https://global.canon/en/c-museum/product/dslr798.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 10.10 megapixels",
+    "sensor": "Image sensor size | 22.2 mm x 14.8 mm"
+   }
+  },
+  "canon-100d": {
+   "name": "Canon EOS 100D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr815.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.0 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "canon-10d": {
+   "name": "Canon EOS 10D",
+   "mp": 6.3,
+   "sw": 22.7,
+   "sh": 15.1,
+   "src": "https://global.canon/en/c-museum/product/dslr783.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 6.30 megapixels (3088 x 2056)",
+    "sensor": "Image size | 22.7 mm x 15.1 mm"
+   }
+  },
+  "canon-1100d": {
+   "name": "Canon EOS 1100D",
+   "mp": 12.2,
+   "sw": 22.0,
+   "sh": 14.7,
+   "src": "https://global.canon/en/c-museum/product/dslr807.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: | Approx. 12.20 megapixels",
+    "sensor": "Image sensor size | Approx. 22.0 mm x 14.7 mm"
+   }
+  },
+  "canon-1200d": {
+   "name": "Canon EOS 1200D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr818.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.0 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "canon-1300d": {
+   "name": "Canon EOS 1300D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr848.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.0 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "canon-1d-mark-ii": {
+   "name": "Canon EOS 1D Mark II",
+   "mp": 8.2,
+   "sw": 28.7,
+   "sh": 19.1,
+   "label": "APS-H",
+   "src": "https://global.canon/en/c-museum/product/dslr785.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 8.20 megapixels",
+    "sensor": "Image size | 28.7 x 19.1mm"
+   }
+  },
+  "canon-1d-mark-iin": {
+   "name": "Canon EOS 1D Mark IIn",
+   "mp": 8.2,
+   "sw": 28.7,
+   "sh": 19.1,
+   "label": "APS-H",
+   "src": "https://global.canon/en/c-museum/product/dslr790.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 8.20 megapixels",
+    "sensor": "Image size | 28.7 x 19.1 mm"
+   }
+  },
+  "canon-1d-mark-iv": {
+   "name": "Canon EOS 1D Mark IV",
+   "mp": 16.1,
+   "sw": 27.9,
+   "sh": 18.6,
+   "label": "APS-H",
+   "src": "https://global.canon/en/c-museum/product/dslr803.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 16.10 megapixels",
+    "sensor": "Image Sensor Size | 27.9 x 18.6 mm"
+   }
+  },
+  "canon-1ds-mark-ii": {
+   "name": "Canon EOS 1Ds Mark II",
+   "mp": 16.7,
+   "sw": 36.0,
+   "sh": 24.0,
+   "src": "https://global.canon/en/c-museum/product/dslr787.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 16.7 megapixels, Total pixels: Approx. 17.2 megapixels",
+    "sensor": "Image size | 36 x 24 mm"
+   }
+  },
+  "canon-1ds-mark-iii": {
+   "name": "Canon EOS 1Ds Mark III",
+   "mp": 21.1,
+   "sw": 36.0,
+   "sh": 24.0,
+   "src": "https://global.canon/en/c-museum/product/dslr796.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Pixels | Approx. 21.10 megapixels | Total pixels | Approx. 21.90 megapixels",
+    "sensor": "Image sensor size | Approx. 36 x 24 mm"
+   }
+  },
+  "canon-1dx": {
+   "name": "Canon EOS 1DX",
+   "mp": 18.1,
+   "sw": 36.0,
+   "sh": 24.0,
+   "src": "https://global.canon/en/c-museum/product/dslr809.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.10 megapixels",
+    "sensor": "Image sensor size | Approx. 36 x 24 mm"
+   }
+  },
+  "canon-1dx-mark-ii": {
+   "name": "Canon EOS 1DX Mark II",
+   "mp": 20.2,
+   "sw": 35.9,
+   "sh": 23.9,
+   "src": "https://global.canon/en/c-museum/product/dslr846.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 20.2 megapixels",
+    "sensor": "Image sensor size | Approx. 35.9 x 23.9 mm"
+   }
+  },
+  "canon-20d": {
+   "name": "Canon EOS 20D",
+   "mp": 8.25,
+   "sw": 22.5,
+   "sh": 15.0,
+   "src": "https://global.canon/en/c-museum/product/dslr786.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 8.25 megapixels (3520×2344)",
+    "sensor": "Image Format | 22.5 x 15.0mm"
+   }
+  },
+  "canon-350d": {
+   "name": "Canon EOS 350D",
+   "mp": 8.0,
+   "sw": 22.2,
+   "sh": 14.8,
+   "src": "https://global.canon/en/c-museum/product/dslr789.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 8.00 megapixels",
+    "sensor": "Image size | 22.2 x 14.8mm"
+   }
+  },
+  "canon-eos-400d": {
+   "name": "Canon EOS 400D",
+   "mp": 10.1,
+   "sw": 22.2,
+   "sh": 14.8,
+   "src": "https://global.canon/en/c-museum/product/dslr793.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 10.10 megapixels",
+    "sensor": "Image sensor size | 22.2 x 14.8 mm"
+   }
+  },
+  "canon-40d": {
+   "name": "Canon EOS 40D",
+   "mp": 10.1,
+   "sw": 22.2,
+   "sh": 14.8,
+   "src": "https://global.canon/en/c-museum/product/dslr795.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 10.10 megapixels",
+    "sensor": "Image sensor size | 22.2 x 14.8 mm"
+   }
+  },
+  "canon-450d": {
+   "name": "Canon EOS 450D",
+   "mp": 12.2,
+   "sw": 22.2,
+   "sh": 14.8,
+   "src": "https://global.canon/en/c-museum/product/dslr797.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 12.20 megapixels",
+    "sensor": "Image Format | 22.2 mm x 14.8 mm"
+   }
+  },
+  "canon-500d": {
+   "name": "Canon EOS 500D",
+   "mp": 15.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr801.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 15.10 megapixels",
+    "sensor": "Image Sensor Size | 22.3 mm x 14.9 mm (APS-C size)"
+   }
+  },
+  "canon-50d": {
+   "name": "Canon EOS 50D",
+   "mp": 15.1,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr799.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 15.10 megapixels",
+    "sensor": "Image sensor size | 22.3 x 14.9 mm"
+   }
+  },
+  "canon-550d": {
+   "name": "Canon EOS 550D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr804.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.00 megapixels",
+    "sensor": "Image sensor size | 22.3 mm x 14.9 mm"
+   }
+  },
+  "canon-5d": {
+   "name": "Canon EOS 5D",
+   "mp": 12.8,
+   "sw": 35.8,
+   "sh": 23.9,
+   "src": "https://global.canon/en/c-museum/product/dslr791.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: Approx. 12.80 megapixels",
+    "sensor": "Image size | 35.8 x 23.9mm"
+   }
+  },
+  "canon-5d-mark-ii": {
+   "name": "Canon EOS 5D Mark II",
+   "mp": 21.1,
+   "sw": 36.0,
+   "sh": 24.0,
+   "src": "https://global.canon/en/c-museum/product/dslr800.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 21.10 megapixels",
+    "sensor": "Image sensor size | Approx. 36 x 24 mm"
+   }
+  },
+  "canon-5d-mark-iii": {
+   "name": "Canon EOS 5D Mark III",
+   "mp": 22.3,
+   "sw": 36.0,
+   "sh": 24.0,
+   "src": "https://global.canon/en/c-museum/product/dslr808.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 22.30 megapixels",
+    "sensor": "Image sensor size | Approx. 36 x 24 mm"
+   }
+  },
+  "canon-5ds": {
+   "name": "Canon EOS 5Ds",
+   "mp": 50.6,
+   "sw": 36.0,
+   "sh": 24.0,
+   "src": "https://global.canon/en/c-museum/product/dslr828.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 50.6 megapixels",
+    "sensor": "Image sensor size | Approx. 36.0 x 24.0 mm"
+   }
+  },
+  "canon-5ds-r": {
+   "name": "Canon EOS 5Ds R",
+   "mp": 50.6,
+   "sw": 36.0,
+   "sh": 24.0,
+   "src": "https://global.canon/en/c-museum/product/dslr828.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 50.6 megapixels",
+    "sensor": "Image sensor size | Approx. 36.0 x 24.0 mm"
+   }
+  },
+  "canon-600d": {
+   "name": "Canon EOS 600D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr806.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels: | Approx. 18.0 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "canon-60d": {
+   "name": "Canon EOS 60D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr805.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.00 megapixels",
+    "sensor": "Image sensor size | 22.3 mm x 14.9 mm"
+   }
+  },
+  "canon-6d": {
+   "name": "Canon EOS 6D",
+   "mp": 20.2,
+   "sw": 35.8,
+   "sh": 23.9,
+   "src": "https://global.canon/en/c-museum/product/dslr813.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 20.20 megapixels",
+    "sensor": "Image sensor size | Approx. 35.8 x 23.9 mm"
+   }
+  },
+  "canon-700d": {
+   "name": "Canon EOS 700D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr814.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.00 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "canon-70d": {
+   "name": "Canon EOS 70D",
+   "mp": 20.2,
+   "sw": 22.5,
+   "sh": 15.0,
+   "src": "https://global.canon/en/c-museum/product/dslr816.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 20.20 megapixels",
+    "sensor": "Image sensor size | Approx. 22.5 x 15.0 mm"
+   }
+  },
+  "canon-750d": {
+   "name": "Canon EOS 750D",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr826.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 24.2 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "canon-760d": {
+   "name": "Canon EOS 760D",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr827.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 24.2 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "canon-7d": {
+   "name": "Canon EOS 7D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr802.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.0 megapixels",
+    "sensor": "Image Sensor Size | 22.3 mm x 14.9 mm"
+   }
+  },
+  "canon-7d-mark-ii": {
+   "name": "Canon EOS 7D Mark II",
+   "mp": 20.2,
+   "sw": 22.4,
+   "sh": 15.0,
+   "src": "https://global.canon/en/c-museum/product/dslr819.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 20.20 megapixels",
+    "sensor": "Image sensor size | Approx. 22.4 x 15.0 mm"
+   }
+  },
+  "canon-80d": {
+   "name": "Canon EOS 80D",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr844.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 24.2 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "canon-eos-m10": {
+   "name": "Canon EOS M10",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr835.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.0 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm (APS-C Size)"
+   }
+  },
+  "canon-eos-rebel-t5-canon-eos-1200d": {
+   "name": "Canon EOS Rebel T5 / Canon EOS 1200D",
+   "mp": 18.0,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://global.canon/en/c-museum/product/dslr818.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels | Approx. 18.0 megapixels",
+    "sensor": "Image sensor size | Approx. 22.3 x 14.9 mm"
+   }
+  },
+  "fujifilm-x-t1": {
+   "name": "Fujifilm X-T1",
+   "mp": 16.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "src": "https://web.archive.org/web/20170102023906/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_t1/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels | 16.3 million pixels",
+    "sensor": "Image sensor | 23.6mm x 15.6mm (APS-C) X-Trans CMOS II with primary color filter"
+   }
+  },
+  "fujifilm-x-t10": {
+   "name": "Fujifilm X-T10",
+   "mp": 16.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "src": "https://web.archive.org/web/20170119144912/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_t10/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels | 16.3 million pixels",
+    "sensor": "Image sensor | 23.6mm x 15.6mm (APS-C) X-Trans CMOS II with primary color filter"
+   }
+  },
+  "fujifilm-x-e2": {
+   "name": "Fujifilm X-E2",
+   "mp": 16.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "src": "https://web.archive.org/web/20161218152632/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_e2/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels | 16.3 million pixels",
+    "sensor": "Image sensor | 23.6mm x 15.6mm (APS-C) X-Trans CMOS II with primary color filter"
+   }
+  },
+  "fujifilm-x-e2s": {
+   "name": "Fujifilm X-E2S",
+   "mp": 16.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "src": "https://web.archive.org/web/20161216145135/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_e2s/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels | 16.3 million pixels",
+    "sensor": "Image sensor | 23.6mm x 15.6mm (APS-C) X-Trans CMOS II with primary color filter"
+   }
+  },
+  "fujifilm-x-e1": {
+   "name": "Fujifilm X-E1",
+   "mp": 16.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "src": "https://web.archive.org/web/20141221055300/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_e1/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels | 16.3 million pixels",
+    "sensor": "Image sensor | 23.6 mm x 15.6 mm (APS-C) X-Trans CMOS with primary color filter"
+   }
+  },
+  "fujifilm-x-pro1": {
+   "name": "Fujifilm X-PRO1",
+   "mp": 16.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "src": "https://web.archive.org/web/20141221063127/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_pro1/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels | 16.3 million pixels",
+    "sensor": "Image sensor | 23.6 mm x 15.6 mm (APS-C) X-Trans CMOS with primary color filter"
+   }
+  },
+  "fujifilm-x-pro2": {
+   "name": "Fujifilm X-Pro2",
+   "mp": 24.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "src": "https://www.fujifilm-x.com/en-us/products/cameras/x-pro2/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels 24.3 millions pixels",
+    "sensor": "Image sensor 23.6mm x 15.6mm(APS-C)X-Trans CMOS III with primary color filter."
+   }
+  },
+  "fujifilm-x-t20": {
+   "name": "Fujifilm X-T20",
+   "mp": 24.3,
+   "sw": 23.6,
+   "sh": 15.6,
+   "src": "https://fujifilm-dsc.com/en/manual/x-t20/technical_notes/spec/index.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels | 24.3 millions pixels",
+    "sensor": "Image sensor | 23.6 mm × 15.6 mm (APS-C) X-Trans CMOS III with primary color filter."
+   }
+  },
+  "fujifilm-x-t100": {
+   "name": "Fujifilm X-T100",
+   "mp": 24.2,
+   "sw": 23.5,
+   "sh": 15.7,
+   "src": "https://fujifilm-dsc.com/en/manual/x-t100/technical_notes/spec/index.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels | 24.2 million pixels",
+    "sensor": "Image sensor | 23.5mm x 15.7mm (APS-C) CMOS with primary color filter"
+   }
+  },
+  "fujifilm-x-e3": {
+   "name": "Fujifilm X-E3",
+   "mp": 24.3,
+   "sw": 23.5,
+   "sh": 15.6,
+   "src": "https://fujifilm-dsc.com/en/manual/x-e3/technical_notes/spec/index.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels 24.3 millions pixels",
+    "sensor": "23.5 mm × 15.6 mm (APS-C) X-Trans CMOS III with primary color filter."
+   }
+  },
+  "fujifilm-x-h1": {
+   "name": "Fujifilm X-H1",
+   "mp": 24.3,
+   "sw": 23.5,
+   "sh": 15.6,
+   "src": "https://fujifilm-dsc.com/en/manual/x-h1/technical_notes/spec/index.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Number of effective pixels 24.3 millions pixels",
+    "sensor": "23.5mm x 15.6mm(APS-C)X-Trans CMOS III with primary color filter."
+   }
+  },
+  "fujifilm-x-s10": {
+   "name": "Fujifilm X-S10",
+   "mp": 26.1,
+   "sw": 23.5,
+   "sh": 15.6,
+   "src": "https://fujifilm-dsc.com/en/manual/x-s10/technical_notes/spec/index.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels Approx. 26.1 million",
+    "sensor": "Image sensor 23.5 mm × 15.6 mm (APS-C), X-Trans CMOS sensor with primary color filter"
+   }
+  },
+  "fujifilm-s2-pro": {
+   "name": "Fujifilm S2 Pro",
+   "mp": 6.17,
+   "sw": 23.0,
+   "sh": 15.5,
+   "src": "https://www.fujifilm.co.jp/news_r/nrj911b.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "有効画素数 | 617万画素",
+    "sensor": "23.0×15.5mm　スーパーCCDハニカム　原色フィルター採用"
+   }
+  },
+  "leica-m-typ-240": {
+   "name": "Leica M (Typ 240)",
+   "mp": 24.0,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    5976,
+    3992
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-28562-Leica-MTyp240_Instructions_en.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "DNG™: 5976 x 3992 pixels (24MP),",
+    "sensor": "CMOS chip, active area approx. 23.9 x 35.8mm"
+   }
+  },
+  "leica-m-typ-262": {
+   "name": "Leica M (Typ 262)",
+   "mp": 24.0,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    5976,
+    3992
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-28644-Datenblatt_M-Typ-262_e.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Resolution DNG™: 5976 × 3992 (24 MP)",
+    "sensor": "CMOS chip, active area approx. 23.9 × 35.8 mm"
+   }
+  },
+  "leica-m-monochrom-typ-246": {
+   "name": "Leica M Monochrom (Typ 246)",
+   "mp": 24.0,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    5976,
+    3992
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-28761-MonochromTyp246_DE-EN.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "DNG™: 5976 x 3992 pixels (24MP),",
+    "sensor": "B/W CMOS chip, active area approx. 23.9 x 35.8mm"
+   }
+  },
+  "leica-m-p": {
+   "name": "Leica M-P",
+   "mp": 24.0,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    5976,
+    3992
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-28689-Leica-M-P_-Typ-240-_Instructions_de-en.pdf.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "DNG™: 5976 x 3992 pixels (24MP),",
+    "sensor": "CMOS chip, active area approx. 23.9 x 35.8mm"
+   }
+  },
+  "leica-m10": {
+   "name": "Leica M10",
+   "mp": 24.0,
+   "sw": 36,
+   "sh": 24,
+   "px": [
+    5976,
+    3992
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-28851-Leica-M10_Technical-Data_en.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Resolution DNG™: 5976 x 3992 pixels (24MP),",
+    "sensor": "Sensor CMOS sensor, active surface area approx. 24 x 36mm"
+   }
+  },
+  "leica-m10-p": {
+   "name": "Leica M10-P",
+   "mp": 24.0,
+   "sw": 36,
+   "sh": 24,
+   "px": [
+    5976,
+    3992
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-28948-Datenblatt_M10_P_EN.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Resolution DNG™: 5976 x 3992 pixels (24MP),",
+    "sensor": "Sensor CMOS sensor, active surface area approx. 24 x 36mm"
+   }
+  },
+  "leica-m10-monochrom": {
+   "name": "Leica M10 Monochrom",
+   "mp": 40.89,
+   "sw": 36,
+   "sh": 24,
+   "px": [
+    7864,
+    5200
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-29170-20050__M10Mono_technData_en.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Resolution DNG™: 7864 x 5200 pixels (40,89 MP),",
+    "sensor": "Sensor B/W CMOS chip, active area approx. 24x36 mm"
+   }
+  },
+  "leica-m10-r": {
+   "name": "Leica M10-R",
+   "mp": 40.89,
+   "sw": 36,
+   "sh": 24,
+   "px": [
+    7864,
+    5200
+   ],
+   "src": "https://leica-camera.com/en-GB/photography/cameras/m/m10-r-black/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Resolution DNG™: 7864 x 5200 pixels (40,89 MP),",
+    "sensor": "Sensor CMOS chip, active area approx. 24x36 mm"
+   }
+  },
+  "leica-m11": {
+   "name": "Leica M11",
+   "mp": 60.3,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    9528,
+    6328
+   ],
+   "src": "https://leica-camera.com/en-int/photography/cameras/m/m11-black/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "35 mm: 9528 x 6328 pixels (60.3 MP)",
+    "sensor": "the exact sensor size of approx. 23.9 x 35.8 mm"
+   }
+  },
+  "leica-m11-p": {
+   "name": "Leica M11-P",
+   "mp": 60.3,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    9528,
+    6328
+   ],
+   "src": "https://leica-camera.com/en-int/photography/cameras/m/m11-p-black/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "35 mm: 9528 x 6328 pixels (60.3 MP)",
+    "sensor": "the exact sensor size of approx. 23.9 x 35.8 mm"
+   }
+  },
+  "leica-m11-monochrom": {
+   "name": "Leica M11 Monochrom",
+   "mp": 60.3,
+   "sw": 35.8,
+   "sh": 23.9,
+   "px": [
+    9528,
+    6328
+   ],
+   "src": "https://leica-camera.com/en-int/photography/cameras/m/m11-monochrom/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Monochrome BSI CMOS sensor, pixel pitch: 3.76 μm, 35 mm: 9528 x 6328 pixels (60.3 MP)",
+    "sensor": "the exact sensor size of approx. 23.9 x 35.8 mm"
+   }
+  },
+  "leica-m-ev1": {
+   "name": "Leica M EV1",
+   "mp": 60.3,
+   "px": [
+    9528,
+    6328
+   ],
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm (full frame) dichiarato dal produttore",
+   "src": "https://leica-camera.com/en-int/photography/cameras/m/m-ev1-black/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "35 mm: 9528 x 6328 pixels (60.3 MP)",
+    "sensor": "Camera type Full-frame system camera"
+   }
+  },
+  "leica-sl-typ-601": {
+   "name": "Leica SL (Typ 601)",
+   "mp": 24.0,
+   "sw": 36,
+   "sh": 24,
+   "px": [
+    6000,
+    4000
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-36546-Technical-Data_SL-System_January2018_e.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Resolution Full Frame (24 MP): 6000 × 4000 Pixel",
+    "sensor": "Size 24 × 36 mm (Full frame)"
+   }
+  },
+  "leica-sl2": {
+   "name": "Leica SL2",
+   "mp": 47.3,
+   "px": [
+    8368,
+    5584
+   ],
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm (full frame) dichiarato dal produttore",
+   "src": "https://leica-camera.com/sites/default/files/pm-55418-191106__SL2_technDatas_en_RZ.PDF",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Fullframe (47.3 MP): 8368 x 5584 pixels",
+    "sensor": "Camera type Mirrorless full-frame system camera"
+   }
+  },
+  "leica-sl2-s": {
+   "name": "Leica SL2-S",
+   "mp": 24.6,
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm (full frame) dichiarato dal produttore",
+   "src": "https://leica-camera.com/sites/default/files/pm-14874-Leica-SL2-S_Technical-Data_en--1-.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "35 mm: 6072 x 4056 pixels (24.6 MP)",
+    "sensor": "Camera type Mirrorless full-frame system camera"
+   }
+  },
+  "leica-sl2-s-reporter": {
+   "name": "Leica SL2-S Reporter",
+   "mp": 24.6,
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm (full frame) dichiarato dal produttore",
+   "src": "https://leica-camera.com/sites/default/files/pm-14874-Leica-SL2-S_Technical-Data_en--1-.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "35 mm: 6072 x 4056 pixels (24.6 MP)",
+    "sensor": "Camera type Mirrorless full-frame system camera"
+   },
+   "evidence_extra": [
+    {
+     "url": "https://leica-camera.com/en-int/press/leica-sl2-s-reporter",
+     "checked": "2026-11-18",
+     "quote": "In its technical characteristics, the design variant corresponds to the serial model Leica SL2-S."
+    }
+   ]
+  },
+  "leica-sl3": {
+   "name": "Leica SL3",
+   "mp": 60.3,
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm (full frame) dichiarato dal produttore",
+   "src": "https://leica-camera.com/en-int/photography/cameras/sl/sl3-black/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor-size CMOS sensor, 60.3 MP (effective)",
+    "sensor": "Camera-Type Mirrorless full-frame system camera"
+   }
+  },
+  "leica-sl3-reporter": {
+   "name": "Leica SL3 Reporter",
+   "mp": 60.3,
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm (full frame) dichiarato dal produttore",
+   "src": "https://leica-camera.com/en-int/photography/cameras/sl/sl3-reporter/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor-size CMOS sensor, 60.3 MP (effective)",
+    "sensor": "Camera-Type Mirrorless full-frame system camera"
+   }
+  },
+  "leica-sl3-p": {
+   "name": "Leica SL3-P",
+   "mp": 44.9,
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm (full frame) dichiarato dal produttore",
+   "src": "https://leica-camera.com/en-int/photography/cameras/sl/sl3-p-black/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor-size CMOS sensor, 44.9 MP (effective)",
+    "sensor": "Camera-Type Mirrorless full-frame system camera"
+   }
+  },
+  "leica-sl3-s": {
+   "name": "Leica SL3-S",
+   "mp": 24.6,
+   "fmt_decl": "ff",
+   "fmt_text": "35 mm (full frame) dichiarato dal produttore",
+   "src": "https://leica-camera.com/en-int/photography/cameras/sl/sl3-s-black/technical-specification",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor-size CMOS sensor, 25.3 MP/24.6 MP (total/effective)",
+    "sensor": "Camera-Type Mirrorless full-frame system camera"
+   }
+  },
+  "leica-cl": {
+   "name": "Leica CL",
+   "mp": 24.24,
+   "sw": 23.6,
+   "sh": 15.7,
+   "px": [
+    6016,
+    4014
+   ],
+   "src": "https://leica-camera.com/sites/default/files/pm-30390-Datenblatt_CL_en.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "with 24.96/24.24 million pixels (total/effective)",
+    "sensor": "Sensor APS-C sized CMOS sensor (23.6 x 15.7 mm)"
+   }
+  },
+  "hasselblad-x1d-ii-50c": {
+   "name": "Hasselblad X1D II 50C",
+   "mp": 50,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    8272,
+    6200
+   ],
+   "src": "https://cdn.hasselblad.com/datasheets/x1d-II-50c/x1D-ii-50c-data-sheet.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor Type CMOS, 50 megapixels (8272 × 6200 pixels, 5.3 × 5.3 µm).",
+    "sensor": "Sensor Dimensions 43.8 × 32.9 mm"
+   }
+  },
+  "hasselblad-x1d-50c": {
+   "name": "Hasselblad X1D-50C",
+   "mp": 50,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    8272,
+    6200
+   ],
+   "src": "https://cdn.hasselblad.com/manuals/x1d/current/X1D_USER-GUIDE-English.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor Type CMOS, 50 mega pixels (8272 × 6200 pixels, 5.3 × 5.3 µm).",
+    "sensor": "Sensor Dimensions 43.8 × 32.9 mm."
+   }
+  },
+  "hasselblad-x1d": {
+   "name": "Hasselblad X1D",
+   "mp": 50,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    8272,
+    6200
+   ],
+   "src": "https://cdn.hasselblad.com/manuals/x1d/current/X1D_USER-GUIDE-English.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor Type CMOS, 50 mega pixels (8272 × 6200 pixels, 5.3 × 5.3 µm).",
+    "sensor": "Sensor Dimensions 43.8 × 32.9 mm."
+   }
+  },
+  "hasselblad-x2d-100c": {
+   "name": "Hasselblad X2D 100C",
+   "mp": 100,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    11656,
+    8742
+   ],
+   "src": "https://cdn.hasselblad.com/f/77891/x/38effba8fe/x2d_100c_datasheet_en.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor Type Back-side illuminated (BSI) CMOS, 100 megapixels (11656 × 8742 pixels, pixel size 3.76μm)",
+    "sensor": "Sensor Dimensions 43.8 × 32.9mm"
+   }
+  },
+  "hasselblad-x2d-ii-100c": {
+   "name": "Hasselblad X2D II 100C",
+   "mp": 100,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    11656,
+    8742
+   ],
+   "src": "https://cdn.hasselblad.com/f/77891/x/a5e78b1d54/x2d-ii-100c-datasheet-multi-language.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor Type Back-side illuminated (BSI) CMOS, 100 megapixels (11656 × 8742 pixels, pixel size",
+    "sensor": "Sensor Dimensions 43.8 × 32.9mm"
+   }
+  },
+  "hasselblad-h4d-50-2": {
+   "name": "Hasselblad H4D-50",
+   "mp": 50,
+   "sw": 49.1,
+   "sh": 36.7,
+   "px": [
+    8176,
+    6132
+   ],
+   "label": "medio formato 36,7 × 49,1 mm",
+   "src": "https://cdn.hasselblad.com/archive/2014/11/uk_us_h4d_range_user-manual_v16.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor size 50 Mpixels: (6132 x 8176 pixels). 40 Mpixels",
+    "sensor": "Sensor dimensions 36.7 x 49.1 mm. 33.1 x 44.2 mm.",
+    "other": "SENSOR UNIT H4D-50 H4D-40 H4D-31"
+   }
+  },
+  "hasselblad-h3dii-39": {
+   "name": "Hasselblad H3DII-39",
+   "mp": 39,
+   "sw": 48,
+   "sh": 36,
+   "label": "medio formato 36 × 48 mm",
+   "src": "https://web.archive.org/web/20100109024914/http://www.hasselblad.com/products/h-system/h3dii-39.aspx",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "The H3DII-39 features Kodak’s 39 Mpixel sensor, measuring 36×48mm",
+    "sensor": "The H3DII-39 features Kodak’s 39 Mpixel sensor, measuring 36×48mm"
+   }
+  },
+  "nikon-d50": {
+   "name": "Nikon D50",
+   "mp": 6.1,
+   "sw": 23.7,
+   "sh": 15.6,
+   "src": "https://web.archive.org/web/20100221225101/http://www.nikon-image.com/jpn/products/camera/slr/digital/d50/spec.htm",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "有効画素数 | 6.1 メガピクセル",
+    "sensor": "23.7× 15.6mmサイズ原色CCD、総画素数6.24メガピクセル、ニコンDXフォーマット"
+   }
+  },
+  "nikon-zr": {
+   "name": "Nikon ZR",
+   "mp": 24.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "src": "https://onlinemanual.nikonimglib.com/zr/en/15-08.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective pixels 24.5 million",
+    "sensor": "Type 35.9 × 23.9 mm CMOS sensor (full-frame/FX-format)"
+   }
+  },
+  "olympus-pen-e-p2": {
+   "name": "Olympus PEN E-P2",
+   "mp": 12.3,
+   "sw": 17.3,
+   "sh": 13.0,
+   "src": "https://www.olympus.co.jp/jp/news/2009b/nr091112ep2spj.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ部有効画素数1230万画素",
+    "sensor": "撮像画面サイズ | 17.3×13.0mm"
+   }
+  },
+  "olympus-pen-e-pl2": {
+   "name": "Olympus PEN E-PL2",
+   "mp": 12.3,
+   "sw": 17.3,
+   "sh": 13.0,
+   "src": "https://www.olympus.co.jp/jp/news/2011a/nr110112epl2spj.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ部有効画素数1230万画素",
+    "sensor": "撮像画面サイズ | 17.3×13.0mm"
+   }
+  },
+  "olympus-pen-e-pm1": {
+   "name": "Olympus PEN E-PM1",
+   "mp": 12.3,
+   "sw": 17.3,
+   "sh": 13.0,
+   "src": "https://jp.omsystem.com/product/dslr/pen/epm1/spec/index.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ部有効画素数 1230万画素",
+    "sensor": "撮像画面サイズ | 17.3mm×13.0mm"
+   }
+  },
+  "olympus-e-3": {
+   "name": "Olympus E-3",
+   "mp": 10.1,
+   "sw": 17.3,
+   "sh": 13.0,
+   "src": "https://www.olympus.co.jp/jp/news/2007b/nr071017e3spj.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ部有効画素数 | 約1010万画素",
+    "sensor": "撮像画面サイズ | 17.3×13.0mm"
+   }
+  },
+  "panasonic-dmc-g2": {
+   "name": "Panasonic DMC-G2",
+   "mp": 12.1,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-G2/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1210万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-dmc-g3": {
+   "name": "Panasonic DMC-G3",
+   "mp": 16.0,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-G3/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1600万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-dmc-g6": {
+   "name": "Panasonic DMC-G6",
+   "mp": 16.05,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-G6/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1605万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-gh4": {
+   "name": "Panasonic GH4",
+   "mp": 16.05,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-GH4/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1605万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-lumix-dmc-g5": {
+   "name": "Panasonic Lumix DMC-G5",
+   "mp": 16.05,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-G5/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1605万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-lumix-dmc-gf1": {
+   "name": "Panasonic Lumix DMC-GF1",
+   "mp": 12.1,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-GF1/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1210万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-lumix-dmc-gf2": {
+   "name": "Panasonic Lumix DMC-GF2",
+   "mp": 12.1,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-GF2/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1210万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-lumix-dmc-gf3": {
+   "name": "Panasonic Lumix DMC-GF3",
+   "mp": 12.1,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-GF3/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1210万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-lumix-dmc-gf5": {
+   "name": "Panasonic Lumix DMC-GF5",
+   "mp": 12.1,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-GF5/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1210万画素",
+    "sensor": "撮像素子 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-gx8": {
+   "name": "Panasonic GX8",
+   "mp": 20.3,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DMC-GX8/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 2,030万画素",
+    "sensor": "原色カラーフィルター 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-lumix-dc-g9": {
+   "name": "Panasonic Lumix DC-G9",
+   "mp": 20.33,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DC-G9/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 2,033万画素",
+    "sensor": "原色カラーフィルター 4/3型Live MOSセンサー"
+   }
+  },
+  "panasonic-lumix-g-dc-gh5s": {
+   "name": "Panasonic GH5 S",
+   "mp": 10.28,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://panasonic.jp/dc/products/DC-GH5S/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 1028万画素",
+    "sensor": "原色カラーフィルター 4/3” Live MOSセンサー"
+   }
+  },
+  "panasonic-lumix-g-dmc-g7": {
+   "name": "Panasonic Lumix G DMC-G7",
+   "mp": 16.0,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dmc-g7/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Camera effective pixels 16,000,000 pixels",
+    "sensor": "4/3\" Live MOS sensor, total pixel number 16,840,000 pixels"
+   }
+  },
+  "panasonic-lumix-g-dmc-g70": {
+   "name": "Panasonic Lumix G DMC-G70",
+   "mp": 16.0,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dmc-g7/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Camera effective pixels 16,000,000 pixels",
+    "sensor": "4/3\" Live MOS sensor, total pixel number 16,840,000 pixels"
+   }
+  },
+  "panasonic-lumix-g-dmc-g85": {
+   "name": "Panasonic Lumix G DMC-G85",
+   "mp": 16.0,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dmc-g85/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Camera effective pixels 16,000,000 pixels",
+    "sensor": "4/3\" Live MOS sensor, total pixel number 16,840,000 pixels"
+   }
+  },
+  "panasonic-lumix-g-dmc-gx80": {
+   "name": "Panasonic Lumix - GX80 / GX85",
+   "mp": 16.0,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dmc-gx85/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Camera effective pixels 16,000,000 pixels",
+    "sensor": "4/3\" Live MOS sensor, total pixel number 16,840,000 pixels"
+   }
+  },
+  "panasonic-lumix-dc-gx9": {
+   "name": "Panasonic Lumix DC-GX9",
+   "mp": 20.3,
+   "fmt_decl": "m43",
+   "fmt_text": "4/3 type Live MOS (Quattro Terzi) dichiarato dal produttore",
+   "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dc-gx9/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Camera Effective Pixels 20,300,000 pixels",
+    "sensor": "Image Sensor 4/3\" Live MOS sensor, total pixel number 21,770,000 pixels"
+   }
+  },
+  "panasonic-lumix-g-dc-gh5": {
+   "name": "Panasonic Lumix G DC - GH5",
+   "mp": 20.33,
+   "sw": 17.3,
+   "sh": 13.0,
+   "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dc-gh5/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective Pixels: 20.33 Megapixels",
+    "sensor": "Image Sensor Size: 17.3 x 13.0 mm (in 4:3 aspect ratio)"
+   }
+  },
+  "panasonic-lumix-g-dmc-g80": {
+   "name": "Panasonic Lumix G DMC-G80",
+   "mp": 16.0,
+   "sw": 17.3,
+   "sh": 13.0,
+   "src": "https://web.archive.org/web/20240619223406/https://www.panasonic.com/fr/consumer/archive-produits/appareils-photo-et-camescopes/dmc-g80m.specs.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Pixels effectifs de l'appareil photo | 16,00 mégapixels",
+    "sensor": "Taille du capteur d'image | 17,3 x 13,0 mm (en format d’image 4:3)"
+   }
+  },
+  "panasonic-lumix-dc-gx800": {
+   "name": "Panasonic Lumix DC-GX800",
+   "mp": 16.0,
+   "sw": 17.3,
+   "sh": 13.0,
+   "src": "https://web.archive.org/web/20230401202908/https://www.panasonic.com/pt/consumer/maquinas-fotograficas-e-camaras-de-video/maquinas-lumixg/dc-gx800k.specs.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Pixeis efectivos de câmara | 16,00 megapixéis",
+    "sensor": "Tamanho do sensor de imagem | 17.3 x 13.0 mm (numa relação 4:3)"
+   }
+  },
+  "panasonic-gf7": {
+   "name": "Panasonic GF7",
+   "mp": 16.0,
+   "sw": 17.3,
+   "sh": 13.0,
+   "src": "https://web.archive.org/web/20250423175852/https://www.panasonic.com/au/support/product-archives/lumix-cameras-video-cameras/lumix-g-cameras/dmc-gf7kgn.specs.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Camera effective pixels | 16.00 Megapixels",
+    "sensor": "Image sensor size | 17.3 x 13.0 mm (in 4:3 aspect ratio)"
+   }
+  },
+  "panasonic-s5d": {
+   "name": "Panasonic S5D",
+   "mp": 24.2,
+   "sw": 35.6,
+   "sh": 23.8,
+   "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s5dh.specs.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Camera effective pixels / Total pixels | 24.20 megapixels / 25.28 megapixels",
+    "sensor": "35mm full-frame (35.6mm x 23.8mm) CMOS sensor"
+   }
+  },
+  "canon-eos-r6-v": {
+   "name": "Canon EOS R6 V",
+   "mp": 32.5,
+   "sw": 35.9,
+   "sh": 23.9,
+   "src": "https://www.canon-europe.com/cameras/eos-r6v/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 32.5 megapixels",
+    "sensor": "Type | 35.9 x 23.9 mm CMOS"
+   }
+  },
+  "canon-r50-v": {
+   "name": "Canon EOS R50 V",
+   "mp": 24.2,
+   "sw": 22.3,
+   "sh": 14.9,
+   "src": "https://www.canon-europe.com/cameras/eos-r50v/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective Pixels | 24.2MP",
+    "sensor": "Approx. 22.3 × 14.9 mm (APS-C) CMOS"
+   }
+  },
+  "canon-eos-c50": {
+   "name": "Canon EOS C50",
+   "mp": 32.3,
+   "sw": 35.9,
+   "sh": 23.9,
+   "px": [
+    6960,
+    4640
+   ],
+   "src": "https://www.canon-europe.com/video-cameras/eos-c50/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Photo Mode: | Approx. 32.3 megapixels (6960 x 4640)",
+    "sensor": "35.9 x 23.9 mm (43.2 mm on the diagonal): When resolution is 6960 x 4640"
+   }
+  },
+  "canon-eos-c70": {
+   "name": "Canon EOS C70",
+   "mp": 8.85,
+   "sw": 26.2,
+   "sh": 13.8,
+   "px": [
+    4096,
+    2160
+   ],
+   "label": "Super 35 mm cinema, 26,2 × 13,8 mm",
+   "src": "https://www.canon-europe.com/video-cameras/eos-c70/specifications/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Approx. 8.85 megapixels (4096 x 2160): When 4096 x 2160 or 2048 x 1080 is selected as the resolution",
+    "sensor": "26.2 x 13.8 mm (29.6 mm on the diagonal): When 4096 x 2160 or 2048 x 1080 is selected as the resolution"
+   }
+  },
+  "pentax-k-r": {
+   "name": "Pentax K-r",
+   "mp": 12.4,
+   "sw": 23.6,
+   "sh": 15.8,
+   "src": "https://www.ricoh-imaging.co.jp/english/products/k-r/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 12.4 megapixels",
+    "sensor": "Primary color filter, CMOS, Size: 23.6 x 15.8 (mm)"
+   }
+  },
+  "pentax-k-m": {
+   "name": "Pentax K-m",
+   "mp": 10.2,
+   "sw": 23.5,
+   "sh": 15.7,
+   "src": "https://www.ricoh-imaging.co.jp/english/products/digital/k-m/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective Pixels | approx.10.2 megapixels",
+    "sensor": "Size: 23.5mm x 15.7mm"
+   }
+  },
+  "pentax-k-3-iii-monochrome-2": {
+   "name": "Pentax K-3 III Monochrome",
+   "mp": 25.73,
+   "sw": 23.3,
+   "sh": 15.5,
+   "src": "https://www.ricoh-imaging.co.jp/english/products/k-3-3-mono/spec/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective Pixels | Approx. 25.73 megapixels",
+    "sensor": "Monochrome, CMOS. Size: 23.3 x 15.5 (mm)"
+   }
+  },
+  "pentax-q7": {
+   "name": "Pentax Q7",
+   "mp": 12.4,
+   "fmt_decl": "other",
+   "fmt_text": "1/1,7 pollici",
+   "label": "1/1,7 pollici",
+   "src": "https://www.ricoh-imaging.co.jp/english/products/q7/spec/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Effective Pixels Approx. 12.4 megapixels",
+    "sensor": "Image Sensor Type: CMOS sensor with a primary color lter, Size: 1/1.7-inch"
+   }
+  },
+  "sigma-fp-l": {
+   "name": "Sigma FP L",
+   "mp": 61.0,
+   "sw": 36.0,
+   "sh": 24.0,
+   "src": "https://www.sigma-global.com/en/cameras/fpl/",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Camera Effective Pixels / Total Pixels | Approx. 61 MP / Approx. 62.4 MP",
+    "sensor": "35 mm full-frame (36.0 mm x 24.0 mm) Back-illuminated Bayer CMOS sensor"
+   }
+  },
+  "sony-qx1": {
+   "name": "Sony QX1",
+   "mp": 20.1,
+   "sw": 23.2,
+   "sh": 15.4,
+   "src": "https://www.sony.jp/ichigan/products/archive/ILCE-QX1/spec.html",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "カメラ有効画素数 | 約2010万画素",
+    "sensor": "APS-C サイズ (23.2 x 15.4mm), \"Exmor\" CMOSセンサー"
+   }
+  },
+  "pixii-plus": {
+   "name": "Pixii Plus",
+   "mp": 26,
+   "px": [
+    6244,
+    4168
+   ],
+   "fmt_decl": "apsc-fuji",
+   "fmt_text": "APS-C, rapporto 1,5 con il 35 mm (dichiarato da Pixii)",
+   "src": "https://pixii.fr/specifications-pixii-plus-model-a2572",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "26MP BSI-CMOS sensor",
+    "sensor": "3:2 APS-C optical format (1.5 ratio to 35mm)"
+   }
+  },
+  "panasonic-dmc-l1": {
+   "name": "Panasonic DMC-L1",
+   "mp": 7.5,
+   "sw": 17.3,
+   "sh": 13.0,
+   "note": "Nessuna scheda ufficiale Panasonic raggiungibile (il manuale ufficiale archiviato non si scarica); valori concordi da due fonti indipendenti.",
+   "sourceType": "unofficial-corroborated",
+   "sources": [
+    {
+     "url": "https://www.imaging-resource.com/cameras/panasonic-dmc-l1-review/specifications/",
+     "checked": "2026-11-18",
+     "quote": "Effective Megapixels 7.5 … Sensor size 224.9mm2 (17.3mm x 13mm)",
+     "mp": 7.5,
+     "sw": 17.3,
+     "sh": 13.0
+    },
+    {
+     "url": "https://www.dpreview.com/articles/4694373834/panasonicdmcl1/",
+     "checked": "2026-11-18",
+     "quote": "• 7.5 million effective pixels … • 17.3 x 13.0 mm active area",
+     "mp": 7.5,
+     "sw": 17.3,
+     "sh": 13.0
+    }
+   ],
+   "src": "https://www.imaging-resource.com/cameras/panasonic-dmc-l1-review/specifications/",
+   "checked": "2026-11-18"
+  }
+ }
+}

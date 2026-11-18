@@ -43,3 +43,4 @@ tools/resolving-power/resolving-power.json
 tools/resolving-power/coverage.json
 tools/resolving-power/uncovered.json
 tools/resolving-power/uncovered-snapshot.json
+/.build/

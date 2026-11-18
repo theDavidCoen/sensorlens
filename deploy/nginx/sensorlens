@@ -128,6 +128,23 @@ server {
         proxy_pass http://sensorlens_backend/obiettivi/resolving-power.json;
     }
 
+    # Used-camera catalogue (refreshed nightly by sensorlens_cameras_update.py).
+    # Passes upstream Cache-Control through, like lenses.json.
+    location = /fotocamere.json {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        proxy_pass http://sensorlens_backend/obiettivi/fotocamere.json;
+    }
+
+    # Hashed WebP camera thumbnails (cam-img/<hash>.webp). Long cache.
+    location ~* ^/cam-img/[^/]+\.webp$ {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi$uri;
+    }
+
     # Hashed WebP thumbnails (lens-img/*.webp). Long cache.
     location ~* ^/lens-img/[^/]+\.(webp|avif|jpg|jpeg|png)$ {
         include /etc/nginx/snippets/sensorlens-proxy-params.conf;

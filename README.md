@@ -3,14 +3,15 @@
 A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
 **RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
 
-Current version: **0.9.0** (internal name v9i), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+Current version: **0.10.0** (internal names v9j, v9j.1 and v9j.2), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
 
 SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
 a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
 
 ## What it does
 
-Pick a sensor format and a lens (from the RCE catalogue, or type focal length and aperture):
+Pick your camera (from the RCE catalogue: sensor format and resolution are filled in for you) or just a sensor
+format, then a lens (from the RCE catalogue, or type focal length and aperture):
 SensorLens computes the equivalent focal length and aperture on full frame (36x24 mm), the crop factor
 and the depth-of-field equivalence, and shows how much of the scene each format frames.
 Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
@@ -20,6 +21,11 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
 - **Equivalence calculator**: equivalent focal length, equivalent aperture (depth of field), crop factor,
   table from 1" to medium format (Micro Four Thirds, APS-C Canon, APS-C 1.5x, full frame, GFX 44x33,
   Hasselblad H6D 53x40, 6x6).
+- **Camera first**: the first step is "Fotocamera o formato". Choosing a camera from the RCE Foto used-camera
+  catalogue (312 bodies, local photos in `cam-img/`, refreshed every night) fills in the sensor format and the
+  resolution and locks them; "Ricomincia" starts over. Choosing a sensor format keeps the resolution manual and
+  optional. Sensor data comes from official manufacturer pages, or is tagged "Dato non ufficiale" when only two
+  or more independent sources agree; otherwise "Dati sensore non disponibili".
 - **RCE Foto lens catalogue** (used lenses, about 1800 items) with links to the shop pages, brand filter
   (logos), thumbnails (`lens-img/`), refreshed every night by the updater.
 - **"How much you frame"** and **"Sensor format"** views: frames drawn at a common scale on sample photos
@@ -44,19 +50,21 @@ site/                  Published root (served as <DOCROOT>/obiettivi/ by the ori
   manifest.webmanifest, sw.js, icon-*.png, screenshots/   PWA
   privacy-cookie.html, robots.txt, sitemap.xml
   lenses.json          RCE catalogue snapshot (rewritten by the updater in production)
+  fotocamere.json      RCE used-camera catalogue with verified sensor data (rewritten nightly in production)
+  cam-img/             WebP camera thumbnails (snapshot; managed by the camera updater in production)
   update-status.json   Last update run (rewritten by the updater in production)
   resolving-power.json Resolving-power table v1.0.0 (official sources)
   hero/                Hero images (AVIF/WebP), og-image, credits
   lens-img/            WebP thumbnails (initial snapshot; grows every night in production)
 rollback/sw.js         Self-unregistering service worker (rollback only)
 src/                   Page sources and build/patch scripts (see src/README.md)
-tools/updater/         Origin server + nightly updater
+tools/updater/         Origin server, nightly lens updater, nightly camera updater + camera-specs.json
 tools/resolving-power/ Resolving-power table tools (build, match, source check)
 deploy/nginx/          Public vhost template, security-header and proxy snippets, limits
 deploy/systemd/        Units: origin server, catalogue/sources timers, alert, optional DDNS
 deploy/ddns/           Optional DDNS script + env.example (placeholder only)
 scripts/               run-tests.sh (all tests), set-site-url.py (point the site at your URL)
-tests/                 Tests: engine and UI, frames, PWA, origin/updater, resolving power
+tests/                 Tests: engine and UI, camera step, frames, PWA, origin/updaters, resolving power
 docs/                  Deployment, SEO, cookie audit
 ```
 
@@ -95,10 +103,12 @@ Units in `deploy/systemd/`:
 | --- | --- | --- |
 | `sensorlens-catalog.timer` -> `.service` | daily 03:17 (+ up to 30 min random) | `sensorlens_web_server.py --once`: downloads the used-lens catalogue from rcefoto.com (honours robots.txt, pauses between requests, declared User-Agent), updates `lenses.json` atomically, downloads/refreshes thumbnails in `lens-img/`, re-runs the match with `resolving-power.json`. |
 | `sensorlens-sources.timer` -> `.service` | Mondays 04:50 (+ up to 30 min) | `--sources`: checks the official resolving-power sources and records only candidates **to review** (no value is written automatically). |
-| `sensorlens-update-alert.service` | `OnFailure` of the two above | Writes `<CACHE_DIR>/sensorlens/ALERT` and updates `update-status.json`. |
+| `sensorlens-cameras.timer` -> `.service` | daily 03:57 (+ up to 15 min) | `sensorlens_cameras_update.py`: downloads the used-camera listings from rcefoto.com (same robots.txt rules, pause and User-Agent as the lens refresh, same lock), rewrites `fotocamere.json` atomically with sensor data only from `camera-specs.json`, refreshes thumbnails in `cam-img/`, records models without verified data in `<CACHE_DIR>/sensorlens/cameras-pending.json` for manual review. |
+| `sensorlens-update-alert.service` | `OnFailure` of the units above | Writes `<CACHE_DIR>/sensorlens/ALERT` and updates `update-status.json`. |
 
 Safeguards: file lock against parallel runs, plausibility check (minimum number of lenses and at least
-60% of the previous count); on error the last good `lenses.json` stays in place and the site keeps working.
+60% of the previous count); on error the last good `lenses.json` (or `fotocamere.json`) stays in place and the
+site keeps working.
 Count photos: `python3 tools/updater/conta-foto.py <DOCROOT>/obiettivi`.
 
 **Photo cache**: `site/lens-img/` holds only the initial snapshot (18 thumbnails, about 100 KB).
@@ -117,7 +127,7 @@ Deployment files use placeholders. Replace them before installing (for example w
 | `<BIND_ADDR>` | `--bind` address of the origin (usually the same as `<UPSTREAM_HOST>`) | `127.0.0.1` |
 | `<PORT>` | Origin port | `8099` |
 | `<SERVICE_USER>` | Unprivileged system user running the units | `sensorlens` |
-| `<INSTALL_DIR>` | Where `tools/updater/*` (and `tools/resolving-power/` as `resolving-power/`, plus `sensorlens-ddns.sh`) are installed | `/opt/sensorlens` |
+| `<INSTALL_DIR>` | Where `tools/updater/*` (including `camera-specs.json`, and `tools/resolving-power/` as `resolving-power/`, plus `sensorlens-ddns.sh`) are installed | `/opt/sensorlens` |
 | `<DOCROOT>` | Origin document root; the site goes in `<DOCROOT>/obiettivi/` | `/srv/sensorlens` |
 | `<CACHE_DIR>` | Updater cache (lock, status, RCE page cache, ALERT) | `/var/cache/sensorlens` |
 | `<DDNS_WEBCALL_URL>` | Secret DDNS webcall URL (only in the env file on the server) | |
@@ -126,8 +136,8 @@ Environment variables read by the tools:
 
 | Variable | Used by | Default |
 | --- | --- | --- |
-| `SENSORLENS_CACHE` | origin server, updater | `~/.cache/sensorlens` |
-| `SENSORLENS_SITE` | `sensorlens_update.py`, `conta-foto.py` (when no path is given) | none (required) |
+| `SENSORLENS_CACHE` | origin server, lens and camera updaters | `~/.cache/sensorlens` |
+| `SENSORLENS_SITE` | `sensorlens_update.py`, `sensorlens_cameras_update.py`, `conta-foto.py` (when no path is given) | none (required) |
 | `SENSORLENS_RP_DIR` | updater (resolving-power tools and table) | `<site>/../potere-risolvente` |
 | `SENSORLENS_CATALOG` | `tools/resolving-power/match.py` | `site/lenses.json` |
 | `SENSORLENS_DDNS_ENV`, `SENSORLENS_DDNS_STATE` | `sensorlens-ddns.sh` | `~/.config/sensorlens-ddns/env`, `~/.cache/sensorlens-ddns/last-ipv4` |
@@ -148,20 +158,28 @@ differs from the reference value below; that is expected.
 
 ## Build
 
-`site/index.html` is the reference file of version 0.9.0
-(sha256 `be710ff9e7b53226f4b20a28f8fc1add07fe036351063668148cf289836b3fba`).
+`site/index.html` is the reference file of version 0.10.0
+(sha256 `c2f7afbe75c4b0630379fb7039852a89cd28e25a54d3d7ea8fa251f9b56bf7cb`).
+
+It is rebuilt from the 0.9.0 page with three verifiable patches, `src/v9j/build_v9j.py` (camera step, label
+changes), `src/v9j1/build_v9j1.py` (fixes) and `src/v9j2/build_v9j2.py` (wording):
+
+```bash
+mkdir -p .build && git show 0ea60fb:site/index.html > .build/index.v9i.html   # 0.9.0 page, sha256 be710ff9...
+python3 src/v9j/build_v9j.py      # -> .build/index.v9j.html  (sha256 0472617f...)
+python3 src/v9j1/build_v9j1.py    # -> .build/index.v9j1.html (sha256 801bb492...)
+python3 src/v9j2/build_v9j2.py    # -> .build/index.v9j2.html (sha256 c2f7afbe..., same as site/index.html)
+```
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
 original build environment (comments and source-path metadata only; no content shown on the page changed).
-Their sha256 therefore differs from the deployed 0.9.0 copies:
+Their sha256 therefore differs from the deployed copies:
 
 | File | Deployed 0.9.0 | Repository |
 | --- | --- | --- |
 | `site/robots.txt` | `856d89699a1ffb88...` | `8127501ac16f81cd...` |
 | `site/hero/credits.json` | `fc586ab66accb508...` | `b671100926481997...` |
 | `site/resolving-power.json` | `eea50cf5f3e9fb06...` | `2725778e253bec02...` |
-
-The repository is the source of truth; the next deployment publishes these versions.
 
 Changes are made as verifiable patches (see `src/patches/build_v9i.py`): sha of the input file,
 replacements with an exact count (`assert`), sha of the result printed. The calculation engine
@@ -186,9 +204,13 @@ export URL=http://127.0.0.1:8765/index.html
 python3 tests/v9g/test_v9g.py          # engine, parity, accessibility, CSP     (expected: PASS 1043, FAIL 0)
 python3 tests/v9g/test_v9g_ui.py       # modal dialog, privacy page, layout     (expected: PASS 113, FAIL 0)
 python3 tests/v9i/test_v9i_frames.py   # common-scale frames (6x6 > H6D > GFX) (expected: 1893 PASS, 0 FAIL)
+python3 tests/v9j/test_v9j_cameras.py  # camera step, data rules, engine lines  (expected: 85 PASS)
+python3 tests/v9j/test_v9j1_fixes.py   # camera card, lens step, lock, restart (expected: PASS 144 / FAIL 0)
+python3 tests/v9j/test_v9j2_text.py    # "Consigliato dal produttore" wording   (expected: PASS 18  FAIL 0)
 # PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
-#   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 31 PASS, 0 FAIL)
-python3 tests/updater/test_web_server.py            # origin server + updater (offline)
+#   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 36 PASS, 0 FAIL)
+python3 tests/updater/test_web_server.py            # origin server + lens updater (offline)
+python3 tests/v9j/test_v9j_updater.py               # camera updater against a local fake RCE (offline)
 python3 tests/resolving-power/test_potere_risolvente.py
 ```
 
@@ -214,13 +236,15 @@ Full procedure for a new server, for updates and for rollback: [docs/DEPLOY.md](
 - **Resolving power only from official sources** (manufacturers), cited and dated; otherwise
   "Dato non disponibile". The updater never writes new values automatically: it only records candidates to review.
 - The label **"Consigliato dal produttore"** (recommended by the manufacturer) is used only where an official
-  manufacturer source exists (for example the Fujifilm list of lenses for 40 MP). In 0.9.0 the label is still
-  "Adatto"; the change comes with the next version.
+  manufacturer source exists (for example the Fujifilm list of lenses for 40 MP). It replaces "Adatto" since 0.10.0.
+- **Camera sensor data** (format, crop, effective megapixels, pixel dimensions) only from official manufacturer
+  pages, cited and dated. Without one, a value is accepted only when at least two independent credible sources
+  agree (Wikipedia does not count), and it is shown as "Dato non ufficiale". Otherwise
+  "Dati sensore non disponibili" and the resolution stays manual.
 - **No Lenstip data**: it is neither imported nor shown. A "suitable" criterion based on independent measurements
   stays on hold until a source with a licence that allows reuse with attribution is available.
 - **Calculation engine unchanged** (`script_v8.js`, sha above). Parity test required for every version:
-  **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8** (in 0.9.0 the format is still labelled "APS-C Fuji";
-  the rename to "APS-C 1.5x" comes with the next version).
+  **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8** (the format was labelled "APS-C Fuji" up to 0.9.0).
 - Catalogue and photos belong to RCE Foto and are used to link to the shop pages; credits for the sample
   photos and hero images are in `site/hero/credits.json` and `src/v9e/genres/credits.json`.
 

@@ -1,11 +1,11 @@
-/* SensorLens service worker (v9i). Solo stessa origine, nessuna terza parte.
+/* SensorLens service worker (v9j.2). Solo stessa origine, nessuna terza parte.
    - Pagine (navigazioni) e dati JSON: prima la rete, cache solo se offline,
      così il catalogo aggiornato dall'updater non resta mai vecchio.
-   - Miniature lens-img/ (nomi con hash, immutabili): prima la cache.
+   - Miniature lens-img/ e cam-img/ (nomi con hash, immutabili): prima la cache.
    - Foto hero e icone: subito dalla cache, aggiornate in background.
    - Cache versionata: all'attivazione le versioni precedenti vengono cancellate. */
 "use strict";
-const VERSION = "sensorlens-v9i-1";
+const VERSION = "sensorlens-v9j-3";
 const CORE = VERSION + "-core";
 const RUNTIME = VERSION + "-runtime";
 const PRECACHE = [
@@ -16,9 +16,10 @@ const PRECACHE = [
   "icon-maskable-192.png",
   "icon-maskable-512.png",
   "lenses.json",
+  "fotocamere.json",
   "update-status.json"
 ];
-const NETWORK_FIRST = /\/(lenses|update-status|resolving-power)\.json$|\/hero\/credits\.json$|\/manifest\.webmanifest$/;
+const NETWORK_FIRST = /\/(lenses|fotocamere|update-status|resolving-power)\.json$|\/hero\/credits\.json$|\/manifest\.webmanifest$/;
 const MAX_RUNTIME = 300;
 
 self.addEventListener("install", (event) => {
@@ -98,7 +99,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(req, CORE));
     return;
   }
-  if (/\/lens-img\/[^/]+\.(webp|avif|jpe?g|png)$/i.test(url.pathname)) {
+  if (/\/(lens|cam)-img\/[^/]+\.(webp|avif|jpe?g|png)$/i.test(url.pathname)) {
     event.respondWith(cacheFirst(req));
     return;
   }

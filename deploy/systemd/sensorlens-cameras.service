@@ -1,0 +1,19 @@
+# Nightly RCE used-camera catalogue (fotocamere.json + cam-img/ thumbnails). Started by
+# sensorlens-cameras.timer. Shares <CACHE_DIR>/lenses.lock with sensorlens-catalog.service:
+# if the lens refresh is still running it waits up to 45 minutes, then gives up (exit 1 -> ALERT)
+# and tries again the next night. On failure the last good fotocamere.json is kept.
+[Unit]
+Description=SensorLens: RCE used-camera catalogue and photo refresh (daily)
+OnFailure=sensorlens-update-alert.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=<SERVICE_USER>
+Group=<SERVICE_USER>
+Environment=SENSORLENS_CACHE=<CACHE_DIR>
+Environment=SENSORLENS_SITE=<DOCROOT>/obiettivi
+ExecStart=/usr/bin/python3 <INSTALL_DIR>/sensorlens_cameras_update.py --specs <INSTALL_DIR>/camera-specs.json
+Nice=10
+TimeoutStartSec=3h

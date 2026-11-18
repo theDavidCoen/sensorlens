@@ -1,0 +1,13 @@
+[Unit]
+Description=SensorLens: daily used-camera catalogue refresh
+
+[Timer]
+# After the lens refresh (03:17 plus up to 30 minutes) and before the Monday source check (04:50).
+OnCalendar=*-*-* 03:57:00
+Persistent=true
+RandomizedDelaySec=900
+AccuracySec=5min
+Unit=sensorlens-cameras.service
+
+[Install]
+WantedBy=timers.target
