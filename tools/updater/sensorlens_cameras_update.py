@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-sensorlens_cameras_update.py - catalogo FOTOCAMERE usate RCE Foto per SensorLens (v9j).
+sensorlens_cameras_update.py - catalogo FOTOCAMERE usate RCE Foto per SensorLens (v9j.3).
 
 Gemello dell'aggiornamento obiettivi (sensorlens_web_server.py --once): stessa fonte
 (rcefoto.com, pagine di categoria pulite ?pag=N, consentite da robots.txt), stesso
@@ -45,7 +45,7 @@ Variabili solo per i test: RCE_BASE, SENSORLENS_RCE_DELAY.
 import argparse, datetime, fcntl, hashlib, html, io, json, os, re, sys, time
 import urllib.error, urllib.parse, urllib.request, urllib.robotparser
 
-VERSION = "1.1"
+VERSION = "1.2"
 BASE = "https://www.rcefoto.com"
 FETCH_BASE = os.environ.get("RCE_BASE", BASE).rstrip("/")
 # Stesso User-Agent dell'aggiornamento obiettivi (non deve sembrare un crawler nuovo).
@@ -74,11 +74,20 @@ KIND = {"mirrorless-d": "mirrorless", "reflex-d": "reflex", "medio-formato-d": "
 CATBRAND = {"sony": "Sony", "fujifilm": "Fujifilm", "canon-compatible": "Canon", "nikon-compatible": "Nikon",
             "olympus": "Olympus", "panasonic": "Panasonic", "leica": "Leica", "hasselblad": "Hasselblad",
             "sigma-fotocamere-obiettivi-sa": "Sigma", "pentax": "Pentax", "varie": ""}
-# Formati del calcolatore (mm). Devono restare uguali all'array F della pagina.
+# Formati del calcolatore (mm). Devono restare uguali all'array F della pagina (id, misure, etichetta).
+# v9j.3: aggiunti Super 35, due APS-H e due medi formati Hasselblad H (misure dalle schede ufficiali);
+# etichette senza nomi di marca (l'id interno resta quello di prima per compatibilita').
 FORMATS = {"1in": (13.2, 8.8), "m43": (17.3, 13.0), "apsc-canon": (22.3, 14.9), "apsc-fuji": (23.5, 15.6),
-           "ff": (36.0, 24.0), "gfx": (43.8, 32.9), "h6d": (53.4, 40.0), "6x6": (56.0, 56.0)}
+           "s35": (26.2, 13.8), "apsh-129": (27.9, 18.6), "apsh-126": (28.7, 19.1),
+           "ff": (36.0, 24.0), "gfx": (43.8, 32.9), "mf48": (48.0, 36.0), "mf49": (49.1, 36.7),
+           "h6d": (53.4, 40.0), "6x6": (56.0, 56.0)}
+FORMAT_LABELS = {"1in": "1 pollice", "m43": "Micro 4/3", "apsc-canon": "APS-C 1.6x", "apsc-fuji": "APS-C 1.5x",
+                 "s35": "Super 35 1.46x", "apsh-129": "APS-H 1.29x", "apsh-126": "APS-H 1.26x",
+                 "ff": "Full frame 35 mm", "gfx": "Medio formato 44×33", "mf48": "Medio formato 48×36",
+                 "mf49": "Medio formato 49×37", "h6d": "Medio formato 53×40", "6x6": "Pellicola 6×6"}
 DECL_OK = ("ff", "m43", "apsc-fuji")   # formati che il produttore puo' dichiarare a parole (35 mm, 4/3, APS-C 1,5x)
-FMT_TOL = 0.45               # mm per lato: oltre, il sensore NON viene assegnato a un formato
+FMT_TOL = 0.5                # mm per lato («pochi decimi»): oltre, il sensore NON viene assegnato a un formato
+PUBLIC_ERROR = "aggiornamento non riuscito: resta il catalogo precedente"
 IMG_MAX_SIDE = 400
 IMG_CACHE_CAP = 100 * 1024 * 1024
 LOG = lambda *a: print("[fotocamere]", *a, file=sys.stderr, flush=True)
@@ -270,7 +279,7 @@ def fmt_for(sw, sh):
     best = None
     for fid, (fw, fh) in FORMATS.items():
         a, b = max(fw, fh), min(fw, fh)
-        if abs(w - a) <= FMT_TOL and abs(h - b) <= FMT_TOL:
+        if abs(w - a) <= FMT_TOL + 1e-9 and abs(h - b) <= FMT_TOL + 1e-9:
             d = abs(w - a) + abs(h - b)
             if best is None or d < best[0]:
                 best = (d, fid)
@@ -579,7 +588,8 @@ def main(argv=None):
             st = read_json(os.path.join(sub, "cameras-state.json"), {}) or {}
             st.update({"state": "error", "last_error": str(e), "last_fail_at": now_iso()})
             write_json(os.path.join(sub, "cameras-state.json"), st)
-            update_status(os.path.abspath(a.site), cameras={"state": "error", "last_error": str(e), "last_fail_at": now_iso()})
+            # update-status.json is public: generic message only (no server paths); details stay in the cache state.
+            update_status(os.path.abspath(a.site), cameras={"state": "error", "last_error": PUBLIC_ERROR, "last_fail_at": now_iso()})
         except Exception as e2:
             LOG("stato non scritto:", e2)
         return 1

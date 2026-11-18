@@ -129,10 +129,12 @@ server {
     }
 
     # Used-camera catalogue (refreshed nightly by sensorlens_cameras_update.py).
-    # Passes upstream Cache-Control through, like lenses.json.
+    # Always revalidated (no-cache), so a nightly refresh is picked up at once.
     location = /fotocamere.json {
         include /etc/nginx/snippets/sensorlens-proxy-params.conf;
         include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        proxy_hide_header Cache-Control;
         proxy_pass http://sensorlens_backend/obiettivi/fotocamere.json;
     }
 

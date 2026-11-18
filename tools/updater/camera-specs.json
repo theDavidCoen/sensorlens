@@ -1,5 +1,5 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "updated_at": "2026-11-18",
  "rule": "Prima scelta: pagine ufficiali del produttore (anche PDF ufficiali, museo del produttore, pagine ufficiali archiviate su web.archive.org); MP effettivi e dimensioni del sensore come scritti, con la riga citata. Se una fonte ufficiale non esiste: sourceType unofficial-corroborated solo con almeno 2 fonti indipendenti e credibili che concordano (MP entro l'arrotondamento, stesso formato); Wikipedia solo come terza conferma. Modelli assenti = dati non disponibili.",
  "models": {
@@ -3918,7 +3918,8 @@
    "evidence": {
     "mp": "有効画素数 | 617万画素",
     "sensor": "23.0×15.5mm　スーパーCCDハニカム　原色フィルター採用"
-   }
+   },
+   "note": "Sensore 23,0 × 15,5 mm: nel calcolatore è raggruppato nel formato APS-C 1.5x (23,5 × 15,6 mm), che differisce di pochi decimi di millimetro."
   },
   "leica-m-typ-240": {
    "name": "Leica M (Typ 240)",
@@ -4801,7 +4802,8 @@
    "evidence": {
     "mp": "Approx. 8.85 megapixels (4096 x 2160): When 4096 x 2160 or 2048 x 1080 is selected as the resolution",
     "sensor": "26.2 x 13.8 mm (29.6 mm on the diagonal): When 4096 x 2160 or 2048 x 1080 is selected as the resolution"
-   }
+   },
+   "note": "Misure ufficiali dell'area del sensore usata in 4K/2K DCI (4096 × 2160): con altre risoluzioni video l'area cambia."
   },
   "pentax-k-r": {
    "name": "Pentax K-r",
@@ -4926,6 +4928,48 @@
    ],
    "src": "https://www.imaging-resource.com/cameras/panasonic-dmc-l1-review/specifications/",
    "checked": "2026-11-18"
+  },
+  "hasselblad-h6d-100c": {
+   "name": "Hasselblad H6D-100c",
+   "aliases": [
+    "Hasselblad H6D 100c",
+    "H6D-100c"
+   ],
+   "mp": 100,
+   "sw": 53.4,
+   "sh": 40.0,
+   "px": [
+    11600,
+    8700
+   ],
+   "src": "https://cdn.hasselblad.com/manuals/h6d/current/H6D_USER-GUIDE_EN.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor Type CMOS, 100 mega pixels (11600 × 8700 pixels, 4.6 × 4.6 µm)",
+    "sensor": "Sensor Dimensions 53.4 × 40.0mm"
+   }
+  },
+  "hasselblad-h6d-50c": {
+   "name": "Hasselblad H6D-50c",
+   "aliases": [
+    "Hasselblad H6D 50c",
+    "H6D-50c"
+   ],
+   "mp": 50,
+   "sw": 43.8,
+   "sh": 32.9,
+   "px": [
+    8272,
+    6200
+   ],
+   "src": "https://cdn.hasselblad.com/manuals/h6d/current/H6D_USER-GUIDE_EN.pdf",
+   "checked": "2026-11-18",
+   "sourceType": "official",
+   "evidence": {
+    "mp": "Sensor Type CMOS, 50 mega pixels (8272 × 6200 pixels, 5.3 × 5.3 µm)",
+    "sensor": "Sensor Dimensions 43.8 × 32.9mm"
+   }
   }
  }
 }

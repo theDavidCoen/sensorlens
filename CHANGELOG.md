@@ -8,6 +8,80 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-18
+
+Internal name v9j.3. `site/index.html` sha256
+`5b3eabc4c075ec455f69a62f91fad9c3bb9de05651abf45217027d7520d0dccb`, `site/sw.js` sha256
+`42b5ade964609f969f218bd3290b51d70f3313bd7c5a5f587de06cc524f64f37`, `site/fotocamere.json` sha256
+`7328ebb70ccb41484b140901da3551209755bc5d7d356e00572e8292874ff259`, `tools/updater/camera-specs.json` sha256
+`9f14f3eba07d0d97ab16a7f0c60bc12a31d55d6e57d55514532f9a0ea6f90f10`.
+
+### Added
+
+- Five sensor formats, with sizes from official manufacturer sources (quoted in `docs/FORMATS.md`); the crop
+  factor comes from the diagonal, like every other format:
+  - Super 35 1.46x (26.2 x 13.8 mm, Canon EOS C70 in 4K DCI);
+  - APS-H 1.29x (27.9 x 18.6 mm, Canon EOS-1D Mark IV);
+  - APS-H 1.26x (28.7 x 19.1 mm, Canon EOS-1D Mark II and II N);
+  - Medio formato 48×36 (48 x 36 mm, Hasselblad H3DII-39);
+  - Medio formato 49×37 (49.1 x 36.7 mm, Hasselblad H4D-50).
+- `camera-specs.json`: Hasselblad H6D-100c and H6D-50c (official Hasselblad H6D user guide), plus notes on the
+  Canon EOS C70 (sensor area used in 4K/2K DCI) and the Fujifilm S2 Pro (grouped into APS-C 1.5x).
+- `docs/FORMATS.md`: official source and quoted line for each added format, grouping rule, unmapped cameras.
+- `src/v9j3/build_v9j3.py`: verifiable patch from the 0.10.0 page (c2f7afbe...) to `site/index.html` (5b3eabc4...).
+- `tests/v9j3/test_v9j3_formats.py` (118 checks), run by `scripts/run-tests.sh`: neutral labels, new formats,
+  crop from the diagonal, engine unchanged outside the format table and aliases, the 2280 combinations of the
+  original 8 formats identical to 0.10.0, every catalogue camera with known sizes mapped, camera updater
+  aligned with the page, and the full build chain reproducing `site/index.html` byte for byte.
+
+### Changed
+
+- Neutral format names, no brand names: "APS-C Canon" is now "APS-C 1.6x", the short label "Fuji GFX" is now
+  "Medio formato 44×33" (Fujifilm GFX, Hasselblad X1D, X2D and 907X), "Hasselblad 53×40" is now
+  "Medio formato 53×40". Internal ids stay the same (`apsc-canon`, `gfx`, `h6d`), so saved preferences keep
+  working. Same names in the guide's pixel pitch table and in the resolving-power format data.
+- Format table data added inside the inlined engine copy in `site/index.html` (array `F`, now 13 formats, and
+  the search aliases). The `script_v8.js` formula is unchanged and the 2280 original combinations
+  (19 focal lengths x 15 apertures x 8 formats) give identical results; the full grid is now 3705
+  (13 formats), updated in `tests/v9g/test_v9g.py`.
+- Camera updater `sensorlens_cameras_update.py` 1.2: same 13-format table and labels as the page, tolerance of
+  0.5 mm per side ("a few tenths") to group a sensor into an existing format. Catalogue regenerated:
+  312 cameras, 311 with a calculator format, 1 without sizes in mm, 0 without data.
+- Cameras whose manufacturer gives only the sensor type (no size in mm) show
+  "Misure del sensore: dato non disponibile" instead of "Formato non previsto dal calcolatore"; nothing is
+  estimated. A format unknown to the page in a future catalogue is treated as "not handled", never as an error.
+- The "Formato del sensore" comparison keeps one of the original 8 reference formats as its third frame.
+- The step summary shows the full format when "camera · format" does not fit, with the camera name in the title.
+- Service worker cache renamed to `sensorlens-v9j-4`; older caches (including `sensorlens-v9j-3`) are deleted
+  on activation.
+- nginx vhost template: `location = /fotocamere.json` now sends `Cache-Control: no-cache`, so a nightly refresh
+  is revalidated at once (review follow-up).
+- Camera updater: the public `update-status.json` gets a generic `last_error` with no server paths; the detailed
+  error stays in the private cache state (`cameras-state.json`) and in the log (review follow-up). Test added.
+- CI checks out the full history (`fetch-depth: 0`) for the build-chain check.
+- `src/v9j/build_v9j.py` reads the 0.10.0 camera catalogue from `.build/fotocamere.v9j.json` when present, so
+  the historical chain stays byte-identical now that `site/fotocamere.json` is newer.
+
+### Fixed
+
+- The Hasselblad X1D, X1D II 50C and X2D bodies showed the brand label "Fuji GFX" as their format.
+- Hasselblad H3DII-39 and H4D-50, the Canon APS-H bodies (EOS-1D Mark II, II N, Mark IV) and the Canon EOS C70
+  showed "Formato non previsto dal calcolatore"; they now have their own format.
+
+### Known limits
+
+- Pentax Q7 is still unmapped: Ricoh gives only "1/1.7-inch" and non-official sources disagree, so its sizes
+  are "dato non disponibile" and the resolution stays manual.
+- The repository copy of `sensorlens_cameras_update.py` keeps the generic defaults (`--site`/`SENSORLENS_SITE`,
+  `SENSORLENS_CACHE`) and the generic `last_error`, so its sha256 differs from a deployed copy configured for a
+  specific server; the format table and the matching logic are the same.
+
+### Unchanged
+
+- Calculation engine `script_v8.js` (sha256 `f1ec30d29b0526805ef62b31c67d47b493b329f222ddbe287d5938a9e0ef66ee`);
+  parity 23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8.
+- CSP unchanged: no new origins.
+
 ## [0.10.0] - 2026-11-18
 
 Internal names v9j, v9j.1 and v9j.2. `site/index.html` sha256

@@ -2,7 +2,9 @@
 # -*- coding: utf-8 -*-
 """Prove v9e: motore invariato, richieste 1-8, overflow, contrasto, tema.
 Updated in 0.10.0 (v9j): format label "APS-C 1.5x" (was "APS-C Fuji") and the obsolete "Adatto"
-verdict check replaced by "Consigliato dal produttore" (official manufacturer sources only)."""
+verdict check replaced by "Consigliato dal produttore" (official manufacturer sources only).
+Updated in 0.11.0 (v9j.3): 13 formats (grid 3705); the 2280 combinations of the original 8 formats are
+checked unchanged in tests/v9j3/test_v9j3_formats.py."""
 import json, os, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -88,7 +90,7 @@ def overflow(pg):
 
 def main():
     with sync_playwright() as p:
-        # ---- engine grid 2280 + 23mm f/1.8 APS-C 1.5x ----
+        # ---- engine grid 3705 + 23mm f/1.8 APS-C 1.5x ----
         b,ctx,pg,errs = launch(p)
         goto(pg)
         grid = pg.evaluate("""() => {
@@ -100,7 +102,7 @@ def main():
           const exp = {foc: mm(23*FI['apsc-fuji'].c), ap: fs(1.8*FI['apsc-fuji'].c), c: FI['apsc-fuji'].c};
           return {n:out.length, out, exp, crop: Object.fromEntries(F.map(f=>[f.id,f.c]))};
         }""")
-        chk("grid 2280", grid["n"]==2280, grid["n"])
+        chk("grid 3705 (19 focal lengths x 15 apertures x 13 formats, 0.11.0)", grid["n"]==3705, grid["n"])
         chk("23mm f/1.8 APS-C 1.5x focale", grid["exp"]["foc"]=="35 mm", grid["exp"])
         chk("23mm f/1.8 APS-C 1.5x apertura", grid["exp"]["ap"] in ("f/2,8","f/2.8"), grid["exp"])
         # exact 8 EXP from v73 via choose after manual
@@ -1017,7 +1019,7 @@ def main():
                 chk(f"{tag}: area {info['area']}% e crop italiano", f"{info['area']}%" in cap and f"crop {info['cropTxt']}×" in cap, cap)
                 chk(f"{tag}: focale equivalente dal motore", bool(info["rFoc"]) and info["rFoc"] in cap and info["focMm"] in cap, (cap, info["rFoc"], info["focMm"]))
 
-        FMTS=["1in","m43","apsc-canon","apsc-fuji","ff","gfx","h6d","6x6"]
+        FMTS=["1in","m43","apsc-canon","apsc-fuji","s35","apsh-129","apsh-126","ff","gfx","mf48","mf49","h6d","6x6"]
         for w,h,mob in ((1280,900,False),(390,800,True)):
             b,ctx,pg,errs=launch(p,w,h,"light",mob)
             goto(pg)
