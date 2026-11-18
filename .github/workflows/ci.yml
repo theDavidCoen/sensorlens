@@ -35,4 +35,5 @@ jobs:
         with:
           name: test-output
           path: .test-output/
+          include-hidden-files: true
           if-no-files-found: ignore
