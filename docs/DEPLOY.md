@@ -137,9 +137,11 @@ Upgrading from 0.9.0 to 0.10.0: add the two new vhost locations (`location = /fo
 sensorlens-cameras.timer`. Do not run the camera updater with `--force` right away if you want to keep the
 shipped `fotocamere.json` until the first nightly run.
 
-Upgrading from 0.10.0 to 0.11.0: install the camera updater 1.2 (`sensorlens_cameras_update.py`) and the new
+Upgrading from 0.10.0 to 0.11.0: install the camera updater 1.3 (`sensorlens_cameras_update.py`) and the new
 `camera-specs.json` **before** the next nightly run, otherwise the old updater rewrites `fotocamere.json` with
-the old format table. Then copy `fotocamere.json`, `sw.js` and `index.html` (last). No new units, no
+the old format table. Then copy `fotocamere.json`, `privacy-cookie.html`, `sw.js` and `index.html` (last).
+If the first 0.11.0 cut (v9j.3, camera updater 1.2) is installed, the same steps apply; the page migrates the
+removed format id `mf48` to `mf49` by itself. No new units, no
 `daemon-reload`. Optional vhost change: `location = /fotocamere.json` now sends `Cache-Control: no-cache`
 (see `deploy/nginx/sensorlens`); apply it with the usual backup, `nginx -t` and reload. The public
 `update-status.json` now carries a generic `last_error` for the camera updater; the detailed error stays in

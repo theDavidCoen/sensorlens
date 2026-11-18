@@ -19,8 +19,8 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
 ## Features
 
 - **Equivalence calculator**: equivalent focal length, equivalent aperture (depth of field), crop factor,
-  table of 13 formats from 1" to 6x6 (Micro Four Thirds, APS-C 1.6x, APS-C 1.5x, Super 35 1.46x, APS-H 1.29x,
-  APS-H 1.26x, full frame, Medio formato 44×33, 48×36, 49×37 and 53×40, 6x6). Format names are neutral (no brand
+  table of 12 formats from 1" to 6x6 (Micro Four Thirds, APS-C 1.6x, APS-C 1.5x, Super 35 1.46x, APS-H 1.29x,
+  APS-H 1.26x, full frame, Medio formato 44×33, 49×37 and 53×40, 6x6). Format names are neutral (no brand
   names); sizes of the formats added in 0.11.0 and their official sources are in [docs/FORMATS.md](docs/FORMATS.md).
 - **Camera first**: the first step is "Fotocamera o formato". Choosing a camera from the RCE Foto used-camera
   catalogue (312 bodies, local photos in `cam-img/`, refreshed every night) fills in the sensor format and the
@@ -160,11 +160,12 @@ differs from the reference value below; that is expected.
 ## Build
 
 `site/index.html` is the reference file of version 0.11.0
-(sha256 `5b3eabc4c075ec455f69a62f91fad9c3bb9de05651abf45217027d7520d0dccb`).
+(sha256 `942cc2d9205d4f10963046433ff875ff0d9f44f30141f70b98cf96186f5e4b46`).
 
-It is rebuilt from the 0.9.0 page with four verifiable patches, `src/v9j/build_v9j.py` (camera step, label
-changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording) and `src/v9j3/build_v9j3.py`
-(neutral format names, new formats, camera catalogue of the updater 1.2):
+It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
+changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
+(neutral format names, new formats; first 0.11.0 cut) and `src/v9j4/build_v9j4.py` (review fixes: no 48x36
+format, short summary labels, camera catalogue of the updater 1.3):
 
 ```bash
 mkdir -p .build && git show 0ea60fb:site/index.html > .build/index.v9i.html   # 0.9.0 page, sha256 be710ff9...
@@ -172,10 +173,12 @@ git show b074d23:site/fotocamere.json > .build/fotocamere.v9j.json            # 
 python3 src/v9j/build_v9j.py      # -> .build/index.v9j.html  (sha256 0472617f...)
 python3 src/v9j1/build_v9j1.py    # -> .build/index.v9j1.html (sha256 801bb492...)
 python3 src/v9j2/build_v9j2.py    # -> .build/index.v9j2.html (sha256 c2f7afbe..., 0.10.0)
-python3 src/v9j3/build_v9j3.py    # -> .build/index.v9j3.html (sha256 5b3eabc4..., same as site/index.html)
+git show 4f2fc81:site/fotocamere.json > .build/fotocamere.v9j3.json           # first 0.11.0 cut catalogue, sha256 7328ebb7...
+python3 src/v9j3/build_v9j3.py    # -> .build/index.v9j3.html (sha256 5b3eabc4..., first 0.11.0 cut)
+python3 src/v9j4/build_v9j4.py    # -> .build/index.v9j4.html (sha256 942cc2d9..., same as site/index.html)
 ```
 
-`tests/v9j3/test_v9j3_formats.py` runs this chain in a temporary directory and checks the result byte for byte
+`tests/v9j4/test_v9j4_formats.py` runs this chain in a temporary directory and checks the result byte for byte
 (it needs the git history; CI checks out with `fetch-depth: 0`).
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
@@ -208,13 +211,14 @@ By hand:
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1 --directory site &
 export URL=http://127.0.0.1:8765/index.html
-python3 tests/v9g/test_v9g.py          # engine, parity, accessibility, CSP     (expected: PASS 1543, FAIL 0)
+python3 tests/v9g/test_v9g.py          # engine, parity, accessibility, CSP     (expected: PASS 1443, FAIL 0)
 python3 tests/v9g/test_v9g_ui.py       # modal dialog, privacy page, layout     (expected: PASS 113, FAIL 0)
 python3 tests/v9i/test_v9i_frames.py   # common-scale frames (6x6 > H6D > GFX) (expected: 1893 PASS, 0 FAIL)
 python3 tests/v9j/test_v9j_cameras.py  # camera step, data rules, engine lines  (expected: 85 PASS)
 python3 tests/v9j/test_v9j1_fixes.py   # camera card, lens step, lock, restart (expected: PASS 144 / FAIL 0)
 python3 tests/v9j/test_v9j2_text.py    # "Consigliato dal produttore" wording   (expected: PASS 18  FAIL 0)
-python3 tests/v9j3/test_v9j3_formats.py # formats, engine data, build chain     (expected: 118 PASS, 0 FAIL)
+python3 tests/v9j4/test_v9j4_formats.py # formats, engine data, build chain     (expected: 119 PASS, 0 FAIL)
+python3 tests/v9j4/test_v9j4_review.py  # H3DII-39, mf48 migration, strip, host   (expected: 44 PASS, 0 FAIL)
 # PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
 #   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 36 PASS, 0 FAIL)
 python3 tests/updater/test_web_server.py            # origin server + lens updater (offline)

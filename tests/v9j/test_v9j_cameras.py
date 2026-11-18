@@ -25,13 +25,13 @@ v8 = open(os.path.join(REPO, "src", "v9e", "script_v8.js"), encoding="utf-8").re
 chk("script_v8.js invariato (f1ec30d2…)", hashlib.sha256(v8.encode()).hexdigest().startswith("f1ec30d2"))
 REN = [('n:"APS-C Fuji",s:"APS-C Fuji",d:"anche Sony e Nikon",', 'n:"APS-C 1.5x",s:"APS-C 1.5x",d:"Fujifilm X, Sony APS-C, Nikon DX, Pentax",'),
        ('"apsc-fuji":["apsc","aps-c","aps c",', '"apsc-fuji":["apsc","aps-c","aps c","aps-c 1.5x","apsc 1.5x","apsc15",'), ("APS-C Fuji", "APS-C 1.5x"),
-       # 0.11.0 (v9j.3): labels only (no brand names) and aliases; sizes and formula unchanged (full check in tests/v9j3/test_v9j3_formats.py)
+       # 0.11.0 (v9j.3/v9j.4): labels only (no brand names) and aliases; sizes and formula unchanged (full check in tests/v9j4/test_v9j4_formats.py)
        ('n:"APS-C Canon",s:"APS-C Canon",w:22.3', 'n:"APS-C 1.6x",s:"APS-C 1.6x",d:"Canon EF-S, RF-S ed EF-M",w:22.3'),
-       ('s:"Fuji GFX",d:"Fuji GFX, Hasselblad X2D e 907X"', 's:"Medio formato 44×33",d:"Fujifilm GFX, Hasselblad X1D, X2D e 907X"'),
-       ('n:"Hasselblad 53×40",s:"Hasselblad H6D",d:"H6D-100c e 400c"', 'n:"Medio formato 53×40",s:"Medio formato 53×40",d:"Hasselblad H6D-100c e 400c"'),
+       ('s:"Fuji GFX",d:"Fuji GFX, Hasselblad X2D e 907X"', 's:"MF 44×33",d:"Fujifilm GFX, Hasselblad X1D, X2D e 907X"'),
+       ('n:"Hasselblad 53×40",s:"Hasselblad H6D",d:"H6D-100c e 400c"', 'n:"Medio formato 53×40",s:"MF 53×40",d:"Hasselblad H6D-100c e 400c"'),
        ('"canon aps-c","ef-s"', '"canon aps-c","aps-c 1.6x","apsc 1.6x","ef-s"'),
-       ('"44x33","x2d"', '"medio formato 44","44x33","x1d","x2d"'),
-       ('"h6d":["h6d","53x40"', '"h6d":["h6d","medio formato 53","53x40"')]
+       ('"44x33","x2d"', '"medio formato 44","mf 44","44x33","x1d","x2d"'),
+       ('"h6d":["h6d","53x40"', '"h6d":["h6d","medio formato 53","mf 53","53x40"')]
 def ren(l):
     for a, b in REN: l = l.replace(a, b)
     return l
@@ -74,7 +74,7 @@ chk("dati non ufficiali: almeno 2 fonti https di siti diversi, Wikipedia esclusa
 chk("dati non ufficiali: nessuna fonte del produttore (altrimenti sarebbero ufficiali)", all(not official_url(x["url"]) for c in un for x in c["sources"]))
 chk("D.by_source_type coerente con le schede", D.get("by_source_type", {}).get("official") == len(off) and D.get("by_source_type", {}).get("unofficial-corroborated") == len(un), D.get("by_source_type"))
 sw = open(os.path.join(REPO, "site", "sw.js")).read()
-chk("SW: cache sensorlens-v9j-*", 'const VERSION = "sensorlens-v9j-4";' in sw)
+chk("SW: cache sensorlens-v9j-*", 'const VERSION = "sensorlens-v9j-5";' in sw)
 chk("SW: fotocamere.json network-first e precache", "fotocamere" in sw.split("NETWORK_FIRST")[1][:120] and '"fotocamere.json"' in sw)
 chk("SW: cam-img cache-first", "(lens|cam)-img" in sw)
 

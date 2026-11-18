@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""0.11.0 (v9j.3): neutral format names (no brand names), missing formats (Super 35, APS-H, medium format
-48x36 and 49x37), crop from the diagonal, camera updater aligned with the page, engine unchanged (only the
-format data table F and the search aliases).
+"""0.11.0 (v9j.4): neutral format names (no brand names), missing formats (Super 35, two APS-H, medium format
+49x37), crop from the diagonal, camera updater aligned with the page, engine unchanged (only the format data
+table F and the search aliases). The 48x36 format of the first 0.11.0 cut (v9j.3) is gone: the official
+H3DII-39 datasheet gives 36.8x49.1 mm, so that camera is in 49x37.
 
 The v9j.2 page (0.10.0) is rebuilt in a temporary directory with the build chain
-(0.9.0 page from git history -> src/v9j -> src/v9j1 -> src/v9j2 -> src/v9j3), so this test also checks that
-src/v9j3/build_v9j3.py reproduces site/index.html byte for byte. Needs the full git history (CI: fetch-depth 0)."""
+(0.9.0 page from git history -> src/v9j -> src/v9j1 -> src/v9j2 -> src/v9j3 -> src/v9j4), so this test also
+checks that src/v9j4/build_v9j4.py reproduces site/index.html byte for byte. Needs the full git history
+(CI: fetch-depth 0)."""
 import hashlib, importlib.util, json, math, os, re, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,13 +25,17 @@ with open(os.path.join(BUILD, "index.v9i.html"), "wb") as _f:
     _f.write(subprocess.run(["git", "-C", REPO, "show", "0ea60fb:site/index.html"], check=True, capture_output=True).stdout)
 with open(os.path.join(BUILD, "fotocamere.v9j.json"), "wb") as _f:   # 0.10.0 camera catalogue (sha256 e2cc4b46...)
     _f.write(subprocess.run(["git", "-C", REPO, "show", "b074d23:site/fotocamere.json"], check=True, capture_output=True).stdout)
-for _step in ("v9j/build_v9j.py", "v9j1/build_v9j1.py", "v9j2/build_v9j2.py", "v9j3/build_v9j3.py"):
+with open(os.path.join(BUILD, "fotocamere.v9j3.json"), "wb") as _f:   # first 0.11.0 cut (v9j.3) catalogue (sha256 7328ebb7...)
+    _f.write(subprocess.run(["git", "-C", REPO, "show", "4f2fc81:site/fotocamere.json"], check=True, capture_output=True).stdout)
+for _step in ("v9j/build_v9j.py", "v9j1/build_v9j1.py", "v9j2/build_v9j2.py", "v9j3/build_v9j3.py", "v9j4/build_v9j4.py"):
     subprocess.run([sys.executable, os.path.join(REPO, "src", _step)], check=True, env=_env, capture_output=True)
 H2 = open(os.path.join(BUILD, "index.v9j2.html"), encoding="utf-8").read()
 H3 = open(os.path.join(REPO, "site", "index.html"), encoding="utf-8").read()
-chk("build chain: src/v9j3/build_v9j3.py reproduces site/index.html byte for byte (5b3eabc4...)",
-    open(os.path.join(BUILD, "index.v9j3.html"), "rb").read() == open(os.path.join(REPO, "site", "index.html"), "rb").read()
-    and hashlib.sha256(H3.encode()).hexdigest().startswith("5b3eabc4c075ec45"))
+chk("build chain: src/v9j3/build_v9j3.py reproduces the live v9j.3 page (5b3eabc4...)",
+    hashlib.sha256(open(os.path.join(BUILD, "index.v9j3.html"), "rb").read()).hexdigest().startswith("5b3eabc4c075ec45"))
+chk("build chain: src/v9j4/build_v9j4.py reproduces site/index.html byte for byte (942cc2d9...)",
+    open(os.path.join(BUILD, "index.v9j4.html"), "rb").read() == open(os.path.join(REPO, "site", "index.html"), "rb").read()
+    and hashlib.sha256(H3.encode()).hexdigest().startswith("942cc2d9205d4f10"))
 chk("base v9j.2 invariata (c2f7afbe…)", hashlib.sha256(H2.encode()).hexdigest().startswith("c2f7afbe75c4b063"))
 v8 = open(os.path.join(REPO, "src", "v9e", "script_v8.js"), encoding="utf-8").read()
 chk("script_v8.js invariato (f1ec30d2…)", hashlib.sha256(v8.encode()).hexdigest().startswith("f1ec30d2"))
@@ -56,13 +62,13 @@ chk("motore: formula del crop invariata (FF/Math.hypot(w,h)) e FF = diagonale 36
     "].map(f=>({...f,c:FF/Math.hypot(f.w,f.h)}));" in E3 and "const FF=Math.hypot(36,24);" in E3)
 FROWS = [l for l in E3[f3a:f3b].splitlines()[1:] if l.strip()]
 KEYS_OK = all(re.fullmatch(r' \{id:"[^"]+",n:"[^"]+",s:"(?:\\"|[^"])*",(d:"[^"]+",)?w:[\d.]+,h:[\d.]+,br:\[[^\]]*\]\},?', l) for l in FROWS)
-chk("motore: la tabella F contiene solo dati (id, n, s, d, w, h, br), nessun codice", KEYS_OK and len(FROWS) == 13, FROWS[:2])
+chk("motore: la tabella F contiene solo dati (id, n, s, d, w, h, br), nessun codice", KEYS_OK and len(FROWS) == 12, FROWS[:2])
 PF = {m.group(1): dict(n=m.group(2), s=m.group(3), d=m.group(5), w=float(m.group(6)), h=float(m.group(7)))
       for m in re.finditer(r'\{id:"([^"]+)",n:"([^"]+)",s:"((?:\\"|[^"])*)",(d:"([^"]+)",)?w:([\d.]+),h:([\d.]+),', E3[f3a:f3b])}
 PF2 = {m.group(1): (float(m.group(6)), float(m.group(7)))
        for m in re.finditer(r'\{id:"([^"]+)",n:"([^"]+)",s:"((?:\\"|[^"])*)",(d:"([^"]+)",)?w:([\d.]+),h:([\d.]+),', E2[f2a:f2b])}
 chk("formati v9j.2: stessi id e stesse misure (id interni conservati)", all(PF.get(k) and (PF[k]["w"], PF[k]["h"]) == v for k, v in PF2.items()), PF2)
-NEWF = {"s35": (26.2, 13.8), "apsh-129": (27.9, 18.6), "apsh-126": (28.7, 19.1), "mf48": (48.0, 36.0), "mf49": (49.1, 36.7)}
+NEWF = {"s35": (26.2, 13.8), "apsh-129": (27.9, 18.6), "apsh-126": (28.7, 19.1), "mf49": (49.1, 36.7)}
 chk("formati nuovi presenti con le misure delle schede ufficiali", all(k in PF and (PF[k]["w"], PF[k]["h"]) == v for k, v in NEWF.items()), {k: PF.get(k) for k in NEWF})
 ALI3 = re.findall(r'^ "([^"]+)":\[', E3[a3a:a3b], re.M)
 chk("alias: una voce per ogni formato (la ricerca non si rompe)", sorted(ALI3) == sorted(PF), (ALI3, list(PF)))
@@ -78,11 +84,11 @@ chk("dati potere risolvente: nomi dei formati senza marche e con tutti i formati
 guide = re.search(r"\| Formato \| Dimensioni \(mm\) \|.*?</p>", H3).group(0)
 grow = re.findall(r"<br>\| ([^|]+?) \| ([\d,]+) × ([\d,]+) \|", guide)
 chk("guida: tabella del passo dei pixel senza marche, con i formati nuovi", not [r[0] for r in grow if BR.search(r[0])] and
-    {"Super 35 1.46x", "APS-H 1.29x", "APS-H 1.26x", "Medio formato 48×36", "Medio formato 49×37", "Medio formato 53×40", "APS-C 1.6x"} <= {r[0] for r in grow}, grow)
+    {"Super 35 1.46x", "APS-H 1.29x", "APS-H 1.26x", "Medio formato 49×37", "Medio formato 53×40", "APS-C 1.6x"} <= {r[0] for r in grow}, grow)
 def pitch(w, h, m): return f"{math.sqrt(w*h/m):.2f}".replace(".", ",") + " µm"
 def fl(x): return float(x.replace(",", "."))
 badrows = [n for n, a, b in grow if f"| {n} | {a} × {b} | " + " | ".join(pitch(fl(a), fl(b), m) for m in (20, 40, 61, 100)) + " |" not in guide]
-chk("guida: ogni riga della tabella calcolata con la formula dichiarata (radice di L×A/MP)", len(grow) == 12 and not badrows, badrows)
+chk("guida: ogni riga della tabella calcolata con la formula dichiarata (radice di L×A/MP)", len(grow) == 11 and not badrows, badrows)
 for old in ("Fuji GFX", "APS-C Canon", "Hasselblad 53×40", "Hasselblad 53x40", 's:"Hasselblad H6D"', "sensore GFX da"):
     chk(f"vecchia etichetta assente: {old}", old not in H3)
 chk("updater: etichette identiche a quelle della pagina", U.FORMAT_LABELS == {k: v["n"] for k, v in PF.items()}, U.FORMAT_LABELS)
@@ -92,7 +98,7 @@ chk("updater: stessi formati e misure della pagina", {k: tuple(map(float, v)) fo
 # ---------------- 3. crop dalla diagonale ----------------
 FFD = math.hypot(36, 24)
 CROP = {k: FFD / math.hypot(v["w"], v["h"]) for k, v in PF.items()}
-EXP = {"s35": "1,46", "apsh-129": "1,29", "apsh-126": "1,26", "mf48": "0,72", "mf49": "0,71", "h6d": "0,65", "gfx": "0,79", "apsc-canon": "1,61", "apsc-fuji": "1,53"}
+EXP = {"s35": "1,46", "apsh-129": "1,29", "apsh-126": "1,26", "mf49": "0,71", "h6d": "0,65", "gfx": "0,79", "apsc-canon": "1,61", "apsc-fuji": "1,53"}
 chk("crop dalla diagonale (43,27 mm / diagonale del formato), valori attesi", all(f"{CROP[k]:.2f}".replace(".", ",") == v for k, v in EXP.items()), {k: round(CROP[k], 4) for k in EXP})
 chk("etichette con crop coerenti col crop calcolato (1.6x, 1.5x, 1.46x, 1.29x, 1.26x)",
     all(abs(CROP[k] - x) < 0.05 for k, x in (("apsc-canon", 1.6), ("apsc-fuji", 1.5), ("s35", 1.46), ("apsh-129", 1.29), ("apsh-126", 1.26))))
@@ -111,7 +117,7 @@ fx = [c["id"] for c in cams if c["st"] == "fx"]
 chk("resta fuori solo Pentax Q7 (solo «1/1,7 pollici», nessuna misura in mm)", fx == ["pentax-q7"] and not any("sw" in c for c in cams if c["st"] == "fx"), fx)
 chk("contatori: 311 con formato, 1 senza misure, 0 senza dati", (CJ["with_data"], CJ["other_format"], CJ["without_data"]) == (311, 1, 0), (CJ["with_data"], CJ["other_format"], CJ["without_data"]))
 byid = {c["id"]: c for c in cams}
-CASES = {"hasselblad-h3dii-39": "mf48", "hasselblad-h4d-50-2": "mf49", "hasselblad-x2d-100c": "gfx", "hasselblad-x2d-ii-100c": "gfx",
+CASES = {"hasselblad-h3dii-39": "mf49", "hasselblad-h4d-50-2": "mf49", "hasselblad-x2d-100c": "gfx", "hasselblad-x2d-ii-100c": "gfx",
          "hasselblad-x1d": "gfx", "hasselblad-x1d-ii-50c": "gfx", "hasselblad-x1d-50c": "gfx", "fujifilm-gfx100-ii": "gfx",
          "canon-1d-mark-ii": "apsh-126", "canon-1d-mark-iin": "apsh-126", "canon-1d-mark-iv": "apsh-129",
          "canon-eos-c70": "s35", "fujifilm-s2-pro": "apsc-fuji"}
@@ -124,11 +130,12 @@ ev = open(os.path.join(REPO, "docs", "FORMATS.md"), encoding="utf-8").read()
 chk("docs/FORMATS.md: official source and quoted line for every added format and for H6D-100c",
     all(x in ev for x in ("cdn.hasselblad.com/manuals/h6d/current/H6D_USER-GUIDE_EN.pdf", "Sensor Dimensions 53.4 × 40.0mm",
                           "canon-europe.com/video-cameras/eos-c70/specifications", "global.canon/en/c-museum/product/dslr803.html",
-                          "global.canon/en/c-museum/product/dslr785.html", "h3dii-39", "uk_us_h4d_range_user-manual_v16.pdf", "Pentax Q7")))
+                          "global.canon/en/c-museum/product/dslr785.html", "uk_h3dii39_datasheet_v4.pdf", "36.8x49.1 mm",
+                          "uk_us_h4d_range_user-manual_v16.pdf", "Pentax Q7")))
 cs, _, _ = U.build([{"raw": "Hasselblad H6D-100c", "url": "https://www.rcefoto.com/scheda-prodotto/hasselblad-h6d-100c-x/", "cat": "hasselblad", "sub": "medio-formato-d"}], {"models": SP})
 chk("caso H6D-100c: l'updater lo mappa su h6d (Medio formato 53×40)", cs and cs[0].get("fmt") == "h6d" and cs[0]["st"] == "ok", cs)
-chk("fmt_for H3DII-39 48×36 → mf48, H4D-50 49,1×36,7 → mf49, X2D 43,8×32,9 → gfx, H6D 53,4×40 → h6d",
-    (U.fmt_for(48, 36), U.fmt_for(49.1, 36.7), U.fmt_for(43.8, 32.9), U.fmt_for(53.4, 40.0)) == ("mf48", "mf49", "gfx", "h6d"))
+chk("fmt_for H3DII-39 49,1×36,8 → mf49, H4D-50 49,1×36,7 → mf49, X2D 43,8×32,9 → gfx, H6D 53,4×40 → h6d; 48×36 no format",
+    (U.fmt_for(49.1, 36.8), U.fmt_for(49.1, 36.7), U.fmt_for(43.8, 32.9), U.fmt_for(53.4, 40.0), U.fmt_for(48, 36)) == ("mf49", "mf49", "gfx", "h6d", None))
 chk("fmt_for: tolleranza «pochi decimi» (0,5 mm) e non oltre", U.fmt_for(23.0, 15.5) == "apsc-fuji" and U.fmt_for(22.9, 15.5) is None and U.fmt_for(24.9, 18.7) is None)
 s2 = byid["fujifilm-s2-pro"]
 chk("S2 Pro raggruppato in APS-C 1.5x con nota trasparente", s2.get("note", "").startswith("Sensore 23,0 × 15,5 mm"), s2)
@@ -145,9 +152,9 @@ with sync_playwright() as p:
         crops = pg.evaluate("()=>F.map(f=>[f.id,f.c,f.n,f.s])")
         chk(T + "crop in pagina = 43,27/diagonale per ogni formato", all(abs(c - CROP[i]) < 1e-12 for i, c, _, _ in crops), crops)
         chips = pg.evaluate("()=>[...document.querySelectorAll('#chips .chip')].map(b=>b.innerText.trim())")
-        chk(T + "chip dei formati: 13, nessun nome di marca", len(chips) == 13 and not [c for c in chips if BR.search(c)], chips)
+        chk(T + "chip dei formati: 12, nessun nome di marca", len(chips) == 12 and not [c for c in chips if BR.search(c)], chips)
         rows = pg.evaluate("()=>[...document.querySelectorAll('#list .rowx .n')].map(n=>n.firstChild.textContent.trim())")
-        chk(T + "tabella dei formati: etichette senza marche", len(rows) == 13 and not [r for r in rows if BR.search(r)], rows)
+        chk(T + "tabella dei formati: etichette senza marche", len(rows) == 12 and not [r for r in rows if BR.search(r)], rows)
         # stessi risultati della v9j.2 per gli 8 formati che c'erano (griglia 19 × 15 × 8 = 2280)
         GJS = """(ids)=>{const FOC=[7,12,14,16,18,23,24,28,35,50,56,85,90,100,135,200,300,400,600],APS=[0.95,1.0,1.2,1.4,1.8,2,2.2,2.8,3.5,4,5.6,8,11,16,22],o=[];
             for(const L of FOC)for(const A of APS)for(const id of ids){const f=FI[id];o.push([L,A,id,f.c,mm(L*f.c),fe(A*f.c),fs(A*f.c)])}return o}"""
@@ -163,10 +170,10 @@ with sync_playwright() as p:
             for(const i of ['foc','ap'])$(i).dispatchEvent(new Event('input',{bubbles:true}));flush&&flush();
             const r=document.querySelector('.rowx[data-id="apsc-fuji"]');return [r.children[1].lastChild.textContent,r.children[2].lastChild.textContent]}""")
         chk(T + "parità: 23 mm f/1.8 su APS-C 1.5x = 35 mm f/2,8", par == ["35 mm", "f/2,8"], par)
-        par2 = pg.evaluate("""()=>Object.fromEntries(['s35','apsh-129','apsh-126','mf48','mf49'].map(id=>{const r=document.querySelector(`.rowx[data-id="${id}"]`);return [id,[r.children[1].lastChild.textContent,r.children[2].lastChild.textContent]]}))""")
+        par2 = pg.evaluate("""()=>Object.fromEntries(['s35','apsh-129','apsh-126','mf49'].map(id=>{const r=document.querySelector(`.rowx[data-id="${id}"]`);return [id,[r.children[1].lastChild.textContent,r.children[2].lastChild.textContent]]}))""")
         expv = {k: [f"{round(23*CROP[k])} mm", "f/" + f"{1.8*CROP[k]:.1f}".replace(".", ",")] for k in NEWF}
         chk(T + "formati nuovi: focale e apertura equivalenti dal motore", par2 == expv, (par2, expv))
-        for q, want, fid in (("X2D 100C", "Hasselblad X2D 100C", "gfx"), ("H3DII", "Hasselblad H3DII-39", "mf48"), ("H4D-50", "Hasselblad H4D-50", "mf49"),
+        for q, want, fid in (("X2D 100C", "Hasselblad X2D 100C", "gfx"), ("H3DII", "Hasselblad H3DII-39", "mf49"), ("H4D-50", "Hasselblad H4D-50", "mf49"),
                              ("GFX100 II", "Fujifilm GFX100 II", "gfx"), ("1D Mark IV", "Canon EOS 1D Mark IV", "apsh-129"),
                              ("1D Mark II", "Canon EOS 1D Mark II", "apsh-126"), ("C70", "Canon EOS C70", "s35"), ("S2 Pro", "Fujifilm S2 Pro", "apsc-fuji")):
             pg.evaluate("localStorage.clear()"); pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(700)
@@ -179,24 +186,21 @@ with sync_playwright() as p:
             row = names[i]
             pg.locator("#cres .opt").nth(i).click(); pg.wait_for_timeout(450)
             s = pg.evaluate("()=>({sel:S.sel,locked:visCam.locked(),small:document.querySelector('#csel .nm small').innerText,vb3:$('vb3').innerText,sum3:$('sum3').innerText,card:$('csel').innerText})")
-            lbl = PF[fid]["n"]; crop = f"{CROP[fid]:.2f}".replace(".", ",")
+            lbl = PF[fid]["n"]; sl = PF[fid]["s"]; crop = f"{CROP[fid]:.2f}".replace(".", ",")
             chk(T + f"{want}: formato {fid}, bloccato, etichetta «{lbl}» e crop {crop}×",
-                s["sel"] == fid and s["locked"] and lbl in s["small"] and f"crop {crop}×" in s["small"] and lbl in row and "non previsto" not in row + s["card"], (row, s))
+                s["sel"] == fid and s["locked"] and lbl in s["small"] and f"crop {crop}×" in s["small"] and sl in row and "non previsto" not in row + s["card"], (row, s))
             vb = pg.evaluate("()=>{const e=$('vb3');return [e.innerText,e.scrollWidth,e.clientWidth,e.title||'']}")
-            # The page falls back to the bare format label when "camera · format" overflows. Whether the bare label
-            # itself fits depends on the font metrics of the machine (it fits with Noto Sans/Roboto/SF/Segoe UI, but
-            # not with the wider DejaVu Sans default of the CI runner at 1280 px), so the check accepts an overflow
-            # only once the fallback to the bare label has been applied.
-            fallback = vb[0].strip() in (lbl, "≈ " + lbl)
-            chk(T + f"{want}: fascia con il formato intero (fallback al solo formato se non sta), nome completo nel title",
-                lbl in vb[0] and (vb[1] <= vb[2] + 1 or fallback) and want.split(" ", 1)[1] in vb[3], vb)
+            # Strict: the short label (field s, e.g. "MF 44x33") always fits, with any font (the CI runner uses
+            # DejaVu Sans); tests/v9j4/test_v9j4_review.py repeats this with DejaVu Sans forced at 1280 and 390 px.
+            chk(T + f"{want}: fascia con il formato intero (scrollWidth <= clientWidth + 1), nome completo nel title",
+                sl in vb[0] and vb[1] <= vb[2] + 1 and want.split(" ", 1)[1] in vb[3], vb)
             chk(T + f"{want}: riepiloghi senza marche nel formato", not BR.search(s["vb3"].split("·")[-1]) and not BR.search(s["sum3"].split("·")[-1]), (s["vb3"], s["sum3"]))
         # riquadro «Formato del sensore»: terzo rettangolo = formato di riferimento (49×37 → 44×33), ORDER intatto
-        dg = pg.evaluate("""()=>{visCam.drop();const out={};for(const id of ['mf49','mf48','apsh-126','s35','apsc-fuji','h6d','gfx']){choose(id);visHomeDiag(FI[id]);
+        dg = pg.evaluate("""()=>{visCam.drop();const out={};for(const id of ['mf49','apsh-126','s35','apsc-fuji','h6d','gfx']){choose(id);visHomeDiag(FI[id]);
             out[id]=[...$('homeCmp').querySelectorAll('text')].map(t=>t.textContent).join(' | ')}return {out,n:ORDER.length}}""")
-        chk(T + "riquadro formato: 49×37 e 48×36 confrontati col 44×33, APS-H col 1.5x, Super 35 col 1.6x; 1.5x e 53×40 come prima",
-            dg["n"] == 13 and "Medio formato 44×33" in dg["out"]["mf49"] and "48×36 (" not in dg["out"]["mf49"] and "Medio formato 44×33" in dg["out"]["mf48"]
-            and "APS-C 1.5x" in dg["out"]["apsh-126"] and "APS-C 1.6x" in dg["out"]["s35"] and "APS-C 1.6x" in dg["out"]["apsc-fuji"] and "Medio formato 44×33" in dg["out"]["h6d"], dg)
+        chk(T + "riquadro formato: 49×37 confrontato col 44×33, APS-H col 1.5x, Super 35 col 1.6x; 1.5x e 53×40 come prima",
+            dg["n"] == 12 and "MF 44×33" in dg["out"]["mf49"] and "48×36" not in dg["out"]["mf49"]
+            and "APS-C 1.5x" in dg["out"]["apsh-126"] and "APS-C 1.6x" in dg["out"]["s35"] and "APS-C 1.6x" in dg["out"]["apsc-fuji"] and "MF 44×33" in dg["out"]["h6d"], dg)
         # H6D-100c (non in catalogo RCE oggi): voce come la produrrebbe l'updater
         h = cs[0]
         r = pg.evaluate("""(c)=>{const d={updated_at:'2026-11-18T00:00:00+01:00',cameras:visCam.db().L.slice(0,30).map(({i,_k,_k2,...x})=>x).concat([c])};

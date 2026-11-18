@@ -45,7 +45,7 @@ Variabili solo per i test: RCE_BASE, SENSORLENS_RCE_DELAY.
 import argparse, datetime, fcntl, hashlib, html, io, json, os, re, sys, time
 import urllib.error, urllib.parse, urllib.request, urllib.robotparser
 
-VERSION = "1.2"
+VERSION = "1.3"
 BASE = "https://www.rcefoto.com"
 FETCH_BASE = os.environ.get("RCE_BASE", BASE).rstrip("/")
 # Stesso User-Agent dell'aggiornamento obiettivi (non deve sembrare un crawler nuovo).
@@ -77,16 +77,21 @@ CATBRAND = {"sony": "Sony", "fujifilm": "Fujifilm", "canon-compatible": "Canon",
 # Formati del calcolatore (mm). Devono restare uguali all'array F della pagina (id, misure, etichetta).
 # v9j.3: aggiunti Super 35, due APS-H e due medi formati Hasselblad H (misure dalle schede ufficiali);
 # etichette senza nomi di marca (l'id interno resta quello di prima per compatibilita').
+# v9j.4 (0.11.0): no separate 48x36 format. The official H3DII-39 datasheet gives 36.8x49.1 mm, so the
+# H3DII-39 joins the H4D-50 in mf49 (49.1 x 36.7); the page migrates a stored "mf48" to "mf49".
 FORMATS = {"1in": (13.2, 8.8), "m43": (17.3, 13.0), "apsc-canon": (22.3, 14.9), "apsc-fuji": (23.5, 15.6),
            "s35": (26.2, 13.8), "apsh-129": (27.9, 18.6), "apsh-126": (28.7, 19.1),
-           "ff": (36.0, 24.0), "gfx": (43.8, 32.9), "mf48": (48.0, 36.0), "mf49": (49.1, 36.7),
+           "ff": (36.0, 24.0), "gfx": (43.8, 32.9), "mf49": (49.1, 36.7),
            "h6d": (53.4, 40.0), "6x6": (56.0, 56.0)}
 FORMAT_LABELS = {"1in": "1 pollice", "m43": "Micro 4/3", "apsc-canon": "APS-C 1.6x", "apsc-fuji": "APS-C 1.5x",
                  "s35": "Super 35 1.46x", "apsh-129": "APS-H 1.29x", "apsh-126": "APS-H 1.26x",
-                 "ff": "Full frame 35 mm", "gfx": "Medio formato 44×33", "mf48": "Medio formato 48×36",
-                 "mf49": "Medio formato 49×37", "h6d": "Medio formato 53×40", "6x6": "Pellicola 6×6"}
+                 "ff": "Full frame 35 mm", "gfx": "Medio formato 44×33", "mf49": "Medio formato 49×37", "h6d": "Medio formato 53×40", "6x6": "Pellicola 6×6"}
 DECL_OK = ("ff", "m43", "apsc-fuji")   # formati che il produttore puo' dichiarare a parole (35 mm, 4/3, APS-C 1,5x)
-FMT_TOL = 0.5                # mm per lato («pochi decimi»): oltre, il sensore NON viene assegnato a un formato
+# FMT_TOL: max difference per side in mm ("a few tenths"); beyond it the sensor gets no format (never rounded
+# to a different one). 0.5 admits e.g. the Fujifilm S2 Pro (23.0 x 15.5 mm) into APS-C 1.5x (23.5 x 15.6); the
+# 1e-9 in fmt_for() absorbs float error at exactly 0.5. Ties: the closest format (sum of both sides) wins, and
+# at equal distance the first one in FORMATS order.
+FMT_TOL = 0.5
 PUBLIC_ERROR = "aggiornamento non riuscito: resta il catalogo precedente"
 IMG_MAX_SIDE = 400
 IMG_CACHE_CAP = 100 * 1024 * 1024
@@ -120,14 +125,28 @@ def read_json(path, default=None):
 # ------------------------------------------------------------------ RCE
 CARD = re.compile(r"<div class=\"sn_items_product\s[^\"]*\"[^>]*data-items='([^']+)'(.*?)vedi tutti", re.S)
 
+PHOTO_HOST = "media.rcefoto.com"
+
+def is_photo_url(u):
+    """True only for https://media.rcefoto.com/... (parsed URL: scheme https, exact hostname, default port,
+    no user info). A substring check would also accept e.g. https://media.rcefoto.com.example.net/."""
+    try:
+        p = urllib.parse.urlsplit((u or "").strip())
+        port = p.port
+    except ValueError:
+        return False
+    return (p.scheme == "https" and p.hostname == PHOTO_HOST and port in (None, 443)
+            and p.username is None and p.password is None)
+
 def first_img(body):
     for m in re.finditer(r'(?:data-)?srcset="([^"]+)"', body, re.I):
         for part in html.unescape(m.group(1)).split(","):
             u = part.strip().split()[0] if part.strip() else ""
-            if "media.rcefoto.com" in u:
+            if is_photo_url(u):
                 return u
     m = re.search(r'(?:data-)?src="(https://media\.rcefoto\.com/[^"]+)"', body, re.I)
-    return html.unescape(m.group(1)) if m else ""
+    u = html.unescape(m.group(1)) if m else ""
+    return u if is_photo_url(u) else ""
 
 def parse_page(s):
     out = []
@@ -346,7 +365,7 @@ def build(items, specs):
         seen.add(slug)
         c = {"id": slug, "b": brand_of(raw, it["cat"]), "n": raw, "u": it["url"].replace(BASE, ""),
              "k": KIND.get(it.get("sub"), ""), "p": it.get("price", "")}
-        if it.get("img_url") and "media.rcefoto.com" in it["img_url"]:
+        if is_photo_url(it.get("img_url")):
             c["img"] = "cam-img/" + img_key(it["img_url"]) + ".webp"
         sp = models.get(slug) or models.get(by_name.get(norm_name(raw), ""), None)
         stype = (sp or {}).get("sourceType", "official")
@@ -395,7 +414,7 @@ def fetch_photos(items, dest, delay=DELAY):
     seen = set()
     for it in items:
         src = (it.get("img_url") or "").strip()
-        if not src or "media.rcefoto.com" not in src or src in seen:
+        if not is_photo_url(src) or src in seen:
             continue
         seen.add(src)
         out = os.path.join(dest, img_key(src) + ".webp")

@@ -1,5 +1,5 @@
 {
- "version": "1.1.0",
+ "version": "1.2.0",
  "updated_at": "2026-11-18",
  "rule": "Prima scelta: pagine ufficiali del produttore (anche PDF ufficiali, museo del produttore, pagine ufficiali archiviate su web.archive.org); MP effettivi e dimensioni del sensore come scritti, con la riga citata. Se una fonte ufficiale non esiste: sourceType unofficial-corroborated solo con almeno 2 fonti indipendenti e credibili che concordano (MP entro l'arrotondamento, stesso formato); Wikipedia solo come terza conferma. Modelli assenti = dati non disponibili.",
  "models": {
@@ -4368,15 +4368,15 @@
   "hasselblad-h3dii-39": {
    "name": "Hasselblad H3DII-39",
    "mp": 39,
-   "sw": 48,
-   "sh": 36,
-   "label": "medio formato 36 × 48 mm",
-   "src": "https://web.archive.org/web/20100109024914/http://www.hasselblad.com/products/h-system/h3dii-39.aspx",
+   "sw": 49.1,
+   "sh": 36.8,
+   "label": "medio formato 36,8 × 49,1 mm",
+   "src": "https://web.archive.org/web/20090824022524/http://www.hasselblad.com/media/1342803/uk_h3dii39_datasheet_v4.pdf",
    "checked": "2026-11-18",
    "sourceType": "official",
    "evidence": {
-    "mp": "The H3DII-39 features Kodak’s 39 Mpixel sensor, measuring 36×48mm",
-    "sensor": "The H3DII-39 features Kodak’s 39 Mpixel sensor, measuring 36×48mm"
+    "mp": "Sensor size 39 Mpixels (5412x7212 pixels)",
+    "sensor": "Sensor dimensions 33.1x44.2 mm | 36.8x49.1 mm | 36.8x49.1 mm (columns H3DII-31 | H3DII-39 | H3DII-50)"
    }
   },
   "nikon-d50": {
