@@ -1,0 +1,204 @@
+{
+  "updated_at": "2026-11-13T11:13:58+01:00",
+  "sources": {
+    "fuji-xh2-40mp-list": {
+      "url": "https://www.fujifilm-x.com/global/products/cameras/x-h2/",
+      "kind": "fuji_40mp_list",
+      "hash": "1cc0eb334e6a0788752a1611993ec11b4fba32bb08fd5848e3956622b936dfb3",
+      "names": [
+        "XF8mmF3.5 R WR",
+        "XF16mmF2.8 R WR",
+        "XF18mmF1.4 R LM WR",
+        "XF23mmF1.4 R LM WR",
+        "XF23mmF2 R WR",
+        "XF27mmF2.8 R WR",
+        "XF30mmF2.8 R LM WR Macro",
+        "XF33mmF1.4 R LM WR",
+        "XF35mmF2 R WR",
+        "XF50mmF1.0 R WR",
+        "XF50mmF2 R WR",
+        "XF56mmF1.2 R WR",
+        "XF80mmF2.8 R LM OIS MACRO",
+        "XF90mmF2 R LM WR",
+        "XF200mmF2 R LM OIS WR",
+        "XF8-16mmF2.8 R LM WR",
+        "XF16-55mmF2.8 R LM WR",
+        "XF18-120mmF4 LM PZ WR",
+        "XF50-140mmF2.8 R LM OIS WR",
+        "XF70-300mmF4-5.6 R LM OIS WR",
+        "XF100-400mmF4.5-5.6 R LM OIS WR",
+        "XF150-600mmF5.6-8 R LM OIS WR"
+      ],
+      "checked_at": "2026-11-13T11:13:58+01:00"
+    },
+    "fuji-faq-40mp": {
+      "url": "https://digitalcamera-support-en.fujifilm.com/digitalcameraengpcdetail?aid=000008292&p=a065i00000975qpAAA&wd=",
+      "kind": "fujifilm_official_faq",
+      "hash": "f9d0d9fa069342ea31563f4940a52d1f5bb0bb2c14f2a9cf3c3dfe83ff83b09e",
+      "excerpt": "S 日本語 Back to main page FAQ View PC Site | View Smartphone Site \"XF Lenses with 40MP resolving power\" Can I use lenses that are not on this list? ID : 000008292 Updated : 2026/09/03 11:38 (JST) \"XF Lenses with 40MP resolving power\" Can I use lenses that are not on this list? All X-mount lenses can be used with the following products. This list features XF lenses that are made for high resolution from wide open. This list descr […] s not listed, you can experience the improvement in resolution performance with 40MP. Reference URL: FUJIFILM X-H2 product page Products： ・FUJIFILM X-H2・FUJIFILM X-T5 Did this answer your question? Yes No ※Please fill in the reason why it was not helpful Send Who viewed this FAQ also viewed these FA […] s Accessories Software All Category All Category Digital Cam",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-gfx100-lineup": {
+      "url": "https://www.fujifilm-x.com/en-us/special/gfx100/",
+      "kind": "manufacturer_design_claim",
+      "hash": "82956436609270098a3736237ed22f751d6980cec21c0af2beb4d2bdc10bb69b",
+      "excerpt": "e GF lineup has been designed by FUJIFILM to perform at resolutions higher than 100 megapixels, providing outstanding image quality now and into the future. 8 high-quality FUJINON GF lenses covering 23-250mm GF32-64mmF4 R LM WR © Michael Clark | FUJIFILM GFX 100 camera and GF32-64mmF4 R LM WR lens a […] he GF lineup has been designed by Fujinon to perform at resolutions higher than 100 megapixels, providing outstanding image quality now and into the future. 8 high-quality FUJINON GF lenses covering 23-250mm --> BUILD YOUR LEGACY © Russell Ord | FUJIFILM GFX 100 camera and GF250mmF4 R LM OIS WR lens",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-gfx-tech3": {
+      "url": "https://www.fujifilm-x.com/global/stories/gfx-technologies-3/",
+      "kind": "manufacturer_design_claim",
+      "hash": "122d5a414d49853e677e2697c10a00274850e8f15ce35b888d278ed869ad9dba",
+      "excerpt": " Aberrations are also minimized. The GF Lenses can cope with a resolution up to 100MP. It means that the lens has a resolving power an image circle that is 4x larger than that of an APS lens. The MTF chart of GF Lenses comes with 40 lines per mm, which is higher frequency than 35mm format lenses, exactly our vision and goal for GF Len",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-photokina-2016": {
+      "url": "https://www.fujifilm-x.com/global/stories/changing-the-game-at-photokina-2016/",
+      "kind": "manufacturer_design_claim",
+      "hash": "d984068dbb07057f7dd0d1148a4988e898a7c4ec4c399a5b75a3e2341f92e2c9",
+      "excerpt": "ture proof they have been designed to confidently operate with sensors of up to 100 megapixels in the future. We set ourselves new standards that the lenses must meet. Normally, MTF of 35mm lenses is measured at 30 and 10 lines per mm. When converted to 33×44 sensor, this would be the equivalent of ",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-masters-of-lenses": {
+      "url": "https://www.fujifilm-x.com/en-gb/special/masters_of_microsite/masters_of_lenses.php",
+      "kind": "manufacturer_design_claim",
+      "hash": "d1880ce760c3fdc94b0efc2db454d681b3b9bbbb7474bdbf1b8181b425e27797",
+      "excerpt": "s. GF lenses are particularly capable, being able to resolve images to at least 100 megapixels, for a future-proof performance. Our technologies Weather-resistant design Optical Image Stabilisation Different lenses make use of different optical technologies, depending on the design challenges that h",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-gf35-70-all-gf": {
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf35-70mmf45-56-wr/",
+      "kind": "manufacturer_design_claim",
+      "hash": "b2951eed6cf49af467d4af85354c1a0361f2a7ab42bb13c9fd00c0becf78fb5a",
+      "excerpt": "mage quality. Like all other GF lenses, this compact zoom resolves sensors over 100MP, so you can record life in large format and enjoy all the outstanding optical benefits this brings. Your memories will never look so good! Ou Haichun (China) FUJIFILM GFX100S 35mm | F10 | 1/220 | ISO125 GF35-70mmF4",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-gf32-64": {
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf32-64mmf4-r-lm-wr/",
+      "kind": "manufacturer_design_claim",
+      "hash": "4cfd6bfe5caf89ed5da697f609bfac34914e6873e27635f9adbea3209d8212da",
+      "excerpt": "per ED element, GF32-64mmF4 R LM WR is capable of resolving images of more than 100MP throughout its zoom range. Engineered to perfection and built to Fujinon's world-class standards, this lens is similar in sharpness and image quality to a set of prime lenses covering the same focal range. It's the",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-gf20-35": {
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf20-35mmf4-r-wr/",
+      "kind": "manufacturer_design_claim",
+      "hash": "f12f18b79683502c0b436f3b75e2f7c71c5c22b21a32be4d8f6311742b51c3a4",
+      "excerpt": "mat zoom for image-makers with a broader view. Capable of producing outstanding 100-megapixel images packed with color and detail, it provides a dream focal range in a compact, light, and weather-resistant design. SCROLL Bin Zhang(China) FUJIFILM GFX100 20mm | F18 | 1/4 | ISO200 GF20-35mmF4 R WR Har",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-gf110-ts": {
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf110mmf56-ts-macro/",
+      "kind": "manufacturer_design_claim",
+      "hash": "3d4fee4de4e00674d80c551354782f8b45ddd628f05e820ef43272eab5023bb9",
+      "excerpt": " T/S Macro is built with pure GFX DNA. It offers a resolving power of more than 100 megapixels without needing electronic correction for distortion or lateral chromatic aberration. 0.5x Macro ©Luis Ruesing (Germany) A maximum magnification of 0.5x makes GF110mmF5.6 T/S Macro ideally suited to macro ",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "fuji-gf30-ts": {
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf30mmf56-ts/",
+      "kind": "manufacturer_design_claim",
+      "hash": "1d4de446a3f72faaaea4d459bec850de8f8d55aba1e2503af4e793dd55f3263c",
+      "excerpt": " T/S is built with pure GFX System DNA, offering a resolving power of more than 100 megapixels without needing electronic correction for distortion or lateral chromatic aberration. Plus, Fujifilm's unique Nano GI coating technology reduces ghosting and flare to deliver sharp, detail-packed results. ",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "nikon-z-24-70-28-s": {
+      "url": "https://www.nikon.com/company/news/2019/0214_lens_01/",
+      "kind": "manufacturer_design_claim",
+      "hash": "7148a897ade18f82169cdeb887dcf6ecd2554129664e4776c6c8c463a3af0f2a",
+      "excerpt": "pixel-count digital cameras like the Z 7, which has an effective pixel count of 45.7 megapixels. Color fringing is significantly minimized with the beautiful, large, natural bokeh unique to the f/2.8 aperture, which makes the lens perfect for shooting highly rendered photographs in a variety of scen […] e system dramatically reduces aberrations for excellent imaging performance and resolving power at any focus distance, including close distances A minimum focus distance of just 0.38 m from the focal plane across the zoom range Optics comprised of two ED glass and four aspherical lens elements ensur",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "dxo-protocol": {
+      "url": "https://www.dxomark.com/dxomark-lens-camera-sensor-testing-protocol/",
+      "kind": "methodology",
+      "hash": "bf478d44e7d28ebd180ea1641d1793b4e271b7944e4f1efa6661de7fe67d37d7",
+      "excerpt": "different focal lengths can be quite significant. For most lenses, sharpness in P-Mpix is typically between 50% and 100% of the sensor pixel count, and differences smaller than 1 P-MPix are usually not noticeable. The best resolutions are usually achieved by prime lenses at apertures between f/2.8 and f/8. Distortion, LCA, and vignetting We measure lateral chromatic aberration (LCA) and distortio",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "cic-diffraction": {
+      "url": "https://www.cambridgeincolour.com/tutorials/diffraction-photography.htm",
+      "kind": "methodology",
+      "hash": "f66afadf2a8bea0efdd0b2c52a2dea777c3cc489295540ea5afed8af3ab8079c",
+      "excerpt": "Diffraction Limited Photography: Pixel Size, Aperture and Airy Disks Cambridge in Colour A Learning Community for Photographers Home Books Tools Tutorials Concepts & Terminology Using Camera Equipment Editing & Post-Processing Color Management & Printing Photo Techniques & Styles all photography tutorials Forums Get Updates Generic selectors Exact matches only Exact matches only Search in title Search in title Search in content Search in content Search in excerpt Hidden Hidden More results... LENS DIFFRACTION & PHOTOGRAPHY Diffraction is an optical effect which limits the total resolution of your photography — no matter how many megapixels your camera may have. It happens because light begins to disperse or \"diffract\" when passing through a small opening (such as your camera's aperture). T",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "hb-xcd-55v": {
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-55v/",
+      "kind": "manufacturer_design_claim",
+      "hash": "0ed05fb34abeb63329cf8ef66116b58deeb0f6ec9a51a878a0abaec593cf1d09",
+      "excerpt": "ach lens to perfect its optical quality and meet the resolution requirements of 100 million pixels. The XCD 2,5/55V lens features nine elements in eight groups, including two aspherical elements, one ED element, and one specially made large-diameter\u0005aspherical element. With a thoughtfully crafted ar",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "hb-xcd-38v": {
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-38v/",
+      "kind": "manufacturer_design_claim",
+      "hash": "4ed4c41829fac847f142643d23b28682591efe8b8a2e6869c2fef4f04c57f050",
+      "excerpt": "ach lens to perfect its optical quality and meet the resolution requirements of 100 million pixels. The XCD 2,5/38V lens features ten elements in nine groups, including three aspherical elements and three ED elements. With a thoughtfully crafted arrangement, the lens has not only a compact size but ",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "hb-xcd-90v": {
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-90v/",
+      "kind": "manufacturer_design_claim",
+      "hash": "5b7865051105ade11c36762a2931bdc6f558b0ebf1d1479d9d5f007640527582",
+      "excerpt": "ach lens to perfect its optical quality and meet the resolution requirements of 100 million pixels. The XCD 2,5/90V lens features nine elements in six groups, including one ED element and one specially made large-diameter aspherical element. With a thoughtfully crafted arrangement, the lens has not ",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "hb-xcd-28p": {
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-28p/",
+      "kind": "manufacturer_design_claim",
+      "hash": "3e62941053628ab5065e06faa1163a76b4ab3ad921017312482df28d7c6e233c",
+      "excerpt": "compact size and a powerful performance, meeting the resolution requirements of 100 million pixels. The lens yields sharp imaging with high precision and high resolution from the centre to the edges, achieving stunning image quality across the frame. A slightly wider angle enables distinctly bigger  […] compact size and a powerful performance, meeting the resolution requirements of 100 million pixels. The lens yields sharp imaging with high precision and high resolution from the centre to the edges, achieving stunning image quality across the frame. A slightly wider angle enables distinctly bigger ",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "hb-xcd-35-100e": {
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-35-100e/",
+      "kind": "manufacturer_design_claim",
+      "hash": "da8eb4e958ee868968afb17a65e0c285dd137b90eb094f129c4c53c6defe6635",
+      "excerpt": "nd 5 ED elements, delivers exceptional resolution that meets the demands of the 100-megapixel sensor. From centre to edge, at every focal length and aperture setting, experience unwavering sharpness paired with smooth, creamy bokeh that meets Hasselblad's exacting standards. Every detail is preserve […] nd 5 ED elements, delivers exceptional resolution that meets the demands of the 100-megapixel sensor. From centre to edge, at every focal length and aperture setting, experience unwavering sharpness paired with smooth, creamy bokeh that meets Hasselblad's exacting standards. Every detail is preserve",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "hb-xcd-20-35e": {
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-20-35e/",
+      "kind": "manufacturer_design_claim",
+      "hash": "fc57bbc7f44b77e10463fbd1a2314ac4223bcb1a50358b95aeb178263167e683",
+      "excerpt": "effectively suppresses aberrations and meets the high-resolution demands of the 100-megapixel sensor, delivering high-quality imaging at each focal length, and achieves stunning clarity from the centre to the edges. Every minute detail stands out; every colour is natural and authentic, and every sho […] effectively suppresses aberrations and meets the high-resolution demands of the 100-megapixel sensor, delivering high-quality imaging at each focal length, and achieves stunning clarity from the centre to the edges. Every minute detail stands out; every colour is natural and authentic, and every sho […] mooth experience is ensured. When used with the PDAF technology of a Hasselblad 100-megapixel mirrorless medium format camera, focusing is quicker and more responsive. A stepping motor, pair",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "hb-xcd-25v": {
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-25v/",
+      "kind": "manufacturer_design_claim",
+      "hash": "90eeea0f5cec1e52a095e5988f998f2cc1a69bba41313298a6e7380480d936a6",
+      "excerpt": "cal elements and three ED elements, meeting the high-resolution requirements of 100-megapixel sensors. This ensures images are sharp and crisp from the centre to the edges while effectively suppressing chromatic dispersion. With its precise optical design, the XCD 2,5/25V maintains a compact body wh […] cal elements and three ED elements, meeting the high-resolution requirements of 100-megapixel sensors. This ensures images are sharp and crisp from the centre to the edges while effectively suppressing chromatic dispersion. With its precise optical design, the XCD 2,5/25V maintains a compact body wh",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    },
+    "hb-xcd-75p": {
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-75p/",
+      "kind": "manufacturer_design_claim",
+      "hash": "5407fc31cef138a6f66054baaed24f65e42d32d694dc841434e909c0b6a99bf2",
+      "excerpt": "nd delivers powerful optical performance that meets the resolution demands of a 100-megapixel sensor. Whether at the centre or the edges of the frame, it provides sharp, clear images and vibrant, lifelike colours. Additionally, compared to the XCD 4/28P and XCD 4/45P lenses in the same series, the X […] nd delivers powerful optical performance that meets the resolution demands of a 100-megapixel sensor. Whether at the centre or the edges of the frame, it provides sharp, clear images and vibrant, lifelike colours. Additionally, compared to the XCD 4/28P and XCD 4/45P lenses in the same series, the X",
+      "checked_at": "2026-11-13T11:13:58+01:00",
+      "http_status": 200
+    }
+  },
+  "note": "Baseline dei contenuti rilevanti, scritta da check_sources.py. Non costituisce un giudizio e non entra in resolving-power.json."
+}

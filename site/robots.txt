@@ -1,0 +1,6 @@
+# SensorLens: publish at the root of the public host (see scripts/set-site-url.py).
+
+User-agent: *
+Allow: /
+
+Sitemap: https://sensorlens.davidcoen.it/sitemap.xml

@@ -1,0 +1,14 @@
+# Nightly RCE catalogue + thumbnail refresh. Started by sensorlens-catalog.timer.
+[Unit]
+Description=SensorLens: RCE catalogue and photo cache refresh (daily)
+OnFailure=sensorlens-update-alert.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=<SERVICE_USER>
+Group=<SERVICE_USER>
+Environment=SENSORLENS_CACHE=<CACHE_DIR>
+ExecStart=/usr/bin/python3 <INSTALL_DIR>/sensorlens_web_server.py --once --directory <DOCROOT> --lenses-dir obiettivi
+Nice=10

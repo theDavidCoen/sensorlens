@@ -1,0 +1,2703 @@
+{
+  "version": "1.0.0",
+  "schema_version": "1.0",
+  "updated_at": "2026-11-13",
+  "consultation_date": "2026-11-13",
+  "title": "SensorLens: tabella del potere risolvente degli obiettivi",
+  "rule": "Niente dati inventati e niente stime travestite da dati. Ogni giudizio in pagina deve citare una voce di questa tabella e la sua fonte. Se manca la voce, il livello e' «Dato non disponibile».",
+  "catalog_source": {
+    "path": "lenses.json",
+    "updated_at": "2026-11-10",
+    "count": 1823,
+    "note": "Istantanea di lenses.json del 2026-11-10 (1823 obiettivi). Il «circa 1828» della richiesta e' quindi approssimativo: il match e la copertura si riferiscono a 1823."
+  },
+  "sensor_formats": {
+    "1in": {
+      "w_mm": 13.2,
+      "h_mm": 8.8,
+      "name": "1 pollice"
+    },
+    "m43": {
+      "w_mm": 17.3,
+      "h_mm": 13.0,
+      "name": "Micro 4/3"
+    },
+    "apsc-canon": {
+      "w_mm": 22.3,
+      "h_mm": 14.9,
+      "name": "APS-C Canon"
+    },
+    "apsc-fuji": {
+      "w_mm": 23.5,
+      "h_mm": 15.6,
+      "name": "APS-C Fuji"
+    },
+    "ff": {
+      "w_mm": 36.0,
+      "h_mm": 24.0,
+      "name": "Full frame 35 mm"
+    },
+    "gfx": {
+      "w_mm": 43.8,
+      "h_mm": 32.9,
+      "name": "Medio formato 44x33"
+    },
+    "h6d": {
+      "w_mm": 53.4,
+      "h_mm": 40.0,
+      "name": "Hasselblad 53x40"
+    },
+    "6x6": {
+      "w_mm": 56.0,
+      "h_mm": 56.0,
+      "name": "Pellicola 6x6"
+    }
+  },
+  "pixel_pitch_formula": {
+    "formula": "pitch_um = sqrt((w_mm * h_mm) / MP)",
+    "example": "APS-C Fuji 23,5 x 15,6 mm a 40,2 MP: 3,02 µm",
+    "note": "Assunzione: pixel quadrati che coprono l'intera superficie nominale del formato usata dal motore."
+  },
+  "levels": {
+    "adatto": "Fonte ufficiale che raccomanda o dichiara l'ottica adeguata a quella classe di sensore (formato + MP).",
+    "al_limite": "Solo regola di lettura su P-MPix DxOMark (vedi logic.py). In v1.0.0 non ci sono voci P-MPix.",
+    "non_adatto": "Solo se una fonte citata dichiara esplicitamente che l'ottica non e' adatta o non e' progettata per quella risoluzione. In v1.0.0 non ci sono voci di questo tipo: Fujifilm non dichiara inidonee le XF assenti dall'elenco 40 MP.",
+    "non_in_elenco_ufficiale": "Fatto verificato: l'ottica XF non e' nell'elenco ufficiale 40 MP. Non equivale a «non adatto». In pagina va mostrata la nota Fujifilm sulle ottiche non elencate.",
+    "dato_non_disponibile": "Nessuna fonte ammissibile per quell'ottica, o la fonte non copre il formato/MP scelti."
+  },
+  "mtf_policy": "Le curve MTF dei produttori sono escluse come fonte di giudizio. Consentono di leggere il contrasto a una certa frequenza (lp/mm) in un punto del fotogramma e a un certo diaframma, ma trasformarle in «adatto a N megapixel» richiede di scegliere una soglia di contrasto, una posizione, un diaframma e una frequenza di Nyquist: e' un'interpretazione, non un dato. Fujifilm stessa, in GFX Technologies #3, invita a guardare il grafico MTF e avverte che le ottiche «can resolve beyond what is on the chart». L'esclusione e' documentata, non una mancanza di ricerca.",
+  "dxomark_policy": "I P-MPix DxOMark sono una fonte ammissibile, ma solo per la combinazione obiettivo+corpo misurata, e solo se il formato del corpo e' compatibile con quello scelto dall'utente. In v1.0.0 non sono state inserite voci P-MPix perche' non e' stato possibile verificare in modo sistematico e riproducibile i valori numerici sulle schede DxOMark (ogni coppia richiede un fetch e una lettura della pagina). La metodologia e' citata (fonte dxo-protocol). Le soglie di lettura sono in logic.py e nel README, dichiarate come regola di lettura, non come dato. check_sources.py potra' segnalare pagine candidate; i valori andranno verificati prima di entrare in tabella.",
+  "sources": [
+    {
+      "id": "fuji-xh2-40mp-list",
+      "title": "FUJIFILM X-H2: XF Lenses Supporting 40MP Resolution",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/global/products/cameras/x-h2/",
+      "source_date": null,
+      "source_date_note": "La pagina non indica una data di aggiornamento dell'elenco. La fotocamera e' stata annunciata nel settembre 2022; l'elenco visibile il 2026-11-13 include anche ottiche uscite dopo (XF8mmF3.5 R WR, XF30mmF2.8 R LM WR Macro), quindi e' stato aggiornato in seguito. La FAQ collegata risulta aggiornata il 2026-09-03 (JST).",
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Use the following lenses to get the maximum benefit from X-H2's 40.2 megapixel sensor XF8mmF3.5 R WR / XF16mmF2.8 R WR / XF18mmF1.4 R LM WR / XF23mmF1.4 R LM WR / XF23mmF2 R WR / XF27mmF2.8 R WR / XF30mmF2.8 R LM WR Macro / XF33mmF1.4 R LM WR / XF35mmF2 R WR / XF50mmF1.0 R WR / XF50mmF2 R WR / XF56mmF1.2 R WR / XF80mmF2.8 R LM OIS MACRO / XF90mmF2 R LM WR / XF200mmF2 R LM OIS WR / XF8-16mmF2.8 R LM WR / XF16-55mmF2.8 R LM WR / XF18-120mmF4 LM PZ WR / XF50-140mmF2.8 R LM OIS WR / XF70-300mmF4-5.6 R LM OIS WR / XF100-400mmF4.5-5.6 R LM OIS WR / XF150-600mmF5.6-8 R LM OIS WR *The list specifies our selection of lenses that have high resolution performance from edge to edge at maximum aperture, allowing you to fully experience all that the 40MP sensor has to offer. Lenses not listed will also allow you to experience the improved resolution performance of the 40MP sensor.",
+      "kind": "fujifilm_official_40mp_list"
+    },
+    {
+      "id": "fuji-faq-40mp",
+      "title": "\"XF Lenses with 40MP resolving power\" Can I use lenses that are not on this list?",
+      "publisher": "FUJIFILM Corporation (Digital Cameras FAQ)",
+      "url": "https://digitalcamera-support-en.fujifilm.com/digitalcameraengpcdetail?aid=000008292&p=a065i00000975qpAAA&wd=",
+      "source_date": "2026-09-03",
+      "source_date_note": "Campo Updated della FAQ: 2026/09/03 11:38 (JST). Prodotti citati: FUJIFILM X-H2 e X-T5. URL di riferimento: pagina prodotto X-H2.",
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "All X-mount lenses can be used with the following products. This list features XF lenses that are made for high resolution from wide open. This list describes lenses that have high resolution performance in both the center and periphery at maximum aperture, and that allow you to experience the performance of the 40M sensor over the entire screen. Even for lenses not listed, you can experience the improvement in resolution performance with 40MP. Reference URL: FUJIFILM X-H2 product page. Products: FUJIFILM X-H2, FUJIFILM X-T5.",
+      "kind": "fujifilm_official_faq"
+    },
+    {
+      "id": "fuji-gfx100-lineup",
+      "title": "FUJIFILM GFX 100 (speciale di prodotto)",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/en-us/special/gfx100/",
+      "source_date": "2019",
+      "source_date_note": "Pagina speciale della GFX 100 (annuncio maggio 2019), ancora online il 2026-11-13. Il testo parla di «every lens in the GF lineup» e elenca 8 ottiche che coprono 23-250 mm: lo si usa come dichiarazione di linea per le GF allora in listino, e come supporto insieme alle altre dichiarazioni di linea (Photokina 2016, GFX Technologies #3, Masters of Lenses, pagina GF35-70).",
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Every lens in the GF lineup has been designed by FUJIFILM to perform at resolutions higher than 100 megapixels, providing outstanding image quality now and into the future. 8 high-quality FUJINON GF lenses covering 23-250mm.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "fuji-gfx-tech3",
+      "title": "GFX Technologies #3",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/global/stories/gfx-technologies-3/",
+      "source_date": "2017-03-07",
+      "source_date_note": "Data in testa all'articolo: 03.07.2017. Autore: FUJIFILM.",
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "The GF Lenses can cope with a resolution up to 100MP. It means that the lens has a resolving power an image circle that is 4x larger than that of an APS lens. The MTF chart of GF Lenses comes with 40 lines per mm, which is higher frequency than 35mm format lenses, exactly our vision and goal for GF Lens performance.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "fuji-photokina-2016",
+      "title": "Changing the game at Photokina 2016",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/global/stories/changing-the-game-at-photokina-2016/",
+      "source_date": "2016-09-21",
+      "source_date_note": "datePublished 2016-09-21T12:57:04+00:00; dateModified 2024-05-02T05:23:52+00:00 (metadati della pagina).",
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "The lenses should last many decades after launch. To ensure they are future proof they have been designed to confidently operate with sensors of up to 100 megapixels in the future. We set ourselves new standards that the lenses must meet. [...] the MTF of GF Lenses will be measured at 40 and 20 lines per mm. All GF Lenses will have to exceed this standard.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "fuji-masters-of-lenses",
+      "title": "Masters of Lenses",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/en-gb/special/masters_of_microsite/masters_of_lenses.php",
+      "source_date": null,
+      "source_date_note": "Microsito ufficiale ancora online in forma presente («GF lenses are...») al 2026-11-13. Nessuna data di pubblicazione visibile.",
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Our lenses project images into your camera with enough optical resolution to take full advantage of their high-resolution optical sensors. GF lenses are particularly capable, being able to resolve images to at least 100 megapixels, for a future-proof performance.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "fuji-gf35-70-all-gf",
+      "title": "FUJINON GF35-70mmF4.5-5.6 WR (pagina di prodotto)",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf35-70mmf45-56-wr/",
+      "source_date": null,
+      "source_date_note": "Pagina di prodotto consultata il 2026-11-13 (l'ottica e' stata annunciata nel 2021). Contiene una dichiarazione di linea: «Like all other GF lenses».",
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Like all other GF lenses, this compact zoom resolves sensors over 100MP, so you can record life in large format and enjoy all the outstanding optical benefits this brings.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "fuji-gf32-64",
+      "title": "FUJINON GF32-64mmF4 R LM WR (pagina di prodotto)",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf32-64mmf4-r-lm-wr/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "GF32-64mmF4 R LM WR is capable of resolving images of more than 100MP throughout its zoom range. [...] Combined with GFX100S, the result is an ultra-high resolution, 102-megapixel setup.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "fuji-gf20-35",
+      "title": "FUJINON GF20-35mmF4 R WR (pagina di prodotto)",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf20-35mmf4-r-wr/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Capable of producing outstanding 100-megapixel images packed with color and detail, it provides a dream focal range in a compact, light, and weather-resistant design.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "fuji-gf110-ts",
+      "title": "FUJINON GF110mmF5.6 T/S Macro (pagina di prodotto)",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf110mmf56-ts-macro/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Make no mistake, GF110mmF5.6 T/S Macro is built with pure GFX DNA. It offers a resolving power of more than 100 megapixels without needing electronic correction for distortion or lateral chromatic aberration.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "fuji-gf30-ts",
+      "title": "FUJINON GF30mmF5.6 T/S (pagina di prodotto)",
+      "publisher": "FUJIFILM Corporation",
+      "url": "https://www.fujifilm-x.com/global/products/lenses/gf30mmf56-ts/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Make no mistake, GF30mmF5.6 T/S is built with pure GFX System DNA, offering a resolving power of more than 100 megapixels without needing electronic correction for distortion or lateral chromatic aberration.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "nikon-z-24-70-28-s",
+      "title": "Nikon releases the NIKKOR Z 24-70mm f/2.8 S",
+      "publisher": "Nikon Corporation",
+      "url": "https://www.nikon.com/company/news/2019/0214_lens_01/",
+      "source_date": "2019-02-14",
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "The NIKKOR Z 24-70mm f/2.8 S demonstrates excellent resolving power that maximizes the potential of high-pixel-count digital cameras like the Z 7, which has an effective pixel count of 45.7 megapixels.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "dxo-protocol",
+      "title": "DXOMARK lens testing protocol and scores",
+      "publisher": "DXOMARK (DxO Labs)",
+      "url": "https://www.dxomark.com/dxomark-lens-camera-sensor-testing-protocol/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "These values are then averaged across all focal lengths to obtain the DxOMark resolution score that is reported in P-MPix (Perceptual Megapixels). It's worth noting that for lenses with a wide zoom range the differences between sharpness at different focal lengths can be quite significant. For most lenses, sharpness in P-Mpix is typically between 50% and 100% of the sensor pixel count, and differences smaller than 1 P-MPix are usually not noticeable.",
+      "kind": "methodology",
+      "note": "Fonte metodologica, non una misura su un obiettivo. In questa versione della tabella non ci sono voci P-MPix: non e' stato possibile verificare in modo sistematico e riproducibile i valori per combinazione obiettivo+corpo."
+    },
+    {
+      "id": "cic-diffraction",
+      "title": "Diffraction Limited Photography: Pixel Size, Aperture and Airy Disks",
+      "publisher": "Cambridge in Colour",
+      "url": "https://www.cambridgeincolour.com/tutorials/diffraction-photography.htm",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "For an ideal circular aperture, the 2-D diffraction pattern is called an \"airy disk,\" after its discoverer George Airy. The width of the airy disk is used to define the theoretical maximum resolution for an optical system (defined as the diameter of the first dark circle). [...] When the diameter of the airy disk's central peak becomes large relative to the pixel size in the camera (or maximum tolerable circle of confusion), it begins to have a visual impact on the image. Once two airy disks become any closer than half their width, they are also no longer resolvable (Rayleigh criterion). Diffraction thus sets a fundamental resolution limit that is independent of the number of megapixels, or the size of the film format. It depends only on the f-number of your lens, and on the wavelength of light being imaged.",
+      "kind": "methodology"
+    },
+    {
+      "id": "hb-xcd-55v",
+      "title": "XCD 2,5/55V (pagina ufficiale Hasselblad)",
+      "publisher": "Hasselblad (Victor Hasselblad AB)",
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-55v/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Starting with the selection of high-quality glass, Hasselblad engineers carefully grind each lens to perfect its optical quality and meet the resolution requirements of 100 million pixels.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "hb-xcd-38v",
+      "title": "XCD 2,5/38V (pagina ufficiale Hasselblad)",
+      "publisher": "Hasselblad (Victor Hasselblad AB)",
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-38v/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Starting with the selection of high-quality glass, Hasselblad engineers carefully grind each lens to perfect its optical quality and meet the resolution requirements of 100 million pixels.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "hb-xcd-90v",
+      "title": "XCD 2,5/90V (pagina ufficiale Hasselblad)",
+      "publisher": "Hasselblad (Victor Hasselblad AB)",
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-90v/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Starting with the selection of high-quality glass, Hasselblad engineers carefully grind each lens to perfect its optical quality and meet the resolution requirements of 100 million pixels.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "hb-xcd-28p",
+      "title": "XCD 4/28P (pagina ufficiale Hasselblad)",
+      "publisher": "Hasselblad (Victor Hasselblad AB)",
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-28p/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "With a thoughtfully crafted arrangement, the lens has a compact size and a powerful performance, meeting the resolution requirements of 100 million pixels.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "hb-xcd-35-100e",
+      "title": "XCD 2,8-4/35-100E (pagina ufficiale Hasselblad)",
+      "publisher": "Hasselblad (Victor Hasselblad AB)",
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-35-100e/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "Its sophisticated optical structure of 16 elements in 13 groups, incorporating 3 aspherical elements and 5 ED elements, delivers exceptional resolution that meets the demands of the 100-megapixel sensor.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "hb-xcd-20-35e",
+      "title": "XCD 3,2-4,5/20-35E (pagina ufficiale Hasselblad)",
+      "publisher": "Hasselblad (Victor Hasselblad AB)",
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-20-35e/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "It effectively suppresses aberrations and meets the high-resolution demands of the 100-megapixel sensor, delivering high-quality imaging at each focal length, and achieves stunning clarity from the centre to the edges.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "hb-xcd-25v",
+      "title": "XCD 2,5/25V (pagina ufficiale Hasselblad)",
+      "publisher": "Hasselblad (Victor Hasselblad AB)",
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-25v/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "meeting the high-resolution requirements of 100-megapixel sensors. This ensures images are sharp and crisp from the centre to the edges while effectively suppressing chromatic dispersion.",
+      "kind": "manufacturer_design_claim"
+    },
+    {
+      "id": "hb-xcd-75p",
+      "title": "XCD 3,4/75P (pagina ufficiale Hasselblad)",
+      "publisher": "Hasselblad (Victor Hasselblad AB)",
+      "url": "https://www.hasselblad.com/x-system/lenses/xcd-75p/",
+      "source_date": null,
+      "consulted": "2026-11-13",
+      "verified_http": 200,
+      "excerpt": "delivers powerful optical performance that meets the resolution demands of a 100-megapixel sensor. Whether at the centre or the edges of the frame, it provides sharp, clear images and vibrant, lifelike colours.",
+      "kind": "manufacturer_design_claim"
+    }
+  ],
+  "entries": [
+    {
+      "id": "fuji-xf8mmf3.5-r-wr",
+      "canonical_name": "FUJINON XF8mmF3.5 R WR",
+      "aliases": [
+        "XF8mmF3.5 R WR",
+        "XF 8mm F3.5 R WR",
+        "XF 8mm f/3.5 R WR",
+        "Fujifilm XF 8mm f/3.5 R WR",
+        "Fujifilm XF8mmF3.5 R WR",
+        "Fujifilm XF 8mm F/3.5 R WR",
+        "Fujinon XF 8mm f/3.5 R WR",
+        "Fujinon XF8mmF3.5 R WR",
+        "Fujinon XF 8mm F/3.5 R WR",
+        "FUJINON XF 8mm f/3.5 R WR",
+        "FUJINON XF8mmF3.5 R WR",
+        "FUJINON XF 8mm F/3.5 R WR",
+        "FUJIFILM XF 8mm f/3.5 R WR",
+        "FUJIFILM XF8mmF3.5 R WR",
+        "FUJIFILM XF 8mm F/3.5 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf16mmf2.8-r-wr",
+      "canonical_name": "FUJINON XF16mmF2.8 R WR",
+      "aliases": [
+        "XF16mmF2.8 R WR",
+        "XF 16mm F2.8 R WR",
+        "XF 16mm f/2.8 R WR",
+        "Fujifilm XF 16mm f/2.8 R WR",
+        "Fujifilm XF16mmF2.8 R WR",
+        "Fujifilm XF 16mm F/2.8 R WR",
+        "Fujinon XF 16mm f/2.8 R WR",
+        "Fujinon XF16mmF2.8 R WR",
+        "Fujinon XF 16mm F/2.8 R WR",
+        "FUJINON XF 16mm f/2.8 R WR",
+        "FUJINON XF16mmF2.8 R WR",
+        "FUJINON XF 16mm F/2.8 R WR",
+        "FUJIFILM XF 16mm f/2.8 R WR",
+        "FUJIFILM XF16mmF2.8 R WR",
+        "FUJIFILM XF 16mm F/2.8 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf18mmf1.4-r-lm-wr",
+      "canonical_name": "FUJINON XF18mmF1.4 R LM WR",
+      "aliases": [
+        "XF18mmF1.4 R LM WR",
+        "XF 18mm F1.4 R LM WR",
+        "XF 18mm f/1.4 R LM WR",
+        "Fujifilm XF 18mm f/1.4 R LM WR",
+        "Fujifilm XF18mmF1.4 R LM WR",
+        "Fujifilm XF 18mm F/1.4 R LM WR",
+        "Fujinon XF 18mm f/1.4 R LM WR",
+        "Fujinon XF18mmF1.4 R LM WR",
+        "Fujinon XF 18mm F/1.4 R LM WR",
+        "FUJINON XF 18mm f/1.4 R LM WR",
+        "FUJINON XF18mmF1.4 R LM WR",
+        "FUJINON XF 18mm F/1.4 R LM WR",
+        "FUJIFILM XF 18mm f/1.4 R LM WR",
+        "FUJIFILM XF18mmF1.4 R LM WR",
+        "FUJIFILM XF 18mm F/1.4 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf23mmf1.4-r-lm-wr",
+      "canonical_name": "FUJINON XF23mmF1.4 R LM WR",
+      "aliases": [
+        "XF23mmF1.4 R LM WR",
+        "XF 23mm F1.4 R LM WR",
+        "XF 23mm f/1.4 R LM WR",
+        "Fujifilm XF 23mm f/1.4 R LM WR",
+        "Fujifilm XF23mmF1.4 R LM WR",
+        "Fujifilm XF 23mm F/1.4 R LM WR",
+        "Fujinon XF 23mm f/1.4 R LM WR",
+        "Fujinon XF23mmF1.4 R LM WR",
+        "Fujinon XF 23mm F/1.4 R LM WR",
+        "FUJINON XF 23mm f/1.4 R LM WR",
+        "FUJINON XF23mmF1.4 R LM WR",
+        "FUJINON XF 23mm F/1.4 R LM WR",
+        "FUJIFILM XF 23mm f/1.4 R LM WR",
+        "FUJIFILM XF23mmF1.4 R LM WR",
+        "FUJIFILM XF 23mm F/1.4 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ],
+      "notes": "Esempio richiesto: questa e' la XF 23mm f/1.4 nuova (LM WR), presente nell'elenco ufficiale 40 MP. La precedente XF23mmF1.4 R (senza LM WR) e' una voce distinta, assente dall'elenco."
+    },
+    {
+      "id": "fuji-xf23mmf2-r-wr",
+      "canonical_name": "FUJINON XF23mmF2 R WR",
+      "aliases": [
+        "XF23mmF2 R WR",
+        "XF 23mm F2 R WR",
+        "XF 23mm f/2 R WR",
+        "Fujifilm XF 23mm f/2 R WR",
+        "Fujifilm XF23mmF2 R WR",
+        "Fujifilm XF 23mm F/2 R WR",
+        "Fujinon XF 23mm f/2 R WR",
+        "Fujinon XF23mmF2 R WR",
+        "Fujinon XF 23mm F/2 R WR",
+        "FUJINON XF 23mm f/2 R WR",
+        "FUJINON XF23mmF2 R WR",
+        "FUJINON XF 23mm F/2 R WR",
+        "FUJIFILM XF 23mm f/2 R WR",
+        "FUJIFILM XF23mmF2 R WR",
+        "FUJIFILM XF 23mm F/2 R WR",
+        "Fujifilm XF 23mm f/2.0 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf27mmf2.8-r-wr",
+      "canonical_name": "FUJINON XF27mmF2.8 R WR",
+      "aliases": [
+        "XF27mmF2.8 R WR",
+        "XF 27mm F2.8 R WR",
+        "XF 27mm f/2.8 R WR",
+        "Fujifilm XF 27mm f/2.8 R WR",
+        "Fujifilm XF27mmF2.8 R WR",
+        "Fujifilm XF 27mm F/2.8 R WR",
+        "Fujinon XF 27mm f/2.8 R WR",
+        "Fujinon XF27mmF2.8 R WR",
+        "Fujinon XF 27mm F/2.8 R WR",
+        "FUJINON XF 27mm f/2.8 R WR",
+        "FUJINON XF27mmF2.8 R WR",
+        "FUJINON XF 27mm F/2.8 R WR",
+        "FUJIFILM XF 27mm f/2.8 R WR",
+        "FUJIFILM XF27mmF2.8 R WR",
+        "FUJIFILM XF 27mm F/2.8 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf30mmf2.8-r-lm-wr-macro",
+      "canonical_name": "FUJINON XF30mmF2.8 R LM WR Macro",
+      "aliases": [
+        "XF30mmF2.8 R LM WR Macro",
+        "XF 30mm F2.8 R LM WR Macro",
+        "XF 30mm f/2.8 R LM WR Macro",
+        "Fujifilm XF 30mm f/2.8 R LM WR Macro",
+        "Fujifilm XF30mmF2.8 R LM WR Macro",
+        "Fujifilm XF 30mm F/2.8 R LM WR Macro",
+        "Fujinon XF 30mm f/2.8 R LM WR Macro",
+        "Fujinon XF30mmF2.8 R LM WR Macro",
+        "Fujinon XF 30mm F/2.8 R LM WR Macro",
+        "FUJINON XF 30mm f/2.8 R LM WR Macro",
+        "FUJINON XF30mmF2.8 R LM WR Macro",
+        "FUJINON XF 30mm F/2.8 R LM WR Macro",
+        "FUJIFILM XF 30mm f/2.8 R LM WR Macro",
+        "FUJIFILM XF30mmF2.8 R LM WR Macro",
+        "FUJIFILM XF 30mm F/2.8 R LM WR Macro",
+        "XF30mmF2.8 R LM WR MACRO"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf33mmf1.4-r-lm-wr",
+      "canonical_name": "FUJINON XF33mmF1.4 R LM WR",
+      "aliases": [
+        "XF33mmF1.4 R LM WR",
+        "XF 33mm F1.4 R LM WR",
+        "XF 33mm f/1.4 R LM WR",
+        "Fujifilm XF 33mm f/1.4 R LM WR",
+        "Fujifilm XF33mmF1.4 R LM WR",
+        "Fujifilm XF 33mm F/1.4 R LM WR",
+        "Fujinon XF 33mm f/1.4 R LM WR",
+        "Fujinon XF33mmF1.4 R LM WR",
+        "Fujinon XF 33mm F/1.4 R LM WR",
+        "FUJINON XF 33mm f/1.4 R LM WR",
+        "FUJINON XF33mmF1.4 R LM WR",
+        "FUJINON XF 33mm F/1.4 R LM WR",
+        "FUJIFILM XF 33mm f/1.4 R LM WR",
+        "FUJIFILM XF33mmF1.4 R LM WR",
+        "FUJIFILM XF 33mm F/1.4 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf35mmf2-r-wr",
+      "canonical_name": "FUJINON XF35mmF2 R WR",
+      "aliases": [
+        "XF35mmF2 R WR",
+        "XF 35mm F2 R WR",
+        "XF 35mm f/2 R WR",
+        "Fujifilm XF 35mm f/2 R WR",
+        "Fujifilm XF35mmF2 R WR",
+        "Fujifilm XF 35mm F/2 R WR",
+        "Fujinon XF 35mm f/2 R WR",
+        "Fujinon XF35mmF2 R WR",
+        "Fujinon XF 35mm F/2 R WR",
+        "FUJINON XF 35mm f/2 R WR",
+        "FUJINON XF35mmF2 R WR",
+        "FUJINON XF 35mm F/2 R WR",
+        "FUJIFILM XF 35mm f/2 R WR",
+        "FUJIFILM XF35mmF2 R WR",
+        "FUJIFILM XF 35mm F/2 R WR",
+        "Fujifilm XF 35mm f/2.0 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf50mmf1.0-r-wr",
+      "canonical_name": "FUJINON XF50mmF1.0 R WR",
+      "aliases": [
+        "XF50mmF1.0 R WR",
+        "XF 50mm F1.0 R WR",
+        "XF 50mm f/1.0 R WR",
+        "Fujifilm XF 50mm f/1.0 R WR",
+        "Fujifilm XF50mmF1.0 R WR",
+        "Fujifilm XF 50mm F/1.0 R WR",
+        "Fujinon XF 50mm f/1.0 R WR",
+        "Fujinon XF50mmF1.0 R WR",
+        "Fujinon XF 50mm F/1.0 R WR",
+        "FUJINON XF 50mm f/1.0 R WR",
+        "FUJINON XF50mmF1.0 R WR",
+        "FUJINON XF 50mm F/1.0 R WR",
+        "FUJIFILM XF 50mm f/1.0 R WR",
+        "FUJIFILM XF50mmF1.0 R WR",
+        "FUJIFILM XF 50mm F/1.0 R WR",
+        "Fujifilm XF 50mm f/1 R WR",
+        "XF50mmF1 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf50mmf2-r-wr",
+      "canonical_name": "FUJINON XF50mmF2 R WR",
+      "aliases": [
+        "XF50mmF2 R WR",
+        "XF 50mm F2 R WR",
+        "XF 50mm f/2 R WR",
+        "Fujifilm XF 50mm f/2 R WR",
+        "Fujifilm XF50mmF2 R WR",
+        "Fujifilm XF 50mm F/2 R WR",
+        "Fujinon XF 50mm f/2 R WR",
+        "Fujinon XF50mmF2 R WR",
+        "Fujinon XF 50mm F/2 R WR",
+        "FUJINON XF 50mm f/2 R WR",
+        "FUJINON XF50mmF2 R WR",
+        "FUJINON XF 50mm F/2 R WR",
+        "FUJIFILM XF 50mm f/2 R WR",
+        "FUJIFILM XF50mmF2 R WR",
+        "FUJIFILM XF 50mm F/2 R WR",
+        "Fujifilm XF 50mm f/2.0 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf56mmf1.2-r-wr",
+      "canonical_name": "FUJINON XF56mmF1.2 R WR",
+      "aliases": [
+        "XF56mmF1.2 R WR",
+        "XF 56mm F1.2 R WR",
+        "XF 56mm f/1.2 R WR",
+        "Fujifilm XF 56mm f/1.2 R WR",
+        "Fujifilm XF56mmF1.2 R WR",
+        "Fujifilm XF 56mm F/1.2 R WR",
+        "Fujinon XF 56mm f/1.2 R WR",
+        "Fujinon XF56mmF1.2 R WR",
+        "Fujinon XF 56mm F/1.2 R WR",
+        "FUJINON XF 56mm f/1.2 R WR",
+        "FUJINON XF56mmF1.2 R WR",
+        "FUJINON XF 56mm F/1.2 R WR",
+        "FUJIFILM XF 56mm f/1.2 R WR",
+        "FUJIFILM XF56mmF1.2 R WR",
+        "FUJIFILM XF 56mm F/1.2 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf80mmf2.8-r-lm-ois-macro",
+      "canonical_name": "FUJINON XF80mmF2.8 R LM OIS MACRO",
+      "aliases": [
+        "XF80mmF2.8 R LM OIS MACRO",
+        "XF 80mm F2.8 R LM OIS MACRO",
+        "XF 80mm f/2.8 R LM OIS MACRO",
+        "XF 80mm f/2.8 R LM OIS Macro",
+        "Fujifilm XF 80mm f/2.8 R LM OIS MACRO",
+        "Fujifilm XF80mmF2.8 R LM OIS MACRO",
+        "Fujifilm XF 80mm F/2.8 R LM OIS MACRO",
+        "Fujifilm XF 80mm f/2.8 R LM OIS Macro",
+        "Fujinon XF 80mm f/2.8 R LM OIS MACRO",
+        "Fujinon XF80mmF2.8 R LM OIS MACRO",
+        "Fujinon XF 80mm F/2.8 R LM OIS MACRO",
+        "Fujinon XF 80mm f/2.8 R LM OIS Macro",
+        "FUJINON XF 80mm f/2.8 R LM OIS MACRO",
+        "FUJINON XF80mmF2.8 R LM OIS MACRO",
+        "FUJINON XF 80mm F/2.8 R LM OIS MACRO",
+        "FUJINON XF 80mm f/2.8 R LM OIS Macro",
+        "FUJIFILM XF 80mm f/2.8 R LM OIS MACRO",
+        "FUJIFILM XF80mmF2.8 R LM OIS MACRO",
+        "FUJIFILM XF 80mm F/2.8 R LM OIS MACRO",
+        "FUJIFILM XF 80mm f/2.8 R LM OIS Macro",
+        "Fujifilm XF 80mm f/2.8 R LM OIS WR Macro",
+        "FUJINON XF80mmF2.8 R LM OIS WR Macro",
+        "XF80mmF2.8 R LM OIS WR MACRO",
+        "XF80mmF2.8 R LM OIS WR Macro"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ],
+      "notes": "Nell'elenco ufficiale il nome compatto e' «XF80mmF2.8 R LM OIS MACRO» (senza WR). Il prodotto Fujifilm corrispondente, e il nome nel catalogo RCE, e' «XF 80mm f/2.8 R LM OIS WR Macro». E' lo stesso modello, non due ottiche distinte; gli alias includono esplicitamente la forma con WR."
+    },
+    {
+      "id": "fuji-xf90mmf2-r-lm-wr",
+      "canonical_name": "FUJINON XF90mmF2 R LM WR",
+      "aliases": [
+        "XF90mmF2 R LM WR",
+        "XF 90mm F2 R LM WR",
+        "XF 90mm f/2 R LM WR",
+        "Fujifilm XF 90mm f/2 R LM WR",
+        "Fujifilm XF90mmF2 R LM WR",
+        "Fujifilm XF 90mm F/2 R LM WR",
+        "Fujinon XF 90mm f/2 R LM WR",
+        "Fujinon XF90mmF2 R LM WR",
+        "Fujinon XF 90mm F/2 R LM WR",
+        "FUJINON XF 90mm f/2 R LM WR",
+        "FUJINON XF90mmF2 R LM WR",
+        "FUJINON XF 90mm F/2 R LM WR",
+        "FUJIFILM XF 90mm f/2 R LM WR",
+        "FUJIFILM XF90mmF2 R LM WR",
+        "FUJIFILM XF 90mm F/2 R LM WR",
+        "Fujifilm XF 90mm f/2.0 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf200mmf2-r-lm-ois-wr",
+      "canonical_name": "FUJINON XF200mmF2 R LM OIS WR",
+      "aliases": [
+        "XF200mmF2 R LM OIS WR",
+        "XF 200mm F2 R LM OIS WR",
+        "XF 200mm f/2 R LM OIS WR",
+        "Fujifilm XF 200mm f/2 R LM OIS WR",
+        "Fujifilm XF200mmF2 R LM OIS WR",
+        "Fujifilm XF 200mm F/2 R LM OIS WR",
+        "Fujinon XF 200mm f/2 R LM OIS WR",
+        "Fujinon XF200mmF2 R LM OIS WR",
+        "Fujinon XF 200mm F/2 R LM OIS WR",
+        "FUJINON XF 200mm f/2 R LM OIS WR",
+        "FUJINON XF200mmF2 R LM OIS WR",
+        "FUJINON XF 200mm F/2 R LM OIS WR",
+        "FUJIFILM XF 200mm f/2 R LM OIS WR",
+        "FUJIFILM XF200mmF2 R LM OIS WR",
+        "FUJIFILM XF 200mm F/2 R LM OIS WR",
+        "Fujifilm XF 200mm f/2.0 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf8-16mmf2.8-r-lm-wr",
+      "canonical_name": "FUJINON XF8-16mmF2.8 R LM WR",
+      "aliases": [
+        "XF8-16mmF2.8 R LM WR",
+        "XF 8-16mm F2.8 R LM WR",
+        "XF 8-16mm f/2.8 R LM WR",
+        "Fujifilm XF 8-16mm f/2.8 R LM WR",
+        "Fujifilm XF8-16mmF2.8 R LM WR",
+        "Fujifilm XF 8-16mm F/2.8 R LM WR",
+        "Fujinon XF 8-16mm f/2.8 R LM WR",
+        "Fujinon XF8-16mmF2.8 R LM WR",
+        "Fujinon XF 8-16mm F/2.8 R LM WR",
+        "FUJINON XF 8-16mm f/2.8 R LM WR",
+        "FUJINON XF8-16mmF2.8 R LM WR",
+        "FUJINON XF 8-16mm F/2.8 R LM WR",
+        "FUJIFILM XF 8-16mm f/2.8 R LM WR",
+        "FUJIFILM XF8-16mmF2.8 R LM WR",
+        "FUJIFILM XF 8-16mm F/2.8 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf16-55mmf2.8-r-lm-wr",
+      "canonical_name": "FUJINON XF16-55mmF2.8 R LM WR",
+      "aliases": [
+        "XF16-55mmF2.8 R LM WR",
+        "XF 16-55mm F2.8 R LM WR",
+        "XF 16-55mm f/2.8 R LM WR",
+        "Fujifilm XF 16-55mm f/2.8 R LM WR",
+        "Fujifilm XF16-55mmF2.8 R LM WR",
+        "Fujifilm XF 16-55mm F/2.8 R LM WR",
+        "Fujinon XF 16-55mm f/2.8 R LM WR",
+        "Fujinon XF16-55mmF2.8 R LM WR",
+        "Fujinon XF 16-55mm F/2.8 R LM WR",
+        "FUJINON XF 16-55mm f/2.8 R LM WR",
+        "FUJINON XF16-55mmF2.8 R LM WR",
+        "FUJINON XF 16-55mm F/2.8 R LM WR",
+        "FUJIFILM XF 16-55mm f/2.8 R LM WR",
+        "FUJIFILM XF16-55mmF2.8 R LM WR",
+        "FUJIFILM XF 16-55mm F/2.8 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf18-120mmf4-lm-pz-wr",
+      "canonical_name": "FUJINON XF18-120mmF4 LM PZ WR",
+      "aliases": [
+        "XF18-120mmF4 LM PZ WR",
+        "XF 18-120mm F4 LM PZ WR",
+        "XF 18-120mm f/4 LM PZ WR",
+        "Fujifilm XF 18-120mm f/4 LM PZ WR",
+        "Fujifilm XF18-120mmF4 LM PZ WR",
+        "Fujifilm XF 18-120mm F/4 LM PZ WR",
+        "Fujinon XF 18-120mm f/4 LM PZ WR",
+        "Fujinon XF18-120mmF4 LM PZ WR",
+        "Fujinon XF 18-120mm F/4 LM PZ WR",
+        "FUJINON XF 18-120mm f/4 LM PZ WR",
+        "FUJINON XF18-120mmF4 LM PZ WR",
+        "FUJINON XF 18-120mm F/4 LM PZ WR",
+        "FUJIFILM XF 18-120mm f/4 LM PZ WR",
+        "FUJIFILM XF18-120mmF4 LM PZ WR",
+        "FUJIFILM XF 18-120mm F/4 LM PZ WR",
+        "Fujifilm XF 18-120mm f/4.0 LM PZ WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf50-140mmf2.8-r-lm-ois-wr",
+      "canonical_name": "FUJINON XF50-140mmF2.8 R LM OIS WR",
+      "aliases": [
+        "XF50-140mmF2.8 R LM OIS WR",
+        "XF 50-140mm F2.8 R LM OIS WR",
+        "XF 50-140mm f/2.8 R LM OIS WR",
+        "Fujifilm XF 50-140mm f/2.8 R LM OIS WR",
+        "Fujifilm XF50-140mmF2.8 R LM OIS WR",
+        "Fujifilm XF 50-140mm F/2.8 R LM OIS WR",
+        "Fujinon XF 50-140mm f/2.8 R LM OIS WR",
+        "Fujinon XF50-140mmF2.8 R LM OIS WR",
+        "Fujinon XF 50-140mm F/2.8 R LM OIS WR",
+        "FUJINON XF 50-140mm f/2.8 R LM OIS WR",
+        "FUJINON XF50-140mmF2.8 R LM OIS WR",
+        "FUJINON XF 50-140mm F/2.8 R LM OIS WR",
+        "FUJIFILM XF 50-140mm f/2.8 R LM OIS WR",
+        "FUJIFILM XF50-140mmF2.8 R LM OIS WR",
+        "FUJIFILM XF 50-140mm F/2.8 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf70-300mmf4-5.6-r-lm-ois-wr",
+      "canonical_name": "FUJINON XF70-300mmF4-5.6 R LM OIS WR",
+      "aliases": [
+        "XF70-300mmF4-5.6 R LM OIS WR",
+        "XF 70-300mm F4-5.6 R LM OIS WR",
+        "XF 70-300mm f/4-5.6 R LM OIS WR",
+        "Fujifilm XF 70-300mm f/4-5.6 R LM OIS WR",
+        "Fujifilm XF70-300mmF4-5.6 R LM OIS WR",
+        "Fujifilm XF 70-300mm F/4-5.6 R LM OIS WR",
+        "Fujinon XF 70-300mm f/4-5.6 R LM OIS WR",
+        "Fujinon XF70-300mmF4-5.6 R LM OIS WR",
+        "Fujinon XF 70-300mm F/4-5.6 R LM OIS WR",
+        "FUJINON XF 70-300mm f/4-5.6 R LM OIS WR",
+        "FUJINON XF70-300mmF4-5.6 R LM OIS WR",
+        "FUJINON XF 70-300mm F/4-5.6 R LM OIS WR",
+        "FUJIFILM XF 70-300mm f/4-5.6 R LM OIS WR",
+        "FUJIFILM XF70-300mmF4-5.6 R LM OIS WR",
+        "FUJIFILM XF 70-300mm F/4-5.6 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf100-400mmf4.5-5.6-r-lm-ois-wr",
+      "canonical_name": "FUJINON XF100-400mmF4.5-5.6 R LM OIS WR",
+      "aliases": [
+        "XF100-400mmF4.5-5.6 R LM OIS WR",
+        "XF 100-400mm F4.5-5.6 R LM OIS WR",
+        "XF 100-400mm f/4.5-5.6 R LM OIS WR",
+        "Fujifilm XF 100-400mm f/4.5-5.6 R LM OIS WR",
+        "Fujifilm XF100-400mmF4.5-5.6 R LM OIS WR",
+        "Fujifilm XF 100-400mm F/4.5-5.6 R LM OIS WR",
+        "Fujinon XF 100-400mm f/4.5-5.6 R LM OIS WR",
+        "Fujinon XF100-400mmF4.5-5.6 R LM OIS WR",
+        "Fujinon XF 100-400mm F/4.5-5.6 R LM OIS WR",
+        "FUJINON XF 100-400mm f/4.5-5.6 R LM OIS WR",
+        "FUJINON XF100-400mmF4.5-5.6 R LM OIS WR",
+        "FUJINON XF 100-400mm F/4.5-5.6 R LM OIS WR",
+        "FUJIFILM XF 100-400mm f/4.5-5.6 R LM OIS WR",
+        "FUJIFILM XF100-400mmF4.5-5.6 R LM OIS WR",
+        "FUJIFILM XF 100-400mm F/4.5-5.6 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf150-600mmf5.6-8-r-lm-ois-wr",
+      "canonical_name": "FUJINON XF150-600mmF5.6-8 R LM OIS WR",
+      "aliases": [
+        "XF150-600mmF5.6-8 R LM OIS WR",
+        "XF 150-600mm F5.6-8 R LM OIS WR",
+        "XF 150-600mm f/5.6-8 R LM OIS WR",
+        "Fujifilm XF 150-600mm f/5.6-8 R LM OIS WR",
+        "Fujifilm XF150-600mmF5.6-8 R LM OIS WR",
+        "Fujifilm XF 150-600mm F/5.6-8 R LM OIS WR",
+        "Fujinon XF 150-600mm f/5.6-8 R LM OIS WR",
+        "Fujinon XF150-600mmF5.6-8 R LM OIS WR",
+        "Fujinon XF 150-600mm F/5.6-8 R LM OIS WR",
+        "FUJINON XF 150-600mm f/5.6-8 R LM OIS WR",
+        "FUJINON XF150-600mmF5.6-8 R LM OIS WR",
+        "FUJINON XF 150-600mm F/5.6-8 R LM OIS WR",
+        "FUJIFILM XF 150-600mm f/5.6-8 R LM OIS WR",
+        "FUJIFILM XF150-600mmF5.6-8 R LM OIS WR",
+        "FUJIFILM XF 150-600mm F/5.6-8 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "listed",
+          "scope": "consigliato per il sensore APS-C da 40,2 MP di X-H2 e X-T5, con alta risoluzione da bordo a bordo alla massima apertura (elenco ufficiale «XF Lenses Supporting 40MP Resolution» / «XF Lenses with 40MP resolving power»)",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf10-24mmf4-r-ois",
+      "canonical_name": "FUJINON XF10-24mmF4 R OIS",
+      "aliases": [
+        "XF10-24mmF4 R OIS",
+        "XF 10-24mm F4 R OIS",
+        "XF 10-24mm f/4 R OIS",
+        "Fujifilm XF 10-24mm f/4 R OIS",
+        "Fujifilm XF10-24mmF4 R OIS",
+        "Fujifilm XF 10-24mm F/4 R OIS",
+        "Fujinon XF 10-24mm f/4 R OIS",
+        "Fujinon XF10-24mmF4 R OIS",
+        "Fujinon XF 10-24mm F/4 R OIS",
+        "FUJINON XF 10-24mm f/4 R OIS",
+        "FUJINON XF10-24mmF4 R OIS",
+        "FUJINON XF 10-24mm F/4 R OIS",
+        "FUJIFILM XF 10-24mm f/4 R OIS",
+        "FUJIFILM XF10-24mmF4 R OIS",
+        "FUJIFILM XF 10-24mm F/4 R OIS",
+        "Fujifilm XF 10-24mm f/4.0 R OIS"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf10-24mmf4-r-ois-wr",
+      "canonical_name": "FUJINON XF10-24mmF4 R OIS WR",
+      "aliases": [
+        "XF10-24mmF4 R OIS WR",
+        "XF 10-24mm F4 R OIS WR",
+        "XF 10-24mm f/4 R OIS WR",
+        "Fujifilm XF 10-24mm f/4 R OIS WR",
+        "Fujifilm XF10-24mmF4 R OIS WR",
+        "Fujifilm XF 10-24mm F/4 R OIS WR",
+        "Fujinon XF 10-24mm f/4 R OIS WR",
+        "Fujinon XF10-24mmF4 R OIS WR",
+        "Fujinon XF 10-24mm F/4 R OIS WR",
+        "FUJINON XF 10-24mm f/4 R OIS WR",
+        "FUJINON XF10-24mmF4 R OIS WR",
+        "FUJINON XF 10-24mm F/4 R OIS WR",
+        "FUJIFILM XF 10-24mm f/4 R OIS WR",
+        "FUJIFILM XF10-24mmF4 R OIS WR",
+        "FUJIFILM XF 10-24mm F/4 R OIS WR",
+        "Fujifilm XF 10-24mm f/4.0 R OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf14mmf2.8-r",
+      "canonical_name": "FUJINON XF14mmF2.8 R",
+      "aliases": [
+        "XF14mmF2.8 R",
+        "XF 14mm F2.8 R",
+        "XF 14mm f/2.8 R",
+        "Fujifilm XF 14mm f/2.8 R",
+        "Fujifilm XF14mmF2.8 R",
+        "Fujifilm XF 14mm F/2.8 R",
+        "Fujinon XF 14mm f/2.8 R",
+        "Fujinon XF14mmF2.8 R",
+        "Fujinon XF 14mm F/2.8 R",
+        "FUJINON XF 14mm f/2.8 R",
+        "FUJINON XF14mmF2.8 R",
+        "FUJINON XF 14mm F/2.8 R",
+        "FUJIFILM XF 14mm f/2.8 R",
+        "FUJIFILM XF14mmF2.8 R",
+        "FUJIFILM XF 14mm F/2.8 R"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf16-50mmf2.8-4.8-r-lm-wr",
+      "canonical_name": "FUJINON XF16-50mmF2.8-4.8 R LM WR",
+      "aliases": [
+        "XF16-50mmF2.8-4.8 R LM WR",
+        "XF 16-50mm F2.8-4.8 R LM WR",
+        "XF 16-50mm f/2.8-4.8 R LM WR",
+        "Fujifilm XF 16-50mm f/2.8-4.8 R LM WR",
+        "Fujifilm XF16-50mmF2.8-4.8 R LM WR",
+        "Fujifilm XF 16-50mm F/2.8-4.8 R LM WR",
+        "Fujinon XF 16-50mm f/2.8-4.8 R LM WR",
+        "Fujinon XF16-50mmF2.8-4.8 R LM WR",
+        "Fujinon XF 16-50mm F/2.8-4.8 R LM WR",
+        "FUJINON XF 16-50mm f/2.8-4.8 R LM WR",
+        "FUJINON XF16-50mmF2.8-4.8 R LM WR",
+        "FUJINON XF 16-50mm F/2.8-4.8 R LM WR",
+        "FUJIFILM XF 16-50mm f/2.8-4.8 R LM WR",
+        "FUJIFILM XF16-50mmF2.8-4.8 R LM WR",
+        "FUJIFILM XF 16-50mm F/2.8-4.8 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf16-55mmf2.8-r-lm-wr-ii",
+      "canonical_name": "FUJINON XF16-55mmF2.8 R LM WR II",
+      "aliases": [
+        "XF16-55mmF2.8 R LM WR II",
+        "XF 16-55mm F2.8 R LM WR II",
+        "XF 16-55mm f/2.8 R LM WR II",
+        "Fujifilm XF 16-55mm f/2.8 R LM WR II",
+        "Fujifilm XF16-55mmF2.8 R LM WR II",
+        "Fujifilm XF 16-55mm F/2.8 R LM WR II",
+        "Fujinon XF 16-55mm f/2.8 R LM WR II",
+        "Fujinon XF16-55mmF2.8 R LM WR II",
+        "Fujinon XF 16-55mm F/2.8 R LM WR II",
+        "FUJINON XF 16-55mm f/2.8 R LM WR II",
+        "FUJINON XF16-55mmF2.8 R LM WR II",
+        "FUJINON XF 16-55mm F/2.8 R LM WR II",
+        "FUJIFILM XF 16-55mm f/2.8 R LM WR II",
+        "FUJIFILM XF16-55mmF2.8 R LM WR II",
+        "FUJIFILM XF 16-55mm F/2.8 R LM WR II"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ],
+      "notes": "Successore della XF16-55mmF2.8 R LM WR (questa seconda e' nell'elenco). La presenza del marchio II non si eredita: al 2026-11-13 la II non e' nell'elenco ufficiale. check_sources.py segnalera' un'eventuale aggiunta futura."
+    },
+    {
+      "id": "fuji-xf16-80mmf4-r-ois-wr",
+      "canonical_name": "FUJINON XF16-80mmF4 R OIS WR",
+      "aliases": [
+        "XF16-80mmF4 R OIS WR",
+        "XF 16-80mm F4 R OIS WR",
+        "XF 16-80mm f/4 R OIS WR",
+        "Fujifilm XF 16-80mm f/4 R OIS WR",
+        "Fujifilm XF16-80mmF4 R OIS WR",
+        "Fujifilm XF 16-80mm F/4 R OIS WR",
+        "Fujinon XF 16-80mm f/4 R OIS WR",
+        "Fujinon XF16-80mmF4 R OIS WR",
+        "Fujinon XF 16-80mm F/4 R OIS WR",
+        "FUJINON XF 16-80mm f/4 R OIS WR",
+        "FUJINON XF16-80mmF4 R OIS WR",
+        "FUJINON XF 16-80mm F/4 R OIS WR",
+        "FUJIFILM XF 16-80mm f/4 R OIS WR",
+        "FUJIFILM XF16-80mmF4 R OIS WR",
+        "FUJIFILM XF 16-80mm F/4 R OIS WR",
+        "Fujifilm XF 16-80mm f/4.0 R OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf16mmf1.4-r-wr",
+      "canonical_name": "FUJINON XF16mmF1.4 R WR",
+      "aliases": [
+        "XF16mmF1.4 R WR",
+        "XF 16mm F1.4 R WR",
+        "XF 16mm f/1.4 R WR",
+        "Fujifilm XF 16mm f/1.4 R WR",
+        "Fujifilm XF16mmF1.4 R WR",
+        "Fujifilm XF 16mm F/1.4 R WR",
+        "Fujinon XF 16mm f/1.4 R WR",
+        "Fujinon XF16mmF1.4 R WR",
+        "Fujinon XF 16mm F/1.4 R WR",
+        "FUJINON XF 16mm f/1.4 R WR",
+        "FUJINON XF16mmF1.4 R WR",
+        "FUJINON XF 16mm F/1.4 R WR",
+        "FUJIFILM XF 16mm f/1.4 R WR",
+        "FUJIFILM XF16mmF1.4 R WR",
+        "FUJIFILM XF 16mm F/1.4 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf18-55mmf2.8-4-r-lm-ois",
+      "canonical_name": "FUJINON XF18-55mmF2.8-4 R LM OIS",
+      "aliases": [
+        "XF18-55mmF2.8-4 R LM OIS",
+        "XF 18-55mm F2.8-4 R LM OIS",
+        "XF 18-55mm f/2.8-4 R LM OIS",
+        "Fujifilm XF 18-55mm f/2.8-4 R LM OIS",
+        "Fujifilm XF18-55mmF2.8-4 R LM OIS",
+        "Fujifilm XF 18-55mm F/2.8-4 R LM OIS",
+        "Fujinon XF 18-55mm f/2.8-4 R LM OIS",
+        "Fujinon XF18-55mmF2.8-4 R LM OIS",
+        "Fujinon XF 18-55mm F/2.8-4 R LM OIS",
+        "FUJINON XF 18-55mm f/2.8-4 R LM OIS",
+        "FUJINON XF18-55mmF2.8-4 R LM OIS",
+        "FUJINON XF 18-55mm F/2.8-4 R LM OIS",
+        "FUJIFILM XF 18-55mm f/2.8-4 R LM OIS",
+        "FUJIFILM XF18-55mmF2.8-4 R LM OIS",
+        "FUJIFILM XF 18-55mm F/2.8-4 R LM OIS"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf18mmf2-r",
+      "canonical_name": "FUJINON XF18mmF2 R",
+      "aliases": [
+        "XF18mmF2 R",
+        "XF 18mm F2 R",
+        "XF 18mm f/2 R",
+        "Fujifilm XF 18mm f/2 R",
+        "Fujifilm XF18mmF2 R",
+        "Fujifilm XF 18mm F/2 R",
+        "Fujinon XF 18mm f/2 R",
+        "Fujinon XF18mmF2 R",
+        "Fujinon XF 18mm F/2 R",
+        "FUJINON XF 18mm f/2 R",
+        "FUJINON XF18mmF2 R",
+        "FUJINON XF 18mm F/2 R",
+        "FUJIFILM XF 18mm f/2 R",
+        "FUJIFILM XF18mmF2 R",
+        "FUJIFILM XF 18mm F/2 R",
+        "Fujifilm XF 18mm f/2.0 R"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf23mmf1.4-r",
+      "canonical_name": "FUJINON XF23mmF1.4 R",
+      "aliases": [
+        "XF23mmF1.4 R",
+        "XF 23mm F1.4 R",
+        "XF 23mm f/1.4 R",
+        "Fujifilm XF 23mm f/1.4 R",
+        "Fujifilm XF23mmF1.4 R",
+        "Fujifilm XF 23mm F/1.4 R",
+        "Fujinon XF 23mm f/1.4 R",
+        "Fujinon XF23mmF1.4 R",
+        "Fujinon XF 23mm F/1.4 R",
+        "FUJINON XF 23mm f/1.4 R",
+        "FUJINON XF23mmF1.4 R",
+        "FUJINON XF 23mm F/1.4 R",
+        "FUJIFILM XF 23mm f/1.4 R",
+        "FUJIFILM XF23mmF1.4 R",
+        "FUJIFILM XF 23mm F/1.4 R"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ],
+      "notes": "Esempio richiesto: e' la XF 23mm f/1.4 precedente, distinta dalla XF23mmF1.4 R LM WR. Non figura nell'elenco ufficiale 40 MP. Fujifilm non la dichiara inidonea: la FAQ dice che anche le ottiche non elencate beneficiano del sensore da 40 MP. Il livello in pagina e' «non in elenco ufficiale», non «non adatto»."
+    },
+    {
+      "id": "fuji-xf23mmf2.8-r-wr",
+      "canonical_name": "FUJINON XF23mmF2.8 R WR",
+      "aliases": [
+        "XF23mmF2.8 R WR",
+        "XF 23mm F2.8 R WR",
+        "XF 23mm f/2.8 R WR",
+        "Fujifilm XF 23mm f/2.8 R WR",
+        "Fujifilm XF23mmF2.8 R WR",
+        "Fujifilm XF 23mm F/2.8 R WR",
+        "Fujinon XF 23mm f/2.8 R WR",
+        "Fujinon XF23mmF2.8 R WR",
+        "Fujinon XF 23mm F/2.8 R WR",
+        "FUJINON XF 23mm f/2.8 R WR",
+        "FUJINON XF23mmF2.8 R WR",
+        "FUJINON XF 23mm F/2.8 R WR",
+        "FUJIFILM XF 23mm f/2.8 R WR",
+        "FUJIFILM XF23mmF2.8 R WR",
+        "FUJIFILM XF 23mm F/2.8 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf27mmf2.8",
+      "canonical_name": "FUJINON XF27mmF2.8",
+      "aliases": [
+        "XF27mmF2.8",
+        "XF 27mm F2.8",
+        "XF 27mm f/2.8",
+        "Fujifilm XF 27mm f/2.8",
+        "Fujifilm XF27mmF2.8",
+        "Fujifilm XF 27mm F/2.8",
+        "Fujinon XF 27mm f/2.8",
+        "Fujinon XF27mmF2.8",
+        "Fujinon XF 27mm F/2.8",
+        "FUJINON XF 27mm f/2.8",
+        "FUJINON XF27mmF2.8",
+        "FUJINON XF 27mm F/2.8",
+        "FUJIFILM XF 27mm f/2.8",
+        "FUJIFILM XF27mmF2.8",
+        "FUJIFILM XF 27mm F/2.8"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf35mmf1.4-r",
+      "canonical_name": "FUJINON XF35mmF1.4 R",
+      "aliases": [
+        "XF35mmF1.4 R",
+        "XF 35mm F1.4 R",
+        "XF 35mm f/1.4 R",
+        "Fujifilm XF 35mm f/1.4 R",
+        "Fujifilm XF35mmF1.4 R",
+        "Fujifilm XF 35mm F/1.4 R",
+        "Fujinon XF 35mm f/1.4 R",
+        "Fujinon XF35mmF1.4 R",
+        "Fujinon XF 35mm F/1.4 R",
+        "FUJINON XF 35mm f/1.4 R",
+        "FUJINON XF35mmF1.4 R",
+        "FUJINON XF 35mm F/1.4 R",
+        "FUJIFILM XF 35mm f/1.4 R",
+        "FUJIFILM XF35mmF1.4 R",
+        "FUJIFILM XF 35mm F/1.4 R"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf400mmf4.5-r-lm-ois-wr",
+      "canonical_name": "FUJINON XF400mmF4.5 R LM OIS WR",
+      "aliases": [
+        "XF400mmF4.5 R LM OIS WR",
+        "XF 400mm F4.5 R LM OIS WR",
+        "XF 400mm f/4.5 R LM OIS WR",
+        "Fujifilm XF 400mm f/4.5 R LM OIS WR",
+        "Fujifilm XF400mmF4.5 R LM OIS WR",
+        "Fujifilm XF 400mm F/4.5 R LM OIS WR",
+        "Fujinon XF 400mm f/4.5 R LM OIS WR",
+        "Fujinon XF400mmF4.5 R LM OIS WR",
+        "Fujinon XF 400mm F/4.5 R LM OIS WR",
+        "FUJINON XF 400mm f/4.5 R LM OIS WR",
+        "FUJINON XF400mmF4.5 R LM OIS WR",
+        "FUJINON XF 400mm F/4.5 R LM OIS WR",
+        "FUJIFILM XF 400mm f/4.5 R LM OIS WR",
+        "FUJIFILM XF400mmF4.5 R LM OIS WR",
+        "FUJIFILM XF 400mm F/4.5 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf55-200mmf3.5-4.8-r-lm-ois",
+      "canonical_name": "FUJINON XF55-200mmF3.5-4.8 R LM OIS",
+      "aliases": [
+        "XF55-200mmF3.5-4.8 R LM OIS",
+        "XF 55-200mm F3.5-4.8 R LM OIS",
+        "XF 55-200mm f/3.5-4.8 R LM OIS",
+        "Fujifilm XF 55-200mm f/3.5-4.8 R LM OIS",
+        "Fujifilm XF55-200mmF3.5-4.8 R LM OIS",
+        "Fujifilm XF 55-200mm F/3.5-4.8 R LM OIS",
+        "Fujinon XF 55-200mm f/3.5-4.8 R LM OIS",
+        "Fujinon XF55-200mmF3.5-4.8 R LM OIS",
+        "Fujinon XF 55-200mm F/3.5-4.8 R LM OIS",
+        "FUJINON XF 55-200mm f/3.5-4.8 R LM OIS",
+        "FUJINON XF55-200mmF3.5-4.8 R LM OIS",
+        "FUJINON XF 55-200mm F/3.5-4.8 R LM OIS",
+        "FUJIFILM XF 55-200mm f/3.5-4.8 R LM OIS",
+        "FUJIFILM XF55-200mmF3.5-4.8 R LM OIS",
+        "FUJIFILM XF 55-200mm F/3.5-4.8 R LM OIS"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf56mmf1.2-r",
+      "canonical_name": "FUJINON XF56mmF1.2 R",
+      "aliases": [
+        "XF56mmF1.2 R",
+        "XF 56mm F1.2 R",
+        "XF 56mm f/1.2 R",
+        "Fujifilm XF 56mm f/1.2 R",
+        "Fujifilm XF56mmF1.2 R",
+        "Fujifilm XF 56mm F/1.2 R",
+        "Fujinon XF 56mm f/1.2 R",
+        "Fujinon XF56mmF1.2 R",
+        "Fujinon XF 56mm F/1.2 R",
+        "FUJINON XF 56mm f/1.2 R",
+        "FUJINON XF56mmF1.2 R",
+        "FUJINON XF 56mm F/1.2 R",
+        "FUJIFILM XF 56mm f/1.2 R",
+        "FUJIFILM XF56mmF1.2 R",
+        "FUJIFILM XF 56mm F/1.2 R"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf56mmf1.2-r-apd",
+      "canonical_name": "FUJINON XF56mmF1.2 R APD",
+      "aliases": [
+        "XF56mmF1.2 R APD",
+        "XF 56mm F1.2 R APD",
+        "XF 56mm f/1.2 R APD",
+        "Fujifilm XF 56mm f/1.2 R APD",
+        "Fujifilm XF56mmF1.2 R APD",
+        "Fujifilm XF 56mm F/1.2 R APD",
+        "Fujinon XF 56mm f/1.2 R APD",
+        "Fujinon XF56mmF1.2 R APD",
+        "Fujinon XF 56mm F/1.2 R APD",
+        "FUJINON XF 56mm f/1.2 R APD",
+        "FUJINON XF56mmF1.2 R APD",
+        "FUJINON XF 56mm F/1.2 R APD",
+        "FUJIFILM XF 56mm f/1.2 R APD",
+        "FUJIFILM XF56mmF1.2 R APD",
+        "FUJIFILM XF 56mm F/1.2 R APD"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-xf60mmf2.4-r-macro",
+      "canonical_name": "FUJINON XF60mmF2.4 R Macro",
+      "aliases": [
+        "XF60mmF2.4 R Macro",
+        "XF 60mm F2.4 R Macro",
+        "XF 60mm f/2.4 R Macro",
+        "Fujifilm XF 60mm f/2.4 R Macro",
+        "Fujifilm XF60mmF2.4 R Macro",
+        "Fujifilm XF 60mm F/2.4 R Macro",
+        "Fujinon XF 60mm f/2.4 R Macro",
+        "Fujinon XF60mmF2.4 R Macro",
+        "Fujinon XF 60mm F/2.4 R Macro",
+        "FUJINON XF 60mm f/2.4 R Macro",
+        "FUJINON XF60mmF2.4 R Macro",
+        "FUJINON XF 60mm F/2.4 R Macro",
+        "FUJIFILM XF 60mm f/2.4 R Macro",
+        "FUJIFILM XF60mmF2.4 R Macro",
+        "FUJIFILM XF 60mm F/2.4 R Macro"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm X",
+      "claims": [
+        {
+          "type": "fujifilm_xf_40mp_list",
+          "value": "not_listed",
+          "scope": "non figura nell'elenco ufficiale delle ottiche XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura, consultato il 2026-11-13 sulla pagina X-H2. Fujifilm precisa che anche le ottiche non elencate permettono di sperimentare il miglioramento di risoluzione del sensore da 40 MP, e che tutti gli obiettivi X-mount si possono usare su X-H2 e X-T5. L'assenza dall'elenco non e' una dichiarazione di inidoneita'.",
+          "source_ids": [
+            "fuji-xh2-40mp-list",
+            "fuji-faq-40mp"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf23mmf4-r-lm-wr",
+      "canonical_name": "FUJINON GF23mmF4 R LM WR",
+      "aliases": [
+        "GF23mmF4 R LM WR",
+        "GF 23mm F4 R LM WR",
+        "GF 23mm f/4 R LM WR",
+        "Fujifilm GF 23mm f/4 R LM WR",
+        "Fujifilm GF23mmF4 R LM WR",
+        "Fujifilm GF 23mm F/4 R LM WR",
+        "Fujinon GF 23mm f/4 R LM WR",
+        "Fujinon GF23mmF4 R LM WR",
+        "Fujinon GF 23mm F/4 R LM WR",
+        "FUJINON GF 23mm f/4 R LM WR",
+        "FUJINON GF23mmF4 R LM WR",
+        "FUJINON GF 23mm F/4 R LM WR",
+        "FUJIFILM GF 23mm f/4 R LM WR",
+        "FUJIFILM GF23mmF4 R LM WR",
+        "FUJIFILM GF 23mm F/4 R LM WR",
+        "Fujifilm GF 23mm f/4.0 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf30mmf3.5-r-wr",
+      "canonical_name": "FUJINON GF30mmF3.5 R WR",
+      "aliases": [
+        "GF30mmF3.5 R WR",
+        "GF 30mm F3.5 R WR",
+        "GF 30mm f/3.5 R WR",
+        "Fujifilm GF 30mm f/3.5 R WR",
+        "Fujifilm GF30mmF3.5 R WR",
+        "Fujifilm GF 30mm F/3.5 R WR",
+        "Fujinon GF 30mm f/3.5 R WR",
+        "Fujinon GF30mmF3.5 R WR",
+        "Fujinon GF 30mm F/3.5 R WR",
+        "FUJINON GF 30mm f/3.5 R WR",
+        "FUJINON GF30mmF3.5 R WR",
+        "FUJINON GF 30mm F/3.5 R WR",
+        "FUJIFILM GF 30mm f/3.5 R WR",
+        "FUJIFILM GF30mmF3.5 R WR",
+        "FUJIFILM GF 30mm F/3.5 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf30mmf5.6-t-s",
+      "canonical_name": "FUJINON GF30mmF5.6 T/S",
+      "aliases": [
+        "GF30mmF5.6 T/S",
+        "GF 30mm F5.6 T/S",
+        "GF 30mm f/5.6 T/S",
+        "Fujifilm GF 30mm f/5.6 T/S",
+        "Fujifilm GF30mmF5.6 T/S",
+        "Fujifilm GF 30mm F/5.6 T/S",
+        "Fujinon GF 30mm f/5.6 T/S",
+        "Fujinon GF30mmF5.6 T/S",
+        "Fujinon GF 30mm F/5.6 T/S",
+        "FUJINON GF 30mm f/5.6 T/S",
+        "FUJINON GF30mmF5.6 T/S",
+        "FUJINON GF 30mm F/5.6 T/S",
+        "FUJIFILM GF 30mm f/5.6 T/S",
+        "FUJIFILM GF30mmF5.6 T/S",
+        "FUJIFILM GF 30mm F/5.6 T/S",
+        "GF30mmF5.6 TS"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        },
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp_individual",
+          "scope": "dichiarazione esplicita sulla pagina di prodotto di questa ottica (oltre 100 MP)",
+          "source_ids": [
+            "fuji-gf30-ts"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf32-64mmf4-r-lm-wr",
+      "canonical_name": "FUJINON GF32-64mmF4 R LM WR",
+      "aliases": [
+        "GF32-64mmF4 R LM WR",
+        "GF 32-64mm F4 R LM WR",
+        "GF 32-64mm f/4 R LM WR",
+        "Fujifilm GF 32-64mm f/4 R LM WR",
+        "Fujifilm GF32-64mmF4 R LM WR",
+        "Fujifilm GF 32-64mm F/4 R LM WR",
+        "Fujinon GF 32-64mm f/4 R LM WR",
+        "Fujinon GF32-64mmF4 R LM WR",
+        "Fujinon GF 32-64mm F/4 R LM WR",
+        "FUJINON GF 32-64mm f/4 R LM WR",
+        "FUJINON GF32-64mmF4 R LM WR",
+        "FUJINON GF 32-64mm F/4 R LM WR",
+        "FUJIFILM GF 32-64mm f/4 R LM WR",
+        "FUJIFILM GF32-64mmF4 R LM WR",
+        "FUJIFILM GF 32-64mm F/4 R LM WR",
+        "Fujifilm GF 32-64mm f/4.0 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        },
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp_individual",
+          "scope": "dichiarazione esplicita sulla pagina di prodotto di questa ottica (oltre 100 MP)",
+          "source_ids": [
+            "fuji-gf32-64"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf35-70mmf4.5-5.6-wr",
+      "canonical_name": "FUJINON GF35-70mmF4.5-5.6 WR",
+      "aliases": [
+        "GF35-70mmF4.5-5.6 WR",
+        "GF 35-70mm F4.5-5.6 WR",
+        "GF 35-70mm f/4.5-5.6 WR",
+        "Fujifilm GF 35-70mm f/4.5-5.6 WR",
+        "Fujifilm GF35-70mmF4.5-5.6 WR",
+        "Fujifilm GF 35-70mm F/4.5-5.6 WR",
+        "Fujinon GF 35-70mm f/4.5-5.6 WR",
+        "Fujinon GF35-70mmF4.5-5.6 WR",
+        "Fujinon GF 35-70mm F/4.5-5.6 WR",
+        "FUJINON GF 35-70mm f/4.5-5.6 WR",
+        "FUJINON GF35-70mmF4.5-5.6 WR",
+        "FUJINON GF 35-70mm F/4.5-5.6 WR",
+        "FUJIFILM GF 35-70mm f/4.5-5.6 WR",
+        "FUJIFILM GF35-70mmF4.5-5.6 WR",
+        "FUJIFILM GF 35-70mm F/4.5-5.6 WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        },
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp_individual",
+          "scope": "dichiarazione esplicita sulla pagina di prodotto di questa ottica (oltre 100 MP)",
+          "source_ids": [
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf45mmf2.8-r-wr",
+      "canonical_name": "FUJINON GF45mmF2.8 R WR",
+      "aliases": [
+        "GF45mmF2.8 R WR",
+        "GF 45mm F2.8 R WR",
+        "GF 45mm f/2.8 R WR",
+        "Fujifilm GF 45mm f/2.8 R WR",
+        "Fujifilm GF45mmF2.8 R WR",
+        "Fujifilm GF 45mm F/2.8 R WR",
+        "Fujinon GF 45mm f/2.8 R WR",
+        "Fujinon GF45mmF2.8 R WR",
+        "Fujinon GF 45mm F/2.8 R WR",
+        "FUJINON GF 45mm f/2.8 R WR",
+        "FUJINON GF45mmF2.8 R WR",
+        "FUJINON GF 45mm F/2.8 R WR",
+        "FUJIFILM GF 45mm f/2.8 R WR",
+        "FUJIFILM GF45mmF2.8 R WR",
+        "FUJIFILM GF 45mm F/2.8 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf45-100mmf4-r-lm-ois-wr",
+      "canonical_name": "FUJINON GF45-100mmF4 R LM OIS WR",
+      "aliases": [
+        "GF45-100mmF4 R LM OIS WR",
+        "GF 45-100mm F4 R LM OIS WR",
+        "GF 45-100mm f/4 R LM OIS WR",
+        "Fujifilm GF 45-100mm f/4 R LM OIS WR",
+        "Fujifilm GF45-100mmF4 R LM OIS WR",
+        "Fujifilm GF 45-100mm F/4 R LM OIS WR",
+        "Fujinon GF 45-100mm f/4 R LM OIS WR",
+        "Fujinon GF45-100mmF4 R LM OIS WR",
+        "Fujinon GF 45-100mm F/4 R LM OIS WR",
+        "FUJINON GF 45-100mm f/4 R LM OIS WR",
+        "FUJINON GF45-100mmF4 R LM OIS WR",
+        "FUJINON GF 45-100mm F/4 R LM OIS WR",
+        "FUJIFILM GF 45-100mm f/4 R LM OIS WR",
+        "FUJIFILM GF45-100mmF4 R LM OIS WR",
+        "FUJIFILM GF 45-100mm F/4 R LM OIS WR",
+        "Fujifilm GF 45-100mm f/4.0 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf50mmf3.5-r-lm-wr",
+      "canonical_name": "FUJINON GF50mmF3.5 R LM WR",
+      "aliases": [
+        "GF50mmF3.5 R LM WR",
+        "GF 50mm F3.5 R LM WR",
+        "GF 50mm f/3.5 R LM WR",
+        "Fujifilm GF 50mm f/3.5 R LM WR",
+        "Fujifilm GF50mmF3.5 R LM WR",
+        "Fujifilm GF 50mm F/3.5 R LM WR",
+        "Fujinon GF 50mm f/3.5 R LM WR",
+        "Fujinon GF50mmF3.5 R LM WR",
+        "Fujinon GF 50mm F/3.5 R LM WR",
+        "FUJINON GF 50mm f/3.5 R LM WR",
+        "FUJINON GF50mmF3.5 R LM WR",
+        "FUJINON GF 50mm F/3.5 R LM WR",
+        "FUJIFILM GF 50mm f/3.5 R LM WR",
+        "FUJIFILM GF50mmF3.5 R LM WR",
+        "FUJIFILM GF 50mm F/3.5 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf55mmf1.7-r-wr",
+      "canonical_name": "FUJINON GF55mmF1.7 R WR",
+      "aliases": [
+        "GF55mmF1.7 R WR",
+        "GF 55mm F1.7 R WR",
+        "GF 55mm f/1.7 R WR",
+        "Fujifilm GF 55mm f/1.7 R WR",
+        "Fujifilm GF55mmF1.7 R WR",
+        "Fujifilm GF 55mm F/1.7 R WR",
+        "Fujinon GF 55mm f/1.7 R WR",
+        "Fujinon GF55mmF1.7 R WR",
+        "Fujinon GF 55mm F/1.7 R WR",
+        "FUJINON GF 55mm f/1.7 R WR",
+        "FUJINON GF55mmF1.7 R WR",
+        "FUJINON GF 55mm F/1.7 R WR",
+        "FUJIFILM GF 55mm f/1.7 R WR",
+        "FUJIFILM GF55mmF1.7 R WR",
+        "FUJIFILM GF 55mm F/1.7 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf63mmf2.8-r-wr",
+      "canonical_name": "FUJINON GF63mmF2.8 R WR",
+      "aliases": [
+        "GF63mmF2.8 R WR",
+        "GF 63mm F2.8 R WR",
+        "GF 63mm f/2.8 R WR",
+        "Fujifilm GF 63mm f/2.8 R WR",
+        "Fujifilm GF63mmF2.8 R WR",
+        "Fujifilm GF 63mm F/2.8 R WR",
+        "Fujinon GF 63mm f/2.8 R WR",
+        "Fujinon GF63mmF2.8 R WR",
+        "Fujinon GF 63mm F/2.8 R WR",
+        "FUJINON GF 63mm f/2.8 R WR",
+        "FUJINON GF63mmF2.8 R WR",
+        "FUJINON GF 63mm F/2.8 R WR",
+        "FUJIFILM GF 63mm f/2.8 R WR",
+        "FUJIFILM GF63mmF2.8 R WR",
+        "FUJIFILM GF 63mm F/2.8 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf80mmf1.7-r-wr",
+      "canonical_name": "FUJINON GF80mmF1.7 R WR",
+      "aliases": [
+        "GF80mmF1.7 R WR",
+        "GF 80mm F1.7 R WR",
+        "GF 80mm f/1.7 R WR",
+        "Fujifilm GF 80mm f/1.7 R WR",
+        "Fujifilm GF80mmF1.7 R WR",
+        "Fujifilm GF 80mm F/1.7 R WR",
+        "Fujinon GF 80mm f/1.7 R WR",
+        "Fujinon GF80mmF1.7 R WR",
+        "Fujinon GF 80mm F/1.7 R WR",
+        "FUJINON GF 80mm f/1.7 R WR",
+        "FUJINON GF80mmF1.7 R WR",
+        "FUJINON GF 80mm F/1.7 R WR",
+        "FUJIFILM GF 80mm f/1.7 R WR",
+        "FUJIFILM GF80mmF1.7 R WR",
+        "FUJIFILM GF 80mm F/1.7 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf110mmf2-r-lm-wr",
+      "canonical_name": "FUJINON GF110mmF2 R LM WR",
+      "aliases": [
+        "GF110mmF2 R LM WR",
+        "GF 110mm F2 R LM WR",
+        "GF 110mm f/2 R LM WR",
+        "Fujifilm GF 110mm f/2 R LM WR",
+        "Fujifilm GF110mmF2 R LM WR",
+        "Fujifilm GF 110mm F/2 R LM WR",
+        "Fujinon GF 110mm f/2 R LM WR",
+        "Fujinon GF110mmF2 R LM WR",
+        "Fujinon GF 110mm F/2 R LM WR",
+        "FUJINON GF 110mm f/2 R LM WR",
+        "FUJINON GF110mmF2 R LM WR",
+        "FUJINON GF 110mm F/2 R LM WR",
+        "FUJIFILM GF 110mm f/2 R LM WR",
+        "FUJIFILM GF110mmF2 R LM WR",
+        "FUJIFILM GF 110mm F/2 R LM WR",
+        "Fujifilm GF 110mm f/2.0 R LM WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf110mmf5.6-t-s-macro",
+      "canonical_name": "FUJINON GF110mmF5.6 T/S Macro",
+      "aliases": [
+        "GF110mmF5.6 T/S Macro",
+        "GF 110mm F5.6 T/S Macro",
+        "GF 110mm f/5.6 T/S Macro",
+        "Fujifilm GF 110mm f/5.6 T/S Macro",
+        "Fujifilm GF110mmF5.6 T/S Macro",
+        "Fujifilm GF 110mm F/5.6 T/S Macro",
+        "Fujinon GF 110mm f/5.6 T/S Macro",
+        "Fujinon GF110mmF5.6 T/S Macro",
+        "Fujinon GF 110mm F/5.6 T/S Macro",
+        "FUJINON GF 110mm f/5.6 T/S Macro",
+        "FUJINON GF110mmF5.6 T/S Macro",
+        "FUJINON GF 110mm F/5.6 T/S Macro",
+        "FUJIFILM GF 110mm f/5.6 T/S Macro",
+        "FUJIFILM GF110mmF5.6 T/S Macro",
+        "FUJIFILM GF 110mm F/5.6 T/S Macro",
+        "GF110mmF5.6 TS Macro"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        },
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp_individual",
+          "scope": "dichiarazione esplicita sulla pagina di prodotto di questa ottica (oltre 100 MP)",
+          "source_ids": [
+            "fuji-gf110-ts"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf120mmf4-r-lm-ois-wr-macro",
+      "canonical_name": "FUJINON GF120mmF4 R LM OIS WR Macro",
+      "aliases": [
+        "GF120mmF4 R LM OIS WR Macro",
+        "GF 120mm F4 R LM OIS WR Macro",
+        "GF 120mm f/4 R LM OIS WR Macro",
+        "Fujifilm GF 120mm f/4 R LM OIS WR Macro",
+        "Fujifilm GF120mmF4 R LM OIS WR Macro",
+        "Fujifilm GF 120mm F/4 R LM OIS WR Macro",
+        "Fujinon GF 120mm f/4 R LM OIS WR Macro",
+        "Fujinon GF120mmF4 R LM OIS WR Macro",
+        "Fujinon GF 120mm F/4 R LM OIS WR Macro",
+        "FUJINON GF 120mm f/4 R LM OIS WR Macro",
+        "FUJINON GF120mmF4 R LM OIS WR Macro",
+        "FUJINON GF 120mm F/4 R LM OIS WR Macro",
+        "FUJIFILM GF 120mm f/4 R LM OIS WR Macro",
+        "FUJIFILM GF120mmF4 R LM OIS WR Macro",
+        "FUJIFILM GF 120mm F/4 R LM OIS WR Macro",
+        "Fujifilm GF 120mm f/4.0 R LM OIS WR Macro"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf20-35mmf4-r-wr",
+      "canonical_name": "FUJINON GF20-35mmF4 R WR",
+      "aliases": [
+        "GF20-35mmF4 R WR",
+        "GF 20-35mm F4 R WR",
+        "GF 20-35mm f/4 R WR",
+        "Fujifilm GF 20-35mm f/4 R WR",
+        "Fujifilm GF20-35mmF4 R WR",
+        "Fujifilm GF 20-35mm F/4 R WR",
+        "Fujinon GF 20-35mm f/4 R WR",
+        "Fujinon GF20-35mmF4 R WR",
+        "Fujinon GF 20-35mm F/4 R WR",
+        "FUJINON GF 20-35mm f/4 R WR",
+        "FUJINON GF20-35mmF4 R WR",
+        "FUJINON GF 20-35mm F/4 R WR",
+        "FUJIFILM GF 20-35mm f/4 R WR",
+        "FUJIFILM GF20-35mmF4 R WR",
+        "FUJIFILM GF 20-35mm F/4 R WR",
+        "Fujifilm GF 20-35mm f/4.0 R WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        },
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp_individual",
+          "scope": "dichiarazione esplicita sulla pagina di prodotto di questa ottica (oltre 100 MP)",
+          "source_ids": [
+            "fuji-gf20-35"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf100-200mmf5.6-r-lm-ois-wr",
+      "canonical_name": "FUJINON GF100-200mmF5.6 R LM OIS WR",
+      "aliases": [
+        "GF100-200mmF5.6 R LM OIS WR",
+        "GF 100-200mm F5.6 R LM OIS WR",
+        "GF 100-200mm f/5.6 R LM OIS WR",
+        "Fujifilm GF 100-200mm f/5.6 R LM OIS WR",
+        "Fujifilm GF100-200mmF5.6 R LM OIS WR",
+        "Fujifilm GF 100-200mm F/5.6 R LM OIS WR",
+        "Fujinon GF 100-200mm f/5.6 R LM OIS WR",
+        "Fujinon GF100-200mmF5.6 R LM OIS WR",
+        "Fujinon GF 100-200mm F/5.6 R LM OIS WR",
+        "FUJINON GF 100-200mm f/5.6 R LM OIS WR",
+        "FUJINON GF100-200mmF5.6 R LM OIS WR",
+        "FUJINON GF 100-200mm F/5.6 R LM OIS WR",
+        "FUJIFILM GF 100-200mm f/5.6 R LM OIS WR",
+        "FUJIFILM GF100-200mmF5.6 R LM OIS WR",
+        "FUJIFILM GF 100-200mm F/5.6 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf250mmf4-r-lm-ois-wr",
+      "canonical_name": "FUJINON GF250mmF4 R LM OIS WR",
+      "aliases": [
+        "GF250mmF4 R LM OIS WR",
+        "GF 250mm F4 R LM OIS WR",
+        "GF 250mm f/4 R LM OIS WR",
+        "Fujifilm GF 250mm f/4 R LM OIS WR",
+        "Fujifilm GF250mmF4 R LM OIS WR",
+        "Fujifilm GF 250mm F/4 R LM OIS WR",
+        "Fujinon GF 250mm f/4 R LM OIS WR",
+        "Fujinon GF250mmF4 R LM OIS WR",
+        "Fujinon GF 250mm F/4 R LM OIS WR",
+        "FUJINON GF 250mm f/4 R LM OIS WR",
+        "FUJINON GF250mmF4 R LM OIS WR",
+        "FUJINON GF 250mm F/4 R LM OIS WR",
+        "FUJIFILM GF 250mm f/4 R LM OIS WR",
+        "FUJIFILM GF250mmF4 R LM OIS WR",
+        "FUJIFILM GF 250mm F/4 R LM OIS WR",
+        "Fujifilm GF 250mm f/4.0 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "fuji-gf500mmf5.6-r-lm-ois-wr",
+      "canonical_name": "FUJINON GF500mmF5.6 R LM OIS WR",
+      "aliases": [
+        "GF500mmF5.6 R LM OIS WR",
+        "GF 500mm F5.6 R LM OIS WR",
+        "GF 500mm f/5.6 R LM OIS WR",
+        "Fujifilm GF 500mm f/5.6 R LM OIS WR",
+        "Fujifilm GF500mmF5.6 R LM OIS WR",
+        "Fujifilm GF 500mm F/5.6 R LM OIS WR",
+        "Fujinon GF 500mm f/5.6 R LM OIS WR",
+        "Fujinon GF500mmF5.6 R LM OIS WR",
+        "Fujinon GF 500mm F/5.6 R LM OIS WR",
+        "FUJINON GF 500mm f/5.6 R LM OIS WR",
+        "FUJINON GF500mmF5.6 R LM OIS WR",
+        "FUJINON GF 500mm F/5.6 R LM OIS WR",
+        "FUJIFILM GF 500mm f/5.6 R LM OIS WR",
+        "FUJIFILM GF500mmF5.6 R LM OIS WR",
+        "FUJIFILM GF 500mm F/5.6 R LM OIS WR"
+      ],
+      "brand": "Fujifilm",
+      "mount": "Fujifilm G (GFX)",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_over_100mp",
+          "scope": "dichiarazione di linea FUJINON GF: progettate per lavorare con sensori da oltre 100 megapixel (GFX 43,8 x 32,9 mm), fino almeno alla GFX 100 / 100S / 100 II da 102 MP. Non si estende a un eventuale sensore GFX oltre 102 MP, per il quale manca una fonte.",
+          "source_ids": [
+            "fuji-photokina-2016",
+            "fuji-gfx-tech3",
+            "fuji-gfx100-lineup",
+            "fuji-masters-of-lenses",
+            "fuji-gf35-70-all-gf"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "hb-xcd-55v",
+      "canonical_name": "Hasselblad XCD 2,5/55V",
+      "aliases": [
+        "Hasselblad XCD 55mm f/2.5 V",
+        "XCD 55mm f/2.5 V",
+        "XCD 2,5/55V",
+        "XCD 2.5/55V"
+      ],
+      "brand": "Hasselblad",
+      "mount": "Hasselblad XCD",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_100mp",
+          "scope": "progettato per soddisfare i requisiti di risoluzione di 100 milioni di pixel (sensore 44x33, X2D 100C e analoghi)",
+          "source_ids": [
+            "hb-xcd-55v"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "hb-xcd-38v",
+      "canonical_name": "Hasselblad XCD 2,5/38V",
+      "aliases": [
+        "Hasselblad XCD 38mm f/2.5 V",
+        "XCD 38mm f/2.5 V",
+        "XCD 2,5/38V",
+        "XCD 2.5/38V"
+      ],
+      "brand": "Hasselblad",
+      "mount": "Hasselblad XCD",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_100mp",
+          "scope": "progettato per soddisfare i requisiti di risoluzione di 100 milioni di pixel (sensore 44x33, X2D 100C e analoghi)",
+          "source_ids": [
+            "hb-xcd-38v"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "hb-xcd-90v",
+      "canonical_name": "Hasselblad XCD 2,5/90V",
+      "aliases": [
+        "Hasselblad XCD 90mm f/2.5 V",
+        "XCD 90mm f/2.5 V",
+        "XCD 2,5/90V",
+        "XCD 2.5/90V"
+      ],
+      "brand": "Hasselblad",
+      "mount": "Hasselblad XCD",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_100mp",
+          "scope": "progettato per soddisfare i requisiti di risoluzione di 100 milioni di pixel (sensore 44x33, X2D 100C e analoghi)",
+          "source_ids": [
+            "hb-xcd-90v"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "hb-xcd-28p",
+      "canonical_name": "Hasselblad XCD 4/28P",
+      "aliases": [
+        "Hasselblad XCD 28mm f/4 P",
+        "XCD 28mm f/4 P",
+        "XCD 4/28P"
+      ],
+      "brand": "Hasselblad",
+      "mount": "Hasselblad XCD",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_100mp",
+          "scope": "progettato per soddisfare i requisiti di risoluzione di 100 milioni di pixel (sensore 44x33)",
+          "source_ids": [
+            "hb-xcd-28p"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "hb-xcd-35-100e",
+      "canonical_name": "Hasselblad XCD 2,8-4/35-100E",
+      "aliases": [
+        "Hasselblad XCD 35-100mm f/2.8-4 E",
+        "XCD 35-100mm f/2.8-4 E",
+        "XCD 2,8-4/35-100E",
+        "XCD 2.8-4/35-100E"
+      ],
+      "brand": "Hasselblad",
+      "mount": "Hasselblad XCD",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_100mp",
+          "scope": "risoluzione dichiarata all'altezza del sensore da 100 megapixel (44x33)",
+          "source_ids": [
+            "hb-xcd-35-100e"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "hb-xcd-20-35e",
+      "canonical_name": "Hasselblad XCD 3,2-4,5/20-35E",
+      "aliases": [
+        "Hasselblad XCD 20-35mm f/3.2-4.5 E",
+        "XCD 20-35mm f/3.2-4.5 E",
+        "XCD 3,2-4,5/20-35E",
+        "XCD 3.2-4.5/20-35E"
+      ],
+      "brand": "Hasselblad",
+      "mount": "Hasselblad XCD",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_100mp",
+          "scope": "risoluzione dichiarata all'altezza del sensore da 100 megapixel (44x33)",
+          "source_ids": [
+            "hb-xcd-20-35e"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "hb-xcd-25v",
+      "canonical_name": "Hasselblad XCD 2,5/25V",
+      "aliases": [
+        "Hasselblad XCD 25mm f/2.5 V",
+        "XCD 25mm f/2.5 V",
+        "XCD 2,5/25V",
+        "XCD 2.5/25V"
+      ],
+      "brand": "Hasselblad",
+      "mount": "Hasselblad XCD",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_100mp",
+          "scope": "progettato per i requisiti di alta risoluzione dei sensori da 100 megapixel (44x33)",
+          "source_ids": [
+            "hb-xcd-25v"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "hb-xcd-75p",
+      "canonical_name": "Hasselblad XCD 3,4/75P",
+      "aliases": [
+        "Hasselblad XCD 75mm f/3.4 P",
+        "XCD 75mm f/3.4 P",
+        "XCD 3,4/75P",
+        "XCD 3.4/75P"
+      ],
+      "brand": "Hasselblad",
+      "mount": "Hasselblad XCD",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "designed_for_100mp",
+          "scope": "prestazioni ottiche dichiarate all'altezza di un sensore da 100 megapixel (44x33)",
+          "source_ids": [
+            "hb-xcd-75p"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "nikon-z-24-70-28-s",
+      "canonical_name": "NIKKOR Z 24-70mm f/2.8 S",
+      "aliases": [
+        "Nikon Z 24-70mm f/2.8 S",
+        "Nikkor Z 24-70mm f/2.8 S",
+        "NIKKOR Z 24-70mm f/2.8 S",
+        "Nikon Z 24-70mm F/2.8 S"
+      ],
+      "brand": "Nikon",
+      "mount": "Nikon Z",
+      "claims": [
+        {
+          "type": "manufacturer_design_resolution",
+          "value": "resolving_power_for_45_7mp",
+          "scope": "comunicato ufficiale Nikon: potere risolvente che sfrutta il potenziale di fotocamere ad alto numero di pixel come la Z 7 da 45,7 MP effettivi. Vale per questa ottica (non per la versione II, che e' un modello distinto) su full frame fino a 45,7 MP. Non si estende a 61 MP o oltre.",
+          "source_ids": [
+            "nikon-z-24-70-28-s"
+          ],
+          "consulted": "2026-11-13"
+        }
+      ],
+      "notes": "Non si applica a «Nikon Z 24-70mm f/2.8 S II»: e' un'ottica diversa e il comunicato del 2019 riguarda solo il modello originale."
+    }
+  ],
+  "entry_count": 67,
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-13",
+      "text": "Prima versione: elenco ufficiale Fujifilm XF 40 MP (22 in elenco, 18 XF assenti verificati nel catalogo), dichiarazione di linea GF oltre 100 MP, 8 XCD Hasselblad con citazione esplicita a 100 MP, 1 ottica Nikon Z con citazione a 45,7 MP. Nessun P-MPix. Nessun «non adatto» da fonte ufficiale."
+    }
+  ]
+}

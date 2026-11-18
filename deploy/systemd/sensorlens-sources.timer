@@ -1,0 +1,11 @@
+[Unit]
+Description=SensorLens: weekly resolving-power source check
+
+[Timer]
+OnCalendar=Mon *-*-* 04:50:00
+Persistent=true
+RandomizedDelaySec=1800
+AccuracySec=5min
+
+[Install]
+WantedBy=timers.target

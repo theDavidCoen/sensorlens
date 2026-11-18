@@ -1,0 +1,238 @@
+# SensorLens
+
+A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
+**RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
+
+Current version: **0.9.0** (internal name v9i), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+
+SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
+a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
+
+## What it does
+
+Pick a sensor format and a lens (from the RCE catalogue, or type focal length and aperture):
+SensorLens computes the equivalent focal length and aperture on full frame (36x24 mm), the crop factor
+and the depth-of-field equivalence, and shows how much of the scene each format frames.
+Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
+
+## Features
+
+- **Equivalence calculator**: equivalent focal length, equivalent aperture (depth of field), crop factor,
+  table from 1" to medium format (Micro Four Thirds, APS-C Canon, APS-C 1.5x, full frame, GFX 44x33,
+  Hasselblad H6D 53x40, 6x6).
+- **RCE Foto lens catalogue** (used lenses, about 1800 items) with links to the shop pages, brand filter
+  (logos), thumbnails (`lens-img/`), refreshed every night by the updater.
+- **"How much you frame"** and **"Sensor format"** views: frames drawn at a common scale on sample photos
+  (portrait, landscape, street, architecture, animals); formats larger than full frame (GFX, H6D, 6x6)
+  share a single scale.
+- **Lens resolving power**: only from official, dated sources (for example the Fujifilm list of lenses
+  for 40 MP sensors), otherwise "Dato non disponibile" (data not available). Full guide in a modal dialog.
+- **Guides** on equivalent focal length, equivalent aperture, crop factor and resolving power, with sources.
+- **Installable web app (PWA)**: manifest with `display: standalone`, maskable icons, service worker
+  (`sw.js`) with a versioned cache; page and JSON data are network-first, offline shows the last copy.
+- Light/dark theme, keyboard accessible, AA contrast, honours `prefers-reduced-motion`,
+  no heavy `backdrop-filter`.
+- **Privacy**: no cookies, no third-party resources, only technical `localStorage`
+  (see `docs/COOKIE-AUDIT.md` and `site/privacy-cookie.html`). Strict CSP both in `<meta>` and in the
+  nginx header.
+
+## Repository layout
+
+```
+site/                  Published root (served as <DOCROOT>/obiettivi/ by the origin)
+  index.html           Single page (HTML+CSS+JS, embedded images). Reference file.
+  manifest.webmanifest, sw.js, icon-*.png, screenshots/   PWA
+  privacy-cookie.html, robots.txt, sitemap.xml
+  lenses.json          RCE catalogue snapshot (rewritten by the updater in production)
+  update-status.json   Last update run (rewritten by the updater in production)
+  resolving-power.json Resolving-power table v1.0.0 (official sources)
+  hero/                Hero images (AVIF/WebP), og-image, credits
+  lens-img/            WebP thumbnails (initial snapshot; grows every night in production)
+rollback/sw.js         Self-unregistering service worker (rollback only)
+src/                   Page sources and build/patch scripts (see src/README.md)
+tools/updater/         Origin server + nightly updater
+tools/resolving-power/ Resolving-power table tools (build, match, source check)
+deploy/nginx/          Public vhost template, security-header and proxy snippets, limits
+deploy/systemd/        Units: origin server, catalogue/sources timers, alert, optional DDNS
+deploy/ddns/           Optional DDNS script + env.example (placeholder only)
+scripts/               run-tests.sh (all tests), set-site-url.py (point the site at your URL)
+tests/                 Tests: engine and UI, frames, PWA, origin/updater, resolving power
+docs/                  Deployment, SEO, cookie audit
+```
+
+## Architecture
+
+```
+Internet --HTTPS--> reverse proxy (nginx)   vhost <SERVER_NAME>
+                     - Let's Encrypt certificate (certbot certonly --webroot)
+                     - allowlist: SensorLens paths only, everything else 404
+                     - GET/HEAD only (405 otherwise), request and connection limits
+                     - security headers + CSP (deploy/nginx/snippets/)
+                          | proxy_pass  /  ->  /obiettivi/
+                          v
+              sensorlens-web.service (user <SERVICE_USER>)  <UPSTREAM_HOST>:<PORT>
+              python3 sensorlens_web_server.py --directory <DOCROOT>
+              (SensorLens lives in <DOCROOT>/obiettivi/)
+```
+
+- **Origin**: `tools/updater/sensorlens_web_server.py`, a drop-in replacement for
+  `python3 -m http.server` (standard library only). It serves `lenses.json` with `ETag`,
+  `Cache-Control: no-cache` and `X-Lenses-*` headers and can refresh the catalogue.
+- **nginx**: `deploy/nginx/sensorlens` (vhost), `snippets/sensorlens-security-headers.conf`,
+  `snippets/sensorlens-proxy-params.conf`, `conf.d/sensorlens-limits.conf`. Anything outside the
+  allowlist (other files in the document root, `/obiettivi/`, backups `index.v*.html`, analysis
+  files) answers 404.
+- **Dynamic DNS (optional)**: for a server behind a changing public IPv4, `sensorlens-ddns.timer`
+  (every 5 minutes) runs `sensorlens-ddns.sh`, which calls your DNS provider's webcall **only when the
+  public IPv4 changes** (two sources must agree). The webcall URL is a secret: it lives **only** in
+  `~/.config/sensorlens-ddns/env` (mode 0600) of the service user, never in the repository or in logs.
+
+### Nightly RCE catalogue pipeline
+
+Units in `deploy/systemd/`:
+
+| Unit | When | What it does |
+| --- | --- | --- |
+| `sensorlens-catalog.timer` -> `.service` | daily 03:17 (+ up to 30 min random) | `sensorlens_web_server.py --once`: downloads the used-lens catalogue from rcefoto.com (honours robots.txt, pauses between requests, declared User-Agent), updates `lenses.json` atomically, downloads/refreshes thumbnails in `lens-img/`, re-runs the match with `resolving-power.json`. |
+| `sensorlens-sources.timer` -> `.service` | Mondays 04:50 (+ up to 30 min) | `--sources`: checks the official resolving-power sources and records only candidates **to review** (no value is written automatically). |
+| `sensorlens-update-alert.service` | `OnFailure` of the two above | Writes `<CACHE_DIR>/sensorlens/ALERT` and updates `update-status.json`. |
+
+Safeguards: file lock against parallel runs, plausibility check (minimum number of lenses and at least
+60% of the previous count); on error the last good `lenses.json` stays in place and the site keeps working.
+Count photos: `python3 tools/updater/conta-foto.py <DOCROOT>/obiettivi`.
+
+**Photo cache**: `site/lens-img/` holds only the initial snapshot (18 thumbnails, about 100 KB).
+In production the directory is managed by the updater (hashed, immutable names) and rebuilds itself at the
+next nightly run. Do not commit the production cache.
+
+## Configuration
+
+Deployment files use placeholders. Replace them before installing (for example with `sed`).
+
+| Placeholder | Meaning | Example |
+| --- | --- | --- |
+| `<SERVER_NAME>` | Public host name of your instance | `sensorlens.example.org` |
+| `<ADMIN_EMAIL>` | Contact e-mail for Let's Encrypt | `admin@example.org` |
+| `<UPSTREAM_HOST>` | Address the origin listens on, as seen by nginx | `127.0.0.1` |
+| `<BIND_ADDR>` | `--bind` address of the origin (usually the same as `<UPSTREAM_HOST>`) | `127.0.0.1` |
+| `<PORT>` | Origin port | `8099` |
+| `<SERVICE_USER>` | Unprivileged system user running the units | `sensorlens` |
+| `<INSTALL_DIR>` | Where `tools/updater/*` (and `tools/resolving-power/` as `resolving-power/`, plus `sensorlens-ddns.sh`) are installed | `/opt/sensorlens` |
+| `<DOCROOT>` | Origin document root; the site goes in `<DOCROOT>/obiettivi/` | `/srv/sensorlens` |
+| `<CACHE_DIR>` | Updater cache (lock, status, RCE page cache, ALERT) | `/var/cache/sensorlens` |
+| `<DDNS_WEBCALL_URL>` | Secret DDNS webcall URL (only in the env file on the server) | |
+
+Environment variables read by the tools:
+
+| Variable | Used by | Default |
+| --- | --- | --- |
+| `SENSORLENS_CACHE` | origin server, updater | `~/.cache/sensorlens` |
+| `SENSORLENS_SITE` | `sensorlens_update.py`, `conta-foto.py` (when no path is given) | none (required) |
+| `SENSORLENS_RP_DIR` | updater (resolving-power tools and table) | `<site>/../potere-risolvente` |
+| `SENSORLENS_CATALOG` | `tools/resolving-power/match.py` | `site/lenses.json` |
+| `SENSORLENS_DDNS_ENV`, `SENSORLENS_DDNS_STATE` | `sensorlens-ddns.sh` | `~/.config/sensorlens-ddns/env`, `~/.cache/sensorlens-ddns/last-ipv4` |
+| `SITE_ORIGIN`, `SITE_AUTHOR` | tests (override the values read from `site/`) | from `manifest.webmanifest` and the JSON-LD |
+| `CHROME`, `PORT`, `TLS_PORT`, `OUT` | tests | bundled Chromium, 8765, 8443, `.test-output/` |
+
+**Public URL**: the page needs its absolute URL (canonical, `og:url`, JSON-LD, manifest `id`/`scope`,
+`robots.txt`, `sitemap.xml`). To use your own domain:
+
+```bash
+python3 scripts/set-site-url.py https://sensorlens.example.org/ --dry-run
+python3 scripts/set-site-url.py https://sensorlens.example.org/
+```
+
+Also update the site owner (JSON-LD `author` in `site/index.html` and the controller/contact section of
+`site/privacy-cookie.html`) to your own details. After these edits the sha256 of `site/index.html`
+differs from the reference value below; that is expected.
+
+## Build
+
+`site/index.html` is the reference file of version 0.9.0
+(sha256 `be710ff9e7b53226f4b20a28f8fc1add07fe036351063668148cf289836b3fba`).
+
+Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
+original build environment (comments and source-path metadata only; no content shown on the page changed).
+Their sha256 therefore differs from the deployed 0.9.0 copies:
+
+| File | Deployed 0.9.0 | Repository |
+| --- | --- | --- |
+| `site/robots.txt` | `856d89699a1ffb88...` | `8127501ac16f81cd...` |
+| `site/hero/credits.json` | `fc586ab66accb508...` | `b671100926481997...` |
+| `site/resolving-power.json` | `eea50cf5f3e9fb06...` | `2725778e253bec02...` |
+
+The repository is the source of truth; the next deployment publishes these versions.
+
+Changes are made as verifiable patches (see `src/patches/build_v9i.py`): sha of the input file,
+replacements with an exact count (`assert`), sha of the result printed. The calculation engine
+(`src/v9e/script_v8.js`, sha256 `f1ec30d29b0526805ef62b31c67d47b493b329f222ddbe287d5938a9e0ef66ee`)
+is embedded unchanged in the page and **is not modified**. Limits of the historical build chain are in
+`src/README.md`.
+
+## Tests
+
+Requirements: Python 3, Playwright for Python with Chromium (`python3 -m playwright install chromium`, or a
+Chrome binary in `CHROME`), openssl.
+
+```bash
+scripts/run-tests.sh                 # all tests (ports 8765 and 8443; change with PORT and TLS_PORT)
+```
+
+By hand:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory site &
+export URL=http://127.0.0.1:8765/index.html
+python3 tests/v9g/test_v9g.py          # engine, parity, accessibility, CSP     (expected: PASS 1043, FAIL 0)
+python3 tests/v9g/test_v9g_ui.py       # modal dialog, privacy page, layout     (expected: PASS 113, FAIL 0)
+python3 tests/v9i/test_v9i_frames.py   # common-scale frames (6x6 > H6D > GFX) (expected: 1893 PASS, 0 FAIL)
+# PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
+#   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 31 PASS, 0 FAIL)
+python3 tests/updater/test_web_server.py            # origin server + updater (offline)
+python3 tests/resolving-power/test_potere_risolvente.py
+```
+
+Screenshots and logs go to `.test-output/` (ignored by git). CI runs the same script on every push and
+pull request (`.github/workflows/ci.yml`).
+
+## Deploy
+
+Full procedure for a new server, for updates and for rollback: [docs/DEPLOY.md](docs/DEPLOY.md). In short:
+
+1. Package with `SHA256SUMS`; on the server run `sha256sum -c` before touching anything.
+2. If nginx changes: timestamped backup (`.sensorlens.bak-<version>-<STAMP>`, outside `sites-enabled/`),
+   `patch --dry-run`, then `sudo nginx -t && sudo systemctl reload nginx`.
+3. Files in `<DOCROOT>/obiettivi/`: keep a copy of the current version (`index.v<prev>.html`), copy new files
+   with a `.new` suffix, verify sha, move `index.html` **last** (`mv`).
+4. No restart of `sensorlens-web.service`, no `daemon-reload`, timers, updater or DDNS unless needed.
+5. Check from outside, over HTTPS only: `/` with the expected sha, `/sw.js` as JavaScript and `no-cache`,
+   manifest as `application/manifest+json`, paths outside the allowlist 404, `POST` 405, CSP with `worker-src 'self'`.
+
+## Data rules
+
+- **Never invent data.** If a value is missing or unreliable, say so; do not guess.
+- **Resolving power only from official sources** (manufacturers), cited and dated; otherwise
+  "Dato non disponibile". The updater never writes new values automatically: it only records candidates to review.
+- The label **"Consigliato dal produttore"** (recommended by the manufacturer) is used only where an official
+  manufacturer source exists (for example the Fujifilm list of lenses for 40 MP). In 0.9.0 the label is still
+  "Adatto"; the change comes with the next version.
+- **No Lenstip data**: it is neither imported nor shown. A "suitable" criterion based on independent measurements
+  stays on hold until a source with a licence that allows reuse with attribution is available.
+- **Calculation engine unchanged** (`script_v8.js`, sha above). Parity test required for every version:
+  **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8** (in 0.9.0 the format is still labelled "APS-C Fuji";
+  the rename to "APS-C 1.5x" comes with the next version).
+- Catalogue and photos belong to RCE Foto and are used to link to the shop pages; credits for the sample
+  photos and hero images are in `site/hero/credits.json` and `src/v9e/genres/credits.json`.
+
+## Secrets
+
+The repository contains no passwords, tokens, keys or DDNS webcall URL. `.gitignore` excludes `.env`,
+`env` files, keys and certificates. Before every commit: `gitleaks dir .` (or `gitleaks git .`).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+License to be defined.

@@ -1,0 +1,87 @@
+[
+  {
+    "id": "street",
+    "label": "Street",
+    "file": "street.webp",
+    "bytes": 57382,
+    "quality": 46,
+    "size": [
+      900,
+      562
+    ],
+    "author": "Fons Heijnsbroek",
+    "license": "CC0 1.0",
+    "source": "Wikimedia Commons",
+    "page": "https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg",
+    "title": "File:2023 Amsterdam poto - Woman are walking the pedestrian crossing over the city road Stadhouderskade in early Spring sunlight; free download photo in high resolutions by Fons Heijnbroek , street photography in The Netherlands, CCO.jpg",
+    "credit": "Foto: Fons Heijnsbroek, CC0, Wikimedia Commons"
+  },
+  {
+    "id": "ritratto",
+    "label": "Ritratto",
+    "file": "ritratto.webp",
+    "bytes": 9608,
+    "quality": 58,
+    "size": [
+      900,
+      562
+    ],
+    "author": "Wilfredor",
+    "license": "CC0 1.0",
+    "source": "Wikimedia Commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Woman_in_a_headwrap_in_Quebec_City.jpg",
+    "title": "File:Woman in a headwrap in Quebec City.jpg",
+    "credit": "Foto: Wilfredor, CC0, Wikimedia Commons"
+  },
+  {
+    "id": "paesaggio",
+    "label": "Paesaggio",
+    "file": "paesaggio.webp",
+    "bytes": 57184,
+    "quality": 36,
+    "size": [
+      900,
+      562
+    ],
+    "author": "Marco Bonomo",
+    "license": "CC0 1.0",
+    "source": "Wikimedia Commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Marmolada,_Italy.jpg",
+    "title": "File:Marmolada, Italy.jpg",
+    "credit": "Foto: Marco Bonomo, CC0, Wikimedia Commons"
+  },
+  {
+    "id": "animali",
+    "label": "Animali",
+    "file": "animali.webp",
+    "bytes": 60112,
+    "quality": 36,
+    "size": [
+      900,
+      562
+    ],
+    "author": "Stuart Price",
+    "license": "CC0 1.0",
+    "source": "Wikimedia Commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Ol_Kinyei_Lion.jpg",
+    "title": "File:Ol Kinyei Lion.jpg",
+    "credit": "Foto: Stuart Price, CC0, Wikimedia Commons"
+  },
+  {
+    "id": "architettura",
+    "label": "Architettura",
+    "file": "architettura.webp",
+    "bytes": 54522,
+    "quality": 58,
+    "size": [
+      900,
+      562
+    ],
+    "author": "Wilfredor",
+    "license": "CC0 1.0",
+    "source": "Wikimedia Commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Price_Building_illuminated_at_night_in_Quebec_City.jpg",
+    "title": "File:Price Building illuminated at night in Quebec City.jpg",
+    "credit": "Foto: Wilfredor, CC0, Wikimedia Commons"
+  }
+]

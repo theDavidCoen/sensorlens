@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-11-13T11:13:58+01:00",
+  "mode": "dry-run",
+  "table_version": "1.0.0",
+  "fuji_40mp_list": [
+    "XF8mmF3.5 R WR",
+    "XF16mmF2.8 R WR",
+    "XF18mmF1.4 R LM WR",
+    "XF23mmF1.4 R LM WR",
+    "XF23mmF2 R WR",
+    "XF27mmF2.8 R WR",
+    "XF30mmF2.8 R LM WR Macro",
+    "XF33mmF1.4 R LM WR",
+    "XF35mmF2 R WR",
+    "XF50mmF1.0 R WR",
+    "XF50mmF2 R WR",
+    "XF56mmF1.2 R WR",
+    "XF80mmF2.8 R LM OIS MACRO",
+    "XF90mmF2 R LM WR",
+    "XF200mmF2 R LM OIS WR",
+    "XF8-16mmF2.8 R LM WR",
+    "XF16-55mmF2.8 R LM WR",
+    "XF18-120mmF4 LM PZ WR",
+    "XF50-140mmF2.8 R LM OIS WR",
+    "XF70-300mmF4-5.6 R LM OIS WR",
+    "XF100-400mmF4.5-5.6 R LM OIS WR",
+    "XF150-600mmF5.6-8 R LM OIS WR"
+  ],
+  "fuji_40mp_count": 22,
+  "candidates": [],
+  "applied": [],
+  "errors": {
+    "fetch": [],
+    "structure": []
+  },
+  "note": "Questo file contiene solo candidati. I valori non vanno copiati in resolving-power.json senza verifica, salvo le aggiunte meccaniche dall'elenco ufficiale Fujifilm applicate con --apply-safe."
+}

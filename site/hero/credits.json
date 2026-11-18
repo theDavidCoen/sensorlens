@@ -1,0 +1,38 @@
+{
+  "source": "Candidato generato per SensorLens (hero-generata-v1.jpg, 1280×720, IA, nessun diritto di terzi). Nessuna foto libera ≥3840 px nello stesso stile (diaframma viola/blu, soggetto a destra) trovata su Wikimedia Commons. Upscale 4× con Real-ESRGAN, pesi ufficiali RealESRGAN_x4plus (Apache 2.0), inferenza CPU a riquadri; poi riduzione Lanczos a 3840×2160.",
+  "author": "Immagine originale generata per questo sito; upscale Real-ESRGAN x4plus",
+  "license": "Originale: opera propria per SensorLens. Pesi Real-ESRGAN: Apache 2.0 (xinntao/Real-ESRGAN).",
+  "master": "3840x2160",
+  "variants": [
+    {
+      "width": 768,
+      "height": 432,
+      "avif": 9593,
+      "webp": 18422
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "avif": 19195,
+      "webp": 36608
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "avif": 31899,
+      "webp": 61052
+    },
+    {
+      "width": 2560,
+      "height": 1440,
+      "avif": 44788,
+      "webp": 86980
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "avif": 72774,
+      "webp": 147244
+    }
+  ]
+}

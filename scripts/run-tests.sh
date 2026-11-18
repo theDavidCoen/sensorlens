@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Runs every test against the files in site/ (no external network, no server access).
+# Requirements: python3, Playwright for Python with Chromium (`python3 -m playwright install chromium`)
+# or a Chrome/Chromium binary in $CHROME, openssl.
+# Usage: scripts/run-tests.sh    (ports: PORT=8765, TLS_PORT=8443; output in .test-output/)
+set -uo pipefail
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+PORT="${PORT:-8765}"; TLS_PORT="${TLS_PORT:-8443}"
+export OUT="${OUT:-$REPO/.test-output}"; mkdir -p "$OUT"
+TMP="$(mktemp -d)"; PIDS=()
+cleanup(){ for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null; done; rm -rf "$TMP"; }
+trap cleanup EXIT
+RC=0
+run(){ local name="$1"; shift; echo "== $name"; if "$@" > "$OUT/$name.log" 2>&1; then echo "   OK   ($(tail -n 1 "$OUT/$name.log"))"; else echo "   FAIL (see $OUT/$name.log)"; tail -5 "$OUT/$name.log"; RC=1; fi; }
+
+# 1) static site, as in development
+python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$REPO/site" >/dev/null 2>&1 & PIDS+=($!)
+sleep 1
+export URL="http://127.0.0.1:$PORT/index.html"
+run test_v9g          python3 "$REPO/tests/v9g/test_v9g.py"
+run test_v9g_ui       python3 "$REPO/tests/v9g/test_v9g_ui.py"
+run test_v9i_frames   python3 "$REPO/tests/v9i/test_v9i_frames.py"
+
+# 2) PWA behind the simulated nginx vhost (allowlist + headers from deploy/nginx) on local HTTPS.
+#    The public host comes from site/manifest.webmanifest "id" (or SITE_ORIGIN).
+SITE_HOST="$(python3 -c 'import json,os,sys,urllib.parse as u; o=os.environ.get("SITE_ORIGIN") or json.load(open(sys.argv[1]))["id"]; print(u.urlparse(o).hostname)' "$REPO/site/manifest.webmanifest")"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$SITE_HOST" \
+  -addext "subjectAltName=DNS:$SITE_HOST" -keyout "$TMP/key.pem" -out "$TMP/cert.pem" >/dev/null 2>&1
+openssl x509 -in "$TMP/cert.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64 > "$TMP/spki"
+CERT="$TMP/cert.pem" KEY="$TMP/key.pem" python3 "$REPO/tests/v9i/sim_nginx.py" "$TLS_PORT" >"$OUT/sim_nginx.log" 2>&1 & PIDS+=($!)
+sleep 1
+export TLS_PORT
+SPKI_FILE="$TMP/spki" run test_v9i_pwa python3 "$REPO/tests/v9i/test_v9i_pwa.py"
+
+# 3) origin server, updater and resolving-power tools (offline)
+run test_web_server   python3 "$REPO/tests/updater/test_web_server.py"
+run test_potere_risolvente python3 "$REPO/tests/resolving-power/test_potere_risolvente.py"
+exit $RC

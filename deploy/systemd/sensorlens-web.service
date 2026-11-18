@@ -1,0 +1,22 @@
+# SensorLens origin: static server + on-visit catalogue refresh.
+# Install: /etc/systemd/system/sensorlens-web.service (system unit, runs as <SERVICE_USER>).
+# Replace the <PLACEHOLDERS> first (see README, "Configuration").
+[Unit]
+Description=SensorLens origin web server (<BIND_ADDR>:<PORT>)
+After=network.target
+
+[Service]
+Type=simple
+User=<SERVICE_USER>
+Group=<SERVICE_USER>
+Environment=SENSORLENS_CACHE=<CACHE_DIR>
+ExecStart=/usr/bin/python3 <INSTALL_DIR>/sensorlens_web_server.py <PORT> --bind <BIND_ADDR> --directory <DOCROOT> --lenses-dir obiettivi
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=<DOCROOT>/obiettivi <CACHE_DIR>
+
+[Install]
+WantedBy=multi-user.target

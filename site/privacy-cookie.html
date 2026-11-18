@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4F1FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1226" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="index,follow">
+<title>Privacy e cookie · SensorLens</title>
+<meta name="description" content="Informativa su privacy e cookie di SensorLens: cosa viene salvato sul tuo dispositivo, perché, e l'assenza di profilazione o cookie di terze parti.">
+<link rel="canonical" href="https://sensorlens.davidcoen.it/privacy-cookie.html">
+<style>
+:root{
+  --night:#0B1226;--bg:#F4F1FA;--bg2:#FFFFFF;--ink:#12142C;--mut:#4A4C68;--line:#E4DFF0;
+  --acc:#4F3AD6;--accSoft:#EEEAFF;--head-ink:#12142C;
+  --font:ui-sans-serif,system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,"Inter","Helvetica Neue",Arial,sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0B1020;--bg2:#15182C;--ink:#F3F1FA;--mut:#A8A6C0;--line:#2A2E48;
+  --acc:#A99BFF;--accSoft:#1E1B3A;--head-ink:#F3F1FA;
+}}
+html[data-theme="light"]{color-scheme:light;--bg:#F4F1FA;--bg2:#FFFFFF;--ink:#12142C;--mut:#4A4C68;--line:#E4DFF0;--acc:#4F3AD6;--accSoft:#EEEAFF;--head-ink:#12142C}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0B1020;--bg2:#15182C;--ink:#F3F1FA;--mut:#A8A6C0;--line:#2A2E48;--acc:#A99BFF;--accSoft:#1E1B3A;--head-ink:#F3F1FA}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.55}
+header{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--bg2)}
+header a{color:var(--acc);font-weight:700;text-decoration:none}
+header a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header .brand{font-weight:800;color:var(--head-ink);letter-spacing:-.02em}
+main{max-width:68ch;margin:0 auto;padding:32px 22px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .4em;letter-spacing:-.03em}
+h2{font-size:1.12rem;margin:1.8em 0 .5em}
+p,li{color:var(--ink)}
+.lead{color:var(--mut);margin:0 0 1.4em}
+ul{padding-left:1.2em}
+li{margin:0 0 .55em}
+code{font-size:.9em;background:var(--accSoft);padding:.1em .35em;border-radius:6px}
+a{color:var(--acc);font-weight:650}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.note{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:1.4em 0}
+footer{max-width:68ch;margin:0 auto;padding:0 22px 48px;color:var(--mut);font-size:.88rem}
+.upd{color:var(--mut);font-size:.88rem}
+</style>
+<script>(function(){try{var t=localStorage.getItem("equivFF.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+</head>
+<body>
+<header>
+  <a href="./" id="homeLink">SensorLens</a>
+  <span class="brand">Privacy e cookie</span>
+</header>
+<main>
+  <h1>Informativa su privacy e cookie</h1>
+  <p class="lead">SensorLens non usa cookie, non profila e non invia i tuoi dati a terzi. Questa pagina descrive solo ciò che il sito salva sul tuo dispositivo, e perché.</p>
+
+  <div class="note">
+    Secondo le <a href="https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9677876">Linee guida cookie e altri strumenti di tracciamento</a>
+    del Garante per la protezione dei dati personali (10 giugno 2021), per i soli cookie o memorizzazioni
+    <strong>tecnici</strong> — necessari a fornire il servizio, senza profilazione e senza terze parti —
+    <strong>non è richiesto un banner di consenso</strong>. SensorLens rientra in questo caso: per questo
+    sul sito non compare un banner.
+  </div>
+
+  <h2>Cookie</h2>
+  <p>Il sito e il server che lo ospita <strong>non impostano cookie</strong>. Nessun file di questa pagina
+    legge o scrive <code>document.cookie</code>, e le risposte HTTP non includono l’intestazione
+    <code>Set-Cookie</code>. Non ci sono cookie di profilazione, analitici o di terze parti.</p>
+
+  <h2>Cosa viene salvato sul tuo dispositivo (localStorage)</h2>
+  <p>Il calcolatore usa solo la memoria locale del browser (<code>localStorage</code>), sulla stessa origine
+    del sito, per ricordare le tue scelte fra una visita e l’altra. Non è accessibile ad altri siti.
+    Puoi cancellarla dalle impostazioni del browser. In particolare:</p>
+  <ul>
+    <li><code>equivFF.theme</code> — tema chiaro o scuro, se lo imposti tu (altrimenti si segue il sistema).</li>
+    <li><code>equivFF.unit</code> — unità di misura del sensore (millimetri o pollici).</li>
+    <li><code>equivFF.formato</code> — l’ultimo formato di sensore scelto (per esempio APS-C Fuji o full frame).</li>
+    <li><code>equivFF.input</code> — l’ultima focale e il diaframma che hai scritto nel calcolatore.</li>
+    <li><code>equivFF.lente</code> — l’eventuale obiettivo scelto dal catalogo (identificativo e zoom), per ritrovarlo alla visita successiva.</li>
+    <li><code>equivFF.suono</code> — se il suono della ghiera del diaframma è acceso o spento.</li>
+    <li><code>equivFF.flow</code> — quali passi del calcolatore hai già completato, per non ripetere le istruzioni.</li>
+    <li><code>equivFF.mp</code> — i megapixel del sensore, se li hai indicati, usati per il potere risolvente.</li>
+  </ul>
+  <p>Non si usa <code>sessionStorage</code>. Questi dati restano sul tuo dispositivo: non vengono inviati
+    a SensorLens, a David Coen, né a terzi, e non servono a profilarti o a farti pubblicità.</p>
+
+  <h2>Catalogo obiettivi (<code>lenses.json</code>)</h2>
+  <p>L’elenco degli obiettivi usati è caricato dalla stessa origine del sito (un file JSON sul medesimo
+    server). La richiesta non porta cookie e la risposta non ne imposta. I dati restano in memoria
+    durante la visita, per calcolare l’equivalente; l’unico ricordo duraturo è l’eventuale obiettivo
+    scelto, in <code>equivFF.lente</code> come sopra. Lo stesso vale per <code>update-status.json</code>
+    (data dell’ultimo aggiornamento del catalogo e delle foto).</p>
+
+  <h2>Risorse e collegamenti verso altri siti</h2>
+  <p>La pagina non incorpora script, font, immagini o tracciatori da altri siti (la policy di sicurezza
+    del documento lo impedisce). Ci sono solo <strong>collegamenti</strong> che apri tu, verso siti
+    con le loro informative:</p>
+  <ul>
+    <li><a href="https://www.rcefoto.com/">RCE Foto</a> — schede del catalogo di obiettivi usati.</li>
+    <li>Pagine ufficiali dei produttori, per esempio <a href="https://www.fujifilm.com/">Fujifilm</a>, quando una fonte del potere risolvente lo richiede.</li>
+    <li><a href="https://commons.wikimedia.org/">Wikimedia Commons</a> — crediti delle foto del carosello e di alcuni loghi (i file sono ospitati su questo sito, non caricati da Wikimedia durante la visita).</li>
+  </ul>
+  <p>Cliccando quei collegamenti lasci SensorLens e si applicano le informative di quei titolari.</p>
+
+  <h2>Titolare del trattamento</h2>
+  <p>David Coen. Per domande su questa informativa puoi scrivere a
+    <a href="mailto:info@davidcoen.it">info@davidcoen.it</a>,
+    lo stesso indirizzo già indicato su <a href="https://davidcoen.it/">davidcoen.it</a>.</p>
+
+  <p class="upd">Ultimo aggiornamento: 13 novembre 2026.</p>
+</main>
+<footer>
+  <a href="./" id="homeLink2">Torna a SensorLens</a>
+</footer>
+<script>
+(function(){
+  var local=location.hostname==="127.0.0.1"||location.hostname==="localhost";
+  if(local){var a=document.getElementById("homeLink"),b=document.getElementById("homeLink2");
+    if(a)a.href="index.v9g.html";if(b)b.href="index.v9g.html";}
+})();
+</script>
+</body>
+</html>

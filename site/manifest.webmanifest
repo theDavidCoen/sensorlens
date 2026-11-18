@@ -1,0 +1,25 @@
+{
+  "id": "https://sensorlens.davidcoen.it/",
+  "name": "SensorLens",
+  "short_name": "SensorLens",
+  "description": "Calcola la focale equivalente e il fattore di crop tra APS-C, full frame e altri formati. Confronta l'inquadratura e consulta le guide, con fonti citate.",
+  "start_url": "https://sensorlens.davidcoen.it/",
+  "scope": "https://sensorlens.davidcoen.it/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "it",
+  "dir": "ltr",
+  "categories": ["photo", "utilities", "education"],
+  "background_color": "#0B1226",
+  "theme_color": "#4F3AD6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/mobile-1.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Calcolatore della focale equivalente su telefono" },
+    { "src": "screenshots/desktop-1.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "SensorLens su computer: calcolatore e confronto dell'inquadratura" }
+  ]
+}

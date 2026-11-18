@@ -1,0 +1,73 @@
+# Cookie and storage audit
+
+Date: 13 November 2026. Scope: the page (`site/index.html`, audited on v9g; v9i adds only the service worker
+cache, see section 5) and the origin server `tools/updater/sensorlens_web_server.py`.
+This is not legal advice; it is a technical check of the code and, at runtime, of a visit with headless
+Chrome and a fresh profile.
+
+## Result
+
+Only **technical** storage on the user's device (`localStorage`, and the service worker cache since v9i),
+no cookies, no profiling, no third-party resources. Under the Italian Data Protection Authority (Garante)
+cookie guidelines of 10 June 2021 **no consent banner is required**. An information page
+(`privacy-cookie.html`) is linked from the footer. **No** banner was added.
+
+## 1. `document.cookie`
+
+No occurrence in the page, in `script_v8.js`, in `vis_v9e.js` or in the other scripts. At runtime, after a
+full visit (calculator, lens choice, guide opened), `document.cookie` is the empty string.
+
+## 2. `Set-Cookie` header (server)
+
+The server (`do_GET`, `lenses()`, `update()`, static files via `http.server`) never sends `Set-Cookie`.
+`lenses.json` responses carry `Cache-Control: no-cache`, `ETag`, `Last-Modified`, `X-Lenses-State`,
+`X-Lenses-Updated-At`, `X-Lenses-TTL`. Runtime check: no response of the visit has `Set-Cookie`.
+
+## 3. `localStorage` (what and why)
+
+All keys use the `equivFF.` prefix, stay on the same origin and are never sent to the server.
+
+| Key | Purpose |
+| --- | --- |
+| `equivFF.theme` | light/dark theme chosen by the user |
+| `equivFF.unit` | millimetres or inches in the sensor card |
+| `equivFF.formato` | last selected sensor format |
+| `equivFF.input` | last typed focal length and aperture |
+| `equivFF.lente` | lens chosen from the catalogue (identifier and zoom) |
+| `equivFF.suono` | dial sound on or off |
+| `equivFF.flow` | calculator steps already completed |
+| `equivFF.mp` | megapixels entered for the resolving power |
+
+`equivFF.theme` with value `"system"` is removed (the system setting is followed).
+
+## 4. `sessionStorage`
+
+No occurrence in the code. Empty at runtime.
+
+## 5. Service worker cache (since v9i)
+
+`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*`) of the page, its static files and the last JSON data,
+only to open the app offline. Same origin, no identifiers, nothing sent anywhere.
+
+## 6. Third-party resources
+
+Content Security Policy:
+
+```
+default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline';
+script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'
+```
+
+No scripts, fonts, iframes, pixels or images from other domains. Photos (hero, carousel, thumbnails, logos)
+are local files or data URIs. Links to RCE Foto, Fujifilm and Wikimedia Commons are plain `<a href>`: they
+open only when the user clicks them, and then those sites' policies apply.
+
+## 7. `lenses.json` and `update-status.json`
+
+`fetch("lenses.json", {cache:"no-cache", credentials:"same-origin"})`, same for `update-status.json`.
+**Relative** paths, so they work both under `/obiettivi/` on the origin and at the root of the public host.
+Same origin, no cookies, data used in memory by the calculator. The only persistent memory is `equivFF.lente`.
+
+## 8. Conclusion
+
+No cookies and no non-technical storage. No consent banner. Information page and footer link: yes.

@@ -1,0 +1,13 @@
+# Optional: every 5 minutes, plus a random delay, in the host time zone.
+[Unit]
+Description=SensorLens DDNS timer (every 5 minutes)
+
+[Timer]
+OnCalendar=*:0/5
+RandomizedDelaySec=60
+Persistent=true
+AccuracySec=30s
+Unit=sensorlens-ddns.service
+
+[Install]
+WantedBy=timers.target

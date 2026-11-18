@@ -1,0 +1,108 @@
+/* SensorLens service worker (v9i). Solo stessa origine, nessuna terza parte.
+   - Pagine (navigazioni) e dati JSON: prima la rete, cache solo se offline,
+     così il catalogo aggiornato dall'updater non resta mai vecchio.
+   - Miniature lens-img/ (nomi con hash, immutabili): prima la cache.
+   - Foto hero e icone: subito dalla cache, aggiornate in background.
+   - Cache versionata: all'attivazione le versioni precedenti vengono cancellate. */
+"use strict";
+const VERSION = "sensorlens-v9i-1";
+const CORE = VERSION + "-core";
+const RUNTIME = VERSION + "-runtime";
+const PRECACHE = [
+  "./",
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-192.png",
+  "icon-maskable-512.png",
+  "lenses.json",
+  "update-status.json"
+];
+const NETWORK_FIRST = /\/(lenses|update-status|resolving-power)\.json$|\/hero\/credits\.json$|\/manifest\.webmanifest$/;
+const MAX_RUNTIME = 300;
+
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const c = await caches.open(CORE);
+    await c.add(new Request("./", { cache: "reload" }));            // la pagina è obbligatoria
+    await Promise.all(PRECACHE.slice(1).map((u) =>                   // il resto: best effort
+      c.add(new Request(u, { cache: "reload" })).catch(() => {})));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-"))
+      .map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+async function put(cacheName, req, res) {
+  if (!res || !res.ok || res.type !== "basic") return;
+  try {
+    const c = await caches.open(cacheName);
+    await c.put(req, res);
+    if (cacheName === RUNTIME) {
+      const keys = await c.keys();
+      for (let i = 0; i < keys.length - MAX_RUNTIME; i++) await c.delete(keys[i]);
+    }
+  } catch (e) {}
+}
+
+async function networkFirst(req, cacheName, fallbackUrl) {
+  try {
+    const res = await fetch(req);
+    put(cacheName, req, res.clone());
+    return res;
+  } catch (e) {
+    const hit = await caches.match(req, { ignoreVary: true });
+    if (hit) return hit;
+    if (fallbackUrl) {
+      const fb = await caches.match(fallbackUrl);
+      if (fb) return fb;
+    }
+    return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
+}
+
+async function cacheFirst(req) {
+  const hit = await caches.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  put(RUNTIME, req, res.clone());
+  return res;
+}
+
+async function staleWhileRevalidate(event, req) {
+  const hit = await caches.match(req);
+  const net = fetch(req).then((res) => { put(RUNTIME, req, res.clone()); return res; });
+  if (hit) { event.waitUntil(net.catch(() => {})); return hit; }
+  return net;
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;              // mai terze parti
+  if (url.pathname.endsWith("/sw.js")) return;
+  if (req.mode === "navigate") {
+    const root = new URL("./", self.registration.scope).href;
+    event.respondWith(networkFirst(req, CORE, root));
+    return;
+  }
+  if (NETWORK_FIRST.test(url.pathname)) {
+    event.respondWith(networkFirst(req, CORE));
+    return;
+  }
+  if (/\/lens-img\/[^/]+\.(webp|avif|jpe?g|png)$/i.test(url.pathname)) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+  if (/\.(webp|avif|jpe?g|png|svg|ico)$/i.test(url.pathname)) {
+    event.respondWith(staleWhileRevalidate(event, req));
+  }
+});

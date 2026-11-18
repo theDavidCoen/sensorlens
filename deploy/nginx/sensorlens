@@ -1,0 +1,224 @@
+# SensorLens public vhost (nginx), template.
+# Replace the <PLACEHOLDERS> first (see README, "Configuration"):
+#   <SERVER_NAME>    public host name, for example sensorlens.example.org
+#   <UPSTREAM_HOST>  address the origin (sensorlens-web.service) listens on
+#   <PORT>           origin port
+# Install:
+#   /etc/nginx/sites-available/sensorlens
+#   /etc/nginx/sites-enabled/sensorlens -> ../sites-available/sensorlens
+# together with snippets/sensorlens-*.conf and conf.d/sensorlens-limits.conf.
+# No secrets in this file.
+#
+# Design:
+#   - strict allowlist of SensorLens paths; everything else is 404, so other
+#     files under the origin document root are never exposed through this vhost
+#     (backups such as index.v*.html, analysis files such as rp-coverage.*,
+#     rp-unmatched.json, uncovered.json, lenses.json.bak-*);
+#   - GET/HEAD only (405 otherwise), rate and connection limits;
+#   - security headers and CSP from snippets/sensorlens-security-headers.conf;
+#   - certificates from certbot "certonly --webroot" (do NOT run
+#     certbot --nginx against this file: it rewrites vhosts).
+#   - IPv4 listeners only; add "listen [::]:80;" and "listen [::]:443 ssl;"
+#     if your server has public IPv6.
+
+# ---------------------------------------------------------------------------
+# UPSTREAM: change ONLY this block if the origin address or port moves.
+# The origin serves <DOCROOT>; SensorLens lives in <DOCROOT>/obiettivi/.
+# ---------------------------------------------------------------------------
+upstream sensorlens_backend {
+    server <UPSTREAM_HOST>:<PORT>;
+    keepalive 8;
+}
+
+# HTTP: ACME webroot + 301 to HTTPS.
+server {
+    listen 80;
+    server_name <SERVER_NAME>;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+        default_type text/plain;
+        allow all;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# HTTPS
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name <SERVER_NAME>;
+
+    # Certificate issued with: sudo certbot certonly --webroot -w /var/www/html \
+    #   -d <SERVER_NAME> --non-interactive --agree-tos -m <ADMIN_EMAIL>
+    ssl_certificate     /etc/letsencrypt/live/<SERVER_NAME>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/<SERVER_NAME>/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    access_log /var/log/nginx/sensorlens.access.log;
+    error_log  /var/log/nginx/sensorlens.error.log warn;
+
+    # Only GET/HEAD. 405 (not 444) so a curl check gets a readable status line. POST/PUT/DELETE/etc. never reach the origin.
+    if ($request_method !~ ^(GET|HEAD)$) {
+        return 405;
+    }
+
+    limit_req  zone=sensorlens_req  burst=50 nodelay;
+    limit_conn sensorlens_conn 20;
+    limit_req_status  429;
+    limit_conn_status 429;
+
+    client_max_body_size 16k;
+    server_tokens off;
+
+    # Default deny. Anything not listed below (other pages under the origin
+    # document root, /obiettivi/, backups, analysis JSON, random paths) falls
+    # through to this.
+    location / {
+        return 404;
+    }
+
+    # Root of the subdomain = SensorLens page (origin /obiettivi/).
+    location = / {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/;
+    }
+
+    location = /index.html {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/index.html;
+    }
+
+    # Privacy/cookie page. Same no-cache policy as the HTML pages.
+    location = /privacy-cookie.html {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/privacy-cookie.html;
+    }
+
+    # Catalog + status. Pass through upstream Cache-Control (no-cache),
+    # ETag and X-Lenses-* (X-Lenses-State / Updated-At / TTL).
+    location = /lenses.json {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        proxy_pass http://sensorlens_backend/obiettivi/lenses.json;
+    }
+
+    location = /update-status.json {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        proxy_pass http://sensorlens_backend/obiettivi/update-status.json;
+    }
+
+    location = /resolving-power.json {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        proxy_pass http://sensorlens_backend/obiettivi/resolving-power.json;
+    }
+
+    # Hashed WebP thumbnails (lens-img/*.webp). Long cache.
+    location ~* ^/lens-img/[^/]+\.(webp|avif|jpg|jpeg|png)$ {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi$uri;
+    }
+
+    # Hero images (hero-768/1280/1920/2560/3840.{webp,avif}) and the og:image
+    # (hero/og-1200x630.jpg).
+    location ~* ^/hero/[^/]+\.(webp|avif|jpg|jpeg|png)$ {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi$uri;
+    }
+
+    location = /hero/credits.json {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/hero/credits.json;
+    }
+
+    # PWA manifest, robots.txt, sitemap.xml, icons.
+    location = /manifest.webmanifest {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/manifest.webmanifest;
+    }
+
+    location = /robots.txt {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        proxy_pass http://sensorlens_backend/obiettivi/robots.txt;
+    }
+
+    location = /sitemap.xml {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        proxy_pass http://sensorlens_backend/obiettivi/sitemap.xml;
+    }
+
+    location ~* ^/(favicon\.(ico|svg|png)|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-maskable-192\.png|icon-maskable-512\.png)$ {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "public, max-age=86400" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi$uri;
+    }
+
+    # PWA service worker at the root, scope "/". no-cache so a new
+    # sw.js is picked up at the next visit (browsers also revalidate it at
+    # most every 24 h). No Service-Worker-Allowed: it already sits in "/".
+    location = /sw.js {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/sw.js;
+    }
+
+    # Screenshots referenced by manifest.webmanifest (install dialog).
+    location ~* ^/screenshots/[^/]+\.(png|webp)$ {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "public, max-age=86400" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi$uri;
+    }
+
+    # Reserved prefix for a future resolving-power sub-page (not used yet),
+    # still jailed under /obiettivi/.
+    location ^~ /potere-risolvente/ {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/potere-risolvente/;
+    }
+
+    # Explicit denies (defence in depth; already covered by location /).
+    location ^~ /obiettivi {
+        return 404;
+    }
+    location ~* \.(bak|prev)($|\.) {
+        return 404;
+    }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=SensorLens: daily catalogue and photo refresh
+
+[Timer]
+OnCalendar=*-*-* 03:17:00
+Persistent=true
+RandomizedDelaySec=1800
+AccuracySec=5min
+
+[Install]
+WantedBy=timers.target

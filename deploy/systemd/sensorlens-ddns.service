@@ -1,0 +1,18 @@
+# Optional dynamic DNS updater (only for a server behind a changing public IPv4).
+# Install: /etc/systemd/system/sensorlens-ddns.service, together with the timer.
+# The webcall URL is NOT here: the script reads it from <DDNS_ENV_FILE>
+# (default ~/.config/sensorlens-ddns/env of <SERVICE_USER>, mode 0600) and never prints it.
+[Unit]
+Description=SensorLens DDNS: update the DNS record only when the public IPv4 changes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=<SERVICE_USER>
+Group=<SERVICE_USER>
+ExecStart=<INSTALL_DIR>/sensorlens-ddns.sh
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

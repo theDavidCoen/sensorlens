@@ -1,0 +1,24 @@
+{
+ "catalog": {
+  "updated_at": "2026-11-10T00:00:00+01:00",
+  "count": 1823,
+  "state": "ok"
+ },
+ "photos": {
+  "updated_at": null,
+  "count": 18,
+  "state": "partial",
+  "note": "cache di prova v9d, non ancora il giro completo"
+ },
+ "resolving_power": {
+  "updated_at": "2026-11-13",
+  "version": "1.0.0",
+  "matched": 64,
+  "state": "ok"
+ },
+ "last_run": {
+  "at": null,
+  "ok": null,
+  "error": null
+ }
+}

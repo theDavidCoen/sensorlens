@@ -1,0 +1,11 @@
+# Runs when sensorlens-catalog.service or sensorlens-sources.service fails.
+# Writes <CACHE_DIR>/sensorlens/ALERT (JSON) and updates update-status.json.
+# No external notification service is included.
+[Unit]
+Description=SensorLens: record an ALERT after a failed update run
+
+[Service]
+Type=oneshot
+User=<SERVICE_USER>
+Group=<SERVICE_USER>
+ExecStart=/usr/bin/python3 <INSTALL_DIR>/sensorlens_update.py --site <DOCROOT>/obiettivi --cache <CACHE_DIR> --mark-failure "SensorLens update run failed (OnFailure)"

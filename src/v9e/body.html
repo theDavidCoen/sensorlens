@@ -1,0 +1,370 @@
+<a class="skip" href="#calcolatore">Vai al calcolatore</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>@@SPRITE@@</defs></svg>
+
+<div class="mast-wrap">
+<header class="sitehead">
+  <div class="sitehead-in">
+    <a class="brand" href="#home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D5CFF"/><stop offset="1" stop-color="#3B2FE0"/></linearGradient>
+        </defs>
+        <circle cx="16" cy="16" r="16" fill="url(#slg)"/>
+        <circle cx="16" cy="16" r="11.6" fill="#1a1460" fill-opacity=".15"/>
+        <circle cx="16" cy="16" r="11.6" fill="none" stroke="#fff" stroke-width="1.55"/>
+        <path d="M16.000,4.600L17.488,4.698L18.951,4.988L20.363,5.468L21.700,6.127L22.940,6.956L24.061,7.939L25.044,9.060L25.873,10.300L19.660,15.460L17.362,12.560Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>
+        <path d="M25.873,10.300L26.532,11.637L27.012,13.049L27.302,14.512L27.400,16.000L27.302,17.488L27.012,18.951L26.532,20.363L25.873,21.700L18.298,18.900L19.660,15.460Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>
+        <path d="M25.873,21.700L25.044,22.940L24.061,24.061L22.940,25.044L21.700,25.873L20.363,26.532L18.951,27.012L17.488,27.302L16.000,27.400L14.638,19.440L18.298,18.900Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>
+        <path d="M16.000,27.400L14.512,27.302L13.049,27.012L11.637,26.532L10.300,25.873L9.060,25.044L7.939,24.061L6.956,22.940L6.127,21.700L12.340,16.540L14.638,19.440Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>
+        <path d="M6.127,21.700L5.468,20.363L4.988,18.951L4.698,17.488L4.600,16.000L4.698,14.512L4.988,13.049L5.468,11.637L6.127,10.300L13.702,13.100L12.340,16.540Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>
+        <path d="M6.127,10.300L6.956,9.060L7.939,7.939L9.060,6.956L10.300,6.127L11.637,5.468L13.049,4.988L14.512,4.698L16.000,4.600L17.362,12.560L13.702,13.100Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>
+        <polygon points="17.850,12.796 19.700,16.000 17.850,19.204 14.150,19.204 12.300,16.000 14.150,12.796" fill="#2A1F9A"/>
+        <circle cx="16" cy="16" r="2.1" fill="#1A1460"/>
+      </svg>
+      <span class="brand-t">
+        <span class="brand-n">SensorLens</span>
+        <span class="tagline">Calcola. Visualizza. Scatta meglio.</span>
+      </span>
+    </a>
+    <div class="topbar"><button class="spotbtn" id="spotBtn" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Cerca obiettivi, formati o calcola (es. 50 1.8 apsc)</span><kbd id="kbdK">Ctrl K</kbd></button></div>
+    <nav class="headnav" aria-label="Sezioni">
+      <a class="navcta" href="#calcolatore"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg>Calcolatore</a>
+      <div class="dd" data-dd>
+        <button type="button" class="navlnk" data-dd-btn aria-haspopup="true" aria-expanded="false">Guide <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5"/></svg></button>
+        <div class="dd-m" role="menu">
+          <a role="menuitem" href="#guide">Come funziona</a>
+          <a role="menuitem" href="#dof">Apertura e sfocato</a>
+        </div>
+      </div>
+      <div class="dd" data-dd>
+        <button type="button" class="navlnk" data-dd-btn aria-haspopup="true" aria-expanded="false">Confronti <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5"/></svg></button>
+        <div class="dd-m" role="menu">
+          <a role="menuitem" href="#rapido">Inquadratura</a>
+          <a role="menuitem" href="#tabella">Tabella dei formati</a>
+        </div>
+      </div>
+      <button type="button" class="themebtn" id="themeBtn" aria-label="Passa al tema scuro" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<header class="mast" aria-labelledby="mastH">
+  <picture class="mast-pic">
+    <source type="image/avif" srcset="hero/hero-768.avif 768w, hero/hero-1280.avif 1280w, hero/hero-1920.avif 1920w, hero/hero-2560.avif 2560w, hero/hero-3840.avif 3840w" sizes="100vw">
+    <source type="image/webp" srcset="hero/hero-768.webp 768w, hero/hero-1280.webp 1280w, hero/hero-1920.webp 1920w, hero/hero-2560.webp 2560w, hero/hero-3840.webp 3840w" sizes="100vw">
+    <img class="mast-photo" src="hero/hero-1280.webp" alt="Obiettivo fotografico ravvicinato, diaframma aperto, luci viola e blu; soggetto a destra." width="3840" height="2160" decoding="async" fetchpriority="high">
+  </picture>
+  <div class="mast-shade" aria-hidden="true"></div>
+  <div class="mast-in">
+  <div class="mast-tx">
+    <h1 id="mastH">Trova il tuo<br>equivalente <em>perfetto</em></h1>
+    <p class="lead">Calcola, confronta e scopri come un obiettivo si comporta sul tuo sensore, con risultati immediati.</p>
+    <a class="cta" href="#calcolatore" id="goCalc">Vai al Calcolatore <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+  </div>
+</header>
+</div>
+
+<main id="home">
+<div class="calcband" id="calcolatore">
+<div class="varband" aria-label="Le variabili del calcolo">
+  <div class="vb">
+    <span class="vb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+    <div class="vb-txt"><b>Obiettivo</b><span id="vb1" data-empty>16 mm – 200 mm</span></div>
+    <button type="button" class="vb-edit" id="ed0" aria-expanded="false" aria-controls="st1">Modifica</button>
+  </div>
+  <div class="vb">
+    <span class="vb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+    <div class="vb-txt"><b>Apertura</b><span id="vb2" data-empty>f/1,2 – f/16</span></div>
+    <button type="button" class="vb-edit" id="ed1" aria-expanded="false" aria-controls="st2">Modifica</button>
+    <span class="ap-lock-hint" id="apLockHint" hidden>dall'obiettivo</span>
+  </div>
+  <div class="vb">
+    <span class="vb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5"/><rect x="6.5" y="8.5" width="11" height="7" rx="1"/></svg></span>
+    <div class="vb-txt"><b>Formato del sensore</b><span id="vb3" data-empty>APS-C, Full Frame…</span></div>
+    <button type="button" class="vb-edit" id="ed2" aria-expanded="false" aria-controls="st3">Modifica</button>
+  </div>
+  <div class="vb">
+    <span class="vb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><circle cx="8" cy="12" r="1.15"/><circle cx="12" cy="12" r="1.15"/><circle cx="16" cy="12" r="1.15"/><circle cx="8" cy="9" r="1.15"/><circle cx="12" cy="9" r="1.15"/><circle cx="16" cy="9" r="1.15"/><circle cx="8" cy="15" r="1.15"/><circle cx="12" cy="15" r="1.15"/><circle cx="16" cy="15" r="1.15"/></svg></span>
+    <div class="vb-txt"><b>Risoluzione</b><span id="vb4" data-empty>Facoltativa</span></div>
+    <button type="button" class="vb-edit" id="ed3" aria-expanded="false" aria-controls="st4">Modifica</button>
+  </div>
+</div>
+<div class="steps" id="steps">
+<section class="card step" id="st1" data-step="0" data-state="current" aria-labelledby="st1t">
+  <div class="sh"><span class="num">1</span><div class="tt"><b id="st1t">Obiettivo</b><small id="sum1"></small></div><button class="ed" type="button" data-edit="0">Modifica</button></div>
+  <div class="sb">
+    <p class="lead2">Scegli un obiettivo dal catalogo RCE Foto oppure scrivi la focale reale dell'obiettivo in millimetri (quella scritta sull'obiettivo).</p>
+    <div class="seg" id="seg" role="tablist" data-m="rce"><button type="button" role="tab" id="tabR" aria-selected="true" aria-controls="paneR" data-m="rce">Dal catalogo RCE</button><button type="button" role="tab" id="tabM" aria-selected="false" aria-controls="paneM" data-m="mm">Focale in mm</button></div>
+    <div class="pane pk" id="paneR" role="tabpanel" aria-labelledby="tabR">
+      <div class="field"><label for="q">Cerca per nome</label><div class="w">
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="es. 35mm 1.4, XF 23, Sigma Art" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lres"></div></div>
+      <div class="filters">
+        <select id="fb" class="sel" aria-label="Filtra per marca"><option value="">Tutte le marche</option></select>
+        <select id="fm" class="sel" aria-label="Filtra per attacco"><option value="">Tutti gli attacchi</option></select>
+      </div>
+      <div id="lres" class="lres" role="listbox" aria-label="Obiettivi" hidden></div>
+      <div id="lsel" class="lsel" hidden></div>
+      <p class="note" id="catN">Catalogo obiettivi in caricamento…</p>
+      <p class="note catu" id="catU" aria-live="polite" hidden></p>
+    </div>
+    <div class="pane" id="paneM" role="tabpanel" aria-labelledby="tabM" hidden>
+      <div class="field"><label for="foc">Focale dell'obiettivo</label><div class="w"><input id="foc" type="text" inputmode="decimal" autocomplete="off" value="35"><span class="suf">mm</span></div></div>
+    </div>
+    <button class="next" type="button" id="n1">Avanti: apertura →</button>
+  </div>
+</section>
+
+<section class="card step" id="st2" data-step="1" data-state="locked" aria-labelledby="st2t">
+  <div class="sh"><span class="num">2</span><div class="tt"><b id="st2t">Apertura</b><small id="sum2"></small></div><button class="ed" type="button" data-edit="1">Modifica</button></div>
+  <div class="sb">
+    <p class="lead2">Scrivi l'f-number dell'obiettivo o gira la ghiera: scatti a stop e terzi di stop, da f/0,7 a f/32.</p>
+    <div class="field"><label for="ap">Apertura dell'obiettivo</label><div class="w"><span class="pre">f/</span><input id="ap" type="text" inputmode="decimal" autocomplete="off" value="2"></div></div>
+    <div class="rhead"><span id="ringS">Ghiera</span><button class="snd" id="snd" type="button" aria-pressed="true">Clic ♪</button></div>
+    <div class="barrel" id="ring" tabindex="0" role="slider" aria-label="Ghiera dei diaframmi, apertura dell'obiettivo" aria-valuemin="0.7" aria-valuemax="32" aria-valuenow="2" aria-valuetext="f/2">
+      <div class="bar-body">SensorLens · 1:0.7–32</div>
+      <div class="bar-strip" id="ringRot">@@STRIP@@</div>
+      <div class="bar-shade"></div><div class="bar-idx"></div>
+    </div>
+    <p class="barhint">Trascina a destra o a sinistra, usa la rotellina o le frecce.</p>
+    <p class="apnote" id="apN"></p>
+    <button class="next" type="button" id="n2">Avanti: formato →</button>
+  </div>
+</section>
+
+<section class="card step" id="st3" data-step="2" data-state="locked" aria-labelledby="st3t">
+  <div class="sh"><span class="num">3</span><div class="tt"><b id="st3t">Formato del sensore</b><small id="sum3"></small></div><button class="ed" type="button" data-edit="2">Modifica</button></div>
+  <div class="sb">
+    <p class="lead2">Su quale sensore monti l'obiettivo? Focale e f-number vengono moltiplicati per il fattore di crop di quel sensore.</p>
+    <div class="chips" id="chips" role="group" aria-label="Formati"></div>
+    <button class="next" type="button" id="n3">Mostra il risultato →</button>
+  </div>
+</section>
+
+<section class="card step" id="st4" data-step="res" aria-labelledby="st4t">
+  <div class="sh"><span class="num">4</span><div class="tt"><b id="st4t">Risoluzione del sensore</b><small>Facoltativa, in megapixel</small></div></div>
+  <div class="sb">
+    <p class="lead2">Quanti megapixel ha il sensore su cui usi l'obiettivo? Non è obbligatorio: se non la imposti, il calcolatore di equivalenza funziona come prima.</p>
+    <div class="mp-row">
+      <label class="mp-lab" for="mpIn">Megapixel</label>
+      <input class="field" id="mpIn" type="number" inputmode="decimal" min="1" max="400" step="0.1" placeholder="es. 40" aria-describedby="mpHint">
+      <span class="suf">MP</span>
+    </div>
+    <p class="note" id="mpHint">Preset comuni per il formato scelto (corpi noti, non un giudizio sull'obiettivo):</p>
+    <div class="mp-presets" id="mpPresets" role="group" aria-label="Preset di risoluzione"></div>
+    <div class="mp-actions">
+      <button class="next" type="button" id="mpOk">Usa questa risoluzione</button>
+      <button class="mp-clear" type="button" id="mpClear">Nessuna (facoltativa)</button>
+    </div>
+  </div>
+</section>
+</div>
+</div><!-- /calcband -->
+
+<div class="homegrid" id="rapido">
+  <article class="hero quick" id="rapidoCard" aria-labelledby="qH">
+    <div class="quick-hd">
+      <p class="eyebrow" id="qH">Calcolatore rapido</p>
+      <button class="again" type="button" id="again">Ricomincia</button>
+    </div>
+    <div class="fmt" id="qFmt">—</div>
+    <div class="dim" id="qDim"></div>
+    <div hidden id="hFmt"></div>
+    <div hidden id="hDim"></div>
+    <p class="hin" id="hIn" hidden></p>
+    <div class="big">
+      <div><b id="rFoc">–</b><b id="qFoc">—</b><span>focale equivalente</span></div>
+      <div><b id="rAp">–</b><b id="qAp">—</b><span>apertura equivalente</span></div>
+    </div>
+    <p class="hero-note" id="qNote">L'apertura equivalente riguarda lo sfocato e la profondità di campo, non l'esposizione.</p>
+    <div class="hzoom" id="hZoom" hidden><label for="hzr"><span>Focale dello zoom</span><b id="hzv"></b></label><input type="range" id="hzr"></div>
+    <p class="qlogo-lab" id="qLogoLab" hidden></p>
+    <div class="hlogos" id="qLogos"></div>
+    <div class="hlogos" id="hLogos" hidden></div>
+    <a class="qrce" id="qRce" hidden target="_blank" rel="noopener noreferrer">Vedi su RCE Foto ↗</a>
+    <a class="qmore" href="#results">Scopri tutti i dettagli</a>
+    <svg class="qmount" viewBox="0 0 400 80" aria-hidden="true" focusable="false" preserveAspectRatio="none"><path d="M0 80 0 52 48 28 90 48 140 18 190 46 230 24 280 50 330 22 400 48 400 80Z"/></svg>
+  </article>
+
+  <article class="card homeframe" id="homeFrame" aria-labelledby="hfH">
+    <div class="cardh">
+      <span class="hnum" aria-hidden="true">1</span>
+      <div>
+        <h2 id="hfH">Quanto campo vedi</h2>
+        <p class="hsub">Visualizza l'inquadratura a confronto</p>
+      </div>
+    </div>
+    <div class="hf-stage" id="hfStage">
+      <div class="hf-car" id="hfCar" role="region" aria-roledescription="carousel" aria-label="Foto di esempio per il confronto dell'inquadratura" tabindex="0">
+        <div class="hf-view" id="hfView">
+          <div class="hf-track" id="hfTrack"></div>
+        </div>
+        <div class="hf-ff" id="hfFF"><span class="hf-tag muted">FF</span></div>
+        <div class="hf-sel" id="hfSel"><span class="hf-tag" id="hfSelLab">—</span></div>
+        <a class="hf-exp" href="#rapido" aria-label="Apri il confronto inquadratura" title="Confronto completo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M21 15v6h-6"/><path d="M3 3l7 7M21 3l-7 7M3 21l7-7M21 21l-7-7"/></svg>
+        </a>
+        <button type="button" class="hf-arrow hf-prev" id="hfPrev" aria-label="Foto precedente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7"/></svg>
+        </button>
+        <button type="button" class="hf-arrow hf-next" id="hfNext" aria-label="Foto successiva">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7"/></svg>
+        </button>
+        <span class="hf-genre" id="hfGenre"></span>
+      </div>
+    </div>
+    <div class="hf-dots" id="hfDots" role="tablist" aria-label="Scegli il genere della foto"></div>
+    <p class="note hf-cap" id="hfCap"></p>
+    <p class="note hf-cred" id="hfCred"></p>
+  </article>
+
+  <article class="card homesen" id="homeSen" aria-labelledby="hsH">
+    <div class="cardh">
+      <span class="hnum" aria-hidden="true">2</span>
+      <div>
+        <h2 id="hsH">Formato del sensore</h2>
+        <p class="hsub">Confronta le dimensioni</p>
+      </div>
+      <div class="unit" id="unitToggle" role="group" aria-label="Unità di misura">
+        <button type="button" id="unitMm" aria-pressed="true">mm</button>
+        <button type="button" id="unitIn" aria-pressed="false" title="Dimensioni reali in pollici (1 in = 25,4 mm)">pollici</button>
+      </div>
+    </div>
+    <div class="hs-viz">
+      <svg id="homeCmp" viewBox="0 0 100 86" role="img" aria-labelledby="hsH hsCap"></svg>
+    </div>
+    <p class="note" id="hsCap" hidden></p>
+    <p class="note" id="homeUnitNote" hidden>Dimensioni reali in pollici (1 in = 25,4 mm), non il nome commerciale.</p>
+  </article>
+
+  <article class="card rpcard" id="rpCard" hidden aria-labelledby="rpH">
+    <div class="cardh">
+      <span class="hnum" aria-hidden="true">3</span>
+      <div>
+        <h2 id="rpH">Potere risolvente dell'obiettivo</h2>
+        <p class="hsub" id="rpSub">Come l'obiettivo si comporta sul sensore scelto, secondo fonti citate</p>
+      </div>
+    </div>
+    <p class="rp-level" id="rpLevel"></p>
+    <p class="rp-txt" id="rpTxt"></p>
+    <p class="rp-sensor" id="rpSensor"></p>
+    <p class="rp-src" id="rpSrc"></p>
+    <p class="rp-logic" id="rpLogic" hidden></p>
+  </article>
+</div>
+
+<div class="techband" id="tecnici">
+  <div class="tech-l">
+    <span class="tech-ic" aria-hidden="true">i</span>
+    <div>
+      <b>Tutti i dettagli tecnici</b>
+      <span>Dati, confronti e approfondimenti</span>
+    </div>
+  </div>
+  <a class="tech-a" href="#tabella">Vedi il confronto completo <span aria-hidden="true">→</span></a>
+</div>
+
+<div class="results" id="results">
+<div class="res">
+<div class="resviz eng-sink" aria-hidden="true">
+  <ol><li id="w1"></li><li id="w2"></li><li id="w3"></li></ol>
+  <span id="pvSelTag"></span><span id="pvSelCap"></span><span id="pvSelDim"></span>
+  <div id="pvFFClip"><div></div></div>
+  <div id="pvSelClip"><div></div></div>
+  <svg id="pv" viewBox="0 0 58 58"></svg>
+  <p id="pvN"></p>
+  <svg id="cmp" viewBox="0 0 60 60"></svg>
+  <b id="cmpN"></b>
+  <p id="cmpC"></p>
+  <div id="fmtsw"></div>
+  <div id="hfFF2"></div><div id="hfSel2"></div><span id="hfSelLab2"></span>
+  <p id="resCap"></p>
+  <div id="resStage"></div>
+</div>
+<p class="pairh" id="pairH">Perché cambia: stesso obiettivo, sensore diverso</p>
+<section class="card dof" id="dof" aria-labelledby="dofH">
+  <p class="h" id="dofH">Apertura equivalente: sfocato e stacco dei piani, non esposizione</p>
+  <p class="dofl" id="dofL"></p>
+  <div class="dofw"><div class="dofv">
+  <div class="dofg">
+    <figure class="dfr"><svg id="dfS1" viewBox="0 0 100 66" role="img" aria-labelledby="dfA1"></svg><figcaption><b id="dfA1"></b><span id="dfA2"></span></figcaption></figure>
+    <figure class="dfr me"><svg id="dfS2" viewBox="0 0 100 66" role="img" aria-labelledby="dfB1"></svg><figcaption><b id="dfB1"></b><span id="dfB2"></span></figcaption></figure>
+  </div>
+  <svg class="dofbar" id="dofB" viewBox="0 0 200 62" role="img" aria-label="Profondità di campo: zona nitida intorno al soggetto"></svg>
+  </div>
+  <ul class="dofk" id="dofk">
+    <li><b>Esposizione</b><span id="dfE"></span></li>
+    <li><b>Sfocato e profondità di campo</b><span id="dfX"></span></li>
+    <li><b id="dfNh">Per avere più sfocato</b><span id="dfN"></span></li>
+  </ul></div>
+  <a class="dof-more" href="#dofk">Approfondisci: esposizione, sfocato e come ottenerlo</a>
+</section>
+</div>
+</div>
+
+<div class="full" id="tabella">
+<section class="card" aria-label="Tutti i formati">
+  <p class="h">Lo stesso obiettivo su tutti i formati · equivalente full frame</p>
+  <div class="list" id="list"></div>
+  <p class="note">Tocca un formato per calcolare su quel sensore.</p>
+</section>
+</div>
+
+<section class="guide" id="guide" aria-labelledby="guideH">
+  <h2 id="guideH">Guide</h2>
+  <p class="lead2">Idee chiave, in breve. Ogni voce rimanda al calcolatore o all’approfondimento.</p>
+  <div class="guide-grid">
+    <article class="card">
+      <h3>Focale equivalente</h3>
+      <p>L’angolo di campo sul tuo sensore corrisponde a una focale diversa sul full frame: moltiplica la focale reale per il fattore di crop.</p>
+      <a href="#calcolatore">Apri il calcolatore</a>
+    </article>
+    <article class="card">
+      <h3>Apertura equivalente</h3>
+      <p>L’apertura equivalente riguarda lo sfocato e la profondità di campo, non l’esposizione: sul sensore la luce per unità di superficie resta quella dell’f-number reale.</p>
+      <a href="#dof">Approfondisci sfocato e esposizione</a>
+    </article>
+    <article class="card">
+      <h3>Fattore di crop</h3>
+      <p>È il rapporto tra la diagonale del 36×24 mm e quella del tuo sensore. Su APS-C Fuji è circa 1,53×; su Micro 4/3 è 2×.</p>
+      <a href="#tabella">Vedi tutti i formati</a>
+    </article>
+    <article class="card" id="guideRP">
+      <h3>Potere risolvente dell'obiettivo</h3>
+      <p>Un obiettivo non ha «megapixel» propri: i megapixel sono una proprietà del sensore. Questa guida spiega cosa misura davvero un obiettivo (MTF, lp/mm), come leggere i Perceptual Megapixels di DxOMark e i loro limiti, il rapporto con la densità di pixel e il formato, e quando entra in gioco la diffrazione. Le fonti sono citate; se per un obiettivo non c'è un dato, è indicato come «Dato non disponibile».</p>
+      <a href="#guida-potere-risolvente">Leggi la guida</a>
+    </article>
+  </div>
+</section>
+
+<section class="guide-full" id="guida-potere-risolvente" aria-labelledby="guidaRPH" tabindex="-1">
+  <h2 id="guidaRPH">Potere risolvente dell'obiettivo</h2>
+  <div id="guideRPBody">
+    <p id="guideRPWait">Il testo completo della guida (MTF, P-MPix, densità di pixel, diaframma e diffrazione), con le fonti, sarà integrato quando la ricerca sarà pronta.</p>
+  </div>
+</section>
+
+<footer>Foto del carosello: opere CC0 da Wikimedia Commons (autori indicati sotto ogni foto). Immagine dell'hero: realizzata per questo sito, senza diritti di terzi; versione ad alta risoluzione ottenuta con Real-ESRGAN (pesi ufficiali x4plus). Crop calcolato sulla diagonale rispetto al 36×24. Equivalente full frame = focale reale × crop e f-number × crop (es. 23 mm f/1,8 su APS-C Fuji ≈ 35 mm f/2,8). L'apertura equivalente riguarda profondità di campo e luce totale: l'esposizione non cambia.<br>
+Catalogo RCE Foto: aggiornato <span id="catUpd">al 10 novembre 2026</span><span id="updPh"></span><span id="updRp"></span>. Disponibilità e prezzi possono essere cambiati. Marchi e loghi appartengono ai rispettivi proprietari (file da Wikimedia Commons e dai siti dei produttori), usati solo come riferimento visivo.</footer>
+</main>
+
+<div class="spot" id="spot" hidden>
+  <div class="spot-bd" data-close></div>
+  <div class="spot-p" role="dialog" aria-modal="true" aria-label="Cerca">
+    <div class="spot-in"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="sq" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Obiettivo, formato o calcolo: 50 1.8 apsc"
+        role="combobox" aria-expanded="true" aria-controls="sl" aria-autocomplete="list" aria-label="Cerca obiettivi, formati o calcola">
+      <button class="x" type="button" data-close aria-label="Chiudi">×</button></div>
+    <div class="spot-l" id="sl" role="listbox" aria-label="Risultati"></div>
+    <div class="spot-f"><span><kbd>↑</kbd> <kbd>↓</kbd> naviga</span><span><kbd>Invio</kbd> applica</span><span><kbd>Esc</kbd> chiudi</span><span>Prova: 35mm f2 m43 · 24-70 2.8 gfx</span></div>
+  </div>
+</div>

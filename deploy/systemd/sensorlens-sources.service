@@ -1,0 +1,16 @@
+# Weekly check of the official resolving-power sources. Writes only candidates to
+# review (pending/); never writes unverified values to resolving-power.json.
+[Unit]
+Description=SensorLens: weekly resolving-power source check (pending only)
+OnFailure=sensorlens-update-alert.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=<SERVICE_USER>
+Group=<SERVICE_USER>
+Environment=SENSORLENS_CACHE=<CACHE_DIR>
+Environment=SENSORLENS_RP_DIR=<INSTALL_DIR>/resolving-power
+ExecStart=/usr/bin/python3 <INSTALL_DIR>/sensorlens_web_server.py --sources --directory <DOCROOT> --lenses-dir obiettivi
+Nice=10
