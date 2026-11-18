@@ -50,6 +50,12 @@ def lens(pg, q, want):
     i = next((k for k, n in enumerate(names) if want in n), None)
     if i is None: return False
     pg.locator("#lres .opt").nth(i).click(); pg.wait_for_timeout(900); return True
+def settle(pg, timeout_ms=4000):
+    """Waits until smooth scrolling has stopped (scrollY unchanged for 300 ms), so slower machines (CI)
+    measure the final position instead of a frame in the middle of the animation."""
+    pg.evaluate("""(t)=>new Promise(res=>{let last=scrollY,same=0;const t0=Date.now();
+      const iv=setInterval(()=>{if(scrollY===last){same+=50}else{same=0;last=scrollY}
+        if(same>=300||Date.now()-t0>t){clearInterval(iv);res()}},50)})""", timeout_ms)
 def top_of(pg, sel): return pg.evaluate(f"()=>{{const e=document.querySelector('{sel}');return e?Math.round(e.getBoundingClientRect().top):null}}")
 def vis(pg, sel): return pg.evaluate(f"()=>{{const e=document.querySelector('{sel}');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'}}")
 
@@ -104,7 +110,7 @@ with sync_playwright() as p:
     chk(T+"B2 etichetta n1 = «Mostra il risultato su APS-C 1.5x →»", s["n1"] == "Mostra il risultato su APS-C 1.5x →", s["n1"])
     chk(T+"B2 nessun pulsante «Avanti: formato del sensore»", "formato del sensore" not in pg.evaluate("document.body.innerText"))
     chk(T+"B2 popover chiuso a flusso completo", s["pop"] == -1, s)
-    t = top_of(pg, "#rapido")
+    settle(pg); t = top_of(pg, "#rapido")
     chk(T+"B2 scheda del risultato in vista (non «Perché cambia»)", t is not None and -5 <= t <= 200, t)
     ph = top_of(pg, "#pairH")
     chk(T+"B2 «Perché cambia» non in cima", ph is None or ph > 300, ph)
@@ -114,7 +120,7 @@ with sync_playwright() as p:
     pg.evaluate("window.scrollTo(0,0)"); pg.click("#ed0"); pg.wait_for_timeout(400)
     chk(T+"B2 n1 riaperto: etichetta corretta", st(pg)["n1"] == "Mostra il risultato su APS-C 1.5x →", st(pg)["n1"])
     pg.click("#n1"); pg.wait_for_timeout(900)
-    t = top_of(pg, "#rapido"); a = pg.evaluate("document.activeElement.id")
+    settle(pg); t = top_of(pg, "#rapido"); a = pg.evaluate("document.activeElement.id")
     chk(T+"B2 tap su n1 → scheda del risultato (fuoco su #rapidoCard)", -5 <= (t or -999) <= 200 and a == "rapidoCard", (t, a))
     # ---------- B3: nessun'altra via cambia il formato ----------
     pg.evaluate("choose('m43')"); pg.wait_for_timeout(300)
