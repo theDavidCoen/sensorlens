@@ -69,8 +69,8 @@ with sync_playwright() as p:
     chk("sw.js MIME JavaScript","javascript" in h.get("content-type",""),h.get("content-type"))
     chk("CSP header con worker-src 'self'","worker-src 'self'" in h.get("content-security-policy",""))
     keys=pg.evaluate("caches.keys()")
-    chk("cache versionate sensorlens-v9j-2-*",set(keys)>={"sensorlens-v9j-2-core"} and all(k.startswith("sensorlens-v9j-2-") for k in keys),keys)
-    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9j-2-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
+    chk("cache versionate sensorlens-v9j-3-*",set(keys)>={"sensorlens-v9j-3-core"} and all(k.startswith("sensorlens-v9j-3-") for k in keys),keys)
+    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9j-3-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
     chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest"}<=set(pre),pre)
     # pulizia vecchie cache: crea una cache finta 'sensorlens-v9h-0-core', forza update+activate di un SW nuovo non serve: verifichiamo la logica con una cache finta e un nuovo SW registrato con query
     # network-first per i dati: il SW non deve rispondere dalla cache quando la rete c'è
@@ -101,11 +101,15 @@ with sync_playwright() as p:
     ctx=p.chromium.launch_persistent_context(prof2,**BROWSER,args=ARGS)
     pg=ctx.pages[0] if ctx.pages else ctx.new_page()
     pg.goto(ORIGIN+"robots.txt")  # pagina fuori dal sito, nessun SW ancora
-    pg.evaluate("caches.open('sensorlens-v9j-1-core').then(c=>c.put('/x',new Response('x')))")
+    pg.evaluate("""async()=>{
+      await caches.open('sensorlens-v9j-1-core').then(c=>c.put('/x',new Response('x')));
+      await caches.open('sensorlens-v9j-2-core').then(c=>c.put('/y',new Response('y')));
+    }""")
     pg.goto(ORIGIN,wait_until="load")
     pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(800)
     keys=pg.evaluate("caches.keys()")
-    chk("activate cancella le cache di versioni precedenti (sensorlens-v9j-1-*)","sensorlens-v9j-1-core" not in keys and any(k.startswith("sensorlens-v9j-2-") for k in keys),keys)
+    chk("activate cancella le cache di versioni precedenti (sensorlens-v9j-1-* e v9j-2-*)",
+        "sensorlens-v9j-1-core" not in keys and "sensorlens-v9j-2-core" not in keys and any(k.startswith("sensorlens-v9j-3-") for k in keys),keys)
     ctx.close(); shutil.rmtree(prof,True); shutil.rmtree(prof2,True)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

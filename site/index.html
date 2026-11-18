@@ -2926,7 +2926,7 @@ function visRPEvaluate(entry, format_id, mp){
       if(mp<=FUJI_MAX){
         const msg=mp>=FUJI_MIN
           ?"L'ottica figura nell'elenco ufficiale Fujifilm delle XF con potere risolvente da 40 MP da bordo a bordo alla massima apertura (sensori X-H2 / X-T5 da 40,2 MP). Il formato scelto è APS-C e la risoluzione rientra nella classe 40-45 MP coperta da quell'elenco."
-          :"L'ottica figura nell'elenco ufficiale Fujifilm per i sensori APS-C da 40,2 MP. La risoluzione scelta è inferiore a 40 MP: il consiglio del produttore vale a fortiori (regola di lettura dichiarata: il caso più esigente è già coperto dalla fonte). Non è una misura aggiuntiva.";
+          :"L'ottica figura nell'elenco ufficiale Fujifilm per i sensori APS-C da 40,2 MP. La risoluzione scelta è inferiore a "+String(FUJI_MIN).replace(".",",")+" MP. Se è consigliato per "+String(FUJI_MIN).replace(".",",")+" MP, va bene anche per risoluzioni più basse. Non è una misura aggiuntiva.";
         return res("adatto", msg, src, [c]);
       }
       return res("dato_non_disponibile",

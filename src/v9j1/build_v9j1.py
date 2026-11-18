@@ -3,7 +3,7 @@
 fotocamera in sola lettura (Ricomincia per cambiare). Motore (script_v8) invariato.
 
 Input:  $SENSORLENS_BUILD_DIR/index.v9j.html (output of src/v9j/build_v9j.py, sha256 0472617f...).
-Output: $SENSORLENS_BUILD_DIR/index.v9j1.html = site/index.html of 0.10.0 (sha256 801bb492...)."""
+Output: $SENSORLENS_BUILD_DIR/index.v9j1.html (sha256 801bb492...), input of src/v9j2/build_v9j2.py."""
 import hashlib, os
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ROOT = os.path.abspath(os.environ.get("SENSORLENS_BUILD_DIR") or os.path.join(REPO, ".build"))

@@ -10,9 +10,9 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [0.10.0] - 2026-11-18
 
-Internal names v9j and v9j.1. `site/index.html` sha256
-`801bb4925b0492279e1b1851517cbb3b10fce1a0173901dffd40c210b4b6398d`, `site/sw.js` sha256
-`3fe8d18fe330bba3654ba1aa279e20140cd89251a53386fb871352dfbcb73fd9`.
+Internal names v9j, v9j.1 and v9j.2. `site/index.html` sha256
+`c2f7afbe75c4b0630379fb7039852a89cd28e25a54d3d7ea8fa251f9b56bf7cb`, `site/sw.js` sha256
+`73660845b63288d631ebd2bc7af1b01e421d87259baf7135e68e7bb14763a8e1`.
 
 ### Added
 
@@ -33,8 +33,9 @@ Internal names v9j and v9j.1. `site/index.html` sha256
   "Dati sensore non disponibili" and the resolution stays manual. Nothing is estimated.
 - nginx vhost template: `location = /fotocamere.json` and `location ~* ^/cam-img/[^/]+\.webp$` (long cache).
 - Tests: `tests/v9j/test_v9j_cameras.py` (camera step, data rules, engine lines, CSP, accessibility),
-  `tests/v9j/test_v9j1_fixes.py` (regressions of the fixes below), `tests/v9j/test_v9j_updater.py` (camera
-  updater against a local fake RCE, no network), all run by `scripts/run-tests.sh`.
+  `tests/v9j/test_v9j1_fixes.py` (regressions of the fixes below), `tests/v9j/test_v9j2_text.py` (wording of
+  the "Consigliato dal produttore" explanation), `tests/v9j/test_v9j_updater.py` (camera updater against a
+  local fake RCE, no network), all run by `scripts/run-tests.sh`.
 
 ### Changed
 
@@ -43,16 +44,22 @@ Internal names v9j and v9j.1. `site/index.html` sha256
 - The positive resolving-power verdict now reads "Consigliato dal produttore" (recommended by the manufacturer)
   instead of "Adatto", and only an official manufacturer source can give it. A DxOMark ratio above 85% no
   longer produces a positive verdict.
+- Wording of the "Consigliato dal produttore" explanation in the "Potere risolvente" card when the chosen
+  resolution is below the source threshold: the sentence "il consiglio del produttore vale a fortiori (regola di
+  lettura dichiarata: il caso più esigente è già coperto dalla fonte)" is replaced by the plain
+  "Se è consigliato per N MP, va bene anche per risoluzioni più basse.", where N is the threshold of the source
+  (40 for the official Fujifilm 40 MP list). Text only; the verdict logic is unchanged.
 - With a camera chosen, sensor format and resolution are locked everywhere in the page. To change them, use
   "Ricomincia" (also available in the camera card) and pick "Formato sensore".
 - "Ricomincia" also clears the chosen camera and the resolution it filled in.
-- Service worker cache renamed to `sensorlens-v9j-2`; `fotocamere.json` is precached and network-first,
+- Service worker cache renamed to `sensorlens-v9j-3`; `fotocamere.json` is precached and network-first,
   `cam-img/` is cache-first. Caches of older versions are deleted on activation.
-- `tests/v9i/test_v9i_pwa.py` moved to `tests/v9j/test_v9j_pwa.py` and extended to `fotocamere.json` and
-  `cam-img/`. `tests/v9g/test_v9g.py`: the obsolete "Adatto" check is replaced by the
+- `tests/v9i/test_v9i_pwa.py` moved to `tests/v9j/test_v9j_pwa.py` and extended to `fotocamere.json`,
+  `cam-img/` and the removal of the older `sensorlens-v9j-1` and `sensorlens-v9j-2` caches. `tests/v9g/test_v9g.py`: the obsolete "Adatto" check is replaced by the
   "Consigliato dal produttore" check, and both v9g tests use the "APS-C 1.5x" label.
-- Page sources: `src/v9j/` (camera step module, CSS, build patch) and `src/v9j1/` (fixes). Both builds are
-  verifiable patches; from the 0.9.0 page they reproduce `site/index.html` byte for byte.
+- Page sources: `src/v9j/` (camera step module, CSS, build patch), `src/v9j1/` (fixes) and `src/v9j2/`
+  (wording). All three builds are verifiable patches; from the 0.9.0 page they reproduce `site/index.html`
+  byte for byte.
 
 ### Fixed
 

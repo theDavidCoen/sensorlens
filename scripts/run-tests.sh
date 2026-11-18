@@ -22,6 +22,7 @@ run test_v9g_ui       python3 "$REPO/tests/v9g/test_v9g_ui.py"
 run test_v9i_frames   python3 "$REPO/tests/v9i/test_v9i_frames.py"
 run test_v9j_cameras  python3 "$REPO/tests/v9j/test_v9j_cameras.py"
 run test_v9j1_fixes   python3 "$REPO/tests/v9j/test_v9j1_fixes.py"
+run test_v9j2_text    python3 "$REPO/tests/v9j/test_v9j2_text.py"
 
 # 2) PWA behind the simulated nginx vhost (allowlist + headers from deploy/nginx) on local HTTPS.
 #    The public host comes from site/manifest.webmanifest "id" (or SITE_ORIGIN).

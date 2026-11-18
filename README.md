@@ -3,7 +3,7 @@
 A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
 **RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
 
-Current version: **0.10.0** (internal names v9j and v9j.1), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+Current version: **0.10.0** (internal names v9j, v9j.1 and v9j.2), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
 
 SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
 a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
@@ -159,15 +159,16 @@ differs from the reference value below; that is expected.
 ## Build
 
 `site/index.html` is the reference file of version 0.10.0
-(sha256 `801bb4925b0492279e1b1851517cbb3b10fce1a0173901dffd40c210b4b6398d`).
+(sha256 `c2f7afbe75c4b0630379fb7039852a89cd28e25a54d3d7ea8fa251f9b56bf7cb`).
 
-It is rebuilt from the 0.9.0 page with two verifiable patches, `src/v9j/build_v9j.py` (camera step, label
-changes) and `src/v9j1/build_v9j1.py` (fixes):
+It is rebuilt from the 0.9.0 page with three verifiable patches, `src/v9j/build_v9j.py` (camera step, label
+changes), `src/v9j1/build_v9j1.py` (fixes) and `src/v9j2/build_v9j2.py` (wording):
 
 ```bash
 mkdir -p .build && git show 0ea60fb:site/index.html > .build/index.v9i.html   # 0.9.0 page, sha256 be710ff9...
 python3 src/v9j/build_v9j.py      # -> .build/index.v9j.html  (sha256 0472617f...)
-python3 src/v9j1/build_v9j1.py    # -> .build/index.v9j1.html (sha256 801bb492..., same as site/index.html)
+python3 src/v9j1/build_v9j1.py    # -> .build/index.v9j1.html (sha256 801bb492...)
+python3 src/v9j2/build_v9j2.py    # -> .build/index.v9j2.html (sha256 c2f7afbe..., same as site/index.html)
 ```
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
@@ -205,6 +206,7 @@ python3 tests/v9g/test_v9g_ui.py       # modal dialog, privacy page, layout     
 python3 tests/v9i/test_v9i_frames.py   # common-scale frames (6x6 > H6D > GFX) (expected: 1893 PASS, 0 FAIL)
 python3 tests/v9j/test_v9j_cameras.py  # camera step, data rules, engine lines  (expected: 85 PASS)
 python3 tests/v9j/test_v9j1_fixes.py   # camera card, lens step, lock, restart (expected: PASS 144 / FAIL 0)
+python3 tests/v9j/test_v9j2_text.py    # "Consigliato dal produttore" wording   (expected: PASS 18  FAIL 0)
 # PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
 #   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 36 PASS, 0 FAIL)
 python3 tests/updater/test_web_server.py            # origin server + lens updater (offline)
