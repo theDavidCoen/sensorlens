@@ -1,0 +1,42 @@
+{
+ "scene-bg": {
+  "title": "File:Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Promenade_des_Premiers_Ministres,_Tree-lined_promenade,_Quebec_City_01.jpg",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "author": "Wilfredor",
+  "credit": "Own work",
+  "size": [
+   8256,
+   5504
+  ],
+  "categories": [
+   "Category:CC-Zero",
+   "Category:Media created with Nikon Z7ii provided by the Quebec WikiClub",
+   "Category:Self-published work",
+   "Category:Sidewalks in Quebec City"
+  ],
+  "personality_template": false
+ },
+ "scene-subject": {
+  "title": "File:Blond woman from behind.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Blond_woman_from_behind.png",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Alex Neman",
+  "credit": "Own work",
+  "size": [
+   2779,
+   3838
+  ],
+  "categories": [
+   "Category:CC-BY-SA-4.0",
+   "Category:Rear views of women",
+   "Category:Self-published work",
+   "Category:Women with long blond hair"
+  ],
+  "personality_template": false,
+  "identifiable": false,
+  "identifiable_note": "persona ripresa di spalle: viso non visibile, nessun tratto che la identifichi"
+ }
+}

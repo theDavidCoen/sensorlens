@@ -94,8 +94,9 @@ with sync_playwright() as p:
     chk(T+"B3 ricerca fotocamera nascosta (niente cambio)", not vis(pg, "#cq") and not vis(pg, "#cb"))
     chk(T+"B3 niente «×» sulla scheda, c'è «Ricomincia»", pg.evaluate("!$('cx')") and vis(pg, "#camAgain"))
     chk(T+"B3 chip formato tutti disabilitati", pg.evaluate("[...document.querySelectorAll('#chips .chip')].every(b=>b.disabled)"))
-    chk(T+"B3 fascia: «Modifica» del passo 1 e risoluzione nascosti, avvisi visibili",
-        not vis(pg, "#ed2") and not vis(pg, "#ed3") and vis(pg, "#camLockHint") and vis(pg, "#camLockHintR"))
+    # 0.12.0 (request 4): step 1 keeps "Modifica", which changes the camera only; the resolution stays locked
+    chk(T+"B3 band (0.12.0): step 1 \"Modifica\" visible (changes camera), resolution edit hidden, resolution hint visible",
+        vis(pg, "#ed2") and not vis(pg, "#ed3") and not vis(pg, "#camLockHint") and vis(pg, "#camLockHintR"))
     chk(T+"B3 risoluzione: campo in sola lettura, preset/pulsanti nascosti",
         pg.evaluate("$('mpIn').readOnly&&$('mpOk').disabled&&$('mpClear').disabled") and not vis(pg, "#mpPresets"))
     mpn = pg.evaluate("$('mpCam').innerText")
@@ -111,9 +112,9 @@ with sync_playwright() as p:
     chk(T+"B2 nessun pulsante «Avanti: formato del sensore»", "formato del sensore" not in pg.evaluate("document.body.innerText"))
     chk(T+"B2 popover chiuso a flusso completo", s["pop"] == -1, s)
     settle(pg); t = top_of(pg, "#rapido"); vh = pg.evaluate("innerHeight")
-    # Same rule as showResult(): no scroll when the result card already starts in the upper 60% of the
-    # viewport (font metrics differ between machines, so the card can land just above that line).
-    chk(T+"B2 scheda del risultato in vista (non «Perché cambia»)", t is not None and -5 <= t <= max(200, vh * .6), (t, vh))
+    # Same rule as showResult() since 0.12.0: no scroll when the result card already starts in the upper 35% of
+    # the viewport (font metrics differ between machines, so the card can land just above that line).
+    chk(T+"B2 scheda del risultato in vista (non «Perché cambia»)", t is not None and -5 <= t <= max(200, vh * .35), (t, vh))
     ph = top_of(pg, "#pairH")
     chk(T+"B2 «Perché cambia» non in cima", ph is None or ph > 300, ph)
     chk(T+"B2 risultato 23 mm f/2 su APS-C 1.5x = 35 mm f/3,1", pg.evaluate("$('qFoc').innerText") == "35 mm" and pg.evaluate("$('qAp').innerText") == "f/3,1")
@@ -139,7 +140,7 @@ with sync_playwright() as p:
     pg.evaluate("openStep(2)"); pg.wait_for_timeout(200)
     pg.evaluate("localStorage.setItem('equivFF.mp','99')"); pg.reload(); pg.wait_for_timeout(900); s = st(pg)
     chk(T+"B3 ricarica: fotocamera e blocco restano, MP dalla fotocamera", s["locked"] and s["mp"] == 40.2 and s["sel"] == "apsc-fuji", s)
-    chk(T+"B3 fascia dopo ricarica", not vis(pg, "#ed2") and vis(pg, "#camLockHint"))
+    chk(T+"B3 band after reload (0.12.0: \"Modifica\" to change camera)", vis(pg, "#ed2") and not vis(pg, "#ed3") and not vis(pg, "#camLockHint"))
     if w == 1280: pg.screenshot(path=f"{SHOTS}after-{w}-locked-varband.png")
     # ---------- B4: Ricomincia ----------
     pg.evaluate("visOpen(2)"); pg.wait_for_timeout(300); pg.click("#camAgain"); pg.wait_for_timeout(900); s = st(pg)

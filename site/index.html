@@ -1057,8 +1057,8 @@ html[data-theme="dark"] .unoff{color:#C9DAFF;background:#16213A;border-color:#4A
 
 
 /* ===== v9j.1: fotocamera scelta → formato e risoluzione in sola lettura ===== */
-body.cam-lock #paneC .field,body.cam-lock #paneC .filters,body.cam-lock #cres{display:none!important}
-body.cam-lock #ed2,body.cam-lock #ed3{display:none!important}
+body.cam-lock:not(.cam-edit) #paneC .field,body.cam-lock:not(.cam-edit) #paneC .filters,body.cam-lock:not(.cam-edit) #cres{display:none!important}
+body.cam-lock #ed3{display:none!important}
 .cam-lock-hint{display:none!important}
 body.cam-lock .cam-lock-hint:not([hidden]){display:block!important;margin:0;grid-column:3;grid-row:1 / span 2;
   justify-self:end;align-self:center;font:600 .75rem var(--font);color:var(--mut);padding:0;white-space:nowrap}
@@ -1076,6 +1076,91 @@ body.cam-lock .rowx[aria-disabled=true]:active{transform:none}
 body.cam-lock #mpIn[readonly]{background:var(--bg2);cursor:default}
 body.cam-lock #mpHint,body.cam-lock #mpPresets,body.cam-lock .mp-actions{display:none!important}
 body.cam-lock #camSeg{display:none!important}
+/* ===== v9l (0.12.0) ===== */
+/* 1. filtro per attacco */
+.mount-n{margin:8px 0 0}
+.mount-n b{color:var(--ink)}
+.lens-warn{margin:8px 0 0;color:var(--ink);background:color-mix(in srgb,#ff9d5c 16%,var(--bg2));border:1px solid color-mix(in srgb,#ff9d5c 55%,transparent);border-radius:12px;padding:8px 12px}
+/* 4. «Modifica» sulla fotocamera scelta */
+.cedit{display:inline-flex;align-items:center;font:600 .9rem var(--font);color:var(--acc);background:transparent;
+  border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);border-radius:999px;padding:8px 16px;cursor:pointer}
+.cedit:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.cedit:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.cedit-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:0 0 10px;font-size:.84rem;line-height:1.4;color:var(--mut)}
+.cedit-bar b{color:var(--ink)}
+.cedit-bar[hidden]{display:none!important}
+.cedit-x{all:unset;cursor:pointer;font:600 .8rem var(--font);color:var(--acc);padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.cedit-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.cam-edit #csel{opacity:.72}
+/* 2. ghiera dello zoom sulla foto */
+.zr-wrap{margin-top:10px}
+.zr-wrap[hidden]{display:none!important}
+.zr-wrap .rhead{margin-top:0}
+.zr-val{font:650 .82rem var(--font);color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.zring{position:relative;height:66px;margin:6px 0 0;border-radius:12px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none;background:#0c0c10;contain:strict}
+.zring:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--acc)}
+.zring.drag{cursor:grabbing}
+.zr-knurl{position:absolute;left:0;right:0;top:0;height:22px;background:
+  linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,0) 50%,rgba(0,0,0,.45)),
+  repeating-linear-gradient(90deg,#1c1d23 0 1px,#4c4e5a 1px 3.8px,#1c1d23 3.8px 6px);background-position:var(--zk,0) 0}
+.zr-strip{position:absolute;left:0;top:22px;height:44px;will-change:transform;background:linear-gradient(#22232a,#17181d 35%,#0d0d11)}
+.zr-strip .t{position:absolute;top:2px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:#ececf2}
+.zr-strip .t.m{width:1.4px;height:6px;margin-left:-.7px;background:#8d8e9a}
+.zr-strip .n{position:absolute;top:15px;transform:translateX(-50%);font:650 13px/1 ui-sans-serif,system-ui,Arial,sans-serif;color:#ff9d5c;white-space:nowrap}
+.zring .bar-idx{top:13px}
+.zring .zr-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 78%,rgba(0,0,0,.65))}
+.zr-wrap .barhint{margin-top:5px}
+#hfTrack .hf-slide img{transform-origin:50% 50%;transition:transform .12s ease-out}
+.zring.drag~* #hfTrack .hf-slide img{transition:none}
+/* 3. foto reali nella sezione «Apertura equivalente» */
+.dfr .dph{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:var(--bg2)}
+.dfr.me .dph{outline:2px solid var(--acc);outline-offset:2px}
+.dfr.ph svg{display:none}
+.dfr:not(.ph) .dph{display:none}
+.dph-n{display:block;margin-top:4px;font-size:.76rem;color:var(--mut)}
+.dph-cred{margin:10px 0 0;font-size:.72rem;line-height:1.45;color:var(--mut)}
+.dph-cred a{color:inherit}
+.dph-ser{margin:16px 0 0}
+.dph-ser>p{margin:0 0 8px;font-size:.84rem;line-height:1.45}
+.dph-ser>p b{color:var(--ink)}
+.dph-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dph-row figure{margin:0;min-width:0}
+.dph-row img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+.dph-row figcaption{font:650 .78rem var(--font);margin-top:4px;text-align:center}
+/* 5. scena interattiva della profondità di campo (sostituisce il disegno con l'omino) */
+.dofbar{display:none!important}
+.dsim{margin:18px 0 0}
+.dsim-h{margin:0;font-size:.95rem;font-weight:650}
+.dsim-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.dsim-f{margin:0;min-width:0}
+.dsph{position:relative;display:block;width:100%;aspect-ratio:3/2;border-radius:14px;border:1px solid var(--line);background:#5d6b5a;overflow:hidden;isolation:isolate}
+.dsph img{position:absolute;display:block;pointer-events:none;user-select:none}
+.dsph .dsbg{top:-44px;left:-44px;width:calc(100% + 88px);height:calc(100% + 88px);object-fit:cover;will-change:filter}
+.dsph .dssub{left:52%;bottom:0;height:72%;width:auto;transform:translateX(-50%)}
+.dsim-f.me .dsph{outline:2px solid var(--acc);outline-offset:2px}
+.dsim-f figcaption{font-size:.8rem;margin-top:7px;color:var(--mut);line-height:1.4}
+.dsim-f figcaption b{display:block;color:var(--ink);font-size:.86rem}
+.dsim-ctl{margin-top:12px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.dsim-ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.8rem;color:var(--mut)}
+.dsim-ctl label b{color:var(--ink);font-size:.95rem;white-space:nowrap;flex-shrink:0}
+.dsim-ctl label span{min-width:0}
+.dsim-ctl input{width:100%;accent-color:var(--acc);margin:8px 0 2px}
+.dsim-n{margin:8px 0 0;font-size:.74rem;line-height:1.45;color:var(--mut)}
+
+.dsim-z{display:block;width:100%;height:auto;margin-top:10px}
+.dsim-z text{font:600 6px var(--font);fill:var(--mut)}
+.dsim-z .lab{fill:var(--ink);font-weight:700}
+.dsim-z .obl{font-size:5.4px}
+.dsim-z .ax,.dsim-z .tk{stroke:var(--line);stroke-width:.8}
+.dsim-z .ob{fill:var(--mut)}
+.dsim-z .zA{fill:var(--mut);opacity:.45}
+.dsim-z .zB{fill:var(--acc);opacity:.7}
+.dsim-z .sj{stroke:#e9773f;stroke-width:.9}
+.zr-wrap .rhead{flex-wrap:wrap;row-gap:2px}
+.zr-wrap .zr-val{overflow:visible;text-overflow:clip;margin-left:auto}
+.dsim-cred{margin:6px 0 0;font-size:.72rem;line-height:1.45;color:var(--mut)}
+.dsim-cred a{color:inherit}
+@media (max-width:560px){.dsim-g{grid-template-columns:1fr;gap:14px}.dsim-z text{font-size:9.5px}.dsim-z .obl{font-size:8.5px;transform:translateY(2.5px)}.dsim-z .lab{font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -1191,6 +1276,8 @@ body.cam-lock #camSeg{display:none!important}
     <p class="lead2">Da dove parti? Scegli la tua macchina fotografica (formato del sensore e risoluzione si compilano da soli) oppure solo il formato del sensore. Focale e f-number vengono moltiplicati per il fattore di crop di quel sensore.</p>
     <div class="seg cam-seg" id="camSeg" role="tablist" aria-label="Fotocamera o formato" data-m="cam"><button type="button" role="tab" id="tabC" aria-selected="true" aria-controls="paneC" data-m="cam">Seleziona macchina fotografica</button><button type="button" role="tab" id="tabF" aria-selected="false" aria-controls="paneF" data-m="fmt" tabindex="-1">Formato sensore</button></div>
     <div class="pane pk cam-pk" id="paneC" role="tabpanel" aria-labelledby="tabC">
+      <div class="cedit-bar" id="camEditBar" hidden><span>Scegli un'altra fotocamera (ora: <b id="camEditCur"></b>). Obiettivo e diaframma restano, se l'obiettivo si monta sulla nuova fotocamera. Per scegliere solo il formato del sensore serve «Ricomincia».</span><button class="cedit-x" type="button" id="camEditX">Annulla</button></div>
+      <p class="note lens-warn" id="lensWarnC" role="status" hidden></p>
       <div class="field"><label for="cq">Cerca la tua fotocamera</label><div class="w">
         <input id="cq" type="search" autocomplete="off" spellcheck="false" placeholder="es. X-T5, A7 IV, Z6, R6" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cres"></div></div>
       <div class="filters"><select id="cb" class="sel" aria-label="Filtra le fotocamere per marca"><option value="">Tutte le marche</option></select></div>
@@ -1217,6 +1304,8 @@ body.cam-lock #camSeg{display:none!important}
         <select id="fb" class="sel" aria-label="Filtra per marca"><option value="">Tutte le marche</option></select>
         <select id="fm" class="sel" aria-label="Filtra per attacco"><option value="">Tutti gli attacchi</option></select>
       </div>
+      <p class="note mount-n" id="mountN" aria-live="polite" hidden></p>
+      <p class="note lens-warn" id="lensWarn" role="status" hidden></p>
       <div id="lres" class="lres" role="listbox" aria-label="Obiettivi" hidden></div>
       <div id="lsel" class="lsel" hidden></div>
       <p class="note" id="catN">Catalogo obiettivi in caricamento…</p>
@@ -1321,6 +1410,11 @@ body.cam-lock #camSeg{display:none!important}
       </div>
     </div>
     <div class="hf-dots" id="hfDots" role="tablist" aria-label="Scegli il genere della foto"></div>
+    <div class="zr-wrap" id="zWrap" hidden>
+      <div class="rhead"><span id="zS">Ghiera dello zoom</span><b class="zr-val" id="zV"></b></div>
+      <div class="zring" id="zRing" tabindex="0" role="slider" aria-label="Ghiera dello zoom: cambia la focale dello zoom" aria-describedby="zHint"><div class="zr-knurl"></div><div class="zr-strip" id="zStrip"></div><div class="zr-shade"></div><div class="bar-idx"></div></div>
+      <p class="barhint" id="zHint"></p>
+    </div>
     <p class="note hf-cap" id="hfCap"></p>
     <p class="note hf-cred" id="hfCred"></p>
   </article>
@@ -1394,10 +1488,25 @@ body.cam-lock #camSeg{display:none!important}
   <p class="dofl" id="dofL"></p>
   <div class="dofw"><div class="dofv">
   <div class="dofg">
-    <figure class="dfr"><svg id="dfS1" viewBox="0 0 100 66" role="img" aria-labelledby="dfA1"></svg><figcaption><b id="dfA1"></b><span id="dfA2"></span></figcaption></figure>
-    <figure class="dfr me"><svg id="dfS2" viewBox="0 0 100 66" role="img" aria-labelledby="dfB1"></svg><figcaption><b id="dfB1"></b><span id="dfB2"></span></figcaption></figure>
+    <figure class="dfr" id="dfF1"><svg id="dfS1" viewBox="0 0 100 66" role="img" aria-labelledby="dfA1"></svg><img class="dph" id="dfP1" alt="" width="768" height="512" decoding="async"><figcaption><b id="dfA1"></b><span id="dfA2"></span><span class="dph-n" id="dfN1"></span></figcaption></figure>
+    <figure class="dfr me" id="dfF2"><svg id="dfS2" viewBox="0 0 100 66" role="img" aria-labelledby="dfB1"></svg><img class="dph" id="dfP2" alt="" width="768" height="512" decoding="async"><figcaption><b id="dfB1"></b><span id="dfB2"></span><span class="dph-n" id="dfN2"></span></figcaption></figure>
   </div>
+  <p class="dph-cred" id="dfCred" hidden></p>
   <svg class="dofbar" id="dofB" viewBox="0 0 200 62" role="img" aria-label="Profondità di campo: zona nitida intorno al soggetto"></svg>
+  <div class="dph-ser"><p><b>Un altro esempio reale:</b> stessi cubetti, stessa inquadratura, cambia solo il diaframma.</p>
+    <div class="dph-row"><figure><img src="hero/dof-b-f1-4.webp" alt="Cubetti in fila a f/1,4: più è basso l'f-number, meno cubetti sono a fuoco" width="768" height="512" loading="lazy" decoding="async"><figcaption>f/1,4</figcaption></figure><figure><img src="hero/dof-b-f4-0.webp" alt="Cubetti in fila a f/4: più è basso l'f-number, meno cubetti sono a fuoco" width="768" height="512" loading="lazy" decoding="async"><figcaption>f/4</figcaption></figure><figure><img src="hero/dof-b-f22.webp" alt="Cubetti in fila a f/22: più è basso l'f-number, meno cubetti sono a fuoco" width="768" height="512" loading="lazy" decoding="async"><figcaption>f/22</figcaption></figure></div>
+    <p class="dph-cred">Foto <a href="https://commons.wikimedia.org/wiki/File:Dof_blocks_f1_4.jpg" target="_blank" rel="noopener noreferrer">«Dof blocks f1 4»</a>, <a href="https://commons.wikimedia.org/wiki/File:Dof_blocks_f4_0.jpg" target="_blank" rel="noopener noreferrer">«Dof blocks f4 0»</a> e <a href="https://commons.wikimedia.org/wiki/File:Dof_blocks_f22.jpg" target="_blank" rel="noopener noreferrer">«Dof blocks f22»</a> di <a href="https://commons.wikimedia.org/wiki/User:Alex1ruff" target="_blank" rel="noopener noreferrer">Alex1ruff</a>, licenza <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, via Wikimedia Commons; ridimensionate.</p></div>
+  <div class="dsim" id="dsim">
+    <p class="dsim-h" id="dsimH">Zona nitida (profondità di campo) a parità di inquadratura</p>
+    <div class="dsim-g">
+      <figure class="dsim-f"><div class="dsph" id="dsA" role="img" aria-labelledby="dsimH dsAc"><img class="dsbg" src="hero/dof-scene-bg.webp" alt="" width="960" height="640" decoding="async"><img class="dssub" src="hero/dof-scene-person.webp" alt="" width="560" height="605" decoding="async"></div><figcaption id="dsAc"></figcaption></figure>
+      <figure class="dsim-f me"><div class="dsph" id="dsB" role="img" aria-labelledby="dsimH dsBc"><img class="dsbg" src="hero/dof-scene-bg.webp" alt="" width="960" height="640" decoding="async"><img class="dssub" src="hero/dof-scene-person.webp" alt="" width="560" height="605" decoding="async"></div><figcaption id="dsBc"></figcaption></figure>
+    </div>
+    <svg class="dsim-z" id="dsZ" viewBox="0 0 300 58" role="img" aria-label="Zona nitida calcolata su una scala delle distanze: barra grigia full frame, barra colorata il tuo sensore, linea arancione il soggetto"></svg>
+    <div class="dsim-ctl"><label for="dsR"><span>Distanza del soggetto (sposta il soggetto)</span><b id="dsV">–</b></label><input type="range" id="dsR" min="0" max="1000" step="1" value="400"></div>
+    <p class="dsim-n" id="dsimN">Simulazione illustrativa su foto reali: una persona di spalle, scontornata (piano di messa a fuoco, sempre nitida), davanti a un viale fotografato nitido, messo a una distanza indicativa di circa 15 m. La sfocatura dello sfondo è proporzionale al diametro del cerchio di sfocatura della lente sottile, f² · (d − s) / (N · (s − f) · d), riportato sulla diagonale della scena e amplificato 3 volte per entrambi i sensori, così si vede anche su uno schermo piccolo (il rapporto tra le due scene resta quello calcolato; se la sfocatura più forte supera 40 pixel, tutte e due vengono ridotte con lo stesso fattore). Il soggetto non cambia grandezza quando sposti il cursore: cambia solo la sfocatura. Il soggetto si sposta fino a 12 m, sempre davanti allo sfondo. La zona nitida usa un cerchio di confusione pari alla diagonale del sensore / 1500. Focale, f-number e crop sono quelli del calcolatore, con la stessa formula di sempre. Non tiene conto della distanza minima di messa a fuoco né della resa del singolo obiettivo.</p>
+    <p class="dsim-cred" id="dsCred">Foto: sfondo <a href="https://commons.wikimedia.org/wiki/File:Promenade_des_Premiers_Ministres,_Tree-lined_promenade,_Quebec_City_01.jpg" target="_blank" rel="noopener noreferrer">«Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01»</a> di <a href="https://commons.wikimedia.org/wiki/User:Wilfredor" target="_blank" rel="noopener noreferrer">Wilfredor</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>; persona di spalle <a href="https://commons.wikimedia.org/wiki/File:Blond_woman_from_behind.png" target="_blank" rel="noopener noreferrer">«Blond woman from behind»</a> di <a href="https://commons.wikimedia.org/wiki/User:Alex_Neman" target="_blank" rel="noopener noreferrer">Alex Neman</a>, licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Via Wikimedia Commons; ridimensionate; la persona è ritagliata, con bordi ripuliti e luce adattata al viale, e questa versione modificata è condivisa con la stessa licenza CC BY-SA 4.0.</p>
+  </div>
   </div>
   <ul class="dofk" id="dofk">
     <li><b>Esposizione</b><span id="dfE"></span></li>
@@ -1456,7 +1565,7 @@ body.cam-lock #camSeg{display:none!important}
   </div>
 </dialog>
 
-<footer>Foto del carosello: opere CC0 da Wikimedia Commons (autori indicati sotto ogni foto). Immagine dell'hero: realizzata per questo sito, senza diritti di terzi; versione ad alta risoluzione ottenuta con Real-ESRGAN (pesi ufficiali x4plus). Crop calcolato sulla diagonale rispetto al 36×24. Equivalente full frame = focale reale × crop e f-number × crop (es. 23 mm f/1,8 su APS-C 1.5x ≈ 35 mm f/2,8). L'apertura equivalente riguarda profondità di campo e luce totale: l'esposizione non cambia.<br>
+<footer>Foto del carosello: opere CC0 da Wikimedia Commons (autori indicati sotto ogni foto). Foto reali delle sezioni «Apertura equivalente» e «Zona nitida»: Wikimedia Commons, licenze CC BY 2.0, CC BY-SA 4.0 e CC0 (autori e licenze indicati sotto le foto). Immagine dell'hero: realizzata per questo sito, senza diritti di terzi; versione ad alta risoluzione ottenuta con Real-ESRGAN (pesi ufficiali x4plus). Crop calcolato sulla diagonale rispetto al 36×24. Equivalente full frame = focale reale × crop e f-number × crop (es. 23 mm f/1,8 su APS-C 1.5x ≈ 35 mm f/2,8). L'apertura equivalente riguarda profondità di campo e luce totale: l'esposizione non cambia.<br>
 Catalogo RCE Foto: aggiornato <span id="catUpd">al 10 novembre 2026</span><span id="updPh"></span><span id="updRp"></span><span id="updCam"></span>. Disponibilità e prezzi possono essere cambiati. Marchi e loghi appartengono ai rispettivi proprietari (file da Wikimedia Commons e dai siti dei produttori), usati solo come riferimento visivo. <span class="foot-priv"><a href="privacy-cookie.html">Informativa su privacy e cookie</a></span></footer>
 </main>
 
@@ -3303,7 +3412,7 @@ function camCard(){
   else if(c.src)src=`<p class="csrc">Dati sensore: <a href="${esc(c.src)}" target="_blank" rel="noopener noreferrer">specifiche ufficiali (${esc(host(c.src))}) <span class="sr">si apre in una nuova scheda</span></a>, controllate il ${esc(dIt(c.chk))}.</p>`;
   if(c.note)src+=`<p class="csrc cnote">${esc(c.note)}</p>`;
   const lk=camLocked();
-  const warn=c.st==="ok"?`<p class="note clock" id="camLockTxt">Formato e risoluzione vengono da questa fotocamera e non si modificano. Per cambiare fotocamera o scegliere solo il formato del sensore, tocca «Ricomincia».</p>`:c.st==="fx"?(c.sw?`<p class="note cwarn">Questo formato non è tra quelli del calcolatore: scegli a mano il formato più vicino in «Formato sensore». La risoluzione non viene compilata.</p>`:`<p class="note cwarn">Il produttore indica solo il tipo di sensore (${esc(c.fd||c.sl||"")}), non le misure in millimetri, e le fonti non ufficiali non concordano: le misure non sono disponibili e non le stimiamo. Puoi scegliere a mano un formato in «Formato sensore»; la risoluzione non viene compilata.</p>`)
+  const warn=c.st==="ok"?`<p class="note clock" id="camLockTxt">Formato e risoluzione vengono da questa fotocamera e non si modificano a mano. Per cambiare fotocamera tocca «Modifica»; per scegliere solo il formato del sensore, tocca «Ricomincia».</p>`:c.st==="fx"?(c.sw?`<p class="note cwarn">Questo formato non è tra quelli del calcolatore: scegli a mano il formato più vicino in «Formato sensore». La risoluzione non viene compilata.</p>`:`<p class="note cwarn">Il produttore indica solo il tipo di sensore (${esc(c.fd||c.sl||"")}), non le misure in millimetri, e le fonti non ufficiali non concordano: le misure non sono disponibili e non le stimiamo. Puoi scegliere a mano un formato in «Formato sensore»; la risoluzione non viene compilata.</p>`)
     :`<p class="note cwarn">Per questo modello non abbiamo ancora formato e megapixel da una fonte ufficiale del produttore: non li indoviniamo. Scegli il formato in «Formato sensore»; la risoluzione resta facoltativa.</p>`;
   box.hidden=false;
   box.innerHTML=`<div class="lsel-body"><div class="top"><div class="nm">${esc(c.n)}<small>${meta}</small></div>${lk?"":`<button class="x" type="button" id="cx" aria-label="Togli la fotocamera">×</button>`}</div>${src}${warn}<div class="cact">${lk?`<button class="cagain" type="button" id="camAgain" aria-describedby="camLockTxt">Ricomincia</button>`:""}<a class="rce" href="${esc(CDB.base+c.u)}" target="_blank" rel="noopener noreferrer">Vedi su RCE Foto ↗</a></div></div>${c.img?`<figure class="lsel-ph"><img src="${esc(c.img)}" alt="${esc(c.n)}" width="200" height="200" loading="lazy" decoding="async"></figure>`:""}`;
@@ -3315,6 +3424,7 @@ function camCard(){
 function camMP(c){inCam=true;try{visMPSet(c.mp)}finally{inCam=false}p(KMA,c.id)}
 function camPick(c,restore){
   CAM=c;p(KC,c.id);cOpen(false);
+  if(typeof window.v9lCamPick==="function")window.v9lCamPick(c,!!restore); /* v9l: filtro per attacco e obiettivo compatibile */
   if(c.st==="ok"&&FI[c.fmt]){
     p(KSRC,"cam");
     if(S.sel!==c.fmt||!restore)choose(c.fmt);
@@ -3334,6 +3444,7 @@ function camDrop(){
   CAM=null;p(KC,null);
   if(g(KMA)){p(KMA,null);inCam=true;try{visMPSet(null)}finally{inCam=false}}
   camCard();camFmtNote();camSync();camLockUi();
+  if(typeof window.v9lCamPick==="function")window.v9lCamPick(null,false);
 }
 function camFmtNote(){
   const n=$("fmtNote");if(!n)return;
@@ -3388,7 +3499,7 @@ let rPrev=FL.ready;
 function showResult(force,focusCard){
   if(visPop.i>=0&&visPop.i!==3)visClose(false);
   requestAnimationFrame(()=>{const r=$("rapido");if(!r)return;const b=r.getBoundingClientRect();
-    if(force||b.top<70||b.top>innerHeight*.6)r.scrollIntoView({block:"start",behavior:(typeof reduce!=="undefined"&&reduce.matches)?"auto":"smooth"});
+    if(force||b.top<70||b.top>innerHeight*.35)r.scrollIntoView({block:"start",behavior:(typeof reduce!=="undefined"&&reduce.matches)?"auto":"smooth"});
     if(focusCard){const c=$("rapidoCard");if(c){if(!c.hasAttribute("tabindex"))c.setAttribute("tabindex","-1");try{c.focus({preventScroll:true})}catch(e){}}}});
 }
 const _rf=renderFlow;renderFlow=function(s){
@@ -3476,13 +3587,15 @@ function camLockUi(){
   const tf=$("tabF");if(tf){tf.disabled=lk;if(lk){tf.setAttribute("aria-disabled","true");tf.title="Con una fotocamera scelta il formato non si modifica: tocca «Ricomincia»"}else{tf.removeAttribute("aria-disabled");tf.removeAttribute("title")}}
   if(lk&&camTabNow()!=="cam")camTab("cam",false);
   document.querySelectorAll("#chips .chip").forEach(b=>{b.disabled=lk});
-  [["ed2","camLockHint"],["ed3","camLockHintR"]].forEach(([e,h])=>{const b=$(e),t=$(h);
+  [["ed3","camLockHintR"]].forEach(([e,h])=>{const b=$(e),t=$(h);
     if(b){b.hidden=lk;if(lk)b.setAttribute("aria-expanded","false")}if(t)t.hidden=!lk});
+  /* v9l: con una fotocamera il pulsante «Modifica» resta e cambia fotocamera (non il formato) */
+  {const b=$("ed2"),t=$("camLockHint");if(b){b.hidden=false;b.title=lk?"Cambia fotocamera (il formato segue la fotocamera)":""}if(t)t.hidden=true}
   const inp=$("mpIn");if(inp){inp.readOnly=lk;if(lk)inp.setAttribute("aria-readonly","true");else inp.removeAttribute("aria-readonly")}
   document.querySelectorAll("#mpPresets .mp-p,#mpOk,#mpClear").forEach(b=>{b.disabled=lk});
   document.querySelectorAll("#list .rowx").forEach(r=>{if(lk&&r.dataset.id!==CAM.fmt)r.setAttribute("aria-disabled","true");else r.removeAttribute("aria-disabled")});
   document.querySelectorAll("#fmtsw .fmtsw-b").forEach(b=>{b.disabled=lk&&b.dataset.id!==CAM.fmt});
-  document.querySelectorAll('#steps [data-edit="2"]').forEach(b=>{b.hidden=lk});
+  document.querySelectorAll('#steps [data-edit="2"]').forEach(b=>{b.hidden=false});
 }
 /* il formato non cambia da tabella, selettore, ricerca o passo: si torna alla scheda della fotocamera */
 const _ch=choose;choose=function(id){if(camLocked()&&id!==CAM.fmt){camLockUi();return}return _ch(id)};
@@ -3498,7 +3611,7 @@ const _vmp=visMPSet;visMPSet=function(n){if(camLocked()&&!inCam){camLockUi();ret
 const _vms=visMPSync;visMPSync=function(){_vms();camLockUi()};
 document.addEventListener("click",e=>{
   if(!camLocked())return;
-  const r=e.target.closest&&e.target.closest("#list .rowx,#fmtsw .fmtsw-b,#mpPresets .mp-p,#ed2,#ed3");
+  const r=e.target.closest&&e.target.closest("#list .rowx,#fmtsw .fmtsw-b,#mpPresets .mp-p,#ed3");
   if(r&&!(r.dataset.id&&r.dataset.id===CAM.fmt)){e.stopImmediatePropagation();e.preventDefault()}
 },true);
 document.addEventListener("keydown",e=>{
@@ -3542,6 +3655,307 @@ renderFlow(false);camSync();camLockUi();
 window.visCam={locked:camLocked,get:()=>CAM,db:camParse,setDB:camSetDB,pick:camPick,drop:camDrop,tab:camTab,search:camSearch};
 })();
 
+</script>
+<script type="application/json" id="mountdb">{"version":"1.0.0","updated_at":"2026-11-23","rule":"attacco nativo per famiglia di prodotto; nessun adattatore; corpo non in tabella = nessun filtro","systems":{"canon-ef":{"l":"Canon EF","m":["Canon EF"],"n":"gli obiettivi EF-S non si montano su questi corpi"},"canon-efs":{"l":"Canon EF-S","m":["Canon EF","Canon EF-S"],"n":"il corpo EF-S monta EF ed EF-S"},"canon-ef10":{"l":"Canon EF","m":["Canon EF"],"n":"l'EOS 10D precede l'EF-S: solo EF"},"canon-rf":{"l":"Canon RF","m":["Canon RF","Canon RF-S"],"n":"RF-S sui corpi full frame lavora con il ritaglio APS-C"},"canon-efm":{"l":"Canon EF-M","m":["Canon EF-M"],"n":""},"fuji-x":{"l":"Fujifilm X","m":["Fujifilm X"],"n":""},"fuji-g":{"l":"Fujifilm G (GFX)","m":["Fujifilm G (GFX)"],"n":""},"nikon-f":{"l":"Nikon F","m":["Nikon F","Nikon F (DX)"],"n":"obiettivi DX sui corpi FX: ritaglio DX"},"nikon-z":{"l":"Nikon Z","m":["Nikon Z","Nikon Z (DX)"],"n":"obiettivi DX sui corpi FX: ritaglio DX"},"nikon-1":{"l":"Nikon 1","m":[],"n":""},"sony-e":{"l":"Sony E","m":["Sony FE","Sony E (APS-C)"],"n":"obiettivi APS-C sui corpi full frame: ritaglio APS-C"},"sony-a":{"l":"Sony A","m":["Sony A","Sony A (APS-C)"],"n":""},"m43":{"l":"Micro 4/3","m":["Micro 4/3"],"n":"gli obiettivi Quattro Terzi richiedono un adattatore"},"43":{"l":"Quattro Terzi","m":["Quattro Terzi"],"n":""},"leica-m":{"l":"Leica M","m":["Leica M"],"n":""},"l-mount":{"l":"L-Mount","m":["L-Mount","L-Mount (APS-C)"],"n":"obiettivi APS-C sui corpi full frame: ritaglio APS-C"},"pentax-k":{"l":"Pentax K","m":["Pentax K","Pentax K (APS-C)"],"n":"obiettivi APS-C sui corpi full frame: ritaglio APS-C"},"pentax-q":{"l":"Pentax Q","m":[],"n":""},"hb-xcd":{"l":"Hasselblad XCD","m":["Hasselblad XCD"],"n":""},"hb-h":{"l":"Hasselblad H","m":["Hasselblad H"],"n":""},"sigma-sa":{"l":"Sigma SA","m":["Sigma SA","Sigma SA (APS-C)"],"n":""}},"cameras":{"canon-1000d":"canon-efs","canon-100d":"canon-efs","canon-10d":"canon-ef10","canon-1100d":"canon-efs","canon-1200d":"canon-efs","canon-1300d":"canon-efs","canon-1d-mark-ii":"canon-ef","canon-1d-mark-iin":"canon-ef","canon-1d-mark-iv":"canon-ef","canon-1ds-mark-ii":"canon-ef","canon-1ds-mark-iii":"canon-ef","canon-1dx":"canon-ef","canon-1dx-mark-ii":"canon-ef","canon-1dx-mark-iii":"canon-ef","canon-20d":"canon-efs","canon-250d":"canon-efs","canon-350d":"canon-efs","canon-40d":"canon-efs","canon-450d":"canon-efs","canon-500d":"canon-efs","canon-50d":"canon-efs","canon-550d":"canon-efs","canon-5d":"canon-ef","canon-5d-mark-ii":"canon-ef","canon-5d-mark-iii":"canon-ef","canon-5d-mark-iv":"canon-ef","canon-5ds":"canon-ef","canon-5ds-r":"canon-ef","canon-600d":"canon-efs","canon-60d":"canon-efs","canon-6d":"canon-ef","canon-700d":"canon-efs","canon-70d":"canon-efs","canon-750d":"canon-efs","canon-760d":"canon-efs","canon-7d":"canon-efs","canon-7d-mark-ii":"canon-efs","canon-800d":"canon-efs","canon-80d":"canon-efs","canon-850d":"canon-efs","canon-90d":"canon-efs","canon-eos-2000d":"canon-efs","canon-eos-200d":"canon-efs","canon-eos-4000d":"canon-efs","canon-eos-400d":"canon-efs","canon-eos-6d-mark-ii":"canon-ef","canon-eos-77d":"canon-efs","canon-eos-c50":"canon-rf","canon-eos-c70":"canon-rf","canon-eos-m10":"canon-efm","canon-eos-m200":"canon-efm","canon-eos-m3":"canon-efm","canon-eos-m5":"canon-efm","canon-eos-m50":"canon-efm","canon-eos-m50-mark-ii":"canon-efm","canon-eos-m6":"canon-efm","canon-eos-m6-mark-ii":"canon-efm","canon-eos-r":"canon-rf","canon-eos-r1":"canon-rf","canon-eos-r10":"canon-rf","canon-eos-r3":"canon-rf","canon-eos-r5":"canon-rf","canon-eos-r5-mark-ii":"canon-rf","canon-eos-r50":"canon-rf","canon-eos-r6":"canon-rf","canon-eos-r6-mark-ii":"canon-rf","canon-eos-r6-mark-iii":"canon-rf","canon-eos-r6-v":"canon-rf","canon-eos-r7":"canon-rf","canon-eos-r8":"canon-rf","canon-eos-rebel-t5-canon-eos-1200d":"canon-efs","canon-eos-rp":"canon-rf","canon-r100":"canon-rf","canon-r50-v":"canon-rf","canon-r5c":"canon-rf","fujifilm-gfx-100":"fuji-g","fujifilm-gfx-100s":"fuji-g","fujifilm-gfx-100sii":"fuji-g","fujifilm-gfx-50-s-ii":"fuji-g","fujifilm-gfx-50s":"fuji-g","fujifilm-gfx100-ii":"fuji-g","fujifilm-gfx50r":"fuji-g","fujifilm-s2-pro":"nikon-f","fujifilm-x-a5":"fuji-x","fujifilm-x-e1":"fuji-x","fujifilm-x-e2":"fuji-x","fujifilm-x-e2s":"fuji-x","fujifilm-x-e3":"fuji-x","fujifilm-x-e4":"fuji-x","fujifilm-x-e5":"fuji-x","fujifilm-x-h1":"fuji-x","fujifilm-x-h2":"fuji-x","fujifilm-x-h2s":"fuji-x","fujifilm-x-m5":"fuji-x","fujifilm-x-pro-3":"fuji-x","fujifilm-x-pro1":"fuji-x","fujifilm-x-pro2":"fuji-x","fujifilm-x-s10":"fuji-x","fujifilm-x-s20":"fuji-x","fujifilm-x-t1":"fuji-x","fujifilm-x-t10":"fuji-x","fujifilm-x-t100":"fuji-x","fujifilm-x-t2":"fuji-x","fujifilm-x-t20":"fuji-x","fujifilm-x-t200":"fuji-x","fujifilm-x-t3":"fuji-x","fujifilm-x-t30":"fuji-x","fujifilm-x-t30-ii":"fuji-x","fujifilm-x-t30-iii":"fuji-x","fujifilm-x-t4":"fuji-x","fujifilm-x-t5":"fuji-x","fujifilm-x-t50":"fuji-x","hasselblad-h3dii-39":"hb-h","hasselblad-h4d-50-2":"hb-h","hasselblad-x1d":"hb-xcd","hasselblad-x1d-50c":"hb-xcd","hasselblad-x1d-ii-50c":"hb-xcd","hasselblad-x2d-100c":"hb-xcd","hasselblad-x2d-ii-100c":"hb-xcd","leica-cl":"l-mount","leica-m-ev1":"leica-m","leica-m-monochrom-typ-246":"leica-m","leica-m-p":"leica-m","leica-m-typ-240":"leica-m","leica-m-typ-262":"leica-m","leica-m10":"leica-m","leica-m10-monochrom":"leica-m","leica-m10-p":"leica-m","leica-m10-r":"leica-m","leica-m11":"leica-m","leica-m11-monochrom":"leica-m","leica-m11-p":"leica-m","leica-sl-typ-601":"l-mount","leica-sl2":"l-mount","leica-sl2-s":"l-mount","leica-sl2-s-reporter":"l-mount","leica-sl3":"l-mount","leica-sl3-p":"l-mount","leica-sl3-reporter":"l-mount","leica-sl3-s":"l-mount","nikon-1-j1":"nikon-1","nikon-1-v1":"nikon-1","nikon-d3":"nikon-f","nikon-d300":"nikon-f","nikon-d3000":"nikon-f","nikon-d300s":"nikon-f","nikon-d3100":"nikon-f","nikon-d3200":"nikon-f","nikon-d3300":"nikon-f","nikon-d3400":"nikon-f","nikon-d3500":"nikon-f","nikon-d3s":"nikon-f","nikon-d4":"nikon-f","nikon-d40":"nikon-f","nikon-d40x":"nikon-f","nikon-d4s":"nikon-f","nikon-d5":"nikon-f","nikon-d50":"nikon-f","nikon-d500":"nikon-f","nikon-d5000":"nikon-f","nikon-d5100":"nikon-f","nikon-d5200":"nikon-f","nikon-d5300":"nikon-f","nikon-d5500":"nikon-f","nikon-d5600":"nikon-f","nikon-d6":"nikon-f","nikon-d60":"nikon-f","nikon-d600":"nikon-f","nikon-d610":"nikon-f","nikon-d70":"nikon-f","nikon-d700":"nikon-f","nikon-d7000":"nikon-f","nikon-d70s":"nikon-f","nikon-d7100":"nikon-f","nikon-d7200":"nikon-f","nikon-d750":"nikon-f","nikon-d7500":"nikon-f","nikon-d780":"nikon-f","nikon-d80":"nikon-f","nikon-d800":"nikon-f","nikon-d800e":"nikon-f","nikon-d810":"nikon-f","nikon-d850":"nikon-f","nikon-d90":"nikon-f","nikon-df":"nikon-f","nikon-z-fc":"nikon-z","nikon-z30":"nikon-z","nikon-z5":"nikon-z","nikon-z5-ii":"nikon-z","nikon-z50":"nikon-z","nikon-z50-ii":"nikon-z","nikon-z6":"nikon-z","nikon-z6-ii":"nikon-z","nikon-z6-iii":"nikon-z","nikon-z7":"nikon-z","nikon-z7-ii":"nikon-z","nikon-z8":"nikon-z","nikon-z9":"nikon-z","nikon-zf":"nikon-z","nikon-zr":"nikon-z","olympus-e-3":"43","olympus-om-5":"m43","olympus-om-d-e-m1":"m43","olympus-om-d-e-m1-ii":"m43","olympus-om-d-e-m1-iii":"m43","olympus-om-d-e-m10":"m43","olympus-om-d-e-m10-ii":"m43","olympus-om-d-e-m10-iii":"m43","olympus-om-d-e-m10-iv":"m43","olympus-om-d-e-m1x":"m43","olympus-om-d-e-m5-ii":"m43","olympus-om-d-e-m5-iii":"m43","olympus-om-system-om-1":"m43","olympus-om-system-om-1-ii":"m43","olympus-pen-e-p2":"m43","olympus-pen-e-p7":"m43","olympus-pen-e-pl10":"m43","olympus-pen-e-pl2":"m43","olympus-pen-e-pl6":"m43","olympus-pen-e-pl9":"m43","olympus-pen-e-pm1":"m43","olympus-pen-f":"m43","om-system-om-3":"m43","panasonic-dmc-g2":"m43","panasonic-dmc-g3":"m43","panasonic-dmc-g6":"m43","panasonic-dmc-l1":"43","panasonic-g9-ii":"m43","panasonic-g90":"m43","panasonic-g97":"m43","panasonic-gf7":"m43","panasonic-gh4":"m43","panasonic-gh6":"m43","panasonic-gh7":"m43","panasonic-gx8":"m43","panasonic-lumix-dc-g9":"m43","panasonic-lumix-dc-gx800":"m43","panasonic-lumix-dc-gx9":"m43","panasonic-lumix-dmc-g5":"m43","panasonic-lumix-dmc-gf1":"m43","panasonic-lumix-dmc-gf2":"m43","panasonic-lumix-dmc-gf3":"m43","panasonic-lumix-dmc-gf5":"m43","panasonic-lumix-g-dc-gh5":"m43","panasonic-lumix-g-dc-gh5s":"m43","panasonic-lumix-g-dmc-g7":"m43","panasonic-lumix-g-dmc-g70":"m43","panasonic-lumix-g-dmc-g80":"m43","panasonic-lumix-g-dmc-g85":"m43","panasonic-lumix-g-dmc-gx80":"m43","panasonic-lumix-gh5-ii":"m43","panasonic-s1":"l-mount","panasonic-s1-iie":"l-mount","panasonic-s1h":"l-mount","panasonic-s1r":"l-mount","panasonic-s1r-ii":"l-mount","panasonic-s5":"l-mount","panasonic-s5-ii":"l-mount","panasonic-s5-iix":"l-mount","panasonic-s5d":"l-mount","panasonic-s9":"l-mount","pentax-k-1-mark-ii":"pentax-k","pentax-k-3-iii":"pentax-k","pentax-k-3-iii-monochrome-2":"pentax-k","pentax-k-50":"pentax-k","pentax-k-m":"pentax-k","pentax-k-r":"pentax-k","pentax-q7":"pentax-q","pixii-plus":"leica-m","sigma-bf":"l-mount","sigma-fp":"l-mount","sigma-fp-l":"l-mount","sigma-sd-quattro":"sigma-sa","sony-a1":"sony-e","sony-a1-ii":"sony-e","sony-a100":"sony-a","sony-a230":"sony-a","sony-a6000":"sony-e","sony-a6100":"sony-e","sony-a6300":"sony-e","sony-a6400":"sony-e","sony-a6500":"sony-e","sony-a6600":"sony-e","sony-a6700":"sony-e","sony-a7":"sony-e","sony-a7-ii":"sony-e","sony-a7-iii":"sony-e","sony-a7-iv":"sony-e","sony-a7-v-2":"sony-e","sony-a7c":"sony-e","sony-a7c-ii":"sony-e","sony-a7c-r":"sony-e","sony-a7r":"sony-e","sony-a7r-ii":"sony-e","sony-a7r-iii":"sony-e","sony-a7r-iv":"sony-e","sony-a7r-iva":"sony-e","sony-a7r-v":"sony-e","sony-a7r-vi":"sony-e","sony-a7riiia":"sony-e","sony-a7s":"sony-e","sony-a7s-ii":"sony-e","sony-a7s-iii":"sony-e","sony-a9":"sony-e","sony-a9-ii":"sony-e","sony-a9-iii":"sony-e","sony-fx2":"sony-e","sony-fx3":"sony-e","sony-fx30-cinema-line":"sony-e","sony-qx1":"sony-e","sony-zv-e10":"sony-e","sony-zv-e10-ii":"sony-e"}}</script>
+<script>
+/* ================= v9l (0.12.0): richieste di RCE Foto =================
+   1. dopo la scelta della fotocamera l'elenco obiettivi mostra solo l'attacco nativo (tabella #mountdb, per id RCE;
+      fotocamera non in tabella → nessun filtro e una nota); niente adattatori;
+   2. ghiera dello zoom sotto «Quanto campo vedi»: la foto si avvicina, i riquadri dei sensori restano fermi
+      (v9l.1: solo con un obiettivo zoom; con un fisso o senza obiettivo la ghiera non c'è);
+   3. foto reali con licenza verificata (Wikimedia Commons) nella sezione «Apertura equivalente»;
+   4. «Modifica» sulla fotocamera scelta: si cambia fotocamera senza «Ricomincia» (il formato resta non modificabile a mano);
+   5. scena interattiva della zona nitida (simulazione illustrativa, cerchio di sfocatura della lente sottile).
+   Il motore di calcolo (copia di script_v8.js) non cambia: si avvolgono solo funzioni di interfaccia
+   (searchLenses, filtSync, pick, flowSync, dofSync, visClose), come già fanno v9c, v9d e v9j. */
+(function(){
+"use strict";
+const body=document.body;
+const MDB=(()=>{try{const t=$("mountdb").textContent;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}catch(e){return null}})()||{systems:{},cameras:{}};
+const PH={"m":[{"f":0.95,"src":"hero/dof-m-f0-95.webp","title":"Depth of field - Mitakon Zhong Yi 50mm @0.95 (24814728575)","page":"https://commons.wikimedia.org/wiki/File:Depth_of_field_-_Mitakon_Zhong_Yi_50mm_@0.95_(24814728575).jpg","author":"waiam cia","author_url":"https://www.flickr.com/people/102221463@N02","license":"CC BY 2.0","license_url":"https://creativecommons.org/licenses/by/2.0"},{"f":1.4,"src":"hero/dof-m-f1-4.webp","title":"Depth of field - Mitakon Zhong Yi 50mm @1.4 (24447070339)","page":"https://commons.wikimedia.org/wiki/File:Depth_of_field_-_Mitakon_Zhong_Yi_50mm_@1.4_(24447070339).jpg","author":"waiam cia","author_url":"https://www.flickr.com/people/102221463@N02","license":"CC BY 2.0","license_url":"https://creativecommons.org/licenses/by/2.0"},{"f":2.0,"src":"hero/dof-m-f2-0.webp","title":"Depth of field - Mitakon Zhong Yi 50mm @2.0 (24519184650)","page":"https://commons.wikimedia.org/wiki/File:Depth_of_field_-_Mitakon_Zhong_Yi_50mm_@2.0_(24519184650).jpg","author":"waiam cia","author_url":"https://www.flickr.com/people/102221463@N02","license":"CC BY 2.0","license_url":"https://creativecommons.org/licenses/by/2.0"},{"f":2.8,"src":"hero/dof-m-f2-8.webp","title":"Depth of field - Mitakon Zhong Yi 50mm @2.8 (24696841782)","page":"https://commons.wikimedia.org/wiki/File:Depth_of_field_-_Mitakon_Zhong_Yi_50mm_@2.8_(24696841782).jpg","author":"waiam cia","author_url":"https://www.flickr.com/people/102221463@N02","license":"CC BY 2.0","license_url":"https://creativecommons.org/licenses/by/2.0"},{"f":4.0,"src":"hero/dof-m-f4-0.webp","title":"Depth of field - Mitakon Zhong Yi 50mm @4.0 (24788420546)","page":"https://commons.wikimedia.org/wiki/File:Depth_of_field_-_Mitakon_Zhong_Yi_50mm_@4.0_(24788420546).jpg","author":"waiam cia","author_url":"https://www.flickr.com/people/102221463@N02","license":"CC BY 2.0","license_url":"https://creativecommons.org/licenses/by/2.0"},{"f":5.6,"src":"hero/dof-m-f5-6.webp","title":"Depth of field - Mitakon Zhong Yi 50mm @5.6 (24814675335)","page":"https://commons.wikimedia.org/wiki/File:Depth_of_field_-_Mitakon_Zhong_Yi_50mm_@5.6_(24814675335).jpg","author":"waiam cia","author_url":"https://www.flickr.com/people/102221463@N02","license":"CC BY 2.0","license_url":"https://creativecommons.org/licenses/by/2.0"},{"f":8.0,"src":"hero/dof-m-f8-0.webp","title":"Depth of field - Mitakon Zhong Yi 50mm @8.0 (24814918445)","page":"https://commons.wikimedia.org/wiki/File:Depth_of_field_-_Mitakon_Zhong_Yi_50mm_@8.0_(24814918445).jpg","author":"waiam cia","author_url":"https://www.flickr.com/people/102221463@N02","license":"CC BY 2.0","license_url":"https://creativecommons.org/licenses/by/2.0"},{"f":16.0,"src":"hero/dof-m-f16.webp","title":"Depth of field - Mitakon Zhong Yi 50mm @16 (24447003579)","page":"https://commons.wikimedia.org/wiki/File:Depth_of_field_-_Mitakon_Zhong_Yi_50mm_@16_(24447003579).jpg","author":"waiam cia","author_url":"https://www.flickr.com/people/102221463@N02","license":"CC BY 2.0","license_url":"https://creativecommons.org/licenses/by/2.0"}],"b":[{"f":1.4,"src":"hero/dof-b-f1-4.webp","title":"Dof blocks f1 4","page":"https://commons.wikimedia.org/wiki/File:Dof_blocks_f1_4.jpg","author":"Alex1ruff","author_url":"https://commons.wikimedia.org/wiki/User:Alex1ruff","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0"},{"f":4.0,"src":"hero/dof-b-f4-0.webp","title":"Dof blocks f4 0","page":"https://commons.wikimedia.org/wiki/File:Dof_blocks_f4_0.jpg","author":"Alex1ruff","author_url":"https://commons.wikimedia.org/wiki/User:Alex1ruff","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0"},{"f":22.0,"src":"hero/dof-b-f22.webp","title":"Dof blocks f22","page":"https://commons.wikimedia.org/wiki/File:Dof_blocks_f22.jpg","author":"Alex1ruff","author_url":"https://commons.wikimedia.org/wiki/User:Alex1ruff","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0"}]};
+const cur=()=>(window.visCam&&visCam.get)?visCam.get():null;
+const locked=()=>!!(window.visCam&&visCam.locked&&visCam.locked());
+
+/* ---------------- 1. filtro per attacco nativo ---------------- */
+function camMount(){
+  const c=cur();if(!c)return null;
+  const sid=MDB.cameras[c.id],s=sid&&MDB.systems[sid];
+  return s?{cam:c,sid,label:s.l,mounts:s.m,note:s.n||""}:{cam:c,sid:null};
+}
+const _sl=searchLenses;
+searchLenses=function(q,brand,mount,fmtBoost,max){
+  const cm=camMount();
+  if(!cm||!cm.sid)return _sl(q,brand,mount,fmtBoost,max);
+  if(mount&&!cm.mounts.includes(mount))return{total:0,top:[]};
+  const r=_sl(q,brand,mount,fmtBoost,1e9),top=r.top.filter(l=>cm.mounts.includes(l.m));
+  return{total:top.length,top:top.slice(0,max)};
+};
+const _fy=filtSync;
+filtSync=function(){
+  const cm=camMount(),fm=$("fm");
+  if(cm&&cm.sid&&fm&&fm.value&&!cm.mounts.includes(fm.value))fm.value="";
+  const r=_fy.apply(this,arguments);mountUi(cm);try{logoSync()}catch(e){}return r;
+};
+function mountUi(cm){
+  if(cm===undefined)cm=camMount();
+  const D=DB,fm=$("fm"),fb=$("fb"),n=$("mountN");
+  if(fm&&fm.options[0])fm.options[0].textContent=cm&&cm.sid?"Tutti gli attacchi compatibili":"Tutti gli attacchi";
+  if(!cm||!cm.sid){
+    if(fm)for(const o of fm.options)o.hidden=false;
+    if(fb)for(const o of fb.options)o.hidden=false;
+    if(n){if(cm){n.hidden=false;n.innerHTML=`Per <b>${esc(cm.cam.n)}</b> l'attacco degli obiettivi non è verificato: l'elenco mostra tutto il catalogo. Controlla la compatibilità prima di scegliere.`}else{n.hidden=true;n.textContent=""}}
+    return;
+  }
+  const tail=`solo attacco nativo, senza adattatori${cm.note?" ("+esc(cm.note)+")":""}`;
+  if(!D){if(n){n.hidden=false;n.innerHTML=`<b>${esc(cm.cam.n)}</b>: obiettivi con attacco <b>${esc(cm.label)}</b>, ${tail}.`}return}
+  const b=fb.value,m=fm.value,set=cm.mounts,cb={},cmo={};let k=0,tot=0;
+  for(const l of D.L){if(!set.includes(l.m))continue;tot++;
+    if(!m||l.m===m)cb[l.b]=(cb[l.b]||0)+1;if(!b||l.b===b)cmo[l.m]=(cmo[l.m]||0)+1;if((!b||l.b===b)&&(!m||l.m===m))k++}
+  for(const o of fb.options)if(o.value){const c=cb[o.value]||0;o.textContent=`${o.value} (${c})`;o.disabled=!c&&o.value!==b;o.hidden=!c&&o.value!==b}
+  for(const o of fm.options)if(o.value){const ok=set.includes(o.value),c=cmo[o.value]||0;o.hidden=!ok;o.disabled=!ok||(!c&&o.value!==m);if(ok)o.textContent=`Attacco ${ML(o.value)} (${c})`}
+  if(n){n.hidden=false;n.innerHTML=`<b>${tot}</b> obiettivi compatibili con attacco <b>${esc(cm.label)}</b> (${esc(cm.cam.n)}): ${tail}.`+
+    (tot?"":` Nel catalogo RCE Foto non ci sono obiettivi per questo attacco: puoi scrivere la focale in «Focale in mm».`)}
+  const cn=$("catN");
+  if(cn)cn.textContent=`${(b||m)?k:tot} obiettivi${b?" "+b:""} compatibili con attacco ${m?ML(m):cm.label}, su ${D.L.length} nel catalogo usato RCE Foto (aggiornato ${alD(D.date)}).`;
+}
+function warnOff(){for(const e of [$("lensWarn"),$("lensWarnC")])if(e)e.hidden=true}
+function lensCheck(){
+  const l=S.lens,cm=camMount(),w=$("lensWarn");
+  if(!l||!cm||!cm.sid||cm.mounts.includes(l.m))return false;
+  dropLens(false);
+  FL.done[0]=false;FL.ready=false;saveFlow();
+  const t=`«${l.n}» ha attacco ${ML(l.m)} e non si monta su ${cm.cam.n} senza adattatore: l'obiettivo è stato tolto. Scegline uno tra quelli compatibili.`;
+  for(const e of [w,$("lensWarnC")])if(e){e.hidden=false;e.textContent=t}
+  invalidate();
+  return true;
+}
+const _pk=pick;pick=function(l,z,restore){
+  const r=_pk.apply(this,arguments);
+  if(!lensCheck())warnOff()
+  else renderFlow(false);
+  return r;
+};
+/* scorciatoie per marca (loghi sotto il risultato): con una fotocamera, solo le marche con obiettivi per il suo attacco */
+function logoSync(){
+  const box=$("qLogos");if(!box)return;const cm=camMount(),D=DB;
+  box.querySelectorAll(".qlogo").forEach(b=>{let hide=false;
+    if(cm&&cm.sid&&D&&D.L){const br=b.dataset.brand,fm=b.dataset.fmt;hide=!D.L.some(l=>l.b===br&&l.fmt===fm&&cm.mounts.includes(l.m))}
+    b.hidden=hide});
+}
+{const qb=$("qLogos");if(qb)new MutationObserver(logoSync).observe(qb,{childList:true})}
+let lastCam=null;
+function refreshLenses(){try{if(DB){filtSync();if(!$("lres").hidden)pSched()}else mountUi()}catch(e){}try{logoSync()}catch(e){}}
+/* chiamata dal passo «Fotocamera o formato» (camPick/camDrop) prima di completare il passo */
+window.v9lCamPick=function(c){
+  lastCam=c?c.id:null;
+  if(body.classList.contains("cam-edit"))camEdit(false);
+  refreshLenses();
+  if(!c||!lensCheck())warnOff();
+};
+
+/* ---------------- 4. «Modifica» sulla fotocamera scelta ---------------- */
+function camEdit(on){
+  on=!!on&&!!cur();
+  body.classList.toggle("cam-edit",on);
+  const bar=$("camEditBar"),e2=$("ed2");
+  if(bar)bar.hidden=!on;
+  if(on){
+    const c=cur();setT($("camEditCur"),c?c.n:"");
+    visOpen(2);if(e2)e2.setAttribute("aria-expanded","true");
+    const q=$("cq");q.value="";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{try{q.focus({preventScroll:true})}catch(e){}
+      const st=$("st3");if(st){const r=st.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.7)st.scrollIntoView({block:"start",behavior:(typeof reduce!=="undefined"&&reduce.matches)?"auto":"smooth"})}}));
+  }else{
+    const L=$("cres");if(L&&!L.hidden){L.hidden=true;$("cq").setAttribute("aria-expanded","false");$("cq").removeAttribute("aria-activedescendant")}
+  }
+}
+addEventListener("click",e=>{
+  const t=e.target;if(!t||!t.closest)return;
+  const b=t.closest("#ed2,#camEditB,#steps [data-edit='2']");
+  if(b&&locked()){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(b.id==="ed2"&&body.classList.contains("cam-edit")&&visPop.i===2){visClose(false);return}
+    camEdit(true);return;
+  }
+  if(t.closest("#camEditX")){e.preventDefault();e.stopImmediatePropagation();visClose(false);const x=$("camEditB")||$("ed2");if(x)try{x.focus({preventScroll:true})}catch(_){};return}
+},true);
+const _vc=visClose;visClose=function(){const r=_vc.apply(this,arguments);if(body.classList.contains("cam-edit"))camEdit(false);return r};
+/* il pulsante «Modifica» nella scheda della fotocamera: la scheda viene ridisegnata dal passo 1 */
+function camCardBtn(){const box=$("csel");if(!box)return;const a=box.querySelector("#camAgain");if(a&&!box.querySelector("#camEditB")){
+  const b=document.createElement("button");b.type="button";b.className="cedit";b.id="camEditB";b.textContent="Modifica";
+  b.setAttribute("aria-describedby","camLockTxt");b.title="Scegli un'altra fotocamera senza ricominciare";a.parentNode.insertBefore(b,a)}}
+new MutationObserver(camCardBtn).observe($("csel"),{childList:true});camCardBtn();
+
+/* ---------------- 2. ghiera dello zoom sulla foto ---------------- */
+const ZR=$("zRing"),ZS=$("zStrip"),ZV=$("zV"),ZH=$("zHint"),ZK=230,ZMAX=5;
+const NICE=[4,6,8,10,12,14,16,18,20,24,28,35,40,45,50,55,60,70,75,85,90,100,105,120,135,150,180,200,250,300,350,400,500,600,800];
+let zm={mode:"none",key:"",min:1,max:3,v:1},zDrag=null,zw=0,zRaf=0;
+function zModel(){
+  const l=S.lens,L=num($("foc").value);
+  if(l&&l.f1!==l.f2)return{mode:"lens",key:"l|"+l.u,min:l.f1,max:l.f2,v:S.zf||l.f1,L};
+  /* v9l.1: con un obiettivo fisso, o senza obiettivo, niente ghiera e niente simulazione */
+  return{mode:"none",key:"none",min:1,max:3,v:1,L};
+}
+const zx=v=>ZK*Math.log(v/zm.min);
+function zTicks(){
+  const out=[];
+  if(zm.mode==="lens"){const a=[zm.min,...NICE.filter(x=>x>zm.min*1.04&&x<zm.max/1.04),zm.max];a.forEach(v=>out.push({v,t:nf(v,0)}));}
+  return out;
+}
+function zBuild(){
+  if(!ZR)return;zw=ZR.clientWidth||300;
+  const pad=zw/2+30,W=Math.ceil(zx(zm.max)+2*pad);
+  let h="",last=-1e9;
+  const tk=zTicks();
+  for(const k of tk){const x=pad+zx(k.v);h+=`<span class="t" style="left:${x.toFixed(1)}px"></span>`;if(x-last>=40){h+=`<span class="n" style="left:${x.toFixed(1)}px">${esc(k.t)}</span>`;last=x}}
+  for(let i=0;i<tk.length-1;i++){const x=pad+(zx(tk[i].v)+zx(tk[i+1].v))/2;h+=`<span class="t m" style="left:${x.toFixed(1)}px"></span>`}
+  ZS.style.width=W+"px";ZS.innerHTML=h;ZS._pad=pad;zPos();
+}
+function zPos(){if(!ZS._pad&&ZS._pad!==0)return;const x=ZS._pad+zx(zm.v);ZS.style.transform=`translate3d(${(zw/2-x).toFixed(1)}px,0,0)`;ZR.style.setProperty("--zk",(-zx(zm.v)*.6).toFixed(1)+"px")}
+function zScale(){
+  const s=zm.mode==="lens"?Math.min(ZMAX,zm.v/zm.min):1;
+  document.querySelectorAll("#hfTrack .hf-slide img").forEach(im=>{im.style.transform=s>1.001?`scale(${s.toFixed(4)})`:""});
+  return s;
+}
+function zLabel(){
+  const f=FI[S.sel],L=zm.L;let t,h,vt;
+  if(zm.mode==="lens"){const fv=nf(zm.v,zm.v%1?1:0);t=`${fv} mm · ≈ ${nf(zm.v*f.c,0)} mm equivalenti`;vt=`${fv} millimetri, circa ${nf(zm.v*f.c,0)} equivalenti full frame`;
+    h=`Gira la ghiera: cambia la focale dello zoom (${nf(zm.min,0)}–${nf(zm.max,0)} mm), anche nel calcolo. I riquadri dei sensori restano sovrapposti alla foto.`}
+  else{t="";vt="";h=""}
+  const s=zm.mode==="lens"?zm.v/zm.min:1;if(s>ZMAX+.01)h+=` La foto è ingrandita al massimo ${ZMAX} volte.`;
+  setT(ZV,t);setT(ZH,h);
+  ZR.setAttribute("aria-valuemin",String(+zm.min.toFixed(2)));ZR.setAttribute("aria-valuemax",String(+zm.max.toFixed(2)));
+  ZR.setAttribute("aria-valuenow",String(+zm.v.toFixed(2)));ZR.setAttribute("aria-valuetext",vt);
+}
+function zSet(v,user){
+  v=Math.max(zm.min,Math.min(zm.max,v));
+  if(zm.mode==="lens"){const st=zm.max-zm.min>40?1:.5;v=Math.round(v/st)*st;v=Math.max(zm.min,Math.min(zm.max,v))}
+  const ch=Math.abs(v-zm.v)>1e-9;zm.v=v;zPos();zScale();zLabel();
+  if(user&&ch&&zm.mode==="lens"){const hz=$("hzr");if(hz){hz.value=String(v);hz.dispatchEvent(new Event("input",{bubbles:true}))}}
+}
+function zSync(){
+  if(!ZR)return;const m=zModel();
+  {const w=$("zWrap");if(w)w.hidden=m.mode!=="lens"}
+  if(m.key!==zm.key||m.mode!==zm.mode){zm=m;zBuild();zScale();zLabel();return}
+  zm.L=m.L;
+  if(zm.mode==="lens"&&!zDrag&&Math.abs((S.zf||zm.min)-zm.v)>1e-9){zm.v=S.zf;zPos();zScale()}
+  zLabel();
+}
+if(ZR){
+  ZR.addEventListener("pointerdown",e=>{if(e.button!=null&&e.button!==0)return;zDrag={id:e.pointerId,x:e.clientX,v:zm.v};ZR.classList.add("drag");try{ZR.setPointerCapture(e.pointerId)}catch(_){}});
+  ZR.addEventListener("pointermove",e=>{if(!zDrag||e.pointerId!==zDrag.id)return;const v=zDrag.v*Math.exp(-(e.clientX-zDrag.x)/ZK);
+    if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;if(zDrag)zSet(v,true)});zDrag.nv=v});
+  const end=e=>{if(!zDrag||(e&&e.pointerId!==zDrag.id))return;const v=zDrag.nv;zDrag=null;ZR.classList.remove("drag");if(v!=null)zSet(v,true)};
+  ZR.addEventListener("pointerup",end);ZR.addEventListener("pointercancel",end);ZR.addEventListener("lostpointercapture",end);
+  ZR.addEventListener("keydown",e=>{
+    const k=e.key,stp=zm.mode==="lens"?(zm.max-zm.min>40?1:.5):.05;let v=null;
+    if(k==="ArrowRight"||k==="ArrowUp")v=zm.mode==="lens"?zm.v+stp:zm.v*1.05;
+    else if(k==="ArrowLeft"||k==="ArrowDown")v=zm.mode==="lens"?zm.v-stp:zm.v/1.05;
+    else if(k==="PageUp")v=zm.v*1.25;else if(k==="PageDown")v=zm.v/1.25;else if(k==="Home")v=zm.min;else if(k==="End")v=zm.max;
+    if(v!=null){e.preventDefault();zSet(v,true)}});
+  ZR.addEventListener("wheel",e=>{const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:(document.activeElement===ZR?e.deltaY:0);if(!dx)return;e.preventDefault();zSet(zm.v*Math.exp(dx/(ZK*2)),true)},{passive:false});
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(ZR.clientWidth!==zw)zBuild()}).observe(ZR);
+}
+/* la foto del carosello viene caricata in modo pigro: applica l'ingrandimento anche alle nuove */
+{const tr=$("hfTrack");if(tr)new MutationObserver(()=>{if(ZR)zScale()}).observe(tr,{childList:true})}
+
+/* ---------------- 3. foto reali: stessa scena, diaframmi diversi ---------------- */
+const SER=PH?PH.m:[];
+function nearPh(N){let b=null,bd=1e9;for(const p of SER){const d=Math.abs(Math.log(N/p.f));if(d<bd-1e-9){bd=d;b=p}}return b}
+const fN=v=>"f/"+nf(v,v<1?2:1);
+function phSet(fig,img,cap,N){
+  const p=nearPh(N);if(!p||!img)return null;
+  if(img.getAttribute("src")!==p.src){img.alt=`Foto reale della stessa scena a ${fN(p.f)}`;img.onload=()=>fig.classList.add("ph");img.onerror=()=>fig.classList.remove("ph");img.setAttribute("src",p.src);if(img.complete&&img.naturalWidth)fig.classList.add("ph")}
+  const same=Math.abs(Math.log(N/p.f))<0.03;
+  const lo=N<SER[0].f/1.03,hi=N>SER[SER.length-1].f*1.03;
+  setT(cap,`Foto reale a ${fN(p.f)}${same?"":lo?` (la serie parte da ${fN(SER[0].f)})`:hi?` (la serie arriva a ${fN(SER[SER.length-1].f)})`:` (la più vicina a ${fN(N)} nella serie)`}`);
+  return p;
+}
+function phCred(ps){
+  const c=$("dfCred");if(!c||!PH)return;
+  const u=[...new Set(ps.filter(Boolean))];if(!u.length){c.hidden=true;return}
+  const a=u[0];
+  c.hidden=false;
+  c.innerHTML=`Foto reali: stessa scena, 50 mm su full frame, cambia solo il diaframma. ${u.map(p=>`<a href="${esc(p.page)}" target="_blank" rel="noopener noreferrer">«${esc(p.title)}»</a>`).join(" e ")} di <a href="${esc(a.author_url)}" target="_blank" rel="noopener noreferrer">${esc(a.author)}</a>, licenza <a href="${esc(a.license_url)}" target="_blank" rel="noopener noreferrer">${esc(a.license)}</a>, via Wikimedia Commons; ridimensionate.`;
+}
+
+/* ---------------- 5. scena della zona nitida (simulazione) ---------------- */
+const DS={L:NaN,A:NaN,f:null,s:1500,auto:true};
+const dsR=$("dsR"),SMAX=12000;   /* v9l.1: fino a 12 m, sempre davanti allo sfondo (DBG, circa 15 m) */
+const sMin=()=>Math.max(500,Math.ceil(2*(DS.L*(DS.f?DS.f.c:1)||0)/100)*100);
+const toS=r=>{const a=sMin();return a*Math.pow(SMAX/a,r/1000)};
+const toR=s=>{const a=sMin();return Math.round(1000*Math.log(s/a)/Math.log(SMAX/a))};
+const fmtM=mmv=>{const m=mmv/1000;return m<1?Math.round(mmv/10)+" cm":(m<10?nf(m,2):m<20?nf(m,1):nf(m,0))+" m"};
+/* scena su foto reali: lo sfondo (a una distanza indicativa DBG) riceve una sfocatura CSS dal cerchio di sfocatura della
+   lente sottile; il soggetto è sul piano di messa a fuoco e resta nitido. Il diametro del cerchio, in frazione della
+   diagonale del sensore, diventa pixel sulla diagonale della scena mostrata; GAIN lo amplifica in modo uguale per i due
+   sensori (a 300 px di larghezza la sfocatura vera sarebbe di 1-2 pixel), così il rapporto tra i due resta quello calcolato. */
+const DBG=15000,GAIN=3,SDMAX=40;
+function dsPhoto(el,Lmm,N,diag,s){
+  const coc=diag/1500,H=Lmm*Lmm/(N*coc)+Lmm,near=s*(H-Lmm)/(H+s-2*Lmm),far=s<H?s*(H-Lmm)/(H-s):Infinity;
+  const b=Lmm*Lmm*Math.abs(DBG-s)/(N*(s-Lmm)*DBG);             /* mm sul sensore */
+  const w=el.clientWidth||300,h=el.clientHeight||200,px=b/diag*Math.hypot(w,h);
+  const sd=GAIN*px/2.6;
+  el.dataset.coc=b.toFixed(4);
+  return{near,far,b,sd};
+}
+/* v9l.1: la sfocatura viene applicata alle due scene insieme; se la più forte supera SDMAX pixel, tutte e due vengono
+   ridotte con lo stesso fattore, così il rapporto tra full frame e il tuo sensore resta quello calcolato. Lo sfondo è
+   più largo del riquadro di 44 px per lato (CSS), quindi non serve ingrandirlo per nascondere i bordi sfocati. */
+function dsBlur(els,rs){
+  const k=Math.min(1,SDMAX/Math.max(1e-9,...rs.map(r=>r.sd)));
+  els.forEach((el,i)=>{if(!el)return;const sd=rs[i].sd*k,bg=el.querySelector(".dsbg");
+    if(bg){bg.style.filter=sd>.05?`blur(${sd.toFixed(2)}px)`:"none";bg.style.transform=""}
+    el.dataset.blur=sd.toFixed(3);el.dataset.k=k.toFixed(4)});
+  return k;
+}
+/* righello delle distanze (scala logaritmica 0,5 – 60 m): zona nitida calcolata, piani della scena, soggetto */
+const RX0=34,RX1=292,RL0=Math.log(500),RL1=Math.log(60000);
+const rx=d=>RX0+(RX1-RX0)*(Math.log(Math.min(60000,Math.max(500,d)))-RL0)/(RL1-RL0);
+function dsRuler(svg,a,b,s,ffSame){
+  if(!svg)return;
+  const bar=(r,y,cls)=>{const x1=rx(r.near),x2=isFinite(r.far)?rx(r.far):RX1;return `<rect class="${cls}" x="${x1.toFixed(1)}" y="${y}" width="${Math.max(3,x2-x1).toFixed(1)}" height="9" rx="2.5"/>${isFinite(r.far)?"":`<path class="${cls}" d="M${RX1} ${y-1}l5 5.5-5 5.5z"/>`}`};
+  let t="";for(const [d,l] of [[500,"0,5"],[1000,"1"],[2000,"2"],[3000,"3"],[5000,"5"],[10000,"10"],[20000,"20"],[60000,"60 m"]])
+    t+=`<line class="tk" x1="${rx(d).toFixed(1)}" x2="${rx(d).toFixed(1)}" y1="35" y2="39"/><text x="${d===60000?300:rx(d).toFixed(1)}" y="47" text-anchor="${d===60000?"end":"middle"}">${l}</text>`;
+  let o="";for(const [d,l] of [[DBG,"sfondo (≈ 15 m)"]])o+=`<circle class="ob" cx="${rx(d).toFixed(1)}" cy="37" r="1.6"/><text class="obl" x="${rx(d).toFixed(1)}" y="55" text-anchor="middle">${l}</text>`;
+  const xs=rx(s).toFixed(1);
+  svg.innerHTML=`<line class="ax" x1="${RX0}" x2="${RX1}" y1="37" y2="37"/>${t}${o}<line class="sj" x1="${xs}" x2="${xs}" y1="1" y2="40"/>
+<text class="lab" x="2" y="11.5">FF</text>${bar(a,4,"zA")}<text class="lab" x="2" y="24.5">Tu</text>${bar(b,17,"zB")}`;
+}
+function dsRender(){
+  const L=DS.L,A=DS.A,f=DS.f,cA=$("dsAc"),cB=$("dsBc"),v=$("dsV"),n=$("dsimN");
+  if(!$("dsA"))return;
+  if(!(L>0&&A>0&&f)){setH(cA,"<b>Full frame</b>");setH(cB,"<b>Il tuo sensore</b>");setT(v,"–");for(const e of [$("dsA"),$("dsB")]){const g=e.querySelector(".dsbg");if(g){g.style.filter="none";g.style.transform=""}}if($("dsZ"))$("dsZ").innerHTML="";return}
+  const c=f.c,dF=Math.hypot(36,24),dS=Math.hypot(f.w,f.h);
+  /* distanza iniziale: mezzo busto (circa 1,1 m di altezza inquadrata) finché l'utente non sposta il cursore */
+  if(DS.auto)DS.s=Math.round(1100*L*c/24/100)*100;
+  const lo=sMin();if(DS.s<lo)DS.s=lo;if(DS.s>SMAX)DS.s=SMAX;
+  if(dsR&&document.activeElement!==dsR)dsR.value=String(toR(DS.s));
+  setT(v,fmtM(DS.s));
+  dsR&&dsR.setAttribute("aria-valuetext",`soggetto a ${fmtM(DS.s)}`);
+  const a=dsPhoto($("dsA"),L*c,A,dF,DS.s),b=dsPhoto($("dsB"),L,A,dS,DS.s);
+  dsBlur([$("dsA"),$("dsB")],[a,b]);
+  dsRuler($("dsZ"),a,b,DS.s,f.id==="ff");
+  const z=r=>`zona nitida ${fmtM(r.near)} – ${isFinite(r.far)?fmtM(r.far):"infinito"}${isFinite(r.far)?` (${fmtM(r.far-r.near)})`:""}`;
+  setH(cA,`<b>Full frame · ${esc(mm(L*c))} ${esc(fs(A))}</b>stessa inquadratura, stesso f-number · ${esc(z(a))}`);
+  setH(cB,f.id==="ff"?`<b>Il tuo: ${esc(mm(L))} ${esc(fs(A))} su full frame</b>identico · ${esc(z(b))}`:`<b>Il tuo: ${esc(mm(L))} ${esc(fs(A))} su ${esc(f.s)}</b>come ${esc(mm(L*c))} ${esc(fe(A*c))} su full frame · ${esc(z(b))}`);
+}
+if(window.ResizeObserver&&$("dsA")){let rw=0;new ResizeObserver(()=>{const w=$("dsA").clientWidth;if(w!==rw){rw=w;try{if(DS.f)dsRender()}catch(e){}}}).observe($("dsA"))}
+if(dsR){dsR.addEventListener("input",()=>{DS.auto=false;DS.s=toS(+dsR.value);dsRender()});}
+
+/* ---------------- aggancio al flusso esistente ---------------- */
+const _ds=dofSync;dofSync=function(L,A,f){
+  const r=_ds.apply(this,arguments);
+  try{const ok=L>0&&A>0;if(ok){const p1=phSet($("dfF1"),$("dfP1"),$("dfN1"),A),p2=phSet($("dfF2"),$("dfP2"),$("dfN2"),A*f.c);phCred([p1,p2])}}catch(e){}
+  try{if(DS.L!==L||DS.A!==A||DS.f!==f){DS.L=L;DS.A=A;DS.f=f;dsRender()}}catch(e){}
+  return r;
+};
+const _fw=flowSync;flowSync=function(){const r=_fw.apply(this,arguments);try{zSync()}catch(e){}return r};
+$("again").addEventListener("click",()=>{warnOff();if(body.classList.contains("cam-edit"))camEdit(false)});
+lastCam=(cur()||{}).id||null;
+refreshLenses();zSync();invalidate();
+window.v9l={camMount,camEdit,zoom:()=>Object.assign({},zm),mounts:MDB,photos:PH,dof:()=>Object.assign({},DS),dsPhoto,dsBlur,SMAX,DBG,SDMAX,setS:v=>{DS.auto=false;DS.s=v;dsRender();if(dsR)dsR.value=String(toR(DS.s))}};
+})();
 </script>
 <script>
 /* v9i: web app installabile. Il service worker sta alla radice (scope "/"). */

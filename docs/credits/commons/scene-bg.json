@@ -1,0 +1,104 @@
+{
+ "title": "File:Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01.jpg",
+ "imageinfo": {
+  "size": 25008478,
+  "width": 8256,
+  "height": 5504,
+  "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Promenade_des_Premiers_Ministres%2C_Tree-lined_promenade%2C_Quebec_City_01.jpg/3840px-Promenade_des_Premiers_Ministres%2C_Tree-lined_promenade%2C_Quebec_City_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "thumbwidth": 2400,
+  "thumbheight": 1600,
+  "thumbattribs": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Promenade_des_Premiers_Ministres%2C_Tree-lined_promenade%2C_Quebec_City_01.jpg/3840px-Promenade_des_Premiers_Ministres%2C_Tree-lined_promenade%2C_Quebec_City_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "decoding": "async",
+   "loading": "lazy",
+   "width": 2400,
+   "height": 1600
+  },
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Promenade_des_Premiers_Ministres%2C_Tree-lined_promenade%2C_Quebec_City_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "descriptionurl": "https://commons.wikimedia.org/wiki/File:Promenade_des_Premiers_Ministres,_Tree-lined_promenade,_Quebec_City_01.jpg",
+  "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/175824726",
+  "sha1": "811769218428dda4fbe62f862a39d4c86d377d54",
+  "extmetadata": {
+   "DateTime": {
+    "value": "2025-09-29 23:08:59",
+    "source": "mediawiki-metadata",
+    "hidden": ""
+   },
+   "ObjectName": {
+    "value": "Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01",
+    "source": "mediawiki-metadata"
+   },
+   "CommonsMetadataExtension": {
+    "value": 1.2,
+    "source": "extension",
+    "hidden": ""
+   },
+   "Categories": {
+    "value": "CC-Zero|Self-published work|Media created with Nikon Z7ii provided by the Quebec WikiClub|Sidewalks in Quebec City",
+    "source": "commons-categories",
+    "hidden": ""
+   },
+   "Assessments": {
+    "value": "",
+    "source": "commons-categories",
+    "hidden": ""
+   },
+   "ImageDescription": {
+    "value": "The tree-lined Promenade des Premiers-Ministres beside a street of the parliamentary precinct. Quebec City, Quebec, Canada, June 2025.",
+    "source": "commons-desc-page"
+   },
+   "DateTimeOriginal": {
+    "value": "2025-06-24 19:12:29",
+    "source": "commons-desc-page"
+   },
+   "Credit": {
+    "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+    "source": "commons-desc-page"
+   },
+   "Artist": {
+    "value": "<a href=\"//commons.wikimedia.org/wiki/User:Wilfredor\" class=\"mw-redirect\" title=\"User:Wilfredor\">Wilfredor</a>",
+    "source": "commons-desc-page"
+   },
+   "LicenseShortName": {
+    "value": "CC0",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "UsageTerms": {
+    "value": "Creative Commons Zero, Public Domain Dedication",
+    "source": "commons-desc-page"
+   },
+   "AttributionRequired": {
+    "value": "false",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "LicenseUrl": {
+    "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "commons-desc-page"
+   },
+   "Copyrighted": {
+    "value": "True",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "Restrictions": {
+    "value": "",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "License": {
+    "value": "cc0",
+    "source": "commons-templates",
+    "hidden": ""
+   }
+  }
+ },
+ "categories": [
+  "Category:CC-Zero",
+  "Category:Media created with Nikon Z7ii provided by the Quebec WikiClub",
+  "Category:Self-published work",
+  "Category:Sidewalks in Quebec City"
+ ],
+ "wikitext": "=={{int:filedesc}}==\n{{Information\n|description={{en|1=The tree-lined Promenade des Premiers-Ministres beside a street of the parliamentary precinct. Quebec City, Quebec, Canada, June 2025.}}\n{{fr|1=La promenade des Premiers-Ministres, bordée d'arbres, le long d'une rue de la colline Parlementaire. Québec, Québec, Canada, juin 2025.}}\n|date=2025-06-24 19:12:29\n|source={{own}}\n|author=[[User:Wilfredor|Wilfredor]]\n|permission=\n|other versions=\n}}\n\n{{QCWC-Z7II}}\n\n=={{int:license-header}}==\n{{self|cc-zero}}\n\n[[Category:Sidewalks in Quebec City]]"
+}

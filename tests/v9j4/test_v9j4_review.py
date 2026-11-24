@@ -69,7 +69,7 @@ P = open(PRIV, encoding="utf-8").read()
 keys = sorted(set(re.findall(r'"(equivFF\.[A-Za-z0-9]+)"', code)))
 chk("privacy: elenca tutte le chiavi equivFF.* usate dalla pagina", keys and all(f"<code>{k}</code>" in P for k in keys), [k for k in keys if f"<code>{k}</code>" not in P])
 chk("privacy: niente «APS-C Fuji», esempio neutro APS-C 1.5x", "APS-C Fuji" not in P and "APS-C 1.5x" in P)
-chk("privacy: service worker e fotocamere.json descritti, data aggiornata", "service worker" in P and "fotocamere.json" in P and "18 novembre 2026" in P)
+chk("privacy: service worker e fotocamere.json descritti, data aggiornata", "service worker" in P and "fotocamere.json" in P and "24 novembre 2026" in P)
 chk("privacy: nessun trattino lungo", "\u2014" not in P)
 
 # ---- browser ----

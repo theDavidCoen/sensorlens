@@ -60,7 +60,7 @@ with sync_playwright() as p:
     # icone e screenshot raggiungibili tramite allowlist e decodificabili
     F=lambda u: pg.evaluate("""async(u)=>{const r=await fetch(u,{cache:'no-store'});const h={};r.headers.forEach((v,k)=>h[k]=v);return {s:r.status,h}}""",u)
     CAMIMG=pg.evaluate("()=>{const c=visCam.db().L.find(c=>c.img);return c&&c.img}")
-    for u in ("icon-maskable-192.png","icon-maskable-512.png","screenshots/mobile-1.png","screenshots/desktop-1.png","sw.js","manifest.webmanifest","fotocamere.json",CAMIMG):
+    for u in ("icon-maskable-192.png","icon-maskable-512.png","screenshots/mobile-1.png","screenshots/desktop-1.png","sw.js","manifest.webmanifest","fotocamere.json",CAMIMG,"hero/dof-m-f2-0.webp","hero/dof-b-f22.webp","hero/dof-scene-bg.webp","hero/dof-scene-person.webp"):
         r=F(ORIGIN+u); chk(f"GET /{u} 200 (allowlist simulata)",r["s"]==200,r["s"])
     for u in ("index.v9h.html","obiettivi/","screenshots/x.txt","cam-img/x.txt","cam-img/../index.html.bak"):
         r=F(ORIGIN+u); chk(f"GET /{u} 404 (fuori allowlist)",r["s"]==404,r["s"])
@@ -69,9 +69,10 @@ with sync_playwright() as p:
     chk("sw.js MIME JavaScript","javascript" in h.get("content-type",""),h.get("content-type"))
     chk("CSP header con worker-src 'self'","worker-src 'self'" in h.get("content-security-policy",""))
     keys=pg.evaluate("caches.keys()")
-    chk("cache versionate sensorlens-v9j-5-*",set(keys)>={"sensorlens-v9j-5-core"} and all(k.startswith("sensorlens-v9j-5-") for k in keys),keys)
-    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9j-5-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
+    chk("cache versionate sensorlens-v9l-2-*",set(keys)>={"sensorlens-v9l-2-core"} and all(k.startswith("sensorlens-v9l-2-") for k in keys),keys)
+    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9l-2-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
     chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest"}<=set(pre),pre)
+    chk("precache: the two photos of the depth-of-field scene (0.12.0)",{"/hero/dof-scene-bg.webp","/hero/dof-scene-person.webp"}<=set(pre),pre)
     # pulizia vecchie cache: crea una cache finta 'sensorlens-v9h-0-core', forza update+activate di un SW nuovo non serve: verifichiamo la logica con una cache finta e un nuovo SW registrato con query
     # network-first per i dati: il SW non deve rispondere dalla cache quando la rete c'è
     stamp=pg.evaluate("""async()=>{const r=await fetch('update-status.json',{cache:'no-cache'});return r.headers.get('date')}""")
@@ -106,12 +107,17 @@ with sync_playwright() as p:
       await caches.open('sensorlens-v9j-2-core').then(c=>c.put('/y',new Response('y')));
       await caches.open('sensorlens-v9j-3-core').then(c=>c.put('/z',new Response('z')));
       await caches.open('sensorlens-v9j-4-core').then(c=>c.put('/w',new Response('w')));
+      await caches.open('sensorlens-v9j-5-core').then(c=>c.put('/v',new Response('v')));
+      await caches.open('sensorlens-v9j-5-runtime').then(c=>c.put('/u',new Response('u')));
+      await caches.open('sensorlens-v9l-1-core').then(c=>c.put('/t',new Response('t')));
+      await caches.open('sensorlens-v9l-1-runtime').then(c=>c.put('/s',new Response('s')));
     }""")
     pg.goto(ORIGIN,wait_until="load")
     pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(800)
     keys=pg.evaluate("caches.keys()")
-    chk("activate cancella le cache di versioni precedenti (sensorlens-v9j-1-*, v9j-2-*, v9j-3-* e v9j-4-*)",
-        "sensorlens-v9j-1-core" not in keys and "sensorlens-v9j-2-core" not in keys and "sensorlens-v9j-3-core" not in keys and "sensorlens-v9j-4-core" not in keys and any(k.startswith("sensorlens-v9j-5-") for k in keys),keys)
+    chk("activate cancella le cache di versioni precedenti (sensorlens-v9j-1-* ... v9j-5-*, v9l-1-*, runtime compresa)",
+        "sensorlens-v9j-1-core" not in keys and "sensorlens-v9j-2-core" not in keys and "sensorlens-v9j-3-core" not in keys and "sensorlens-v9j-4-core" not in keys
+        and "sensorlens-v9j-5-core" not in keys and "sensorlens-v9j-5-runtime" not in keys and "sensorlens-v9l-1-core" not in keys and "sensorlens-v9l-1-runtime" not in keys and any(k.startswith("sensorlens-v9l-2-") for k in keys),keys)
     ctx.close(); shutil.rmtree(prof,True); shutil.rmtree(prof2,True)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

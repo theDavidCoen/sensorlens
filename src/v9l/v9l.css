@@ -1,0 +1,84 @@
+/* ===== v9l (0.12.0) ===== */
+/* 1. filtro per attacco */
+.mount-n{margin:8px 0 0}
+.mount-n b{color:var(--ink)}
+.lens-warn{margin:8px 0 0;color:var(--ink);background:color-mix(in srgb,#ff9d5c 16%,var(--bg2));border:1px solid color-mix(in srgb,#ff9d5c 55%,transparent);border-radius:12px;padding:8px 12px}
+/* 4. «Modifica» sulla fotocamera scelta */
+.cedit{display:inline-flex;align-items:center;font:600 .9rem var(--font);color:var(--acc);background:transparent;
+  border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);border-radius:999px;padding:8px 16px;cursor:pointer}
+.cedit:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.cedit:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.cedit-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:0 0 10px;font-size:.84rem;line-height:1.4;color:var(--mut)}
+.cedit-bar b{color:var(--ink)}
+.cedit-bar[hidden]{display:none!important}
+.cedit-x{all:unset;cursor:pointer;font:600 .8rem var(--font);color:var(--acc);padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.cedit-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.cam-edit #csel{opacity:.72}
+/* 2. ghiera dello zoom sulla foto */
+.zr-wrap{margin-top:10px}
+.zr-wrap .rhead{margin-top:0}
+.zr-val{font:650 .82rem var(--font);color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.zring{position:relative;height:66px;margin:6px 0 0;border-radius:12px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none;background:#0c0c10;contain:strict}
+.zring:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--acc)}
+.zring.drag{cursor:grabbing}
+.zr-knurl{position:absolute;left:0;right:0;top:0;height:22px;background:
+  linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,0) 50%,rgba(0,0,0,.45)),
+  repeating-linear-gradient(90deg,#1c1d23 0 1px,#4c4e5a 1px 3.8px,#1c1d23 3.8px 6px);background-position:var(--zk,0) 0}
+.zr-strip{position:absolute;left:0;top:22px;height:44px;will-change:transform;background:linear-gradient(#22232a,#17181d 35%,#0d0d11)}
+.zr-strip .t{position:absolute;top:2px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:#ececf2}
+.zr-strip .t.m{width:1.4px;height:6px;margin-left:-.7px;background:#8d8e9a}
+.zr-strip .n{position:absolute;top:15px;transform:translateX(-50%);font:650 13px/1 ui-sans-serif,system-ui,Arial,sans-serif;color:#ff9d5c;white-space:nowrap}
+.zring .bar-idx{top:13px}
+.zring .zr-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 78%,rgba(0,0,0,.65))}
+.zr-wrap .barhint{margin-top:5px}
+#hfTrack .hf-slide img{transform-origin:50% 50%;transition:transform .12s ease-out}
+.zring.drag~* #hfTrack .hf-slide img{transition:none}
+/* 3. foto reali nella sezione «Apertura equivalente» */
+.dfr .dph{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:var(--bg2)}
+.dfr.me .dph{outline:2px solid var(--acc);outline-offset:2px}
+.dfr.ph svg{display:none}
+.dfr:not(.ph) .dph{display:none}
+.dph-n{display:block;margin-top:4px;font-size:.76rem;color:var(--mut)}
+.dph-cred{margin:10px 0 0;font-size:.72rem;line-height:1.45;color:var(--mut)}
+.dph-cred a{color:inherit}
+.dph-ser{margin:16px 0 0}
+.dph-ser>p{margin:0 0 8px;font-size:.84rem;line-height:1.45}
+.dph-ser>p b{color:var(--ink)}
+.dph-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dph-row figure{margin:0;min-width:0}
+.dph-row img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+.dph-row figcaption{font:650 .78rem var(--font);margin-top:4px;text-align:center}
+/* 5. scena interattiva della profondità di campo (sostituisce il disegno con l'omino) */
+.dofbar{display:none!important}
+.dsim{margin:18px 0 0}
+.dsim-h{margin:0;font-size:.95rem;font-weight:650}
+.dsim-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.dsim-f{margin:0;min-width:0}
+.dsph{position:relative;display:block;width:100%;aspect-ratio:3/2;border-radius:14px;border:1px solid var(--line);background:#5d6b5a;overflow:hidden;isolation:isolate}
+.dsph img{position:absolute;display:block;pointer-events:none;user-select:none}
+.dsph .dsbg{inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:filter}
+.dsph .dssub{left:52%;bottom:0;height:72%;width:auto;transform:translateX(-50%)}
+.dsim-f.me .dsph{outline:2px solid var(--acc);outline-offset:2px}
+.dsim-f figcaption{font-size:.8rem;margin-top:7px;color:var(--mut);line-height:1.4}
+.dsim-f figcaption b{display:block;color:var(--ink);font-size:.86rem}
+.dsim-ctl{margin-top:12px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.dsim-ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.8rem;color:var(--mut)}
+.dsim-ctl label b{color:var(--ink);font-size:.95rem;white-space:nowrap;flex-shrink:0}
+.dsim-ctl label span{min-width:0}
+.dsim-ctl input{width:100%;accent-color:var(--acc);margin:8px 0 2px}
+.dsim-n{margin:8px 0 0;font-size:.74rem;line-height:1.45;color:var(--mut)}
+
+.dsim-z{display:block;width:100%;height:auto;margin-top:10px}
+.dsim-z text{font:600 6px var(--font);fill:var(--mut)}
+.dsim-z .lab{fill:var(--ink);font-weight:700}
+.dsim-z .obl{font-size:5.4px}
+.dsim-z .ax,.dsim-z .tk{stroke:var(--line);stroke-width:.8}
+.dsim-z .ob{fill:var(--mut)}
+.dsim-z .zA{fill:var(--mut);opacity:.45}
+.dsim-z .zB{fill:var(--acc);opacity:.7}
+.dsim-z .sj{stroke:#e9773f;stroke-width:.9}
+.zr-wrap .rhead{flex-wrap:wrap;row-gap:2px}
+.zr-wrap .zr-val{overflow:visible;text-overflow:clip;margin-left:auto}
+.dsim-cred{margin:6px 0 0;font-size:.72rem;line-height:1.45;color:var(--mut)}
+.dsim-cred a{color:inherit}
+@media (max-width:560px){.dsim-g{grid-template-columns:1fr;gap:14px}.dsim-z text{font-size:9.5px}.dsim-z .obl{font-size:8.5px;transform:translateY(2.5px)}.dsim-z .lab{font-size:9.5px}}
