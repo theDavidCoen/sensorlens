@@ -1,13 +1,15 @@
-/* SensorLens service worker (v9l.1, 0.12.0). Solo stessa origine, nessuna terza parte.
+/* SensorLens service worker (v9l.2, 0.13.0). Solo stessa origine, nessuna terza parte.
    - Pagine (navigazioni) e dati JSON: prima la rete, cache solo se offline,
      così il catalogo aggiornato dall'updater non resta mai vecchio.
    - Miniature lens-img/ e cam-img/ (nomi con hash, immutabili): prima la cache.
    - Foto hero e icone: subito dalla cache, aggiornate in background.
    - Foto reali delle sezioni «Apertura equivalente» e «Zona nitida» (hero/dof-*.webp): come le foto hero;
      le due della scena della zona nitida sono anche nella copia offline (precache).
+   - Versioni grandi delle foto per la finestra di ingrandimento (hero/hf-*-2400.webp, hero/dof-*-1920.webp,
+     hero/dof-scene-person-1120.webp): come le foto hero, scaricate solo quando si apre la finestra.
    - Cache versionata: all'attivazione le versioni precedenti vengono cancellate. */
 "use strict";
-const VERSION = "sensorlens-v9l-2";
+const VERSION = "sensorlens-v9l-3";
 const CORE = VERSION + "-core";
 const RUNTIME = VERSION + "-runtime";
 const PRECACHE = [

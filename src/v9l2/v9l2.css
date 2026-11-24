@@ -1,0 +1,84 @@
+/* v9l.2 (0.13.0): finestra di ingrandimento (foto di esempio e confronti) */
+.hf-exp{padding:0;margin:0;font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none}
+.hf-exp:focus-visible,.zm-open:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px var(--cta-bg)}
+.dfr,.dph-row figure,.dsim-f{position:relative}
+.zm-open{position:absolute;top:8px;right:8px;z-index:3;width:32px;height:32px;border-radius:8px;padding:0;margin:0;
+  background:rgba(11,18,38,.6);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;color:#fff;cursor:pointer}
+.zm-open svg,.hf-exp svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.zm-open:hover{background:var(--cta-bg)}
+.dph-row .zm-open{top:6px;right:6px;width:28px;height:28px}
+.dfr:not(.ph) .zm-open{display:none}
+.dfr.ph .dph,.dph-row img,.dsim-f .dsph{cursor:zoom-in}
+html.zm-lock{overflow:hidden}
+dialog.zmod{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;
+  display:none;align-items:center;justify-content:center;position:fixed;inset:0;z-index:130;font-family:var(--font)}
+dialog.zmod[open]{display:flex}
+dialog.zmod::backdrop{background:rgba(4,6,14,.86)}
+.zmod-p{--ink:#F3F1FA;--mut:#B7B6CC;--line:#363b5c;--acc:#A99BFF;--bg2:#171a30;--accSoft:#262246;
+  position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:94vw;height:90vh;height:90dvh;
+  background:#0d1020;color:var(--ink);border:1px solid #2a2e48;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.55);
+  overflow:hidden;opacity:0;transition:opacity .16s ease}
+dialog.zmod[open] .zmod-p{opacity:1}
+.zmod-hd{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);flex:none}
+.zmod-hd h2{margin:0;flex:1;min-width:0;font:700 1rem/1.3 var(--font);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zmod-tools{display:flex;align-items:center;gap:6px;flex:none}
+.zmod-b{all:unset;box-sizing:border-box;cursor:pointer;min-width:40px;height:40px;padding:0 12px;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;font:650 .9rem/1 var(--font);color:var(--ink);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.zmod-b:hover{background:rgba(255,255,255,.16)}
+.zmod-b:focus-visible,.zmod-x:focus-visible,.zm-v:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.zmod-b[disabled]{opacity:.4;cursor:default}
+.zmod-b.zi{padding:0;font-size:1.25rem}
+.zmod-lv{min-width:3.4em;text-align:center;font:650 .85rem var(--font);color:var(--mut)}
+.zmod-x{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;font:600 1.7rem/1 var(--font);color:var(--ink);background:rgba(255,255,255,.08)}
+.zmod-x:hover{background:rgba(255,255,255,.18)}
+.zmod-bd{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px}
+.zm-g{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:12px}
+.zm-f{margin:0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.zm-v{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:12px;background:#05060c;touch-action:none;cursor:grab;
+  user-select:none;-webkit-user-select:none;outline-offset:-2px}
+.zm-f.me .zm-v{box-shadow:inset 0 0 0 2px var(--acc)}
+.zm-v.drag{cursor:grabbing}
+.zm-l{position:absolute;left:0;top:0;transform-origin:0 0}
+.zm-l>img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.zm-scene{position:relative;width:100%;height:100%;overflow:hidden;background:#5d6b5a;isolation:isolate}
+.zm-scene img{position:absolute;display:block;pointer-events:none;-webkit-user-drag:none}
+.zm-scene .zm-bg{object-fit:cover}
+.zm-scene .zm-sub{left:52%;bottom:0;height:72%;width:auto;transform:translateX(-50%)}
+.zm-v .hf-ff,.zm-v .hf-sel{z-index:2}
+.zm-f figcaption{flex:none;margin-top:6px;font-size:.8rem;line-height:1.4;color:var(--mut)}
+.zm-f figcaption b{display:block;color:var(--ink);font-size:.88rem}
+.zm-f figcaption span{display:block}
+.zmod-ft{flex:none;display:flex;flex-direction:column;gap:6px}
+.zmod-ft .dsim-ctl{margin-top:0;padding:8px 12px}
+.zmod-ft .dsim-z{width:100%;max-width:440px;max-height:none;margin:0 auto}
+.zmod-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zmod-nav .zmod-gen{font:650 .88rem var(--font);color:var(--ink);margin-right:auto}
+.zmod-cap,.zmod-cr,.zmod-hint{margin:0;font-size:.74rem;line-height:1.45;color:var(--mut)}
+.zmod-cap{font-size:.8rem;color:var(--ink)}
+.zmod-cr a{color:inherit}
+.zmod-crd{font-size:.74rem;color:var(--mut)}
+.zmod-crd summary{cursor:pointer;width:max-content;max-width:100%;padding:2px 0;font-weight:650}
+.zmod-crd summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+@media (min-width:701px){.zmod-crd[open] summary{display:none}}
+dialog.zmod:not([data-kind=hero]) .zm-g{grid-template-rows:none;grid-auto-rows:auto;align-content:center;align-items:start}
+.zmod-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:700px){
+  .zmod-p{width:calc(100vw - 12px);height:calc(100vh - 12px);height:calc(100dvh - 12px);border-radius:14px}
+  .zmod-hd{padding:8px 8px 8px 12px;gap:6px;flex-wrap:wrap}
+  .zmod-hd h2{flex:1 1 100%;order:0;font-size:.92rem;white-space:normal}
+  .zmod-ft .dsim-z{max-width:340px}
+  .zmod-ft .dsim-ctl{padding:6px 10px}
+  .zmod-tools{order:1;flex:1}
+  .zmod-x{order:2;width:40px;height:40px}
+  .zmod-b{min-width:38px;height:38px;padding:0 10px}
+  .zmod-bd{padding:8px;gap:8px}
+  .zm-g{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:minmax(0,1fr);gap:8px}
+  .zm-f figcaption{margin-top:3px;font-size:.74rem}
+  .zm-f figcaption b{font-size:.8rem}
+  .zmod-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){.zmod-p{transition:none!important}}
+.eqline .zfoc{display:block;margin-top:4px;font-size:.84rem;color:var(--mut)}
+.eqline .zfoc b{color:var(--ink)}
