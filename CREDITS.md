@@ -79,3 +79,10 @@ full width with a centred 16:10 crop, as the embedded ones:
 | `site/hero/hf-paesaggio-2400.webp` | [Marmolada, Italy.jpg](https://commons.wikimedia.org/wiki/File:Marmolada,_Italy.jpg) | Marco Bonomo | CC0 |
 | `site/hero/hf-animali-2400.webp` | [Ol Kinyei Lion.jpg](https://commons.wikimedia.org/wiki/File:Ol_Kinyei_Lion.jpg) | Stuart Price | CC0 |
 | `site/hero/hf-architettura-2400.webp` | [Price Building illuminated at night in Quebec City.jpg](https://commons.wikimedia.org/wiki/File:Price_Building_illuminated_at_night_in_Quebec_City.jpg) | Wilfredor | CC0 |
+
+Personality rights: `hf-ritratto-2400.webp` (and the smaller embedded version of the same photo) shows an
+identifiable person. Its Commons page carries the {{Personality rights}} and {{Consent|full}} templates: the person
+consented to being photographed and to the publication of the photo. The CC0 dedication covers the author's
+copyright only, not the personality rights of the person shown, so the photo is used only as an example of the
+portrait genre, with no endorsement or commercial message attached to it. Recorded in `large.json` as
+`"personality_template": true, "consent": "full"`.

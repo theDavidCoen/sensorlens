@@ -39,7 +39,10 @@
    3840,
    2560
   ],
-  "download_sha256": "62296c6ef99e12d36e48a7baf1619a7140d14e8bb73ca10489605c2646903163"
+  "download_sha256": "62296c6ef99e12d36e48a7baf1619a7140d14e8bb73ca10489605c2646903163",
+  "personality_template": true,
+  "consent": "full",
+  "consent_note": "Commons page carries {{Personality rights}} and {{Consent|full}}: the identifiable person consented to the photo and its publication; publishing does not waive personality rights."
  },
  {
   "key": "g-paesaggio",

@@ -34,6 +34,8 @@ about 2.7 MB, loaded only when the zoom dialog opens).
   immutable): `hf-<genre>-2400.webp` (CC0), `dof-m-f*-1920.webp` (CC BY 2.0), `dof-b-f*-1920.webp` (CC BY-SA 4.0),
   `dof-scene-bg-1920.webp` (CC0) and `dof-scene-person-1120.webp` (the same CC BY-SA 4.0 cut-out at twice the
   size). Scripts in `src/v9l2/photos/`, evidence in `docs/credits/commons-large/large.json`, list in `CREDITS.md`.
+- `CREDITS.md` and `large.json` record that the portrait photo (`hf-ritratto-*`) carries the Commons
+  {{Personality rights}} and {{Consent|full}} templates.
 - `tests/v9l2/test_v9l2.py`: lens card, the three dialogs at 1280 and 390 px (size, focus trap, Esc and focus
   return, pan and clamp, shared zoom, frame ratio, blur ratio, large photos), reduced motion, engine and parity.
 
