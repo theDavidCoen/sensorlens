@@ -1,0 +1,111 @@
+{
+ "title": "File:Man in denim jacket posing (Unsplash).jpg",
+ "imageinfo": {
+  "size": 909993,
+  "width": 5472,
+  "height": 3648,
+  "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Man_in_denim_jacket_posing_%28Unsplash%29.jpg/3840px-Man_in_denim_jacket_posing_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "thumbwidth": 3840,
+  "thumbheight": 2560,
+  "thumbattribs": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Man_in_denim_jacket_posing_%28Unsplash%29.jpg/3840px-Man_in_denim_jacket_posing_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "decoding": "async",
+   "loading": "lazy",
+   "width": 3840,
+   "height": 2560
+  },
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Man_in_denim_jacket_posing_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "descriptionurl": "https://commons.wikimedia.org/wiki/File:Man_in_denim_jacket_posing_(Unsplash).jpg",
+  "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/61858081",
+  "sha1": "bea2acece268494a3dcd3d561ce74d0ecf7e721a",
+  "extmetadata": {
+   "DateTime": {
+    "value": "2017-08-22 13:07:37",
+    "source": "mediawiki-metadata",
+    "hidden": ""
+   },
+   "ObjectName": {
+    "value": "Man in denim jacket posing (Unsplash)",
+    "source": "mediawiki-metadata"
+   },
+   "CommonsMetadataExtension": {
+    "value": 1.2,
+    "source": "extension",
+    "hidden": ""
+   },
+   "Categories": {
+    "value": "CC-Zero|People of Los Angeles County, California|Images uploaded by Fæ|Images from Unsplash|Images from Unsplash (review needed)|Files with coordinates missing SDC location of creation",
+    "source": "commons-categories",
+    "hidden": ""
+   },
+   "Assessments": {
+    "value": "",
+    "source": "commons-categories",
+    "hidden": ""
+   },
+   "GPSLatitude": {
+    "value": "33.993615",
+    "source": "commons-desc-page"
+   },
+   "GPSLongitude": {
+    "value": "-118.479910",
+    "source": "commons-desc-page"
+   },
+   "GPSMapDatum": {
+    "value": "WGS-84",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "ImageDescription": {
+    "value": "Venice Beach, Los Angeles, United States",
+    "source": "commons-desc-page"
+   },
+   "DateTimeOriginal": {
+    "value": "2017-04-17",
+    "source": "commons-desc-page"
+   },
+   "Credit": {
+    "value": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://unsplash.com/photos/7iTE5rhI6lc\">https://unsplash.com/photos/7iTE5rhI6lc</a>\n<bdi lang=\"en\" dir=\"ltr\" title=\"archived on 9 May 2017 at the Wayback Machine\"><a rel=\"nofollow\" class=\"external text\" href=\"https://web.archive.org/web/20170509140603/https%3A//images.unsplash.com/photo-1492447216082-4726bf04d1d1\">Image</a> at the <span lang=\"en\" dir=\"ltr\"><a href=\"https://en.wikipedia.org/wiki/Wayback_Machine\" class=\"extiw\" title=\"en:Wayback Machine\"><span lang=\"en\" dir=\"ltr\">Wayback Machine</span></a></span></bdi>\n</p>\n<bdi lang=\"en\" dir=\"ltr\" title=\"archived on 9 May 2017 at the Wayback Machine\"><a rel=\"nofollow\" class=\"external text\" href=\"https://web.archive.org/web/20170509140546/https%3A//unsplash.com/photos/7iTE5rhI6lc\">Gallery</a> at the <span lang=\"en\" dir=\"ltr\"><a href=\"https://en.wikipedia.org/wiki/Wayback_Machine\" class=\"extiw\" title=\"en:Wayback Machine\"><span lang=\"en\" dir=\"ltr\">Wayback Machine</span></a></span></bdi>",
+    "source": "commons-desc-page"
+   },
+   "Artist": {
+    "value": "Brooke Cagle <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@brookecagle\">brookecagle</a>",
+    "source": "commons-desc-page"
+   },
+   "LicenseShortName": {
+    "value": "CC0",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "UsageTerms": {
+    "value": "Creative Commons Zero, Public Domain Dedication",
+    "source": "commons-desc-page"
+   },
+   "AttributionRequired": {
+    "value": "false",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "LicenseUrl": {
+    "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "commons-desc-page"
+   },
+   "Copyrighted": {
+    "value": "True",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "Restrictions": {
+    "value": "",
+    "source": "commons-desc-page",
+    "hidden": ""
+   },
+   "License": {
+    "value": "cc0",
+    "source": "commons-templates",
+    "hidden": ""
+   }
+  }
+ },
+ "wikitext": "=={{int:filedesc}}==\n{{Information\n|description={{en|1=Venice Beach, Los Angeles, United States}}\n|date=2017-04-17\n|source=https://unsplash.com/photos/7iTE5rhI6lc\n{{Wayback|title=Image|url=https%3A//images.unsplash.com/photo-1492447216082-4726bf04d1d1|date=20170509140603}}\n{{Wayback|title=Gallery|url=https%3A//unsplash.com/photos/7iTE5rhI6lc|date=20170509140546}}\n|author=Brooke Cagle [https://unsplash.com/@brookecagle brookecagle]\n|permission=\n|other versions=\n|other_fields=\n  {{information field|name=Unsplash title|value=Man in denim jacket posing}}\n  {{information field|name=Unsplash description|value=Portrait of a man in denim jacket posing at Venice Beach}}\n  {{information field|name=EXIF|value=exposure_time: 1/4000 · make: Canon · iso: 100 · focal_length: 50 · aperture: 1.6 · model: Canon EOS 6D}}\n  {{information field|name=Place|value=Venice Beach, Los Angeles, United States}}\n}}\n{{camera location|33.9936153|-118.4799099}}\n\n=={{int:license-header}}==\n{{Unsplash}}\n\n\n[[Category:Images from Unsplash (review needed)]]\n[[Category:Images uploaded by Fæ]]\n[[Category:People of Los Angeles County, California]]"
+}

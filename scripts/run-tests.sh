@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every test against the files in site/ (no external network, no server access).
-# Requirements: python3, Playwright for Python with Chromium (`python3 -m playwright install chromium`)
+# Requirements: python3, Pillow, Playwright for Python with Chromium (`python3 -m playwright install chromium`)
 # or a Chrome/Chromium binary in $CHROME, openssl.
 # Usage: scripts/run-tests.sh    (ports: PORT=8765, TLS_PORT=8443; output in .test-output/)
 set -uo pipefail
@@ -25,6 +25,7 @@ run test_v9j1_fixes   python3 "$REPO/tests/v9j/test_v9j1_fixes.py"
 run test_v9j2_text    python3 "$REPO/tests/v9j/test_v9j2_text.py"
 run test_v9j4_formats python3 "$REPO/tests/v9j4/test_v9j4_formats.py"   # needs git history (0.9.0 page)
 run test_v9j4_review  python3 "$REPO/tests/v9j4/test_v9j4_review.py"    # H3DII-39, mf48 migration, strict strip with DejaVu Sans, photo host, privacy
+run test_v9l          python3 "$REPO/tests/v9l/test_v9l.py"            # 0.12.0: mount filter, zoom ring, real photos, "Modifica", DoF scene; engine and build vs v0.11.0
 
 # 2) PWA behind the simulated nginx vhost (allowlist + headers from deploy/nginx) on local HTTPS.
 #    The public host comes from site/manifest.webmanifest "id" (or SITE_ORIGIN).

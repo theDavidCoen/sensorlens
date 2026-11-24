@@ -8,6 +8,50 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-24
+
+Internal name v9l. `site/index.html` sha256 `a6f967a860dfa6b2779fbb181e8460f3167b7306bccef8ee426fa1247dd493e8`, `site/sw.js` sha256
+`8247d3ccb8a1059c4a17b082d56c3a23cf208bf25a9c36a8be957f9d1ec02ab1` (cache `sensorlens-v9l-1`), `src/v9l/mountdb.json` sha256
+`00deeb3c8f330c14ec7eb10479c0ee8e1bb9468c8dd820521d17176cca47d05c`. 13 new photos in `site/hero/dof-*.webp` (about 313 KB).
+`site/fotocamere.json`, `site/lenses.json`, `site/privacy-cookie.html`, the updaters and `camera-specs.json`
+are unchanged.
+
+### Added
+
+- Mount filter: once a camera is chosen, the lens list shows only lenses with the camera's native mount
+  ("N obiettivi compatibili con attacco X ...: solo attacco nativo, senza adattatori"). The table of the 312
+  catalogue bodies is embedded in the page (`<script id="mountdb">`). A camera that is not in the table (added
+  later by the nightly updater) gets no filter and a note; the "format only" path has no filter.
+- `docs/MOUNTS.md` and `docs/mounts.json`: mount of every catalogue body with its source (286 from the official
+  product page, 26 from the mount that defines the product line), the rules and the systems table.
+  `src/v9l/mounts/` keeps the scripts that build them (`build_mounts.py`, `mounts_rules.py`, `mount_evidence.py`).
+- "Modifica" next to the chosen camera: changes the camera without "Ricomincia". Lens and aperture stay when the
+  lens fits the new mount, otherwise the lens is removed with a notice. The sensor format stays locked while a
+  camera is chosen.
+- Zoom ring under the lens photo of the carousel: with a zoom lens it changes the focal length (also in the
+  calculation); with a prime it simulates a 1x to 3x crop without changing the calculation. Label
+  "X mm · ≈ Y mm equivalenti" (Y = focal length x crop factor from the engine). Mouse, touch and keyboard.
+- Real photos in the "Apertura equivalente" section (Wikimedia Commons, CC BY 2.0 and CC BY-SA 4.0) and a
+  sharp-zone scene on real photos (tree-lined avenue and outdoor portrait, both CC0): the subject distance slider
+  changes a CSS blur of the background from the thin-lens blur circle (amplified x3 for both sensors, as stated
+  on the page); the subject stays sharp; sharp zone with CoC = diagonal / 1500.
+- `CREDITS.md` (authors, licences, links, changes made) and `docs/credits/commons/` (Commons API answers used
+  as evidence). `src/v9l/photos/` keeps the scripts that fetch and prepare the photos.
+- `src/v9l/build_v9l.py` (with `v9l.js`, `v9l.css`, `mountdb.json`): verifiable patch from the 0.11.0 page
+  (942cc2d9...) to `site/index.html`, byte for byte.
+- `tests/v9l/test_v9l.py` (110 checks): mount filter, "Modifica", zoom ring, photos and credits, scene,
+  service worker, engine parity, mount table equal to `docs/mounts.json`, build reproducibility, updaters
+  unchanged since 0.11.0. Run by `scripts/run-tests.sh` and CI.
+
+### Changed
+
+- Service worker `sensorlens-v9l-1`: precaches the two scene photos and deletes the previous `sensorlens-*`
+  caches (including `sensorlens-v9j-5`) on activation.
+- Tests of earlier versions adapted to 0.12.0: service worker name, hero precache and old cache cleanup in
+  `test_v9j_pwa.py` (41 checks), step 1 "Modifica" now visible with a chosen camera in `test_v9j1_fixes.py`,
+  build chain check in `test_v9j4_formats.py` now compares with the 0.11.0 page from git.
+- CI installs Pillow (used by `test_v9l.py` to check the photos).
+
 ## [0.11.0] - 2026-11-18
 
 Internal name v9j.4 (the first cut, v9j.3, was deployed for a few hours on 18/11/2026; it is described at the

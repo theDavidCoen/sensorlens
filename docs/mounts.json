@@ -1,0 +1,3917 @@
+[
+ {
+  "id": "canon-800d",
+  "name": "Canon 800D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-800d/specifications/",
+  "quote": "Lens Mount\nEF/EF-S\nFocal length\nEquivalent to 1.6x the focal length of the lens\nImage Stabilisation\nOptical Image Stabil"
+ },
+ {
+  "id": "canon-1000d",
+  "name": "Canon EOS 1000D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr798.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) (35mm-equivalent focal length is approx.1.6 t"
+ },
+ {
+  "id": "canon-100d",
+  "name": "Canon EOS 100D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr815.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses (35 mm-equivalent f"
+ },
+ {
+  "id": "canon-10d",
+  "name": "Canon EOS 10D",
+  "system": "canon-ef10",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr783.html",
+  "quote": "Compatible lenses Canon EF lenses (35mm-equivalent focal length is equal to approx.1.6 times the mark"
+ },
+ {
+  "id": "canon-1100d",
+  "name": "Canon EOS 1100D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr807.html",
+  "quote": "Compatible lenses Canon EF lenses including EF-S lenses (35mm-equivalent focal length is approx.1.6x th"
+ },
+ {
+  "id": "canon-1200d",
+  "name": "Canon EOS 1200D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr818.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses (35 mm-equivalent f"
+ },
+ {
+  "id": "canon-1300d",
+  "name": "Canon EOS 1300D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr848.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses (35mm-equivalent angl"
+ },
+ {
+  "id": "canon-1d-mark-ii",
+  "name": "Canon EOS 1D Mark II",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr785.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S lens) (35mm-equivalent focal length is equal to approx"
+ },
+ {
+  "id": "canon-1d-mark-iin",
+  "name": "Canon EOS 1D Mark IIn",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr790.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S lenses) (35mm-equivalent focal length is equal to appr"
+ },
+ {
+  "id": "canon-1d-mark-iv",
+  "name": "Canon EOS 1D Mark IV",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr803.html",
+  "quote": "Compatible Lenses Canon EF lenses (except EF-S lenses) (35mm-equivalent focal length is approx.1.3 time"
+ },
+ {
+  "id": "canon-1ds-mark-ii",
+  "name": "Canon EOS 1Ds Mark II",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr787.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S lens) Lens mount Canon EF mount Image Sensor Type"
+ },
+ {
+  "id": "canon-1ds-mark-iii",
+  "name": "Canon EOS 1Ds Mark III",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr796.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S lenses) (The effective lens focal length is the same"
+ },
+ {
+  "id": "canon-1dx",
+  "name": "Canon EOS 1DX",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr809.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S and EF-M lenses) (35 mm-equivalent lens focal length"
+ },
+ {
+  "id": "canon-1dx-mark-ii",
+  "name": "Canon EOS 1DX Mark II",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr846.html",
+  "quote": "Compatible lenses Canon EF lenses * Excluding EF-S and EF-M lenses (The effective angle of view o"
+ },
+ {
+  "id": "canon-1dx-mark-iii",
+  "name": "Canon EOS 1DX Mark III",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-1d-x-mark-iii/specifications/",
+  "quote": "Lens Mount\nEF (excludes EF-S/EF-M lenses)\nFocal length\n1.x Multiplication with EF lens fitted\nSLR FOCUSING\nType\nTTL seco"
+ },
+ {
+  "id": "canon-eos-2000d",
+  "name": "Canon EOS 2000D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-2000d/specifications/",
+  "quote": "Lens Mount\nEF/EF-S\nFocal length\nEquivalent to 1.6x the focal length of the lens\nImage Stabilisation\nOptical Image Stabil"
+ },
+ {
+  "id": "canon-eos-200d",
+  "name": "Canon EOS 200D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-200d/specifications/",
+  "quote": "Lens Mount\nEF/EF-S\nFocal length\nEquivalent to 1.6x the focal length of the lens\nImage Stabilisation\nOptical Image Stabil"
+ },
+ {
+  "id": "canon-20d",
+  "name": "Canon EOS 20D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr786.html",
+  "quote": "Compatible Lenses Canon EF and EF-S lenses (35mm-equivalent focal length is equal to approx.1.6 times"
+ },
+ {
+  "id": "canon-250d",
+  "name": "Canon EOS 250D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-250d/specifications/",
+  "quote": "Lens Mount\nEF and EF-S mount\nFocal length\nApprox. 1.6x the focal length of the lens\nImage Stabilisation\nOptical Image St"
+ },
+ {
+  "id": "canon-350d",
+  "name": "Canon EOS 350D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr789.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) (35mm-equivalent focal length is equal to a"
+ },
+ {
+  "id": "canon-eos-4000d",
+  "name": "Canon EOS 4000D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-4000d/specifications/",
+  "quote": "Lens Mount\nEF/EF-S\nFocal length\nEquivalent to 1.6x the focal length of the lens\nImage Stabilisation\nOptical Image Stabil"
+ },
+ {
+  "id": "canon-eos-400d",
+  "name": "Canon EOS 400D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr793.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) (35mm-equivalent focal length is approx. 1.6"
+ },
+ {
+  "id": "canon-40d",
+  "name": "Canon EOS 40D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr795.html",
+  "quote": "Compatible Lenses Canon EF lenses (including EF-S lenses) (35mm-equivalent focal length is approx.1.6 t"
+ },
+ {
+  "id": "canon-450d",
+  "name": "Canon EOS 450D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr797.html",
+  "quote": "Compatible Lenses Canon EF lenses (including EF-S lenses) (35mm-equivalent focal length is approx.1.6 t"
+ },
+ {
+  "id": "canon-500d",
+  "name": "Canon EOS 500D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr801.html",
+  "quote": "Compatible Lenses Canon EF lenses including EF-S lenses (35mm-equivalent focal length is approx. 1.6x"
+ },
+ {
+  "id": "canon-50d",
+  "name": "Canon EOS 50D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr799.html",
+  "quote": "Compatible Lenses Canon EF lenses (including EF-S lenses) (35mm-equivalent focal length is approx.1.6 t"
+ },
+ {
+  "id": "canon-550d",
+  "name": "Canon EOS 550D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr804.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) (35mm-equivalent focal length is approx. 1.6"
+ },
+ {
+  "id": "canon-5d",
+  "name": "Canon EOS 5D",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr791.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S lenses) Lens mount Canon EF mount Image Element Type"
+ },
+ {
+  "id": "canon-5d-mark-ii",
+  "name": "Canon EOS 5D Mark II",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr800.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S lenses) (The effective lens focal length is the same"
+ },
+ {
+  "id": "canon-5d-mark-iii",
+  "name": "Canon EOS 5D Mark III",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr808.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S lenses) (35 mm-equivalent lens focal length will be"
+ },
+ {
+  "id": "canon-5d-mark-iv",
+  "name": "Canon EOS 5D Mark IV",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-5d-mark-iv/specifications/",
+  "quote": "Lens Mount\nEF (excludes EF-S / EF-M lenses)\nFocal length\nEquivalent to 1.0x the focal length of the lens\nType\nTTL-second"
+ },
+ {
+  "id": "canon-5ds",
+  "name": "Canon EOS 5Ds",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr828.html",
+  "quote": "Compatible lenses Canon EF lenses * Excluding EF-S and　EF-M lenses (35mm-equivalent focal length is a"
+ },
+ {
+  "id": "canon-5ds-r",
+  "name": "Canon EOS 5Ds R",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr828.html",
+  "quote": "Compatible lenses Canon EF lenses * Excluding EF-S and　EF-M lenses (35mm-equivalent focal length is a"
+ },
+ {
+  "id": "canon-600d",
+  "name": "Canon EOS 600D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr806.html",
+  "quote": "Compatible lenses Canon EF lenses including EF-S lenses (35mm-equivalent focal length is approx.1.6x th"
+ },
+ {
+  "id": "canon-60d",
+  "name": "Canon EOS 60D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr805.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) (35mm-equivalent focal length is approx. 1.6"
+ },
+ {
+  "id": "canon-6d",
+  "name": "Canon EOS 6D",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr813.html",
+  "quote": "Compatible lenses Canon EF lenses (except EF-S and EF-M lenses) (35 mm-equivalent lens focal length"
+ },
+ {
+  "id": "canon-eos-6d-mark-ii",
+  "name": "Canon EOS 6D Mark II",
+  "system": "canon-ef",
+  "mount": "Canon EF",
+  "native_lens_mounts": [
+   "Canon EF"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-6d-mark-ii/specifications/",
+  "quote": "Lens Mount\nEF (excludes EF-S, EF-M lenses)\nFocal length\nEquivalent to 1.0x the focal length of the lens\nImage Stabilisat"
+ },
+ {
+  "id": "canon-700d",
+  "name": "Canon EOS 700D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr814.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses (35 mm-equivalent f"
+ },
+ {
+  "id": "canon-70d",
+  "name": "Canon EOS 70D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr816.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses (35mm-equivalent foca"
+ },
+ {
+  "id": "canon-750d",
+  "name": "Canon EOS 750D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr826.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses(35 mm-equivalent foca"
+ },
+ {
+  "id": "canon-760d",
+  "name": "Canon EOS 760D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr827.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses(35 mm-equivalent foca"
+ },
+ {
+  "id": "canon-eos-77d",
+  "name": "Canon EOS 77D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-77d/specifications/",
+  "quote": "Lens Mount\nEF/EF-S\nFocal length\nEquivalent to 1.6x the focal length of the lens\nImage Stabilisation\nOptical Image Stabil"
+ },
+ {
+  "id": "canon-7d",
+  "name": "Canon EOS 7D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr802.html",
+  "quote": "Compatible Lenses Canon EF lenses including EF-S lenses (35mm-equivalent focal length is approx. 1.6x"
+ },
+ {
+  "id": "canon-7d-mark-ii",
+  "name": "Canon EOS 7D Mark II",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr819.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses (35mm-equivalent foca"
+ },
+ {
+  "id": "canon-80d",
+  "name": "Canon EOS 80D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr844.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses (35mm-equivalent angl"
+ },
+ {
+  "id": "canon-850d",
+  "name": "Canon EOS 850D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-850d/specifications/",
+  "quote": "Lens Mount\nEF/EF-S\nFocal length\nEquivalent to 1.6x the focal length of the lens\nImage Stabilisation\nOptical Image Stabil"
+ },
+ {
+  "id": "canon-90d",
+  "name": "Canon EOS 90D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-90d/specifications/",
+  "quote": "Lens Mount\nEF/EF-S\nFocal length\nEquivalent to 1.6x the focal length of the lens\nImage Stabilisation\nOptical Image Stabil"
+ },
+ {
+  "id": "canon-eos-c50",
+  "name": "Canon EOS C50",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/video-cameras/eos-c50/specifications/",
+  "quote": "Lens Mount\nCanon RF mount\nPL mount support via PL-RF Mount Adapter\nEF mount support via EF-EOS R Mount Adapter\nLens Magn"
+ },
+ {
+  "id": "canon-eos-c70",
+  "name": "Canon EOS C70",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/video-cameras/eos-c70/specifications/",
+  "quote": "Lens Mount\nCanon RF mount\nCompatible lenses1: All RF lenses and all EF lenses\n(includes EF-S lenses/EF cinema lenses)\nLe"
+ },
+ {
+  "id": "canon-eos-m10",
+  "name": "Canon EOS M10",
+  "system": "canon-efm",
+  "mount": "Canon EF-M",
+  "native_lens_mounts": [
+   "Canon EF-M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr835.html",
+  "quote": "Compatible lenses Canon EF-M, EF * , and EF-S * lenses (35mm film equivalent focal length is ap"
+ },
+ {
+  "id": "canon-eos-m200",
+  "name": "Canon EOS M200",
+  "system": "canon-efm",
+  "mount": "Canon EF-M",
+  "native_lens_mounts": [
+   "Canon EF-M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-m200/specifications/",
+  "quote": "Lens Mount\nEF-M (EF and EF-S lenses compatible via Mount adapter EF-EOS M)\nFocal length\nEquivalent to 1.6x the focal len"
+ },
+ {
+  "id": "canon-eos-m3",
+  "name": "Canon EOS M3",
+  "system": "canon-efm",
+  "mount": "Canon EF-M",
+  "native_lens_mounts": [
+   "Canon EF-M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-m3/specifications/",
+  "quote": "Lens Mount\nEF-M (EF and EF-S lenses compatible via Mount adapter EF-EOS M)\nFocal length\nEquivalent to 1.6x the focal len"
+ },
+ {
+  "id": "canon-eos-m5",
+  "name": "Canon EOS M5",
+  "system": "canon-efm",
+  "mount": "Canon EF-M",
+  "native_lens_mounts": [
+   "Canon EF-M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-m5/specifications/",
+  "quote": "Lens Mount\nEF-M (EF and EF-S lenses compatible via Mount adapter EF-EOS M)\nFocal length\nEquivalent to 1.6x the focal len"
+ },
+ {
+  "id": "canon-eos-m50",
+  "name": "Canon EOS M50",
+  "system": "canon-efm",
+  "mount": "Canon EF-M",
+  "native_lens_mounts": [
+   "Canon EF-M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-m50/specifications/",
+  "quote": "Lens Mount\nEF-M (EF and EF-S lenses compatible via Mount adapter EF-EOS M)\nFocal length\nEquivalent to 1.6x the focal len"
+ },
+ {
+  "id": "canon-eos-m50-mark-ii",
+  "name": "Canon EOS M50 Mark II",
+  "system": "canon-efm",
+  "mount": "Canon EF-M",
+  "native_lens_mounts": [
+   "Canon EF-M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-m50-mark-ii/specifications/",
+  "quote": "Lens Mount\nEF-M (EF and EF-S lenses compatible via Mount adapter EF-EOS M)\nFocal Length\nEquivalent to 1.6x the focal len"
+ },
+ {
+  "id": "canon-eos-m6",
+  "name": "Canon EOS M6",
+  "system": "canon-efm",
+  "mount": "Canon EF-M",
+  "native_lens_mounts": [
+   "Canon EF-M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-m6/specifications/",
+  "quote": "Lens Mount\nEF-M (EF and EF-S lenses compatible via Mount adapter EF-EOS M)\nFocal length\nEquivalent to 1.6x the focal len"
+ },
+ {
+  "id": "canon-eos-m6-mark-ii",
+  "name": "Canon EOS M6 Mark II",
+  "system": "canon-efm",
+  "mount": "Canon EF-M",
+  "native_lens_mounts": [
+   "Canon EF-M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-m6-mark-ii/specifications/",
+  "quote": "Lens Mount\nEF-M (EF and EF-S lenses compatible via Mount adapter EF-EOS M)\nFocal length\nEquivalent to 1.6x the focal len"
+ },
+ {
+  "id": "canon-eos-r",
+  "name": "Canon EOS R",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r/specifications/",
+  "quote": "Lens Mount\nRF (EF and EF-S lenses can be attached using Mount Adapter EF-EOS R, Control Ring Mount Adapter EF-EOS R, Dro"
+ },
+ {
+  "id": "canon-eos-r1",
+  "name": "Canon EOS R1",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r1/specifications/",
+  "quote": "Lens Mount\nRF/RF-S (EF and EF-S lenses can be attached using EF TO EOS R ADAPTER, EF TO EOS R ADAPTER WITH CONTROL RING,"
+ },
+ {
+  "id": "canon-eos-r10",
+  "name": "Canon EOS R10",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r10/specifications/",
+  "quote": "Lens Mount\nRF (natively supporting RF and RF-S lenses)\nEF and EF-S lenses can be attached using Mount Adapter EF-EOS R,"
+ },
+ {
+  "id": "canon-r100",
+  "name": "Canon EOS R100",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r100/specifications/",
+  "quote": "Lens Mount\nRF\nCompatibility\nRF, RF-S (EF and EF-S lenses compatible via mount adapter)1\nFocal Length\nEquivalent to 1.6x"
+ },
+ {
+  "id": "canon-eos-r3",
+  "name": "Canon EOS R3",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r3/specifications/",
+  "quote": "Lens Mount\nRF / RF-S (EF and EF-S lenses can be attached using EF TO EOS R ADAPTER, EF TO EOS R ADAPTER WITH CONTROL RIN"
+ },
+ {
+  "id": "canon-eos-r5",
+  "name": "Canon EOS R5",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r5/specifications/",
+  "quote": "compatible lenses1\nIBIS High resolution shot2\nImage Processor\nType\nDIGIC X\nLens\nLens Mount\nRF / RF-S\nEF and EF-S lenses can be"
+ },
+ {
+  "id": "canon-eos-r5-mark-ii",
+  "name": "Canon EOS R5 Mark II",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r5-mark-ii/specifications/",
+  "quote": "Lens Mount\nRF / RF-S\nEF and EF-S lenses can be attached using: Mount Adapter EF-EOS R Control Ring Mount Adapter EF-EOS"
+ },
+ {
+  "id": "canon-eos-r50",
+  "name": "Canon EOS R50",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r50/specifications/",
+  "quote": "Lens Mount\nRF (natively supporting RF and RF-S lenses, excluding RF 5.2mm F2.8L DUAL FISHEYE)\nEF and EF-S lenses can be"
+ },
+ {
+  "id": "canon-r50-v",
+  "name": "Canon EOS R50 V",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r50v/specifications/",
+  "quote": "Lens Mount\nRF (natively supporting RF and RF-S lenses)\nEF and EF-S lenses can be attached using Mount Adapter EF-EOS R,"
+ },
+ {
+  "id": "canon-r5c",
+  "name": "Canon EOS R5C",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r5c/specifications/",
+  "quote": "Lens Mount\nCanon RF mount\nCompatible lenses: All RF lenses and EF lenses\n(includes EF-S lenses/EF cinema lenses)\nLens Ma"
+ },
+ {
+  "id": "canon-eos-r6",
+  "name": "Canon EOS R6",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r6/specifications/",
+  "quote": "Lens Mount\nRF (EF and EF-S lenses can be attached using: Mount Adapter EF-EOS R\nControl Ring Mount Adapter EF-EOS R\nDrop"
+ },
+ {
+  "id": "canon-eos-r6-mark-ii",
+  "name": "Canon EOS R6 Mark II",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r6-mark-ii/specifications/",
+  "quote": "Lens Mount\nRF (EF and EF-S lenses can be attached using: Mount Adapter EF-EOS R, Control Ring Mount Adapter EF-EOS R, Dr"
+ },
+ {
+  "id": "canon-eos-r6-mark-iii",
+  "name": "Canon EOS R6 Mark III",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r6-mark-iii/specifications/",
+  "quote": "Lens Mount\nRF / RF-S\nEF and EF-S lenses can be attached using: Mount Adapter EF-EOS R Control Ring Mount Adapter EF-EOS"
+ },
+ {
+  "id": "canon-eos-r6-v",
+  "name": "Canon EOS R6 V",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r6v/specifications/",
+  "quote": "Lens Mount\nRF / RF-S\nEF and EF-S lenses can be attached using: Mount Adapter EF-EOS R Control Ring Mount Adapter EF-EOS"
+ },
+ {
+  "id": "canon-eos-r7",
+  "name": "Canon EOS R7",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-r7/specifications/",
+  "quote": "Lens Mount\nRF (natively supporting RF and RF-S lenses)\nEF and EF-S lenses can be attached using Mount Adapter EF-EOS R,"
+ },
+ {
+  "id": "canon-eos-r8",
+  "name": "Canon EOS R8",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://www.canon-europe.com/cameras/eos-r8/specifications/",
+  "quote": ""
+ },
+ {
+  "id": "canon-eos-rebel-t5-canon-eos-1200d",
+  "name": "Canon EOS Rebel T5 / Canon EOS 1200D",
+  "system": "canon-efs",
+  "mount": "Canon EF-S",
+  "native_lens_mounts": [
+   "Canon EF",
+   "Canon EF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://global.canon/en/c-museum/product/dslr818.html",
+  "quote": "Compatible lenses Canon EF lenses (including EF-S lenses) * Excluding EF-M lenses (35 mm-equivalent f"
+ },
+ {
+  "id": "canon-eos-rp",
+  "name": "Canon EOS RP",
+  "system": "canon-rf",
+  "mount": "Canon RF",
+  "native_lens_mounts": [
+   "Canon RF",
+   "Canon RF-S"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.canon-europe.com/cameras/eos-rp/specifications/",
+  "quote": "Lens Mount\nRF (EF and EF-S lenses can be attached using Mount Adapter EF-EOS R, Control Ring Mount Adapter EF-EOS R, or"
+ },
+ {
+  "id": "fujifilm-gfx50r",
+  "name": "Fujifilm GFX 50R",
+  "system": "fuji-g",
+  "mount": "Fujifilm G (GFX)",
+  "native_lens_mounts": [
+   "Fujifilm G (GFX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/gfx-50r/",
+  "quote": "Lens Mount FUJIFILM G mount Sensitivity Standard Output AUTO1/AUTO2/AUTO3 (up to ISO12800) / ISO"
+ },
+ {
+  "id": "fujifilm-gfx-50s",
+  "name": "Fujifilm GFX 50S",
+  "system": "fuji-g",
+  "mount": "Fujifilm G (GFX)",
+  "native_lens_mounts": [
+   "Fujifilm G (GFX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/gfx-50s/",
+  "quote": "Lens Mount FUJIFILM G mount Image Sensor 43.8mm×32.9mm Bayer array with primary color filter N"
+ },
+ {
+  "id": "fujifilm-gfx-100",
+  "name": "Fujifilm GFX100",
+  "system": "fuji-g",
+  "mount": "Fujifilm G (GFX)",
+  "native_lens_mounts": [
+   "Fujifilm G (GFX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/gfx100/",
+  "quote": "Lens Mount FUJIFILM G mount Image Sensor 43.8mm×32.9mm Bayer array with primary color filter N"
+ },
+ {
+  "id": "fujifilm-gfx100-ii",
+  "name": "Fujifilm GFX100 II",
+  "system": "fuji-g",
+  "mount": "Fujifilm G (GFX)",
+  "native_lens_mounts": [
+   "Fujifilm G (GFX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/gfx100-ii/specifications/",
+  "quote": "Lens Mount FUJIFILM G mount Image Sensor 43.8mm×32.9mm GFX 102MP CMOS II HS with primary col"
+ },
+ {
+  "id": "fujifilm-gfx-100s",
+  "name": "Fujifilm GFX100S",
+  "system": "fuji-g",
+  "mount": "Fujifilm G (GFX)",
+  "native_lens_mounts": [
+   "Fujifilm G (GFX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/gfx100s/",
+  "quote": "Lens Mount FUJIFILM G mount Image Sensor 43.8mm×32.9mm Bayer array with primary color filter N"
+ },
+ {
+  "id": "fujifilm-gfx-100sii",
+  "name": "Fujifilm GFX100S II",
+  "system": "fuji-g",
+  "mount": "Fujifilm G (GFX)",
+  "native_lens_mounts": [
+   "Fujifilm G (GFX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/gfx100s-ii/specifications/",
+  "quote": "Lens Mount FUJIFILM G mount Image Sensor 43.8mm×32.9mm GFX 102MP CMOS II with primary color"
+ },
+ {
+  "id": "fujifilm-gfx-50-s-ii",
+  "name": "Fujifilm GFX50S II",
+  "system": "fuji-g",
+  "mount": "Fujifilm G (GFX)",
+  "native_lens_mounts": [
+   "Fujifilm G (GFX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/gfx50s-ii/",
+  "quote": "Lens Mount FUJIFILM G mount Image Sensor 43.8mm×32.9mm Bayer array with primary color filter N"
+ },
+ {
+  "id": "fujifilm-s2-pro",
+  "name": "Fujifilm S2 Pro",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm.co.jp/news_r/nrj911b.html",
+  "quote": "レンズ　マウント\tニコンFマウント（AFカップリング、AF接点付き）\n交換レンズ\t\n・\tD・GタイプAFニッコール：AFなどフル機能使用可\n・\tPCマイクロニッコール85mmF2.8D：オートフォーカスおよびP・S・Aの露出モードを除く"
+ },
+ {
+  "id": "fujifilm-x-a5",
+  "name": "Fujifilm X-A5",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://fujifilm-dsc.com/en/manual/x-a5/technical_notes/spec/index.html",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard Output Sensitivity : AUTO1 / AUTO2 / AUTO3(up"
+ },
+ {
+  "id": "fujifilm-x-e1",
+  "name": "Fujifilm X-E1",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20141221055300/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_e1/specifications/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Equivalent to ISO 200 - 6400 (Standard Output Sensitiv"
+ },
+ {
+  "id": "fujifilm-x-e2",
+  "name": "Fujifilm X-E2",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20161218152632/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_e2/specifications/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity AUTO1 / AUTO2 *3 / AUTO3 *3 (Control available up"
+ },
+ {
+  "id": "fujifilm-x-e2s",
+  "name": "Fujifilm X-E2S",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20161216145135/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_e2s/specifications/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity AUTO1/AUTO2/AUTO3 (Control available up to ISO 6400) Equ"
+ },
+ {
+  "id": "fujifilm-x-e3",
+  "name": "Fujifilm X-E3",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://fujifilm-dsc.com/en/manual/x-e3/technical_notes/spec/index.html",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard Output Sensitivity: AUTO1 / AUTO2 / AUTO3 (up"
+ },
+ {
+  "id": "fujifilm-x-e4",
+  "name": "Fujifilm X-E4",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-e4/",
+  "quote": "Lens Mount FUJIFILM X mount Image Processing Engine X-Processor 4 Sensitivity Still Image [Stand"
+ },
+ {
+  "id": "fujifilm-x-e5",
+  "name": "Fujifilm X-E5",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-e5/specifications/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.7mm (APS-C) X-Trans CMOS 5 HR with pr"
+ },
+ {
+  "id": "fujifilm-x-h1",
+  "name": "Fujifilm X-H1",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://fujifilm-dsc.com/en/manual/x-h1/technical_notes/spec/index.html",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard Output Sensitivity : AUTO1 / AUTO2 / AUTO3(up"
+ },
+ {
+  "id": "fujifilm-x-h2",
+  "name": "Fujifilm X-H2",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-h2/specifications/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.7mm (APS-C) X-Trans CMOS 5 HR with pr"
+ },
+ {
+  "id": "fujifilm-x-h2s",
+  "name": "Fujifilm X-H2S",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-h2s/specifications/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.6mm (APS-C) X-Trans CMOS 5 HS with pr"
+ },
+ {
+  "id": "fujifilm-x-m5",
+  "name": "Fujifilm X-M5",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-m5/specifications/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary"
+ },
+ {
+  "id": "fujifilm-x-pro1",
+  "name": "Fujifilm X-PRO1",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20141221063127/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_pro1/specifications/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Equivalent to ISO 200 - 6400 (Standard Output Sensitiv"
+ },
+ {
+  "id": "fujifilm-x-pro2",
+  "name": "Fujifilm X-Pro2",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/en-us/products/cameras/x-pro2/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity AUTO1 / AUTO2 / AUTO3(up to ISO12800) / ISO200 to"
+ },
+ {
+  "id": "fujifilm-x-pro-3",
+  "name": "Fujifilm X-PRO3",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-pro3/specifications/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard output AUTO1 / AUTO2 / AUTO3 / ISO160~12800"
+ },
+ {
+  "id": "fujifilm-x-s10",
+  "name": "Fujifilm X-S10",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://fujifilm-dsc.com/en/manual/x-s10/technical_notes/spec/index.html",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Still pictures : Standard output sensitivity equivalent"
+ },
+ {
+  "id": "fujifilm-x-s20",
+  "name": "Fujifilm X-S20",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-s20/specifications/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary"
+ },
+ {
+  "id": "fujifilm-x-t1",
+  "name": "Fujifilm X-T1",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20170102023906/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_t1/specifications/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity AUTO (Control available up to ISO 6400) Equivalent to"
+ },
+ {
+  "id": "fujifilm-x-t10",
+  "name": "Fujifilm X-T10",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20170119144912/http://www.fujifilm.com/products/digital_cameras/x/fujifilm_x_t10/specifications/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity AUTO (Control available up to ISO 6400) Equivalent to"
+ },
+ {
+  "id": "fujifilm-x-t100",
+  "name": "Fujifilm X-T100",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://fujifilm-dsc.com/en/manual/x-t100/technical_notes/spec/index.html",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard Output Sensitivity : AUTO1 / AUTO2 / AUTO3(up"
+ },
+ {
+  "id": "fujifilm-x-t2",
+  "name": "Fujifilm X-T2",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t2/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard Output Sensitivity AUTO1 / AUTO2 / AUTO3(up t"
+ },
+ {
+  "id": "fujifilm-x-t20",
+  "name": "Fujifilm X-T20",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://fujifilm-dsc.com/en/manual/x-t20/technical_notes/spec/index.html",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard Output Sensitivity: AUTO1 / AUTO2 / AUTO3 (up"
+ },
+ {
+  "id": "fujifilm-x-t200",
+  "name": "Fujifilm X-T200",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t200/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard output sensitivity AUTO 1, AUTO 2, AUTO 3,"
+ },
+ {
+  "id": "fujifilm-x-t3",
+  "name": "Fujifilm X-T3",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t3/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard Output Sensitivity : AUTO1 / AUTO2 / AUTO3(up"
+ },
+ {
+  "id": "fujifilm-x-t30",
+  "name": "Fujifilm X-T30",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t30/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard Output Sensitivity : AUTO1 / AUTO2 / AUTO3(up"
+ },
+ {
+  "id": "fujifilm-x-t30-ii",
+  "name": "Fujifilm X-T30 II",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t30-ii/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary"
+ },
+ {
+  "id": "fujifilm-x-t30-iii",
+  "name": "Fujifilm X-T30 III",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t30-iii/specifications/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.6mm (APS-C) X-Trans CMOS 4 with primary"
+ },
+ {
+  "id": "fujifilm-x-t4",
+  "name": "Fujifilm X-T4",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t4/",
+  "quote": "Lens mount FUJIFILM X mount Sensitivity Standard output AUTO1 / AUTO2 / AUTO3 (up to ISO1280"
+ },
+ {
+  "id": "fujifilm-x-t5",
+  "name": "Fujifilm X-T5",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t5/specifications/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.7mm (APS-C) X-Trans CMOS 5 HR with pr"
+ },
+ {
+  "id": "fujifilm-x-t50",
+  "name": "Fujifilm X-T50",
+  "system": "fuji-x",
+  "mount": "Fujifilm X",
+  "native_lens_mounts": [
+   "Fujifilm X"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.fujifilm-x.com/global/products/cameras/x-t50/specifications/",
+  "quote": "Lens Mount FUJIFILM X mount Image Sensor 23.5mm x 15.7mm (APS-C) X-Trans CMOS 5 HR with pr"
+ },
+ {
+  "id": "hasselblad-h3dii-39",
+  "name": "Hasselblad H3DII-39",
+  "system": "hb-h",
+  "mount": "Hasselblad H",
+  "native_lens_mounts": [
+   "Hasselblad H"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://web.archive.org/web/20090824022524/http://www.hasselblad.com/media/1342803/uk_h3dii39_datasheet_v4.pdf",
+  "quote": ""
+ },
+ {
+  "id": "hasselblad-h4d-50-2",
+  "name": "Hasselblad H4D-50",
+  "system": "hb-h",
+  "mount": "Hasselblad H",
+  "native_lens_mounts": [
+   "Hasselblad H"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://cdn.hasselblad.com/archive/2014/11/uk_us_h4d_range_user-manual_v16.pdf",
+  "quote": ""
+ },
+ {
+  "id": "hasselblad-x1d",
+  "name": "Hasselblad X1D",
+  "system": "hb-xcd",
+  "mount": "Hasselblad XCD",
+  "native_lens_mounts": [
+   "Hasselblad XCD"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://cdn.hasselblad.com/manuals/x1d/current/X1D_USER-GUIDE-English.pdf",
+  "quote": ""
+ },
+ {
+  "id": "hasselblad-x1d-ii-50c",
+  "name": "Hasselblad X1D II 50C",
+  "system": "hb-xcd",
+  "mount": "Hasselblad XCD",
+  "native_lens_mounts": [
+   "Hasselblad XCD"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://cdn.hasselblad.com/datasheets/x1d-II-50c/x1D-ii-50c-data-sheet.pdf",
+  "quote": ""
+ },
+ {
+  "id": "hasselblad-x1d-50c",
+  "name": "Hasselblad X1D-50C",
+  "system": "hb-xcd",
+  "mount": "Hasselblad XCD",
+  "native_lens_mounts": [
+   "Hasselblad XCD"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://cdn.hasselblad.com/manuals/x1d/current/X1D_USER-GUIDE-English.pdf",
+  "quote": ""
+ },
+ {
+  "id": "hasselblad-x2d-100c",
+  "name": "Hasselblad X2D 100C",
+  "system": "hb-xcd",
+  "mount": "Hasselblad XCD",
+  "native_lens_mounts": [
+   "Hasselblad XCD"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://cdn.hasselblad.com/f/77891/x/38effba8fe/x2d_100c_datasheet_en.pdf",
+  "quote": ""
+ },
+ {
+  "id": "hasselblad-x2d-ii-100c",
+  "name": "Hasselblad X2D II 100C",
+  "system": "hb-xcd",
+  "mount": "Hasselblad XCD",
+  "native_lens_mounts": [
+   "Hasselblad XCD"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://cdn.hasselblad.com/f/77891/x/a5e78b1d54/x2d-ii-100c-datasheet-multi-language.pdf",
+  "quote": ""
+ },
+ {
+  "id": "leica-cl",
+  "name": "Leica CL",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/sites/default/files/pm-30390-Datenblatt_CL_en.pdf",
+  "quote": "Lens mount                       Leica L bayonet with contact strip for communication between lens and camera\n\nCompatibl"
+ },
+ {
+  "id": "leica-m-typ-240",
+  "name": "Leica M (Typ 240)",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://leica-camera.com/sites/default/files/pm-28562-Leica-MTyp240_Instructions_en.pdf",
+  "quote": ""
+ },
+ {
+  "id": "leica-m-typ-262",
+  "name": "Leica M (Typ 262)",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://leica-camera.com/sites/default/files/pm-28644-Datenblatt_M-Typ-262_e.pdf",
+  "quote": ""
+ },
+ {
+  "id": "leica-m-ev1",
+  "name": "Leica M EV1",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/en-int/photography/cameras/m/m-ev1-black/technical-specification",
+  "quote": "Lens mount  Leica M bayonet with additional sensor for 6-bit encoding Operating conditions 0°"
+ },
+ {
+  "id": "leica-m-monochrom-typ-246",
+  "name": "Leica M Monochrom (Typ 246)",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/sites/default/files/pm-28761-MonochromTyp246_DE-EN.pdf",
+  "quote": "Lens mount                                                       Menu languages\n                 Leica M bayonet with ad"
+ },
+ {
+  "id": "leica-m-p",
+  "name": "Leica M-P",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://leica-camera.com/sites/default/files/pm-28689-Leica-M-P_-Typ-240-_Instructions_de-en.pdf.pdf",
+  "quote": ""
+ },
+ {
+  "id": "leica-m10",
+  "name": "Leica M10",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://leica-camera.com/sites/default/files/pm-28851-Leica-M10_Technical-Data_en.pdf",
+  "quote": ""
+ },
+ {
+  "id": "leica-m10-monochrom",
+  "name": "Leica M10 Monochrom",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://leica-camera.com/sites/default/files/pm-29170-20050__M10Mono_technData_en.pdf",
+  "quote": ""
+ },
+ {
+  "id": "leica-m10-p",
+  "name": "Leica M10-P",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://leica-camera.com/sites/default/files/pm-28948-Datenblatt_M10_P_EN.pdf",
+  "quote": ""
+ },
+ {
+  "id": "leica-m10-r",
+  "name": "Leica M10-R",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://leica-camera.com/en-GB/photography/cameras/m/m10-r-black/technical-specification",
+  "quote": ""
+ },
+ {
+  "id": "leica-m11",
+  "name": "Leica M11",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/en-int/photography/cameras/m/m11-black/technical-specification",
+  "quote": "Lens mount Leica M bayonet with additional sensor for 6-bit encoding Operating conditions +0 t"
+ },
+ {
+  "id": "leica-m11-monochrom",
+  "name": "Leica M11 Monochrom",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/en-int/photography/cameras/m/m11-monochrom/technical-specification",
+  "quote": "Lens mount Leica M bayonet with additional sensor for 6-bit encoding Operating conditions 0°C"
+ },
+ {
+  "id": "leica-m11-p",
+  "name": "Leica M11-P",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/en-int/photography/cameras/m/m11-p-black/technical-specification",
+  "quote": "Lens mount Leica M bayonet with additional sensor for 6-bit encoding Operating conditions 0°C"
+ },
+ {
+  "id": "leica-sl-typ-601",
+  "name": "Leica SL (Typ 601)",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/sites/default/files/pm-36546-Technical-Data_SL-System_January2018_e.pdf",
+  "quote": "Lens Mount                              Leica L-Mount\nSensor\nType                                    CMOS-Sensor"
+ },
+ {
+  "id": "leica-sl2",
+  "name": "Leica SL2",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/sites/default/files/pm-55418-191106__SL2_technDatas_en_RZ.PDF",
+  "quote": "Lens mount                     Leica L bayonet with contact strip for communication between lens and camera\n\nOperating c"
+ },
+ {
+  "id": "leica-sl2-s",
+  "name": "Leica SL2-S",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/sites/default/files/pm-14874-Leica-SL2-S_Technical-Data_en--1-.pdf",
+  "quote": "Lens mount                     Leica L bayonet with contact strip for communication between lens and camera\n\nOperating c"
+ },
+ {
+  "id": "leica-sl2-s-reporter",
+  "name": "Leica SL2-S Reporter",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/sites/default/files/pm-14874-Leica-SL2-S_Technical-Data_en--1-.pdf",
+  "quote": "Lens mount                     Leica L bayonet with contact strip for communication between lens and camera\n\nOperating c"
+ },
+ {
+  "id": "leica-sl3",
+  "name": "Leica SL3",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/en-int/photography/cameras/sl/sl3-black/technical-specification",
+  "quote": "Lens mount Leica L bayonet with contact strip for communication between lens and camera Operat"
+ },
+ {
+  "id": "leica-sl3-reporter",
+  "name": "Leica SL3 Reporter",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/en-int/photography/cameras/sl/sl3-reporter/technical-specification",
+  "quote": "Lens mount Leica L bayonet with contact strip for communication between lens and camera Operat"
+ },
+ {
+  "id": "leica-sl3-p",
+  "name": "Leica SL3-P",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/en-int/photography/cameras/sl/sl3-p-black/technical-specification",
+  "quote": "Lens mount Leica L bayonet with contact strip for communication between lens and camera Operat"
+ },
+ {
+  "id": "leica-sl3-s",
+  "name": "Leica SL3-S",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://leica-camera.com/en-int/photography/cameras/sl/sl3-s-black/technical-specification",
+  "quote": "Lens mount Leica L bayonet with contact strip for communication between lens and camera Operat"
+ },
+ {
+  "id": "nikon-1-j1",
+  "name": "Nikon 1 J1",
+  "system": "nikon-1",
+  "mount": "Nikon 1",
+  "native_lens_mounts": [],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/j1/spec.html",
+  "quote": "レンズマウント ニコン1マウント 実撮影画角 レンズの焦点距離の約2.7倍に相当（35mm判換算）、ニコンCXフォーマット 有効画素数  10.1メガピクセル 撮像素子 方式 13.2×8.8mm"
+ },
+ {
+  "id": "nikon-1-v1",
+  "name": "Nikon 1 V1",
+  "system": "nikon-1",
+  "mount": "Nikon 1",
+  "native_lens_mounts": [],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/v1/spec.html",
+  "quote": "レンズマウント ニコン1マウント 実撮影画角 レンズの焦点距離の約2.7倍に相当（35mm判換算）、ニコンCXフォーマット 有効画素数  10.1メガピクセル 撮像素子 方式 13.2×8.8mm"
+ },
+ {
+  "id": "nikon-d3",
+  "name": "Nikon D3",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d3/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 実撮影画角 レンズに表記の焦点距離に対し [FXフォーマット（36×24）]：同等の画角 [DXフォーマット（24×16）]：約1.5倍相当、[5："
+ },
+ {
+  "id": "nikon-d300",
+  "name": "Nikon D300",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d300/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 実撮影画角 レンズの焦点距離（FXフォーマット・35mm判換算）の約1.5倍に相当、ニコンDXフォーマット 有効画素数 12.3メガピクセル 撮"
+ },
+ {
+  "id": "nikon-d3000",
+  "name": "Nikon D3000",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d3000/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当、ニコンDXフォーマット 有効画素数 有効画素数 10.2メガピクセル 撮像素子 撮像素子 23.6×1"
+ },
+ {
+  "id": "nikon-d300s",
+  "name": "Nikon D300s",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d300s/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当（FXフォーマット・35mm判換算）、ニコンDXフォーマット 有効画素数 有効画素数 12.3メガ"
+ },
+ {
+  "id": "nikon-d3100",
+  "name": "Nikon D3100",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d3100/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当、ニコンDXフォーマット 有効画素数 有効画素数 14.2メガピクセル 撮像素子 方式 23.1×15."
+ },
+ {
+  "id": "nikon-d3200",
+  "name": "Nikon D3200",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d3200/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当（35mm判換算）、ニコンDXフォーマット 有効画素数  2416万画素（24.2メガピクセル） 撮像素子"
+ },
+ {
+  "id": "nikon-d3300",
+  "name": "Nikon D3300",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d3300/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 有効画素数 有効画素数 2416万画素 撮像素子 撮像素子 23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズ"
+ },
+ {
+  "id": "nikon-d3400",
+  "name": "Nikon D3400",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d3400/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 有効画素数 有効画素数 2416万画素 撮像素子 撮像素子 23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズ"
+ },
+ {
+  "id": "nikon-d3500",
+  "name": "Nikon D3500",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d3500/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 有効画素数 有効画素数 2416万画素 撮像素子 撮像素子 23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズ"
+ },
+ {
+  "id": "nikon-d3s",
+  "name": "Nikon D3s",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d3s/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 実撮影画角 レンズに表記の焦点距離に対し ［FXフォーマット（36×24）］：同等の画角、[1.2×(30×20)]：約1.2倍相当、 ［DXフォー"
+ },
+ {
+  "id": "nikon-d4",
+  "name": "Nikon D4",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d4/spec.html",
+  "quote": "レンズマウント ニコンFマウント （AFカップリング、AF接点付） 有効画素数  16.2メガピクセル 撮像素子 撮像素子方式 36.0×23.9 mmサイズCMOSセンサー、ニコンFXフォーマッ"
+ },
+ {
+  "id": "nikon-d40",
+  "name": "Nikon D40",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d40/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 交換レンズ ・ D/GタイプAF-SニッコールおよびAF-Iニッコール（IXニッコールを除く）：全機能使用可能 ・ AF-Sニッコール、AF-Iニッコールを除くD"
+ },
+ {
+  "id": "nikon-d40x",
+  "name": "Nikon D40x",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d40x/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 交換レンズ ・ D/GタイプAF-SニッコールおよびAF-Iニッコール（IXニッコールを除く）：全機能使用可能 ・ AF-Sニッコール、AF-Iニッコールを除くD"
+ },
+ {
+  "id": "nikon-d4s",
+  "name": "Nikon D4s",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d4s/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 1623万画素 撮像素子 撮像素子 36.0×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d5",
+  "name": "Nikon D5",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d5/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2082万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d50",
+  "name": "Nikon D50",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20100221225101/http://www.nikon-image.com/jpn/products/camera/slr/digital/d50/spec.htm",
+  "quote": "レンズマウント\n\t\n\tニコンFマウント（AFカップリング、AF接点付）\n\n\n\n交換レンズ\n\t\n\t\n・\tDXタイプAFニッコール：全機能使用可\n・\tD/GタイプAFニッコール（IXニッコールを除く）：全機能使用可\n・\tPCマイクロニッコ"
+ },
+ {
+  "id": "nikon-d500",
+  "name": "Nikon D500",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d500/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2088万画素 撮像素子 撮像素子 23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が"
+ },
+ {
+  "id": "nikon-d5000",
+  "name": "Nikon D5000",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d5000/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当、ニコンDXフォーマット 有効画素数 有効画素数 12.3メガピクセル 撮像素子 撮像素子 23.6×1"
+ },
+ {
+  "id": "nikon-d5100",
+  "name": "Nikon D5100",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d5100/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当、ニコンDXフォーマット 有効画素数 有効画素数 16.2メガピクセル 撮像素子 方式 23.6×15."
+ },
+ {
+  "id": "nikon-d5200",
+  "name": "Nikon D5200",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d5200/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 実撮影画角 ニコンDXフォーマット、焦点距離が約1.5倍のFXフォーマットでの画角に相当 有効画素数  2410万画素 撮像素子 方式 23.5×1"
+ },
+ {
+  "id": "nikon-d5300",
+  "name": "Nikon D5300",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d5300/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 有効画素数 有効画素数 2416万画素 撮像素子 撮像素子 23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズ"
+ },
+ {
+  "id": "nikon-d5500",
+  "name": "Nikon D5500",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d5500/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 有効画素数 有効画素数 2416万画素 撮像素子 撮像素子 23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズ"
+ },
+ {
+  "id": "nikon-d5600",
+  "name": "Nikon D5600",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d5600/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 有効画素数 有効画素数 2416万画素 撮像素子 撮像素子 23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が約1.5倍のレンズ"
+ },
+ {
+  "id": "nikon-d6",
+  "name": "Nikon D6",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d6/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2082万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d60",
+  "name": "Nikon D60",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d60/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当、ニコンDXフォーマット 有効画素数 10.2メガピクセル 撮像素子 23.6×15.8mmサイズCCDセンサー"
+ },
+ {
+  "id": "nikon-d600",
+  "name": "Nikon D600",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d600/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数  2426万画素（24.3メガピクセル） 撮像素子 方式 35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット"
+ },
+ {
+  "id": "nikon-d610",
+  "name": "Nikon D610",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d610/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2426万画素 撮像素子 撮像素子 35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d70",
+  "name": "Nikon D70",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d70/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF カップリング、AF 接点付） 交換レンズ ・DXタイプAF ニッコール：フル機能使用可 ・D/GタイプAF ニッコール（IX ニッコールを除く）：フル機能使用"
+ },
+ {
+  "id": "nikon-d700",
+  "name": "Nikon D700",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d700/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 実撮影画角 レンズに表記の焦点距離に対し ［FXフォーマット（36×24）］：同等の画角 ［DXフォーマット（24×16）］：約1.5倍相当 有"
+ },
+ {
+  "id": "nikon-d7000",
+  "name": "Nikon D7000",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d7000/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当、ニコンDXフォーマット 有効画素数 有効画素数 16.2メガピクセル 撮像素子 方式"
+ },
+ {
+  "id": "nikon-d70s",
+  "name": "Nikon D70s",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d70s/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AF カップリング、AF 接点付） 交換レンズ ・ DX タイプAF ニッコール：フル機能使用可 ・ D/G タイプAF ニッコール（IX ニッコー"
+ },
+ {
+  "id": "nikon-d7100",
+  "name": "Nikon D7100",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d7100/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2410万画素 撮像素子 撮像素子 23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が"
+ },
+ {
+  "id": "nikon-d7200",
+  "name": "Nikon D7200",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d7200/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2416万画素 撮像素子 撮像素子 23.5×15.6mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が"
+ },
+ {
+  "id": "nikon-d750",
+  "name": "Nikon D750",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d750/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2432万画素 撮像素子 撮像素子 35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d7500",
+  "name": "Nikon D7500",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d7500/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2088万画素 撮像素子 撮像素子 23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット（焦点距離が"
+ },
+ {
+  "id": "nikon-d780",
+  "name": "Nikon D780",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d780/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 2450万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d80",
+  "name": "Nikon D80",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d80/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 交換レンズ ・ DXタイプAFニッコール：フル機能使用可能 ・ D/GタイプAFニッコール（IXニッコールを除く）：フル機能使用可能 ・"
+ },
+ {
+  "id": "nikon-d800",
+  "name": "Nikon D800",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d800d800e/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 3630万画素 撮像素子 撮像素子 35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d800e",
+  "name": "Nikon D800E",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d800d800e/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 3630万画素 撮像素子 撮像素子 35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d810",
+  "name": "Nikon D810",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d810/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 3635万画素 撮像素子 撮像素子 35.9×24.0mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d850",
+  "name": "Nikon D850",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d850/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 4575万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-d90",
+  "name": "Nikon D90",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/d90/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 実撮影画角 レンズの焦点距離の約1.5倍に相当、ニコンDXフォーマット 有効画素数 有効画素数 12.3メガピクセル 撮像素子 撮像素子"
+ },
+ {
+  "id": "nikon-df",
+  "name": "Nikon Df",
+  "system": "nikon-f",
+  "mount": "Nikon F",
+  "native_lens_mounts": [
+   "Nikon F",
+   "Nikon F (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/slr/df/spec.html",
+  "quote": "レンズマウント ニコンFマウント（AFカップリング、AF接点付） 有効画素数 有効画素数 1625万画素 撮像素子 撮像素子 36.0×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素"
+ },
+ {
+  "id": "nikon-z-fc",
+  "name": "Nikon Z fc",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://imaging.nikon.com/imaging/lineup/mirrorless/z_fc/",
+  "quote": "Lens mount Nikon Z mount Lens Compatible lenses Z mount NIKKOR lenses F mount NIKKOR lenses"
+ },
+ {
+  "id": "nikon-z30",
+  "name": "Nikon Z30",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z30/spec.html",
+  "quote": "レンズマウント ニコン Z マウント 有効画素数 有効画素数 2088万画素 撮像素子 撮像素子 23.5×15.7mmサイズCMOSセンサー、APS-Cサイズ/DXフォーマット 総画素数"
+ },
+ {
+  "id": "nikon-z5",
+  "name": "Nikon Z5",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z5/spec.html",
+  "quote": "レンズマウント ニコン Z マウント 有効画素数 有効画素数 2432万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素数 2493万画"
+ },
+ {
+  "id": "nikon-z5-ii",
+  "name": "Nikon Z5 II",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://imaging.nikon.com/imaging/lineup/mirrorless/z5_2/",
+  "quote": "Lens mount Nikon Z mount Lens Compatible lenses Z mount NIKKOR lenses F mount NIKKOR lenses"
+ },
+ {
+  "id": "nikon-z50",
+  "name": "Nikon Z50",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z50/spec.html",
+  "quote": "レンズマウント ニコン Z マウント 有効画素数 有効画素数 2088万画素 撮像素子 撮像素子 23.5×15.7mmサイズCMOSセンサー、ニコンDXフォーマット 総画素数 2151万画"
+ },
+ {
+  "id": "nikon-z50-ii",
+  "name": "Nikon Z50 II",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://imaging.nikon.com/imaging/lineup/mirrorless/z50_2/",
+  "quote": "Lens mount Nikon Z mount Lens Compatible lenses Z mount NIKKOR lenses F mount NIKKOR lenses"
+ },
+ {
+  "id": "nikon-z6",
+  "name": "Nikon Z6",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z6/spec.html",
+  "quote": "レンズマウント ニコン Z マウント 有効画素数 有効画素数 2450万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素数 2528万画"
+ },
+ {
+  "id": "nikon-z6-ii",
+  "name": "Nikon Z6 II",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z6_2/spec.html",
+  "quote": "レンズマウント ニコンZマウント 有効画素数 有効画素数 2450万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素数 2528万画素 ダス"
+ },
+ {
+  "id": "nikon-z6-iii",
+  "name": "Nikon Z6 III",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://imaging.nikon.com/imaging/lineup/mirrorless/z6_3/",
+  "quote": "Lens mount Nikon Z mount Lens Compatible lenses Z mount NIKKOR lenses F mount NIKKOR lenses"
+ },
+ {
+  "id": "nikon-z7",
+  "name": "Nikon Z7",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z7/spec.html",
+  "quote": "レンズマウント ニコン Z マウント 有効画素数 有効画素数 4575万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素数 4689万画"
+ },
+ {
+  "id": "nikon-z7-ii",
+  "name": "Nikon Z7 II",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z7_2/spec.html",
+  "quote": "レンズマウント ニコンZマウント 有効画素数 有効画素数 4575万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、ニコンFXフォーマット 総画素数 4689万画素 ダス"
+ },
+ {
+  "id": "nikon-z8",
+  "name": "Nikon Z8",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z8/spec.html",
+  "quote": "レンズマウント ニコン Z マウント 有効画素数 有効画素数 4571万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット 総画素数 523"
+ },
+ {
+  "id": "nikon-z9",
+  "name": "Nikon Z9",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/z9/spec.html",
+  "quote": "レンズマウント ニコン Z マウント 有効画素数 有効画素数 4571万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット 総画素数 523"
+ },
+ {
+  "id": "nikon-zf",
+  "name": "Nikon Zf",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://nij.nikon.com/products/lineup/mirrorless/zf/spec.html",
+  "quote": "レンズマウント ニコン Z マウント 有効画素数 有効画素数 2450万画素 撮像素子 撮像素子 35.9×23.9mmサイズCMOSセンサー、フルサイズ/FXフォーマット 総画素数 252"
+ },
+ {
+  "id": "nikon-zr",
+  "name": "Nikon ZR",
+  "system": "nikon-z",
+  "mount": "Nikon Z",
+  "native_lens_mounts": [
+   "Nikon Z",
+   "Nikon Z (DX)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://onlinemanual.nikonimglib.com/zr/en/15-08.html",
+  "quote": "Lens mount Nikon Z mount Lens Compatible lenses Z mount NIKKOR lenses F mount NIKKOR lenses"
+ },
+ {
+  "id": "olympus-om-system-om-1",
+  "name": "OM System OM-1",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/om/om1/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型 裏面照射積層型 Live MOS センサー 画素数 カメラ部有効画素数 約2037万画素 / 総画素数"
+ },
+ {
+  "id": "olympus-om-system-om-1-ii",
+  "name": "OM System OM-1 II",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/om/om1mk2/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型 裏面照射積層型 Live MOS センサー 画素数 カメラ部有効画素数 約2037万画素 / 総画素数"
+ },
+ {
+  "id": "om-system-om-3",
+  "name": "OM System OM-3",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/om/om3/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型 裏面照射積層型 Live MOS センサー 画素数 カメラ部有効画素数 約2037万画素 / 総画素数"
+ },
+ {
+  "id": "olympus-om-5",
+  "name": "OM System OM-5",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/om/om5/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型 Live MOS センサー 画素数 カメラ部有効画素数 約2037万画素 / 総画素数 約2177万画素"
+ },
+ {
+  "id": "olympus-e-3",
+  "name": "Olympus E-3",
+  "system": "43",
+  "mount": "Quattro Terzi",
+  "native_lens_mounts": [
+   "Quattro Terzi"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.olympus.co.jp/jp/news/2007b/nr071017e3spj.html",
+  "quote": "レンズマウント フォーサーズマウント 有効画素数 カメラ部有効画素数 約1010万画素 撮像センサー 形式 4/3型　ハイスピードLiveMOSセンサー 総画素数 約1180万画素 アスペクト比"
+ },
+ {
+  "id": "olympus-om-d-e-m1",
+  "name": "Olympus OM-D E-M1",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em1/spec.html",
+  "quote": "レンズマウント 17.3mm×13.0mm／マイクロフォーサーズマウント 撮像センサー 形式／画素数／アスペクト比 4/3型Live MOSセンサー／カメラ部有効画素数 1628万画素、総画素数 約1685"
+ },
+ {
+  "id": "olympus-om-d-e-m1-ii",
+  "name": "Olympus OM-D E-M1 II",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em1mk2/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOS センサー 画素数 / アスペクト比 カメラ部有効画素数 2037万画素 / 総画素数"
+ },
+ {
+  "id": "olympus-om-d-e-m1-iii",
+  "name": "Olympus OM-D E-M1 III",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em1mk3/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOS センサー 画素数 カメラ部有効画素数 約2037万画素 / 総画素数 約2177万画素 ア"
+ },
+ {
+  "id": "olympus-om-d-e-m10",
+  "name": "Olympus OM-D E-M10",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em10/spec.html",
+  "quote": "レンズマウント 17.3mm×13.0mm／マイクロフォーサーズマウント 撮像センサー 形式／画素数／アスペクト比 4/3型Live MOS センサー／カメラ部有効画素数 1605万画素、総画素数 約1"
+ },
+ {
+  "id": "olympus-om-d-e-m10-ii",
+  "name": "Olympus OM-D E-M10 II",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em10mk2/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型 Live MOS センサー 画素数/アスペクト比 カメラ部有効画素数 1605万画素 / 総画素数 約17"
+ },
+ {
+  "id": "olympus-om-d-e-m10-iii",
+  "name": "Olympus OM-D E-M10 III",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em10mk3/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOS センサー 画素数 / アスペクト比 カメラ部有効画素数 約 1605万画素（総画素数 約"
+ },
+ {
+  "id": "olympus-om-d-e-m10-iv",
+  "name": "Olympus OM-D E-M10 IV",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em10mk4/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOS センサー 画素数 カメラ部有効画素数 約2030万画素 / 総画素数 約2177万画素 ア"
+ },
+ {
+  "id": "olympus-om-d-e-m1x",
+  "name": "Olympus OM-D E-M1X",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em1x/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOS センサー 画素数／アスペクト比 カメラ部有効画素数 約2037万画素／総画素数 約2177万画素／1."
+ },
+ {
+  "id": "olympus-om-d-e-m5-ii",
+  "name": "Olympus OM-D E-M5 II",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em5mk2/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOS センサー 画素数／アスペクト比 カメラ部有効画素数1605万画素、総画素数約1720万画素／1.33（4：3）"
+ },
+ {
+  "id": "olympus-om-d-e-m5-iii",
+  "name": "Olympus OM-D E-M5 III",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/om-omd/omd/em5mk3/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOSセンサー 画素数／アスペクト比 カメラ部有効画素数2037万画素／総画素数 約2177万画素／1.33（4：3）"
+ },
+ {
+  "id": "olympus-pen-e-p2",
+  "name": "Olympus PEN E-P2",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.olympus.co.jp/jp/news/2009b/nr091112ep2spj.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型 ハイスピードLive MOSセンサー 画素数 カメラ部有効画素数1230万画素、総画素数 約1310万画素 アスペクト"
+ },
+ {
+  "id": "olympus-pen-e-p7",
+  "name": "Olympus Pen E-P7",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/pen/ep7/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOS センサー 画素数 カメラ部有効画素数 約2030万画素 / 総画素数 約2177万画素 ア"
+ },
+ {
+  "id": "olympus-pen-e-pl10",
+  "name": "Olympus PEN E-PL10",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/pen/epl10/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOSセンサー 画素数／アスペクト比 カメラ部有効画素数 約1605万画素（総画素数 約1720万画素）／1.33"
+ },
+ {
+  "id": "olympus-pen-e-pl2",
+  "name": "Olympus PEN E-PL2",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.olympus.co.jp/jp/news/2011a/nr110112epl2spj.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型　ハイスピードLive MOSセンサー 画素数 カメラ部有効画素数1230万画素、総画素数 約1310万画素 アスペクト比"
+ },
+ {
+  "id": "olympus-pen-e-pl6",
+  "name": "Olympus PEN E-PL6",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/pen/epl6/spec.html",
+  "quote": "レンズマウント 17.3mm×13.0mm／マイクロフォーサーズマウント 撮像センサー 形式／画素数／アスペクト比 4/3型Live MOSセンサー／カメラ部有効画素数 1605万画素、総画素数 約1720"
+ },
+ {
+  "id": "olympus-pen-e-pl9",
+  "name": "Olympus PEN E-PL9",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/pen/epl9/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型 Live MOS センサー 画素数／アスペクト比 カメラ部有効画素数：約1605万画素（総画素数：約1720万画素）／1."
+ },
+ {
+  "id": "olympus-pen-e-pm1",
+  "name": "Olympus PEN E-PM1",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/pen/epm1/spec/index.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型ハイスピード Live MOS センサー 画素数 カメラ部有効画素数 1230万画素、総画素数 約1310万画素"
+ },
+ {
+  "id": "olympus-pen-f",
+  "name": "Olympus PEN-F",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://jp.omsystem.com/product/dslr/pen/penf/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像センサー 形式 4/3型Live MOS センサー 画素数／アスペクト比 カメラ部有効画素数 2030万画素 / 総画素数 約2177万"
+ },
+ {
+  "id": "panasonic-dmc-g2",
+  "name": "Panasonic DMC-G2",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-G2/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1306万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター) フォーカス コント"
+ },
+ {
+  "id": "panasonic-dmc-g3",
+  "name": "Panasonic DMC-G3",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-G3/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1668万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター) フォーカス コント"
+ },
+ {
+  "id": "panasonic-dmc-g6",
+  "name": "Panasonic DMC-G6",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-G6/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1831万画素　原色カラーフィルター 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター)"
+ },
+ {
+  "id": "panasonic-dmc-l1",
+  "name": "Panasonic DMC-L1",
+  "system": "43",
+  "mount": "Quattro Terzi",
+  "native_lens_mounts": [
+   "Quattro Terzi"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.imaging-resource.com/cameras/panasonic-dmc-l1-review/specifications/",
+  "quote": "Lens Mount Four Thirds Lens Panasonic Leica D VARIO-ELMARIT ASPH Focal Length (35mm equivalent)"
+ },
+ {
+  "id": "panasonic-g9-ii",
+  "name": "Panasonic G9 II",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-g9m2.specs.html",
+  "quote": "Lens mount\n\nMicro Four Thirds mount\n\nIMAGE SENSOR\nType\n\nLive MOS sensor (17.3 x 13.0 mm)\n\nCamera effective pixels / Tota"
+ },
+ {
+  "id": "panasonic-g90",
+  "name": "Panasonic G90",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-g90.specs.html",
+  "quote": "Lens mount\n\nMicro Four Thirds mount\n\nIMAGE SENSOR\nType\n\nLive MOS Sensor\n\nTotal pixels\n\n21.77 megapixels\n\nCamera effectiv"
+ },
+ {
+  "id": "panasonic-g97",
+  "name": "Panasonic G97",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-g97.specs.html",
+  "quote": "Lens mount\n\nMicro Four Thirds mount\n\nIMAGE SENSOR\nType\n\nCMOS sensor (17.3 x 13.0 mm)\n\nCamera effective pixels / Total pi"
+ },
+ {
+  "id": "panasonic-gf7",
+  "name": "Panasonic GF7",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20250423175852/https://www.panasonic.com/au/support/product-archives/lumix-cameras-video-cameras/lumix-g-cameras/dmc-gf7kgn.specs.html",
+  "quote": "Lens mount Micro Four Thirds mount IMAGE SENSOR Type Live MOS Sensor Total pixels 16.84 Mega"
+ },
+ {
+  "id": "panasonic-gh4",
+  "name": "Panasonic GH4",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-GH4/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1720万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター) フォーカス フォー"
+ },
+ {
+  "id": "panasonic-lumix-g-dc-gh5s",
+  "name": "Panasonic GH5 S",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DC-GH5S/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 原色カラーフィルター 4/3” Live MOSセンサー 総画素1,193万画素 ARコートあり 防塵対応 スーパーソニックウェーブフィル"
+ },
+ {
+  "id": "panasonic-gh6",
+  "name": "Panasonic GH6",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-gh6.specs.html",
+  "quote": "Lens mount\n\nMicro Four Thirds mount\n\nIMAGE SENSOR\nType\n\nLive MOS sensor (17.3 x 13.0 mm)\n\nCamera effective pixels / Tota"
+ },
+ {
+  "id": "panasonic-gh7",
+  "name": "Panasonic GH7",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-gh7.specs.html",
+  "quote": "Lens mount\n\nMicro Four Thirds mount\n\nIMAGE SENSOR\nType\n\nBSI CMOS sensor (17.3 x 13.0 mm)\n\nCamera effective pixels / Tota"
+ },
+ {
+  "id": "panasonic-gx8",
+  "name": "Panasonic GX8",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-GX8/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 原色カラーフィルター 4/3型Live MOSセンサー　総画素数2,177万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター)"
+ },
+ {
+  "id": "panasonic-lumix-g-dmc-gx80",
+  "name": "Panasonic Lumix - GX80 / GX85",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dmc-gx85/",
+  "quote": ""
+ },
+ {
+  "id": "panasonic-lumix-dc-g9",
+  "name": "Panasonic Lumix DC-G9",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DC-G9/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 原色カラーフィルター 4/3型Live MOSセンサー　総画素数約2,177万画素 ARコートあり 防塵対応 スーパーソニックウェーブフィルター（"
+ },
+ {
+  "id": "panasonic-lumix-dc-gx800",
+  "name": "Panasonic Lumix DC-GX800",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://web.archive.org/web/20230401202908/https://www.panasonic.com/pt/consumer/maquinas-fotograficas-e-camaras-de-video/maquinas-lumixg/dc-gx800k.specs.html",
+  "quote": ""
+ },
+ {
+  "id": "panasonic-lumix-dc-gx9",
+  "name": "Panasonic Lumix DC-GX9",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dc-gx9/",
+  "quote": ""
+ },
+ {
+  "id": "panasonic-lumix-dmc-g5",
+  "name": "Panasonic Lumix DMC-G5",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-G5/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1831万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター) フォーカス コント"
+ },
+ {
+  "id": "panasonic-lumix-dmc-gf1",
+  "name": "Panasonic Lumix DMC-GF1",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-GF1/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1306万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター) フォーカス コント"
+ },
+ {
+  "id": "panasonic-lumix-dmc-gf2",
+  "name": "Panasonic Lumix DMC-GF2",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-GF2/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1306万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター) フォーカス フォー"
+ },
+ {
+  "id": "panasonic-lumix-dmc-gf3",
+  "name": "Panasonic Lumix DMC-GF3",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-GF3/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1306万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター) フォーカス フォー"
+ },
+ {
+  "id": "panasonic-lumix-dmc-gf5",
+  "name": "Panasonic Lumix DMC-GF5",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://panasonic.jp/dc/products/DMC-GF5/spec.html",
+  "quote": "レンズマウント マイクロフォーサーズマウント 撮像素子 4/3型Live MOSセンサー　総画素数1306万画素 防塵対応 スーパーソニックウェーブフィルター(超音波防塵フィルター) フォーカス フォー"
+ },
+ {
+  "id": "panasonic-lumix-g-dc-gh5",
+  "name": "Panasonic Lumix G DC - GH5",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dc-gh5/",
+  "quote": "Lens Mount Micro Four Thirds Mount Image Stabilization System Image sensor shift type (5-axis/5-"
+ },
+ {
+  "id": "panasonic-lumix-g-dmc-g7",
+  "name": "Panasonic Lumix G DMC-G7",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dmc-g7/",
+  "quote": ""
+ },
+ {
+  "id": "panasonic-lumix-g-dmc-g70",
+  "name": "Panasonic Lumix G DMC-G70",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dmc-g7/",
+  "quote": ""
+ },
+ {
+  "id": "panasonic-lumix-g-dmc-g80",
+  "name": "Panasonic Lumix G DMC-G80",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://web.archive.org/web/20240619223406/https://www.panasonic.com/fr/consumer/archive-produits/appareils-photo-et-camescopes/dmc-g80m.specs.html",
+  "quote": "Monture de l'objectif Monture Micro 4/3 CAPTEUR D'IMAGE Type Capteur Live MOS Nombre total de pixels 16,8"
+ },
+ {
+  "id": "panasonic-lumix-g-dmc-g85",
+  "name": "Panasonic Lumix G DMC-G85",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-g-series-dmc-g85/",
+  "quote": ""
+ },
+ {
+  "id": "panasonic-lumix-gh5-ii",
+  "name": "Panasonic Lumix GH5 II",
+  "system": "m43",
+  "mount": "Micro 4/3",
+  "native_lens_mounts": [
+   "Micro 4/3"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-gh5m2.specs.html",
+  "quote": "Lens mount\n\nMicro Four Thirds mount\n\nIMAGE SENSOR\nType\n\nLive MOS sensor (17.3 x 13.0 mm)\n\nCamera effective pixels / Tota"
+ },
+ {
+  "id": "panasonic-s1",
+  "name": "Panasonic S1",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.6mm x 23.8mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "panasonic-s1-iie",
+  "name": "Panasonic S1 IIE",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1m2es.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.8mm x 23.8mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "panasonic-s1h",
+  "name": "Panasonic S1H",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1h.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.6mm x 23.8mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "panasonic-s1r",
+  "name": "Panasonic S1R",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1r.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (36.0 x 24.0mm) CMOS sensor\n\nCamera effective pixels / Total pix"
+ },
+ {
+  "id": "panasonic-s1r-ii",
+  "name": "Panasonic S1R II",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s1rm2.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.8mm x 23.9mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "panasonic-s5",
+  "name": "Panasonic S5",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s5.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.6mm x 23.8mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "panasonic-s5-ii",
+  "name": "Panasonic S5 II",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s5m2.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.6mm x 23.8mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "panasonic-s5-iix",
+  "name": "Panasonic S5 IIX",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s5m2x.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.6mm x 23.8mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "panasonic-s5d",
+  "name": "Panasonic S5D",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s5dh.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.6mm x 23.8mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "panasonic-s9",
+  "name": "Panasonic S9",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-s-full-frame-cameras/dc-s9.specs.html",
+  "quote": "Lens mount\n\nL-Mount\n\nIMAGE SENSOR\nType\n\n35mm full-frame (35.6mm x 23.8mm) CMOS sensor\n\nCamera effective pixels / Total p"
+ },
+ {
+  "id": "pentax-k-1-mark-ii",
+  "name": "Pentax K-1 Mark II",
+  "system": "pentax-k",
+  "mount": "Pentax K",
+  "native_lens_mounts": [
+   "Pentax K",
+   "Pentax K (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.ricoh-imaging.co.jp/english/products/k-1-2/spec/",
+  "quote": "Lens Mount PENTAX KAF2 bayonet mount (AF coupler, lens information contacts, K-mount with power"
+ },
+ {
+  "id": "pentax-k-3-iii",
+  "name": "Pentax K-3 III",
+  "system": "pentax-k",
+  "mount": "Pentax K",
+  "native_lens_mounts": [
+   "Pentax K",
+   "Pentax K (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.ricoh-imaging.co.jp/english/products/k-3-3/spec/",
+  "quote": "Lens Mount PENTAX KAF2 bayonet mount (AF coupler, lens information contacts, K-mount with power"
+ },
+ {
+  "id": "pentax-k-3-iii-monochrome-2",
+  "name": "Pentax K-3 III Monochrome",
+  "system": "pentax-k",
+  "mount": "Pentax K",
+  "native_lens_mounts": [
+   "Pentax K",
+   "Pentax K (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.ricoh-imaging.co.jp/english/products/k-3-3-mono/spec/",
+  "quote": "Lens Mount PENTAX KAF2 bayonet mount (AF coupler, lens information contacts, K-mount with power"
+ },
+ {
+  "id": "pentax-k-50",
+  "name": "Pentax K-50",
+  "system": "pentax-k",
+  "mount": "Pentax K",
+  "native_lens_mounts": [
+   "Pentax K",
+   "Pentax K (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.ricoh-imaging.co.jp/english/products/k-50/spec/",
+  "quote": "Lens Mount: PENTAX K AF2 bayonet mount (AF coupler, lens information contacts,K-mount with power"
+ },
+ {
+  "id": "pentax-k-m",
+  "name": "Pentax K-m",
+  "system": "pentax-k",
+  "mount": "Pentax K",
+  "native_lens_mounts": [
+   "Pentax K",
+   "Pentax K (APS-C)"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://www.ricoh-imaging.co.jp/english/products/digital/k-m/spec.html",
+  "quote": ""
+ },
+ {
+  "id": "pentax-k-r",
+  "name": "Pentax K-r",
+  "system": "pentax-k",
+  "mount": "Pentax K",
+  "native_lens_mounts": [
+   "Pentax K",
+   "Pentax K (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.ricoh-imaging.co.jp/english/products/k-r/spec.html",
+  "quote": "Lens Mount PENTAX K AF2 bayonet mount (AF coupler, lens information contacts, K-mount with pow"
+ },
+ {
+  "id": "pentax-q7",
+  "name": "Pentax Q7",
+  "system": "pentax-q",
+  "mount": "Pentax Q",
+  "native_lens_mounts": [],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.ricoh-imaging.co.jp/english/products/q7/spec/",
+  "quote": "Lens Mount PENTAX bayonet Q-mount Compatible Lenses Q-mount lenses Image Capture Unit Image Sens"
+ },
+ {
+  "id": "pixii-plus",
+  "name": "Pixii Plus",
+  "system": "leica-m",
+  "mount": "Leica M",
+  "native_lens_mounts": [
+   "Leica M"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://pixii.fr/specifications-pixii-plus-model-a2572",
+  "quote": ""
+ },
+ {
+  "id": "sigma-bf",
+  "name": "Sigma BF",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sigma-global.com/en/cameras/bf/",
+  "quote": "Available mounts L-Mount （Black） L-Mount （Silver） Find a dealer Simple, clear, and completely new us"
+ },
+ {
+  "id": "sigma-fp",
+  "name": "Sigma FP",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sigma-global.com/en/cameras/fp/",
+  "quote": "Lens Mount L-Mount Image Sensor Type 35 mm full-frame (35.9 mm x 23.9 mm) Back-illuminated C"
+ },
+ {
+  "id": "sigma-fp-l",
+  "name": "Sigma FP L",
+  "system": "l-mount",
+  "mount": "L-Mount",
+  "native_lens_mounts": [
+   "L-Mount",
+   "L-Mount (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sigma-global.com/en/cameras/fpl/",
+  "quote": "Lens Mount L-Mount Image Sensor Type 35 mm full-frame (36.0 mm x 24.0 mm) Back-illuminated B"
+ },
+ {
+  "id": "sigma-sd-quattro",
+  "name": "Sigma SD Quattro",
+  "system": "sigma-sa",
+  "mount": "Sigma SA",
+  "native_lens_mounts": [
+   "Sigma SA",
+   "Sigma SA (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sigma-global.com/en/cameras/sd-quattro/",
+  "quote": "Compatible Lenses SIGMA SA mount interchangeable lenses ( AF Operation on sd Quattro ) Lens Mount"
+ },
+ {
+  "id": "sony-a1",
+  "name": "Sony A1",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-1/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nImage Sensor\nSENSOR TYPE\n\n35-mm full frame (35.9 x 24.0 mm), Exmor RS CMOS sensor\n\nASPECT RATIO\n\n3"
+ },
+ {
+  "id": "sony-a1-ii",
+  "name": "Sony A1 II",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-1m2/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nCamera Section\nNUMBER OF PIXELS (TOTAL)\n\nApprox. 50.5 megapixels\n\nSENSOR TYPE\n\n35-mm full frame (35"
+ },
+ {
+  "id": "sony-a100",
+  "name": "Sony A100",
+  "system": "sony-a",
+  "mount": "Sony A",
+  "native_lens_mounts": [
+   "Sony A",
+   "Sony A (APS-C)"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://www.sony.jp/ichigan/products/archive/DSLR-A100/spec.html",
+  "quote": ""
+ },
+ {
+  "id": "sony-a230",
+  "name": "Sony A230",
+  "system": "sony-a",
+  "mount": "Sony A",
+  "native_lens_mounts": [
+   "Sony A",
+   "Sony A (APS-C)"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://www.sony.jp/ichigan/products/archive/DSLR-A230/spec.html",
+  "quote": ""
+ },
+ {
+  "id": "sony-a6000",
+  "name": "Sony A6000",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-6000/specifications",
+  "quote": "LENS COMPATIBILITY\n\nSony E-mount lenses\n\nLENS MOUNT\n\nSony E-mount lenses\n\nSensor\nIMAGE SENSOR ASPECT RATIO\n\n3 : 2\n\nANTI-DUST SYS"
+ },
+ {
+  "id": "sony-a6100",
+  "name": "Sony A6100",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-6100/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\nAPS-C type (23.5 x 15.6 mm), Exm"
+ },
+ {
+  "id": "sony-a6300",
+  "name": "Sony A6300",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-6300/specifications",
+  "quote": "LENS COMPATIBILITY\n\nSony E-mount lenses\n\nLENS MOUNT\n\nE-mount\n\nSensor\nIMAGE SENSOR ASPECT RATIO\n\n3 : 2\n\nANTI-DUST SYSTEM\n\nCharge"
+ },
+ {
+  "id": "sony-a6400",
+  "name": "Sony A6400",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-6400/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\nAPS-C type (23.5 x 15.6 mm), Exm"
+ },
+ {
+  "id": "sony-a6500",
+  "name": "Sony A6500",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-6500/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\nAPS-C type (23.5 x 15.6 mm), Exm"
+ },
+ {
+  "id": "sony-a6600",
+  "name": "Sony A6600",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-6600/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\nAPS-C type (23.5 x 15.6 mm), Exm"
+ },
+ {
+  "id": "sony-a6700",
+  "name": "Sony A6700",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-6700/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nCamera Section\nNUMBER OF PIXELS (EFFECTIVE)\n\nStill images: Approx. 26.0 megapixels max. 1, Movies:"
+ },
+ {
+  "id": "sony-a7",
+  "name": "Sony A7",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7/specifications",
+  "quote": "LENS COMPATIBILITY\n\nSony E-mount lenses\n\nLENS MOUNT\n\nSony E-mount lenses\n\nSensor\nIMAGE SENSOR ASPECT RATIO\n\n3 : 2\n\nANTI-DUST SYS"
+ },
+ {
+  "id": "sony-a7-ii",
+  "name": "Sony A7 II",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7m2/specifications",
+  "quote": "LENS COMPATIBILITY\n\nSony E-mount lenses\n\nLENS MOUNT\n\nSony E-mount lenses\n\nSensor\nIMAGE SENSOR ASPECT RATIO\n\n3 : 2\n\nANTI-DUST SYS"
+ },
+ {
+  "id": "sony-a7-iii",
+  "name": "Sony A7 III",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7m3/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\n35 mm full frame (35.6 × 23.8 mm"
+ },
+ {
+  "id": "sony-a7-iv",
+  "name": "Sony A7 IV",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7m4/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nImage Sensor\nSENSOR TYPE\n\n35 mm full frame (35.9 x 23.9 mm), Exmor R CMOS sensor\n\nASPECT RATIO\n\n3 :"
+ },
+ {
+  "id": "sony-a7-v-2",
+  "name": "Sony A7 V",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7m5/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nCamera Section\nNUMBER OF PIXELS (EFFECTIVE)\n\nStill images: Approx. 33.0 megapixels max. 1, Movies:"
+ },
+ {
+  "id": "sony-a7c",
+  "name": "Sony A7C",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7c/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nImage Sensor\nSENSOR TYPE\n\n35-mm full frame (35.6 x 23.8 mm), Exmor R CMOS sensor\n\nASPECT RATIO\n\n3 :"
+ },
+ {
+  "id": "sony-a7c-ii",
+  "name": "Sony A7C II",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7cm2/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nImage Sensor\nANTI-DUST SYSTEM\n\nYes\n\nNUMBER OF PIXELS (TOTAL)\n\nApprox. 34.1 megapixels\n\nCamera Secti"
+ },
+ {
+  "id": "sony-a7c-r",
+  "name": "Sony A7C R",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7cr/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nCamera Section\nNUMBER OF PIXELS (TOTAL)\n\nApprox. 62.5 megapixels\n\nSENSOR TYPE\n\n35 mm full frame (35"
+ },
+ {
+  "id": "sony-a7r",
+  "name": "Sony A7R",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7r/specifications",
+  "quote": "LENS COMPATIBILITY\n\nSony E-mount lenses\n\nLENS MOUNT\n\nSony E-mount lenses\n\nSensor\nIMAGE SENSOR ASPECT RATIO\n\n3 : 2\n\nANTI-DUST SYS"
+ },
+ {
+  "id": "sony-a7r-ii",
+  "name": "Sony A7R II",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7rm2/specifications",
+  "quote": "LENS COMPATIBILITY\n\nSony E-mount lenses\n\nLENS MOUNT\n\nE-mount\n\nSensor\nIMAGE SENSOR ASPECT RATIO\n\n3 : 2\n\nANTI-DUST SYSTEM\n\nCharge"
+ },
+ {
+  "id": "sony-a7r-iii",
+  "name": "Sony A7R III",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7rm3/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\n35 mm full frame (35.9 x 24.0 mm"
+ },
+ {
+  "id": "sony-a7r-iv",
+  "name": "Sony A7R IV",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7rm4/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\n35 mm full frame (35.7×23.8mm),"
+ },
+ {
+  "id": "sony-a7r-iva",
+  "name": "Sony A7R IV(A)",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7rm4a/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\n35 mm full frame (35.7×23.8mm),"
+ },
+ {
+  "id": "sony-a7r-v",
+  "name": "Sony A7R V",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7rm5/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nImage Sensor\nSENSOR TYPE\n\n35 mm full frame (35.7 x 23.8 mm), Exmor R CMOS sensor\n\nASPECT RATIO\n\n3 :"
+ },
+ {
+  "id": "sony-a7r-vi",
+  "name": "Sony A7R VI",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7rm6/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nCamera Section\nNUMBER OF PIXELS (TOTAL)\n\nApprox. 72.6 megapixels\n\nSENSOR TYPE\n\n35-mm full frame (35"
+ },
+ {
+  "id": "sony-a7riiia",
+  "name": "Sony A7RIII(A)",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7rm3a/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\n35 mm full frame (35.9 x 24.0 mm"
+ },
+ {
+  "id": "sony-a7s",
+  "name": "Sony A7S",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7s/specifications",
+  "quote": "LENS COMPATIBILITY\n\nSony E-mount lenses, Sony A-mount lenses with optional LA-EA adapter\n\nLENS MOUNT\n\nSony E-mount lenses\n\nImage"
+ },
+ {
+  "id": "sony-a7s-ii",
+  "name": "Sony A7S II",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7sm2/specifications",
+  "quote": "LENS COMPATIBILITY\n\nSony E-mount lenses\n\nLENS MOUNT\n\nE-mount\n\nSensor\nIMAGE SENSOR ASPECT RATIO\n\n3 : 2\n\nANTI-DUST SYSTEM\n\nCharge"
+ },
+ {
+  "id": "sony-a7s-iii",
+  "name": "Sony A7S III",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-7sm3/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nImage Sensor\nSENSOR TYPE\n\n35 mm full frame (35.6 × 23.8 mm), Exmor R® CMOS sensor\n\nASPECT RATIO\n\n3"
+ },
+ {
+  "id": "sony-a9",
+  "name": "Sony A9",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-9/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\n35mm full frame (35.6×23.8mm), E"
+ },
+ {
+  "id": "sony-a9-ii",
+  "name": "Sony A9 II",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-9m2/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nLENS COMPATIBILITY\n\nSony E-mount lenses\n\nImage Sensor\nSENSOR TYPE\n\n35mm full frame (35.6×23.8mm), E"
+ },
+ {
+  "id": "sony-a9-iii",
+  "name": "Sony A9 III",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilce-9m3/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nCamera Section\nNUMBER OF PIXELS (EFFECTIVE)\n\nStill images: Approx. 24.6 megapixels max., Movies: Ap"
+ },
+ {
+  "id": "sony-fx2",
+  "name": "Sony FX2",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilme-fx2/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nCamera Section\nNUMBER OF PIXELS (EFFECTIVE)\n\nStill images: Approx. 33.0 megapixels max. 1, Movies:"
+ },
+ {
+  "id": "sony-fx3",
+  "name": "Sony FX3",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilme-fx3/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nSize & Weight\nDIMENSIONS (W X H X D) (INCLUDING SUPPLIED ACCESSORIES) (APPROX.)\n\n2　lb　3.8 oz (1.015"
+ },
+ {
+  "id": "sony-fx30-cinema-line",
+  "name": "Sony FX30 Cinema Line",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/ilme-fx30/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nSize & Weight\nWEIGHT (INCLUDING SUPPLIED ACCESSORIES) (APPROX.)\n\n2 lb 1.5 oz (951 g) (with XLR Hand"
+ },
+ {
+  "id": "sony-qx1",
+  "name": "Sony QX1",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "linea di prodotto",
+  "src": "https://www.sony.jp/ichigan/products/archive/ILCE-QX1/spec.html",
+  "quote": ""
+ },
+ {
+  "id": "sony-zv-e10",
+  "name": "Sony ZV-E10",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/zv-e10/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nImage Sensor\nSENSOR TYPE\n\nAPS-C type (23.5 x 15.6 mm), Exmor CMOS sensor\n\nASPECT RATIO\n\n3 : 2\n\nANTI"
+ },
+ {
+  "id": "sony-zv-e10-ii",
+  "name": "Sony ZV-E10 II",
+  "system": "sony-e",
+  "mount": "Sony E",
+  "native_lens_mounts": [
+   "Sony FE",
+   "Sony E (APS-C)"
+  ],
+  "evidence": "scheda ufficiale",
+  "src": "https://www.sony.com/electronics/support/x/zv-e10m2/specifications",
+  "quote": "LENS MOUNT\n\nE-mount\n\nCamera Section\nNUMBER OF PIXELS (EFFECTIVE)\n\nStill images: Approx. 26.0 megapixels max. 1, Movies:"
+ }
+]

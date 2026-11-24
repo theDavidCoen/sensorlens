@@ -33,9 +33,13 @@ H2 = open(os.path.join(BUILD, "index.v9j2.html"), encoding="utf-8").read()
 H3 = open(os.path.join(REPO, "site", "index.html"), encoding="utf-8").read()
 chk("build chain: src/v9j3/build_v9j3.py reproduces the live v9j.3 page (5b3eabc4...)",
     hashlib.sha256(open(os.path.join(BUILD, "index.v9j3.html"), "rb").read()).hexdigest().startswith("5b3eabc4c075ec45"))
-chk("build chain: src/v9j4/build_v9j4.py reproduces site/index.html byte for byte (942cc2d9...)",
-    open(os.path.join(BUILD, "index.v9j4.html"), "rb").read() == open(os.path.join(REPO, "site", "index.html"), "rb").read()
-    and hashlib.sha256(H3.encode()).hexdigest().startswith("942cc2d9205d4f10"))
+# From 0.12.0 site/index.html is the v9l page, built on top of this one by src/v9l/build_v9l.py (checked in
+# tests/v9l/test_v9l.py); this step must still reproduce the 0.11.0 page of the v0.11.0 tag.
+_v011 = subprocess.run(["git", "-C", REPO, "show", "v0.11.0:site/index.html"], capture_output=True).stdout or \
+    subprocess.run(["git", "-C", REPO, "show", "55f1ad0f2b2e24f253cd898a5b0af414baf63d22:site/index.html"], capture_output=True).stdout
+chk("build chain: src/v9j4/build_v9j4.py reproduces the 0.11.0 page (v0.11.0, 942cc2d9...) byte for byte",
+    open(os.path.join(BUILD, "index.v9j4.html"), "rb").read() == _v011
+    and hashlib.sha256(_v011).hexdigest().startswith("942cc2d9205d4f10"))
 chk("base v9j.2 invariata (c2f7afbe…)", hashlib.sha256(H2.encode()).hexdigest().startswith("c2f7afbe75c4b063"))
 v8 = open(os.path.join(REPO, "src", "v9e", "script_v8.js"), encoding="utf-8").read()
 chk("script_v8.js invariato (f1ec30d2…)", hashlib.sha256(v8.encode()).hexdigest().startswith("f1ec30d2"))

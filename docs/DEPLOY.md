@@ -147,6 +147,12 @@ removed format id `mf48` to `mf49` by itself. No new units, no
 `update-status.json` now carries a generic `last_error` for the camera updater; the detailed error stays in
 `<CACHE_DIR>/sensorlens/cameras-state.json` and in the journal.
 
+Upgrading from 0.11.0 to 0.12.0: copy the 13 new `hero/dof-*.webp` files first (already covered by the
+`^/hero/` vhost location), then `sw.js`, then `index.html` (last). Back up `index.html` and `sw.js` first
+(for example `index.v<prev>.html` and `sw.v<prev>.js`, both outside the allowlist). No vhost, unit, updater
+or data file changes, no `daemon-reload`. The new service worker (`sensorlens-v9l-1`) deletes the old caches on
+activation. Rollback: restore the two backups; the 0.11.0 service worker clears the 0.12.0 caches in turn.
+
 Backups start with a dot and live outside `sites-enabled/`, so nginx never loads them. Backups of the page
 (`index.v*.html`) are not in the vhost allowlist, so they are never public. No restart of
 `sensorlens-web.service`, no `daemon-reload`, no timer, updater or DDNS changes unless the package needs them.
