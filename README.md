@@ -3,7 +3,7 @@
 A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
 **RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
 
-Current version: **0.12.0** (internal name v9l.1), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+Current version: **0.13.0** (internal name v9l.2), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
 
 SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
 a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
@@ -34,6 +34,13 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
   aperture stay when the lens fits the new mount, otherwise the lens is removed with a notice.
 - **Zoom ring** under the lens photo, only when a zoom lens is chosen: it changes the focal length within the
   lens range (and the calculation). Label "X mm · ≈ Y mm equivalenti". No ring with a prime or without a lens.
+  The selected-lens card has no focal-length slider: with a zoom it shows the range, its full-frame equivalent and
+  the focal length used in the calculation.
+- **Zoom dialog**: the example photo of "Quanto campo vedi" (with the sensor frames, same frame to photo ratio as
+  the card) and the comparisons of the depth-of-field sections (real photo pair, blocks, sharp-zone scene with its
+  distance slider) open in a near full screen dialog: zoom 1x to 6x, drag or two-finger pinch, arrow keys,
+  "Centra"; in the comparisons zoom and position are shared by the photos. Larger versions of the same photos
+  (same licences) are loaded only when the dialog opens.
 - **Depth of field on real photos**: the "Apertura equivalente" section uses real photos (Wikimedia Commons), and
   the sharp-zone scene is a CC0 tree-lined avenue with a person seen from behind (CC BY-SA 4.0); the subject
   distance slider (up to 12 m) changes a CSS blur of the background from the thin-lens blur circle (amplified x3
@@ -172,8 +179,8 @@ differs from the reference value below; that is expected.
 
 ## Build
 
-`site/index.html` is the reference file of version 0.12.0
-(sha256 `af8cb18633336a51198d868e58f45c2dc95304e15ed0fd4cf0c90ffab477384f`).
+`site/index.html` is the reference file of version 0.13.0
+(sha256 `edf059a4d6fc88cd1b6cdac6552470a5d364700e9e53e8021ca57347a664b0a8`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -190,17 +197,20 @@ git show 4f2fc81:site/fotocamere.json > .build/fotocamere.v9j3.json           # 
 python3 src/v9j3/build_v9j3.py    # -> .build/index.v9j3.html (sha256 5b3eabc4..., first 0.11.0 cut)
 python3 src/v9j4/build_v9j4.py    # -> .build/index.v9j4.html (sha256 942cc2d9..., 0.11.0)
 python3 src/v9l/build_v9l.py      # -> .build/index.v9l.html  (sha256 a6f967a8..., first 0.12.0 cut)
-python3 src/v9l1/build_v9l1.py    # -> .build/index.v9l1.html (sha256 af8cb186..., same as site/index.html)
+python3 src/v9l1/build_v9l1.py    # -> .build/index.v9l1.html (sha256 af8cb186..., 0.12.0)
+python3 src/v9l2/build_v9l2.py    # -> .build/index.v9l2.html (sha256 edf059a4..., same as site/index.html)
 ```
 
 `src/v9l/build_v9l.py` (0.12.0) adds the mount filter, "Modifica", the zoom ring and the depth-of-field photos;
 `src/v9l1/build_v9l1.py` applies the review changes (subject seen from behind, ring only with a zoom lens, common
-blur factor, 12 m limit).
+blur factor, 12 m limit); `src/v9l2/build_v9l2.py` (0.13.0) removes the focal-length slider from the lens card
+and adds the zoom dialog (`src/v9l2/v9l2.js`, `src/v9l2/v9l2.css`); its large photos are made by
+`src/v9l2/photos/` (evidence in `docs/credits/commons-large/`).
 It embeds `src/v9l/mountdb.json` (rebuilt from `site/fotocamere.json` by `src/v9l/mounts/build_mounts.py`) and
 checks the photos in `site/hero/` against the evidence in `docs/credits/commons/` (fetched by the scripts in
 `src/v9l/photos/`, see [CREDITS.md](CREDITS.md)).
 
-`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps; each checks the result byte for byte
+`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps and the 0.13.0 step; each checks the result byte for byte
 (they need the git history; CI checks out with `fetch-depth: 0`).
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
@@ -243,7 +253,8 @@ python3 tests/v9j4/test_v9j4_formats.py # formats, engine data, build chain     
 python3 tests/v9j4/test_v9j4_review.py  # H3DII-39, mf48 migration, strip, host   (expected: 44 PASS, 0 FAIL)
 # PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
 #   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 41 PASS, 0 FAIL)
-python3 tests/v9l/test_v9l.py          # mount filter, Modifica, zoom ring, photos, build (expected: 131 PASS, 0 FAIL)
+python3 tests/v9l/test_v9l.py          # mount filter, Modifica, zoom ring, photos, build (expected: 132 PASS, 0 FAIL)
+python3 tests/v9l2/test_v9l2.py        # lens card, zoom dialog, large photos, build    (expected: 121 PASS, 0 FAIL)
 python3 tests/updater/test_web_server.py            # origin server + lens updater (offline)
 python3 tests/v9j/test_v9j_updater.py               # camera updater against a local fake RCE (offline, 66 PASS)
 python3 tests/resolving-power/test_potere_risolvente.py
@@ -284,7 +295,7 @@ Full procedure for a new server, for updates and for rollback: [docs/DEPLOY.md](
   (rules and sources in `docs/MOUNTS.md`).
 - Catalogue and photos belong to RCE Foto and are used to link to the shop pages; credits for the sample
   photos and hero images are in `site/hero/credits.json`, `src/v9e/genres/credits.json` and, for the 0.12.0
-  depth-of-field photos, `CREDITS.md`.
+  depth-of-field photos and the 0.13.0 large versions, `CREDITS.md`.
 
 ## Secrets
 

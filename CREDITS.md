@@ -53,3 +53,36 @@ The subject is a person seen from behind, with no face or other identifying feat
 personality-rights risk low (no model release is available for it). The Commons page carries no personality-rights template and is
 not in any "review needed" category (`docs/credits/commons/scene.json`, fields `personality_template`,
 `categories`, `identifiable`). It replaced, in v9l.1, the recognisable portrait used by the first 0.12.0 cut.
+
+## Large versions for the zoom dialog (0.13.0)
+
+The zoom dialog loads larger versions of the same photos, only when it opens. They come from the same Commons files,
+by the same authors and under the same licences as the small versions above (licences checked again with the
+`imageinfo` / `extmetadata` API; answers, thumbnail URLs and download checksums in
+[`docs/credits/commons-large/large.json`](docs/credits/commons-large/large.json)). Scripts: `src/v9l2/photos/`.
+The files have new names because files in `hero/` are served as immutable.
+
+| Files | Source | Licence | Changes |
+|---|---|---|---|
+| `site/hero/dof-m-f0-95-1920.webp` ... `site/hero/dof-m-f16-1920.webp` (1920 x 1280) | series "Mitakon Zhong Yi 50mm", waiam cia (table above) | CC BY 2.0 | resized, WebP |
+| `site/hero/dof-b-f1-4-1920.webp`, `dof-b-f4-0-1920.webp`, `dof-b-f22-1920.webp` (1920 x 1280) | "Dof blocks", Alex1ruff (table above) | CC BY-SA 4.0 | resized, WebP; shared under the same licence |
+| `site/hero/dof-scene-bg-1920.webp` (1920 x 1280) | "Promenade des Premiers Ministres...", Wilfredor | CC0 | resized |
+| `site/hero/dof-scene-person-1120.webp` (1120 x 1209, with alpha) | "Blond woman from behind", Alex Neman | CC BY-SA 4.0 | the same cut-out and light changes as the 560 px subject, at twice the size; shared under the same licence |
+
+Example photos of "Quanto campo vedi" (the carousel; the page embeds 900 x 562 versions), large versions 2400 x 1500,
+full width with a centred 16:10 crop, as the embedded ones:
+
+| File | Commons page | Author | Licence |
+|---|---|---|---|
+| `site/hero/hf-street-2400.webp` | [2023 Amsterdam poto - Woman are walking the pedestrian crossing ... CCO.jpg](https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg) | Fons Heijnsbroek | CC0 |
+| `site/hero/hf-ritratto-2400.webp` | [Woman in a headwrap in Quebec City.jpg](https://commons.wikimedia.org/wiki/File:Woman_in_a_headwrap_in_Quebec_City.jpg) | Wilfredor | CC0 |
+| `site/hero/hf-paesaggio-2400.webp` | [Marmolada, Italy.jpg](https://commons.wikimedia.org/wiki/File:Marmolada,_Italy.jpg) | Marco Bonomo | CC0 |
+| `site/hero/hf-animali-2400.webp` | [Ol Kinyei Lion.jpg](https://commons.wikimedia.org/wiki/File:Ol_Kinyei_Lion.jpg) | Stuart Price | CC0 |
+| `site/hero/hf-architettura-2400.webp` | [Price Building illuminated at night in Quebec City.jpg](https://commons.wikimedia.org/wiki/File:Price_Building_illuminated_at_night_in_Quebec_City.jpg) | Wilfredor | CC0 |
+
+Personality rights: `hf-ritratto-2400.webp` (and the smaller embedded version of the same photo) shows an
+identifiable person. Its Commons page carries the {{Personality rights}} and {{Consent|full}} templates: the person
+consented to being photographed and to the publication of the photo. The CC0 dedication covers the author's
+copyright only, not the personality rights of the person shown, so the photo is used only as an example of the
+portrait genre, with no endorsement or commercial message attached to it. Recorded in `large.json` as
+`"personality_template": true, "consent": "full"`.

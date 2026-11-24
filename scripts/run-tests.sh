@@ -26,6 +26,7 @@ run test_v9j2_text    python3 "$REPO/tests/v9j/test_v9j2_text.py"
 run test_v9j4_formats python3 "$REPO/tests/v9j4/test_v9j4_formats.py"   # needs git history (0.9.0 page)
 run test_v9j4_review  python3 "$REPO/tests/v9j4/test_v9j4_review.py"    # H3DII-39, mf48 migration, strict strip with DejaVu Sans, photo host, privacy
 run test_v9l          python3 "$REPO/tests/v9l/test_v9l.py"            # 0.12.0: mount filter, zoom ring, real photos, "Modifica", DoF scene; engine and build vs v0.11.0
+run test_v9l2         python3 "$REPO/tests/v9l2/test_v9l2.py"          # 0.13.0: lens card without slider, zoom dialog (example photo, real photos, DoF scene); engine and build
 
 # 2) PWA behind the simulated nginx vhost (allowlist + headers from deploy/nginx) on local HTTPS.
 #    The public host comes from site/manifest.webmanifest "id" (or SITE_ORIGIN).

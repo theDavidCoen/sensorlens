@@ -53,8 +53,12 @@ _v9l = open(os.path.join(_B, "index.v9l.html"), "rb").read() if _r.returncode ==
 chk("build: src/v9l/build_v9l.py on the 0.11.0 page gives the first 0.12.0 cut (v9l, a6f967a8...)",
     hashlib.sha256(_v9l).hexdigest() == "a6f967a860dfa6b2779fbb181e8460f3167b7306bccef8ee426fa1247dd493e8", _r.stderr[-400:])
 _r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9l1", "build_v9l1.py")], env=dict(os.environ, SENSORLENS_BUILD_DIR=_B), capture_output=True, text=True)
-chk("build: src/v9l1/build_v9l1.py on the v9l page reproduces site/index.html byte for byte",
-    _r.returncode == 0 and open(os.path.join(_B, "index.v9l1.html"), "rb").read() == open(os.path.join(SITE, "index.html"), "rb").read(), _r.stderr[-400:])
+chk("build: src/v9l1/build_v9l1.py on the v9l page gives v9l.1 (0.12.0, af8cb186...)",
+    _r.returncode == 0 and hashlib.sha256(open(os.path.join(_B, "index.v9l1.html"), "rb").read()).hexdigest() == "af8cb18633336a51198d868e58f45c2dc95304e15ed0fd4cf0c90ffab477384f", _r.stderr[-400:])
+# 0.13.0: the chain goes on with src/v9l2/build_v9l2.py, which must reproduce site/index.html
+_r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9l2", "build_v9l2.py")], env=dict(os.environ, SENSORLENS_BUILD_DIR=_B), capture_output=True, text=True)
+chk("build: src/v9l2/build_v9l2.py on the v9l.1 page reproduces site/index.html byte for byte",
+    _r.returncode == 0 and open(os.path.join(_B, "index.v9l2.html"), "rb").read() == open(os.path.join(SITE, "index.html"), "rb").read(), _r.stderr[-400:])
 import shutil; shutil.rmtree(_B, True)
 # photos and licences
 PH = json.loads(re.search(r'const PH=(\{.*?\});', H).group(1)) if re.search(r'const PH=(\{.*?\});', H) else None
@@ -102,7 +106,7 @@ chk("CREDITS.md: authors, licences and links", all(x in cr for x in ("waiam cia"
     "Wilfredor", "CC0", "Promenade_des_Premiers_Ministres", "Alex Neman", "Blond_woman_from_behind", "dof-scene-person.webp")) and "Smiling_woman" not in cr and "rawpixel" not in cr
     and "Brooke Cagle" not in cr and "Man_in_denim" not in cr)
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW: cache sensorlens-v9l-2, deletes the previous sensorlens-* caches (v9l-1 included)", 'const VERSION = "sensorlens-v9l-2";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw)
+chk("SW: cache sensorlens-v9l-3 (0.13.0), deletes the previous sensorlens-* caches (v9l-1 and v9l-2 included)", 'const VERSION = "sensorlens-v9l-3";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw)
 chk("page: \"Simulazione illustrativa su foto reali\" notice and the declared x3 amplification", "Simulazione illustrativa su foto reali" in H and "amplificato 3 volte per entrambi i sensori" in H)
 chk("page: no vector figure left in the scene (no \"fiori / lampione / alberi\")", not re.search(r"fiori|lampione|alberi a 40", H))
 chk("page: common blur reduction and the 12 m limit declared in the note", "tutte e due vengono ridotte con lo stesso fattore" in H and "fino a 12 m, sempre davanti allo sfondo" in H)

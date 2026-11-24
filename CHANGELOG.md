@@ -8,6 +8,48 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-24
+
+Internal name v9l.2. `site/index.html` sha256 `edf059a4d6fc88cd1b6cdac6552470a5d364700e9e53e8021ca57347a664b0a8`, `site/sw.js` sha256 `9f8a1034564ae6834a21fe66b714275ee6b6ee833c3f6246cbe1a05ced161080`
+(cache `sensorlens-v9l-3`). `site/privacy-cookie.html`, `site/fotocamere.json`, `site/lenses.json`, the updaters
+and the engine are unchanged. 18 new photo files in `site/hero/` (larger versions of photos already on the page,
+about 2.7 MB, loaded only when the zoom dialog opens).
+
+### Added
+
+- Zoom dialog (one component, `<dialog>` near full screen, about 94% x 90% of the window, dark backdrop, close
+  button, Esc, focus kept inside and given back to the button that opened it, page scroll locked):
+  - "Quanto campo vedi": the expand button on the example photo now opens the photo large, with the full-frame
+    and sensor frames drawn with the same frame to photo ratio as the card and the same zoom ring magnification;
+    the frames stay centred and the photo moves under them (drag, arrow keys), clamped to the photo edges,
+    "Centra" resets; previous and next photo also move the card carousel. It opens between 1x and 2x so the
+    photo can be moved at once.
+  - "Apertura equivalente": the real photo pair and the three blocks photos open side by side (stacked on a
+    phone), with captions and credits; zoom and position are shared by the photos so the blur can be compared.
+  - "Zona nitida a parità di inquadratura": the two scenes open with the same blur as the card (scaled with the
+    shown size), the bar chart and the subject distance slider, which moves the card too.
+  - Zoom 1x to 6x with the buttons, the wheel, a two-finger pinch or a double click; keyboard: arrows, + and -,
+    0 or Home for "Centra". No transition with `prefers-reduced-motion`.
+- Larger versions of the same Commons photos, same authors and licences, new file names (files in `hero/` are
+  immutable): `hf-<genre>-2400.webp` (CC0), `dof-m-f*-1920.webp` (CC BY 2.0), `dof-b-f*-1920.webp` (CC BY-SA 4.0),
+  `dof-scene-bg-1920.webp` (CC0) and `dof-scene-person-1120.webp` (the same CC BY-SA 4.0 cut-out at twice the
+  size). Scripts in `src/v9l2/photos/`, evidence in `docs/credits/commons-large/large.json`, list in `CREDITS.md`.
+- `CREDITS.md` and `large.json` record that the portrait photo (`hf-ritratto-*`) carries the Commons
+  {{Personality rights}} and {{Consent|full}} templates.
+- `tests/v9l2/test_v9l2.py`: lens card, the three dialogs at 1280 and 390 px (size, focus trap, Esc and focus
+  return, pan and clamp, shared zoom, frame ratio, blur ratio, large photos), reduced motion, engine and parity.
+
+### Changed
+
+- Selected-lens card: no "Focale dello zoom" slider. With a zoom lens the card shows the range and its full-frame
+  equivalent ("Obiettivo 10–24 mm f/4 su APS-C 1.5x ≈ 15–37 mm f/6,1 equivalente full frame") and the focal
+  length used in the calculation, which is changed with the zoom ring (the result card slider stays and follows
+  the ring). Prime lenses: same text as before.
+- The expand button of "Quanto campo vedi" is a `<button>` (it was a link to the result card).
+- Service worker cache `sensorlens-v9l-3`; activation deletes the previous `sensorlens-*` caches.
+- `tests/v9l/test_v9l.py` checks the 0.12.0 build by its sha and the 0.13.0 step against `site/index.html`;
+  the PWA and text tests expect the new cache name.
+
 ## [0.12.0] - 2026-11-24
 
 Internal name v9l.1 (the first cut, v9l, was deployed on 24/11/2026 with `site/index.html` sha256 `a6f967a8...` and
