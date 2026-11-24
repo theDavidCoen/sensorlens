@@ -1094,6 +1094,7 @@ body.cam-lock #camSeg{display:none!important}
 body.cam-edit #csel{opacity:.72}
 /* 2. ghiera dello zoom sulla foto */
 .zr-wrap{margin-top:10px}
+.zr-wrap[hidden]{display:none!important}
 .zr-wrap .rhead{margin-top:0}
 .zr-val{font:650 .82rem var(--font);color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .zring{position:relative;height:66px;margin:6px 0 0;border-radius:12px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none;background:#0c0c10;contain:strict}
@@ -1134,7 +1135,7 @@ body.cam-edit #csel{opacity:.72}
 .dsim-f{margin:0;min-width:0}
 .dsph{position:relative;display:block;width:100%;aspect-ratio:3/2;border-radius:14px;border:1px solid var(--line);background:#5d6b5a;overflow:hidden;isolation:isolate}
 .dsph img{position:absolute;display:block;pointer-events:none;user-select:none}
-.dsph .dsbg{inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:filter}
+.dsph .dsbg{top:-44px;left:-44px;width:calc(100% + 88px);height:calc(100% + 88px);object-fit:cover;will-change:filter}
 .dsph .dssub{left:52%;bottom:0;height:72%;width:auto;transform:translateX(-50%)}
 .dsim-f.me .dsph{outline:2px solid var(--acc);outline-offset:2px}
 .dsim-f figcaption{font-size:.8rem;margin-top:7px;color:var(--mut);line-height:1.4}
@@ -1409,9 +1410,9 @@ body.cam-edit #csel{opacity:.72}
       </div>
     </div>
     <div class="hf-dots" id="hfDots" role="tablist" aria-label="Scegli il genere della foto"></div>
-    <div class="zr-wrap" id="zWrap">
+    <div class="zr-wrap" id="zWrap" hidden>
       <div class="rhead"><span id="zS">Ghiera dello zoom</span><b class="zr-val" id="zV"></b></div>
-      <div class="zring" id="zRing" tabindex="0" role="slider" aria-label="Ghiera dello zoom: avvicina o allontana la foto" aria-describedby="zHint"><div class="zr-knurl"></div><div class="zr-strip" id="zStrip"></div><div class="zr-shade"></div><div class="bar-idx"></div></div>
+      <div class="zring" id="zRing" tabindex="0" role="slider" aria-label="Ghiera dello zoom: cambia la focale dello zoom" aria-describedby="zHint"><div class="zr-knurl"></div><div class="zr-strip" id="zStrip"></div><div class="zr-shade"></div><div class="bar-idx"></div></div>
       <p class="barhint" id="zHint"></p>
     </div>
     <p class="note hf-cap" id="hfCap"></p>
@@ -1498,13 +1499,13 @@ body.cam-edit #csel{opacity:.72}
   <div class="dsim" id="dsim">
     <p class="dsim-h" id="dsimH">Zona nitida (profondità di campo) a parità di inquadratura</p>
     <div class="dsim-g">
-      <figure class="dsim-f"><div class="dsph" id="dsA" role="img" aria-labelledby="dsimH dsAc"><img class="dsbg" src="hero/dof-scene-bg.webp" alt="" width="960" height="640" decoding="async"><img class="dssub" src="hero/dof-scene-subject.webp" alt="" width="640" height="424" decoding="async"></div><figcaption id="dsAc"></figcaption></figure>
-      <figure class="dsim-f me"><div class="dsph" id="dsB" role="img" aria-labelledby="dsimH dsBc"><img class="dsbg" src="hero/dof-scene-bg.webp" alt="" width="960" height="640" decoding="async"><img class="dssub" src="hero/dof-scene-subject.webp" alt="" width="640" height="424" decoding="async"></div><figcaption id="dsBc"></figcaption></figure>
+      <figure class="dsim-f"><div class="dsph" id="dsA" role="img" aria-labelledby="dsimH dsAc"><img class="dsbg" src="hero/dof-scene-bg.webp" alt="" width="960" height="640" decoding="async"><img class="dssub" src="hero/dof-scene-person.webp" alt="" width="560" height="605" decoding="async"></div><figcaption id="dsAc"></figcaption></figure>
+      <figure class="dsim-f me"><div class="dsph" id="dsB" role="img" aria-labelledby="dsimH dsBc"><img class="dsbg" src="hero/dof-scene-bg.webp" alt="" width="960" height="640" decoding="async"><img class="dssub" src="hero/dof-scene-person.webp" alt="" width="560" height="605" decoding="async"></div><figcaption id="dsBc"></figcaption></figure>
     </div>
     <svg class="dsim-z" id="dsZ" viewBox="0 0 300 58" role="img" aria-label="Zona nitida calcolata su una scala delle distanze: barra grigia full frame, barra colorata il tuo sensore, linea arancione il soggetto"></svg>
     <div class="dsim-ctl"><label for="dsR"><span>Distanza del soggetto (sposta il soggetto)</span><b id="dsV">–</b></label><input type="range" id="dsR" min="0" max="1000" step="1" value="400"></div>
-    <p class="dsim-n" id="dsimN">Simulazione illustrativa su foto reali: un ritratto scontornato (piano di messa a fuoco, sempre nitido) davanti a un viale fotografato nitido, messo a una distanza indicativa di circa 15 m. La sfocatura dello sfondo è proporzionale al diametro del cerchio di sfocatura della lente sottile, f² · (d − s) / (N · (s − f) · d), riportato sulla diagonale della scena e amplificato 3 volte per entrambi i sensori, così si vede anche su uno schermo piccolo (il rapporto tra le due scene resta quello calcolato). Il soggetto non cambia grandezza quando sposti il cursore: cambia solo la sfocatura. La zona nitida usa un cerchio di confusione pari alla diagonale del sensore / 1500. Focale, f-number e crop sono quelli del calcolatore, con la stessa formula di sempre. Non tiene conto della distanza minima di messa a fuoco né della resa del singolo obiettivo.</p>
-    <p class="dsim-cred" id="dsCred">Foto: sfondo <a href="https://commons.wikimedia.org/wiki/File:Promenade_des_Premiers_Ministres,_Tree-lined_promenade,_Quebec_City_01.jpg" target="_blank" rel="noopener noreferrer">«Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01»</a> di <a href="https://commons.wikimedia.org/wiki/User:Wilfredor" target="_blank" rel="noopener noreferrer">Wilfredor</a>; ritratto <a href="https://commons.wikimedia.org/wiki/File:Man_in_denim_jacket_posing_(Unsplash).jpg" target="_blank" rel="noopener noreferrer">«Man in denim jacket posing (Unsplash)»</a> di <a href="https://unsplash.com/@brookecagle" target="_blank" rel="noopener noreferrer">Brooke Cagle</a>. Entrambe <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>, via Wikimedia Commons; ridimensionate; ritratto ritagliato, scontornato e con luce adattata al viale.</p>
+    <p class="dsim-n" id="dsimN">Simulazione illustrativa su foto reali: una persona di spalle, scontornata (piano di messa a fuoco, sempre nitida), davanti a un viale fotografato nitido, messo a una distanza indicativa di circa 15 m. La sfocatura dello sfondo è proporzionale al diametro del cerchio di sfocatura della lente sottile, f² · (d − s) / (N · (s − f) · d), riportato sulla diagonale della scena e amplificato 3 volte per entrambi i sensori, così si vede anche su uno schermo piccolo (il rapporto tra le due scene resta quello calcolato; se la sfocatura più forte supera 40 pixel, tutte e due vengono ridotte con lo stesso fattore). Il soggetto non cambia grandezza quando sposti il cursore: cambia solo la sfocatura. Il soggetto si sposta fino a 12 m, sempre davanti allo sfondo. La zona nitida usa un cerchio di confusione pari alla diagonale del sensore / 1500. Focale, f-number e crop sono quelli del calcolatore, con la stessa formula di sempre. Non tiene conto della distanza minima di messa a fuoco né della resa del singolo obiettivo.</p>
+    <p class="dsim-cred" id="dsCred">Foto: sfondo <a href="https://commons.wikimedia.org/wiki/File:Promenade_des_Premiers_Ministres,_Tree-lined_promenade,_Quebec_City_01.jpg" target="_blank" rel="noopener noreferrer">«Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01»</a> di <a href="https://commons.wikimedia.org/wiki/User:Wilfredor" target="_blank" rel="noopener noreferrer">Wilfredor</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>; persona di spalle <a href="https://commons.wikimedia.org/wiki/File:Blond_woman_from_behind.png" target="_blank" rel="noopener noreferrer">«Blond woman from behind»</a> di <a href="https://commons.wikimedia.org/wiki/User:Alex_Neman" target="_blank" rel="noopener noreferrer">Alex Neman</a>, licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Via Wikimedia Commons; ridimensionate; la persona è ritagliata, con bordi ripuliti e luce adattata al viale, e questa versione modificata è condivisa con la stessa licenza CC BY-SA 4.0.</p>
   </div>
   </div>
   <ul class="dofk" id="dofk">
@@ -3660,7 +3661,8 @@ window.visCam={locked:camLocked,get:()=>CAM,db:camParse,setDB:camSetDB,pick:camP
 /* ================= v9l (0.12.0): richieste di RCE Foto =================
    1. dopo la scelta della fotocamera l'elenco obiettivi mostra solo l'attacco nativo (tabella #mountdb, per id RCE;
       fotocamera non in tabella → nessun filtro e una nota); niente adattatori;
-   2. ghiera dello zoom sotto «Quanto campo vedi»: la foto si avvicina, i riquadri dei sensori restano fermi;
+   2. ghiera dello zoom sotto «Quanto campo vedi»: la foto si avvicina, i riquadri dei sensori restano fermi
+      (v9l.1: solo con un obiettivo zoom; con un fisso o senza obiettivo la ghiera non c'è);
    3. foto reali con licenza verificata (Wikimedia Commons) nella sezione «Apertura equivalente»;
    4. «Modifica» sulla fotocamera scelta: si cambia fotocamera senza «Ricomincia» (il formato resta non modificabile a mano);
    5. scena interattiva della zona nitida (simulazione illustrativa, cerchio di sfocatura della lente sottile).
@@ -3791,14 +3793,13 @@ let zm={mode:"none",key:"",min:1,max:3,v:1},zDrag=null,zw=0,zRaf=0;
 function zModel(){
   const l=S.lens,L=num($("foc").value);
   if(l&&l.f1!==l.f2)return{mode:"lens",key:"l|"+l.u,min:l.f1,max:l.f2,v:S.zf||l.f1,L};
-  const key="s|"+(l?l.u:"")+"|"+(L>0?L:"");
-  return{mode:"sim",key,min:1,max:3,v:zm.key===key?zm.v:1,L};
+  /* v9l.1: con un obiettivo fisso, o senza obiettivo, niente ghiera e niente simulazione */
+  return{mode:"none",key:"none",min:1,max:3,v:1,L};
 }
 const zx=v=>ZK*Math.log(v/zm.min);
 function zTicks(){
   const out=[];
   if(zm.mode==="lens"){const a=[zm.min,...NICE.filter(x=>x>zm.min*1.04&&x<zm.max/1.04),zm.max];a.forEach(v=>out.push({v,t:nf(v,0)}));}
-  else{const L=zm.L;[1,1.25,1.5,1.75,2,2.5,3].forEach(m=>out.push({v:m,t:L>0?nf(L*m,0):"×"+nf(m,2)}))}
   return out;
 }
 function zBuild(){
@@ -3812,7 +3813,7 @@ function zBuild(){
 }
 function zPos(){if(!ZS._pad&&ZS._pad!==0)return;const x=ZS._pad+zx(zm.v);ZS.style.transform=`translate3d(${(zw/2-x).toFixed(1)}px,0,0)`;ZR.style.setProperty("--zk",(-zx(zm.v)*.6).toFixed(1)+"px")}
 function zScale(){
-  const s=Math.min(ZMAX,zm.mode==="lens"?zm.v/zm.min:zm.v);
+  const s=zm.mode==="lens"?Math.min(ZMAX,zm.v/zm.min):1;
   document.querySelectorAll("#hfTrack .hf-slide img").forEach(im=>{im.style.transform=s>1.001?`scale(${s.toFixed(4)})`:""});
   return s;
 }
@@ -3820,10 +3821,8 @@ function zLabel(){
   const f=FI[S.sel],L=zm.L;let t,h,vt;
   if(zm.mode==="lens"){const fv=nf(zm.v,zm.v%1?1:0);t=`${fv} mm · ≈ ${nf(zm.v*f.c,0)} mm equivalenti`;vt=`${fv} millimetri, circa ${nf(zm.v*f.c,0)} equivalenti full frame`;
     h=`Gira la ghiera: cambia la focale dello zoom (${nf(zm.min,0)}–${nf(zm.max,0)} mm), anche nel calcolo. I riquadri dei sensori restano sovrapposti alla foto.`}
-  else if(L>0){t=`${nf(L*zm.v,0)} mm · ≈ ${nf(L*zm.v*f.c,0)} mm equivalenti`;vt=`focale simulata ${nf(L*zm.v,0)} millimetri, circa ${nf(L*zm.v*f.c,0)} equivalenti`;
-    h=`Simulazione: la foto si avvicina come con una focale più lunga, fino a 3 volte ${mm(L)}. Il calcolo resta a ${mm(L)}; i riquadri dei sensori restano sovrapposti alla foto.`}
-  else{t=`Ingrandimento ×${nf(zm.v,2)}`;vt=t;h="Simulazione del cambio di focale: la foto si avvicina, i riquadri dei sensori restano sovrapposti. Scegli un obiettivo per vedere i millimetri."}
-  const s=zm.mode==="lens"?zm.v/zm.min:zm.v;if(s>ZMAX+.01)h+=` La foto è ingrandita al massimo ${ZMAX} volte.`;
+  else{t="";vt="";h=""}
+  const s=zm.mode==="lens"?zm.v/zm.min:1;if(s>ZMAX+.01)h+=` La foto è ingrandita al massimo ${ZMAX} volte.`;
   setT(ZV,t);setT(ZH,h);
   ZR.setAttribute("aria-valuemin",String(+zm.min.toFixed(2)));ZR.setAttribute("aria-valuemax",String(+zm.max.toFixed(2)));
   ZR.setAttribute("aria-valuenow",String(+zm.v.toFixed(2)));ZR.setAttribute("aria-valuetext",vt);
@@ -3836,6 +3835,7 @@ function zSet(v,user){
 }
 function zSync(){
   if(!ZR)return;const m=zModel();
+  {const w=$("zWrap");if(w)w.hidden=m.mode!=="lens"}
   if(m.key!==zm.key||m.mode!==zm.mode){zm=m;zBuild();zScale();zLabel();return}
   zm.L=m.L;
   if(zm.mode==="lens"&&!zDrag&&Math.abs((S.zf||zm.min)-zm.v)>1e-9){zm.v=S.zf;zPos();zScale()}
@@ -3881,7 +3881,7 @@ function phCred(ps){
 
 /* ---------------- 5. scena della zona nitida (simulazione) ---------------- */
 const DS={L:NaN,A:NaN,f:null,s:1500,auto:true};
-const dsR=$("dsR"),SMAX=20000;
+const dsR=$("dsR"),SMAX=12000;   /* v9l.1: fino a 12 m, sempre davanti allo sfondo (DBG, circa 15 m) */
 const sMin=()=>Math.max(500,Math.ceil(2*(DS.L*(DS.f?DS.f.c:1)||0)/100)*100);
 const toS=r=>{const a=sMin();return a*Math.pow(SMAX/a,r/1000)};
 const toR=s=>{const a=sMin();return Math.round(1000*Math.log(s/a)/Math.log(SMAX/a))};
@@ -3890,16 +3890,24 @@ const fmtM=mmv=>{const m=mmv/1000;return m<1?Math.round(mmv/10)+" cm":(m<10?nf(m
    lente sottile; il soggetto è sul piano di messa a fuoco e resta nitido. Il diametro del cerchio, in frazione della
    diagonale del sensore, diventa pixel sulla diagonale della scena mostrata; GAIN lo amplifica in modo uguale per i due
    sensori (a 300 px di larghezza la sfocatura vera sarebbe di 1-2 pixel), così il rapporto tra i due resta quello calcolato. */
-const DBG=15000,GAIN=3;
+const DBG=15000,GAIN=3,SDMAX=40;
 function dsPhoto(el,Lmm,N,diag,s){
   const coc=diag/1500,H=Lmm*Lmm/(N*coc)+Lmm,near=s*(H-Lmm)/(H+s-2*Lmm),far=s<H?s*(H-Lmm)/(H-s):Infinity;
   const b=Lmm*Lmm*Math.abs(DBG-s)/(N*(s-Lmm)*DBG);             /* mm sul sensore */
   const w=el.clientWidth||300,h=el.clientHeight||200,px=b/diag*Math.hypot(w,h);
-  const sd=Math.min(40,GAIN*px/2.6);
-  const bg=el.querySelector(".dsbg");
-  if(bg){bg.style.filter=sd>.05?`blur(${sd.toFixed(2)}px)`:"none";bg.style.transform=`scale(${(1+Math.min(.25,3*sd/w)).toFixed(4)})`}
-  el.dataset.blur=sd.toFixed(3);el.dataset.coc=b.toFixed(4);
+  const sd=GAIN*px/2.6;
+  el.dataset.coc=b.toFixed(4);
   return{near,far,b,sd};
+}
+/* v9l.1: la sfocatura viene applicata alle due scene insieme; se la più forte supera SDMAX pixel, tutte e due vengono
+   ridotte con lo stesso fattore, così il rapporto tra full frame e il tuo sensore resta quello calcolato. Lo sfondo è
+   più largo del riquadro di 44 px per lato (CSS), quindi non serve ingrandirlo per nascondere i bordi sfocati. */
+function dsBlur(els,rs){
+  const k=Math.min(1,SDMAX/Math.max(1e-9,...rs.map(r=>r.sd)));
+  els.forEach((el,i)=>{if(!el)return;const sd=rs[i].sd*k,bg=el.querySelector(".dsbg");
+    if(bg){bg.style.filter=sd>.05?`blur(${sd.toFixed(2)}px)`:"none";bg.style.transform=""}
+    el.dataset.blur=sd.toFixed(3);el.dataset.k=k.toFixed(4)});
+  return k;
 }
 /* righello delle distanze (scala logaritmica 0,5 – 60 m): zona nitida calcolata, piani della scena, soggetto */
 const RX0=34,RX1=292,RL0=Math.log(500),RL1=Math.log(60000);
@@ -3926,6 +3934,7 @@ function dsRender(){
   setT(v,fmtM(DS.s));
   dsR&&dsR.setAttribute("aria-valuetext",`soggetto a ${fmtM(DS.s)}`);
   const a=dsPhoto($("dsA"),L*c,A,dF,DS.s),b=dsPhoto($("dsB"),L,A,dS,DS.s);
+  dsBlur([$("dsA"),$("dsB")],[a,b]);
   dsRuler($("dsZ"),a,b,DS.s,f.id==="ff");
   const z=r=>`zona nitida ${fmtM(r.near)} – ${isFinite(r.far)?fmtM(r.far):"infinito"}${isFinite(r.far)?` (${fmtM(r.far-r.near)})`:""}`;
   setH(cA,`<b>Full frame · ${esc(mm(L*c))} ${esc(fs(A))}</b>stessa inquadratura, stesso f-number · ${esc(z(a))}`);
@@ -3945,7 +3954,7 @@ const _fw=flowSync;flowSync=function(){const r=_fw.apply(this,arguments);try{zSy
 $("again").addEventListener("click",()=>{warnOff();if(body.classList.contains("cam-edit"))camEdit(false)});
 lastCam=(cur()||{}).id||null;
 refreshLenses();zSync();invalidate();
-window.v9l={camMount,camEdit,zoom:()=>Object.assign({},zm),mounts:MDB,photos:PH,dof:()=>Object.assign({},DS),dsPhoto,setS:v=>{DS.auto=false;DS.s=v;dsRender();if(dsR)dsR.value=String(toR(DS.s))}};
+window.v9l={camMount,camEdit,zoom:()=>Object.assign({},zm),mounts:MDB,photos:PH,dof:()=>Object.assign({},DS),dsPhoto,dsBlur,SMAX,DBG,SDMAX,setS:v=>{DS.auto=false;DS.s=v;dsRender();if(dsR)dsR.value=String(toR(DS.s))}};
 })();
 </script>
 <script>

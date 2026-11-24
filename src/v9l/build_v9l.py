@@ -4,7 +4,7 @@
    docs/mounts.json and docs/MOUNTS.md); 2) zoom ring under the example photo (the sensor frames stay
    overlaid); 3) real photos with verified licences in "Apertura equivalente" (CC BY 2.0 and CC BY-SA 4.0,
    docs/credits/commons/series.json); 4) "Modifica" on the chosen camera (change camera without "Ricomincia");
-5) depth-of-field scene on real photos (CC0 background and cut-out portrait, docs/credits/commons/scene.json):
+5) depth-of-field scene on real photos (CC0 background and cut-out portrait; the portrait is replaced in v9l.1):
    the background gets a CSS blur proportional to the thin-lens blur circle, x3 for both sensors.
 Engine (inline copy of script_v8.js, from its <script> to "},{timeout:1500});"): unchanged, byte for byte.
 Only HTML, CSS, the "Fotocamera o formato" step (outside the engine) change, plus a v9l script that wraps UI
@@ -13,7 +13,7 @@ functions only. The page text stays in Italian.
 Input:  $SENSORLENS_BUILD_DIR/index.v9j4.html (sha256 942cc2d9..., output of src/v9j4/build_v9j4.py or
         `git show v0.11.0:site/index.html`), src/v9l/{v9l.css,v9l.js,mountdb.json},
         docs/credits/commons/{series,scene}.json, site/hero/dof-*.webp (must exist).
-Output: $SENSORLENS_BUILD_DIR/index.v9l.html (== site/index.html)."""
+Output: $SENSORLENS_BUILD_DIR/index.v9l.html (sha256 a6f967a8..., first 0.12.0 cut; input of src/v9l1/build_v9l1.py)."""
 import hashlib, json, os
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 ROOT = os.path.abspath(os.environ.get("SENSORLENS_BUILD_DIR") or os.path.join(REPO, ".build"))
@@ -81,9 +81,12 @@ def ph(x):
             "author_url": au, "license": x["license"], "license_url": x["license_url"].replace("http://", "https://")}
 def esc(s): return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 SC = json.load(open(os.path.join(CRED, "scene.json"), encoding="utf-8"))
+# Subject of the first 0.12.0 cut (v9l), replaced in v9l.1 (src/v9l1/build_v9l1.py) by a person seen from behind.
+# Kept here as a literal so that this step still reproduces the v9l page; docs/credits/commons/ describes the current subject.
+V9L_SUBJECT_PAGE = "https://commons.wikimedia.org/wiki/File:Man_in_denim_jacket_posing_(Unsplash).jpg"
 def _a(u, t): return f'<a href="{esc(u)}" target="_blank" rel="noopener noreferrer">{t}</a>'
 SCRED = ("Foto: sfondo " + _a(SC["scene-bg"]["page"], "«Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01»") + " di " + _a("https://commons.wikimedia.org/wiki/User:Wilfredor", "Wilfredor")
-         + "; ritratto " + _a(SC["scene-subject"]["page"], "«Man in denim jacket posing (Unsplash)»") + " di " + _a("https://unsplash.com/@brookecagle", "Brooke Cagle")
+         + "; ritratto " + _a(V9L_SUBJECT_PAGE, "«Man in denim jacket posing (Unsplash)»") + " di " + _a("https://unsplash.com/@brookecagle", "Brooke Cagle")
          + ". Entrambe " + _a("https://creativecommons.org/publicdomain/zero/1.0/", "CC0") + ", via Wikimedia Commons; ridimensionate; ritratto ritagliato, scontornato e con luce adattata al viale.")
 PH = {"m": [ph(x) for x in S if x["series"] == "m"], "b": [ph(x) for x in S if x["series"] == "b"]}
 PH["m"].sort(key=lambda p: p["f"]); PH["b"].sort(key=lambda p: p["f"])

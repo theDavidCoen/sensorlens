@@ -1,31 +1,21 @@
 {
- "title": "File:Man in denim jacket posing (Unsplash).jpg",
+ "title": "File:Blond woman from behind.png",
  "imageinfo": {
-  "size": 909993,
-  "width": 5472,
-  "height": 3648,
-  "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Man_in_denim_jacket_posing_%28Unsplash%29.jpg/3840px-Man_in_denim_jacket_posing_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "thumbwidth": 3840,
-  "thumbheight": 2560,
-  "thumbattribs": {
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Man_in_denim_jacket_posing_%28Unsplash%29.jpg/3840px-Man_in_denim_jacket_posing_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "decoding": "async",
-   "loading": "lazy",
-   "width": 3840,
-   "height": 2560
-  },
-  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Man_in_denim_jacket_posing_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-  "descriptionurl": "https://commons.wikimedia.org/wiki/File:Man_in_denim_jacket_posing_(Unsplash).jpg",
-  "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/61858081",
-  "sha1": "bea2acece268494a3dcd3d561ce74d0ecf7e721a",
+  "size": 9805581,
+  "width": 2779,
+  "height": 3838,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Blond_woman_from_behind.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "descriptionurl": "https://commons.wikimedia.org/wiki/File:Blond_woman_from_behind.png",
+  "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/153010511",
+  "sha1": "ba68688ae99d5086dd1e8970161375466f365e99",
   "extmetadata": {
    "DateTime": {
-    "value": "2017-08-22 13:07:37",
+    "value": "2024-09-23 04:14:57",
     "source": "mediawiki-metadata",
     "hidden": ""
    },
    "ObjectName": {
-    "value": "Man in denim jacket posing (Unsplash)",
+    "value": "Blond woman from behind",
     "source": "mediawiki-metadata"
    },
    "CommonsMetadataExtension": {
@@ -34,7 +24,7 @@
     "hidden": ""
    },
    "Categories": {
-    "value": "CC-Zero|People of Los Angeles County, California|Images uploaded by Fæ|Images from Unsplash|Images from Unsplash (review needed)|Files with coordinates missing SDC location of creation",
+    "value": "Self-published work|Rear views of women|Women with long blond hair",
     "source": "commons-categories",
     "hidden": ""
    },
@@ -43,51 +33,38 @@
     "source": "commons-categories",
     "hidden": ""
    },
-   "GPSLatitude": {
-    "value": "33.993615",
-    "source": "commons-desc-page"
-   },
-   "GPSLongitude": {
-    "value": "-118.479910",
-    "source": "commons-desc-page"
-   },
-   "GPSMapDatum": {
-    "value": "WGS-84",
-    "source": "commons-desc-page",
-    "hidden": ""
-   },
    "ImageDescription": {
-    "value": "Venice Beach, Los Angeles, United States",
+    "value": "Blond woman from behind",
     "source": "commons-desc-page"
    },
    "DateTimeOriginal": {
-    "value": "2017-04-17",
+    "value": "2024-09-22",
     "source": "commons-desc-page"
    },
    "Credit": {
-    "value": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://unsplash.com/photos/7iTE5rhI6lc\">https://unsplash.com/photos/7iTE5rhI6lc</a>\n<bdi lang=\"en\" dir=\"ltr\" title=\"archived on 9 May 2017 at the Wayback Machine\"><a rel=\"nofollow\" class=\"external text\" href=\"https://web.archive.org/web/20170509140603/https%3A//images.unsplash.com/photo-1492447216082-4726bf04d1d1\">Image</a> at the <span lang=\"en\" dir=\"ltr\"><a href=\"https://en.wikipedia.org/wiki/Wayback_Machine\" class=\"extiw\" title=\"en:Wayback Machine\"><span lang=\"en\" dir=\"ltr\">Wayback Machine</span></a></span></bdi>\n</p>\n<bdi lang=\"en\" dir=\"ltr\" title=\"archived on 9 May 2017 at the Wayback Machine\"><a rel=\"nofollow\" class=\"external text\" href=\"https://web.archive.org/web/20170509140546/https%3A//unsplash.com/photos/7iTE5rhI6lc\">Gallery</a> at the <span lang=\"en\" dir=\"ltr\"><a href=\"https://en.wikipedia.org/wiki/Wayback_Machine\" class=\"extiw\" title=\"en:Wayback Machine\"><span lang=\"en\" dir=\"ltr\">Wayback Machine</span></a></span></bdi>",
+    "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
     "source": "commons-desc-page"
    },
    "Artist": {
-    "value": "Brooke Cagle <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@brookecagle\">brookecagle</a>",
+    "value": "<a href=\"//commons.wikimedia.org/wiki/User:Alex_Neman\" title=\"User:Alex Neman\">Alex Neman</a>",
     "source": "commons-desc-page"
    },
    "LicenseShortName": {
-    "value": "CC0",
+    "value": "CC BY-SA 4.0",
     "source": "commons-desc-page",
     "hidden": ""
    },
    "UsageTerms": {
-    "value": "Creative Commons Zero, Public Domain Dedication",
+    "value": "Creative Commons Attribution-Share Alike 4.0",
     "source": "commons-desc-page"
    },
    "AttributionRequired": {
-    "value": "false",
+    "value": "true",
     "source": "commons-desc-page",
     "hidden": ""
    },
    "LicenseUrl": {
-    "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "value": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "commons-desc-page"
    },
    "Copyrighted": {
@@ -101,11 +78,17 @@
     "hidden": ""
    },
    "License": {
-    "value": "cc0",
+    "value": "cc-by-sa-4.0",
     "source": "commons-templates",
     "hidden": ""
    }
   }
  },
- "wikitext": "=={{int:filedesc}}==\n{{Information\n|description={{en|1=Venice Beach, Los Angeles, United States}}\n|date=2017-04-17\n|source=https://unsplash.com/photos/7iTE5rhI6lc\n{{Wayback|title=Image|url=https%3A//images.unsplash.com/photo-1492447216082-4726bf04d1d1|date=20170509140603}}\n{{Wayback|title=Gallery|url=https%3A//unsplash.com/photos/7iTE5rhI6lc|date=20170509140546}}\n|author=Brooke Cagle [https://unsplash.com/@brookecagle brookecagle]\n|permission=\n|other versions=\n|other_fields=\n  {{information field|name=Unsplash title|value=Man in denim jacket posing}}\n  {{information field|name=Unsplash description|value=Portrait of a man in denim jacket posing at Venice Beach}}\n  {{information field|name=EXIF|value=exposure_time: 1/4000 · make: Canon · iso: 100 · focal_length: 50 · aperture: 1.6 · model: Canon EOS 6D}}\n  {{information field|name=Place|value=Venice Beach, Los Angeles, United States}}\n}}\n{{camera location|33.9936153|-118.4799099}}\n\n=={{int:license-header}}==\n{{Unsplash}}\n\n\n[[Category:Images from Unsplash (review needed)]]\n[[Category:Images uploaded by Fæ]]\n[[Category:People of Los Angeles County, California]]"
+ "categories": [
+  "Category:CC-BY-SA-4.0",
+  "Category:Rear views of women",
+  "Category:Self-published work",
+  "Category:Women with long blond hair"
+ ],
+ "wikitext": "=={{int:filedesc}}==\n{{Information\n|description={{en|1=Blond woman from behind}}\n|date=2024-09-22\n|source={{own}}\n|author=[[User:Alex Neman|Alex Neman]]\n|permission=\n|other versions=\n}}\n\n=={{int:license-header}}==\n{{self|cc-by-sa-4.0}}\n\n[[Category:Women with long blond hair]]\n[[Category:Rear views of women]]"
 }

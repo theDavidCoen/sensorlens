@@ -3,7 +3,7 @@
 A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
 **RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
 
-Current version: **0.12.0** (internal name v9l), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+Current version: **0.12.0** (internal name v9l.1), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
 
 SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
 a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
@@ -32,12 +32,13 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
   are in [docs/MOUNTS.md](docs/MOUNTS.md); a camera added later by the nightly updater has no mount entry and gets
   no filter (the page says so). "Modifica" next to the chosen camera changes it without starting over: lens and
   aperture stay when the lens fits the new mount, otherwise the lens is removed with a notice.
-- **Zoom ring** under the lens photo: with a zoom lens it changes the focal length (and the calculation); with a
-  prime it simulates a 1x to 3x crop without changing the calculation. Label "X mm · ≈ Y mm equivalenti".
+- **Zoom ring** under the lens photo, only when a zoom lens is chosen: it changes the focal length within the
+  lens range (and the calculation). Label "X mm · ≈ Y mm equivalenti". No ring with a prime or without a lens.
 - **Depth of field on real photos**: the "Apertura equivalente" section uses real photos (Wikimedia Commons), and
-  the sharp-zone scene is a CC0 tree-lined avenue with a CC0 outdoor portrait; the subject distance slider changes
-  a CSS blur of the background from the thin-lens blur circle (amplified x3 for both sensors, as stated on the
-  page). Credits and licences: [CREDITS.md](CREDITS.md).
+  the sharp-zone scene is a CC0 tree-lined avenue with a person seen from behind (CC BY-SA 4.0); the subject
+  distance slider (up to 12 m) changes a CSS blur of the background from the thin-lens blur circle (amplified x3
+  for both sensors, reduced by a common factor above 40 px, as stated on the page). Credits and licences:
+  [CREDITS.md](CREDITS.md).
 - **RCE Foto lens catalogue** (used lenses, about 1800 items) with links to the shop pages, brand filter
   (logos), thumbnails (`lens-img/`), refreshed every night by the updater.
 - **"How much you frame"** and **"Sensor format"** views: frames drawn at a common scale on sample photos
@@ -172,7 +173,7 @@ differs from the reference value below; that is expected.
 ## Build
 
 `site/index.html` is the reference file of version 0.12.0
-(sha256 `a6f967a860dfa6b2779fbb181e8460f3167b7306bccef8ee426fa1247dd493e8`).
+(sha256 `af8cb18633336a51198d868e58f45c2dc95304e15ed0fd4cf0c90ffab477384f`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -188,15 +189,18 @@ python3 src/v9j2/build_v9j2.py    # -> .build/index.v9j2.html (sha256 c2f7afbe..
 git show 4f2fc81:site/fotocamere.json > .build/fotocamere.v9j3.json           # first 0.11.0 cut catalogue, sha256 7328ebb7...
 python3 src/v9j3/build_v9j3.py    # -> .build/index.v9j3.html (sha256 5b3eabc4..., first 0.11.0 cut)
 python3 src/v9j4/build_v9j4.py    # -> .build/index.v9j4.html (sha256 942cc2d9..., 0.11.0)
-python3 src/v9l/build_v9l.py      # -> .build/index.v9l.html  (sha256 a6f967a8..., same as site/index.html)
+python3 src/v9l/build_v9l.py      # -> .build/index.v9l.html  (sha256 a6f967a8..., first 0.12.0 cut)
+python3 src/v9l1/build_v9l1.py    # -> .build/index.v9l1.html (sha256 af8cb186..., same as site/index.html)
 ```
 
-`src/v9l/build_v9l.py` (0.12.0) adds the mount filter, "Modifica", the zoom ring and the depth-of-field photos.
+`src/v9l/build_v9l.py` (0.12.0) adds the mount filter, "Modifica", the zoom ring and the depth-of-field photos;
+`src/v9l1/build_v9l1.py` applies the review changes (subject seen from behind, ring only with a zoom lens, common
+blur factor, 12 m limit).
 It embeds `src/v9l/mountdb.json` (rebuilt from `site/fotocamere.json` by `src/v9l/mounts/build_mounts.py`) and
 checks the photos in `site/hero/` against the evidence in `docs/credits/commons/` (fetched by the scripts in
 `src/v9l/photos/`, see [CREDITS.md](CREDITS.md)).
 
-`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the 0.12.0 step; each checks the result byte for byte
+`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps; each checks the result byte for byte
 (they need the git history; CI checks out with `fetch-depth: 0`).
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
@@ -239,7 +243,7 @@ python3 tests/v9j4/test_v9j4_formats.py # formats, engine data, build chain     
 python3 tests/v9j4/test_v9j4_review.py  # H3DII-39, mf48 migration, strip, host   (expected: 44 PASS, 0 FAIL)
 # PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
 #   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 41 PASS, 0 FAIL)
-python3 tests/v9l/test_v9l.py          # mount filter, Modifica, zoom ring, photos, build (expected: 114 PASS, 0 FAIL)
+python3 tests/v9l/test_v9l.py          # mount filter, Modifica, zoom ring, photos, build (expected: 131 PASS, 0 FAIL)
 python3 tests/updater/test_web_server.py            # origin server + lens updater (offline)
 python3 tests/v9j/test_v9j_updater.py               # camera updater against a local fake RCE (offline, 66 PASS)
 python3 tests/resolving-power/test_potere_risolvente.py

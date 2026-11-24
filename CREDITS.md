@@ -40,11 +40,16 @@ Other images of the site (hero carousel) are listed in `site/hero/credits.json`.
 | Use | File | Commons page | Author | Licence |
 |---|---|---|---|---|
 | background (tree-lined avenue, sharp) | `site/hero/dof-scene-bg.webp` (960 x 640) | [Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01.jpg](https://commons.wikimedia.org/wiki/File:Promenade_des_Premiers_Ministres,_Tree-lined_promenade,_Quebec_City_01.jpg) | [Wilfredor](https://commons.wikimedia.org/wiki/User:Wilfredor), own work | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| subject (portrait) | `site/hero/dof-scene-subject.webp` (640 x 424, with alpha) | [Man in denim jacket posing (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Man_in_denim_jacket_posing_(Unsplash).jpg) | [Brooke Cagle](https://unsplash.com/@brookecagle) (from [Unsplash](https://unsplash.com/photos/7iTE5rhI6lc), released as CC0 on Commons) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| subject (person seen from behind, face not visible) | `site/hero/dof-scene-person.webp` (560 x 605, with alpha) | [Blond woman from behind.png](https://commons.wikimedia.org/wiki/File:Blond_woman_from_behind.png) | [Alex Neman](https://commons.wikimedia.org/wiki/User:Alex_Neman), own work | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
-Changes: background resized; portrait resized, cropped to a half bust and cut out (rembg 2.0.87, model
-birefnet-portrait; edge decontaminated, eroded by 1 px and feathered by 0.5 px; the cap mesh where the sky showed
-through made transparent; slightly deeper blacks and a slightly cooler tone to match the light of the avenue).
+Changes: background resized. Subject: the PNG on Commons is already cut out by its author (alpha channel); it was
+cropped from the head to mid back, resized, its edge cleaned (colours of semi-transparent pixels taken from nearby
+solid pixels, alpha feathered by 0.6 px) and its light matched to the overcast avenue (lower saturation and
+exposure, slightly cooler tone). This modified version is shared under the same licence, CC BY-SA 4.0.
 Scripts: `src/v9l/photos/`. The background blur is applied by the browser (CSS) and follows the slider: the page
-declares it as an illustrative simulation. CC0 needs no attribution; the page and this file give it anyway. The
-portrait shows a recognisable person: it is used only as a photographic example, not tied to any product or opinion.
+declares it as an illustrative simulation. CC0 needs no attribution; the page and this file give it anyway.
+
+The subject is a person seen from behind, with no face or other identifying feature visible, chosen to keep
+personality-rights risk low (no model release is available for it). The Commons page carries no personality-rights template and is
+not in any "review needed" category (`docs/credits/commons/scene.json`, fields `personality_template`,
+`categories`, `identifiable`). It replaced, in v9l.1, the recognisable portrait used by the first 0.12.0 cut.

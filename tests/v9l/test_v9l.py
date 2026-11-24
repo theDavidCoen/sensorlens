@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""0.12.0 (v9l): the five RCE Foto requests, checked as a visitor at 1280 and 390 px.
+"""0.12.0 (v9l, revised as v9l.1): the five RCE Foto requests, checked as a visitor at 1280 and 390 px.
 1 lens filter by native mount  2 zoom ring  3 real photos with verified licences  4 "Modifica" on the camera
 5 depth-of-field scene on real photos. Plus: engine unchanged (byte for byte against the 0.11.0 page, read from
 git: tag v0.11.0), parity, build reproducibility, no clipped label (DejaVu Sans), camera updater unchanged.
+v9l.1: subject seen from behind (CC BY-SA 4.0), zoom ring only with a zoom lens, common blur factor, subject up to 12 m.
 Screenshots in $OUT/v9l/."""
 import hashlib, json, os, re, sys, math, subprocess, tempfile
 from playwright.sync_api import sync_playwright
@@ -48,8 +49,12 @@ chk("mounts: the table embedded in the page is src/v9l/mountdb.json and matches 
 _B = tempfile.mkdtemp(prefix="sensorlens-v9l-")
 open(os.path.join(_B, "index.v9j4.html"), "wb").write(git_show("site/index.html"))
 _r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9l", "build_v9l.py")], env=dict(os.environ, SENSORLENS_BUILD_DIR=_B), capture_output=True, text=True)
-chk("build: src/v9l/build_v9l.py on the 0.11.0 page reproduces site/index.html byte for byte",
-    _r.returncode == 0 and open(os.path.join(_B, "index.v9l.html"), "rb").read() == open(os.path.join(SITE, "index.html"), "rb").read(), _r.stderr[-400:])
+_v9l = open(os.path.join(_B, "index.v9l.html"), "rb").read() if _r.returncode == 0 else b""
+chk("build: src/v9l/build_v9l.py on the 0.11.0 page gives the first 0.12.0 cut (v9l, a6f967a8...)",
+    hashlib.sha256(_v9l).hexdigest() == "a6f967a860dfa6b2779fbb181e8460f3167b7306bccef8ee426fa1247dd493e8", _r.stderr[-400:])
+_r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9l1", "build_v9l1.py")], env=dict(os.environ, SENSORLENS_BUILD_DIR=_B), capture_output=True, text=True)
+chk("build: src/v9l1/build_v9l1.py on the v9l page reproduces site/index.html byte for byte",
+    _r.returncode == 0 and open(os.path.join(_B, "index.v9l1.html"), "rb").read() == open(os.path.join(SITE, "index.html"), "rb").read(), _r.stderr[-400:])
 import shutil; shutil.rmtree(_B, True)
 # photos and licences
 PH = json.loads(re.search(r'const PH=(\{.*?\});', H).group(1)) if re.search(r'const PH=(\{.*?\});', H) else None
@@ -75,21 +80,36 @@ for f in sorted(os.listdir(evd)):
 chk("photos: Commons extmetadata saved for every photo, licence CC BY 2.0 / CC BY-SA 4.0 / CC0, no NC/ND",
     len(lic) == 13 and all(l[1] in ("CC BY 2.0", "CC BY-SA 4.0", "CC0") and not l[3] for l in lic), lic)
 SCJ = json.load(open(os.path.join(evd, "scene.json"), encoding="utf-8"))
-chk("depth-of-field scene: background and portrait CC0 (extmetadata), local files in site/hero and in the SW precache",
-    all(SCJ[k]["license"] == "CC0" for k in ("scene-bg", "scene-subject")) and SCJ["scene-subject"]["title"] == "File:Man in denim jacket posing (Unsplash).jpg" and all(os.path.exists(os.path.join(SITE, "hero", f)) for f in ("dof-scene-bg.webp", "dof-scene-subject.webp"))
-    and '"hero/dof-scene-bg.webp"' in open(os.path.join(SITE, "sw.js"), encoding="utf-8").read() and '"hero/dof-scene-subject.webp"' in open(os.path.join(SITE, "sw.js"), encoding="utf-8").read(), SCJ)
+_sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
+chk("depth-of-field scene: background CC0, subject CC BY-SA 4.0 (extmetadata), local files in site/hero and in the SW precache",
+    SCJ["scene-bg"]["license"] == "CC0" and SCJ["scene-subject"]["license"] == "CC BY-SA 4.0" and SCJ["scene-subject"]["title"] == "File:Blond woman from behind.png"
+    and all(os.path.exists(os.path.join(SITE, "hero", f)) for f in ("dof-scene-bg.webp", "dof-scene-person.webp"))
+    and '"hero/dof-scene-bg.webp"' in _sw and '"hero/dof-scene-person.webp"' in _sw, SCJ)
+chk("v9l.1 subject: not identifiable (seen from behind), no personality-rights template, no \"review needed\" category, field renamed to personality_template",
+    SCJ["scene-subject"]["identifiable"] is False and SCJ["scene-subject"]["personality_template"] is False and "personality" not in SCJ["scene-subject"]
+    and not any(re.search(r"review|unsplash", c, re.I) for k in ("scene-bg", "scene-subject") for c in SCJ[k]["categories"]), SCJ["scene-subject"])
+chk("v9l.1: the old portrait is gone (no dof-scene-subject.webp in site/, page and SW; no Unsplash or Brooke Cagle)",
+    not os.path.exists(os.path.join(SITE, "hero", "dof-scene-subject.webp")) and "dof-scene-subject" not in H and "dof-scene-subject" not in _sw
+    and not re.search(r"unsplash|Brooke Cagle", H, re.I))
 from PIL import Image
-_s = Image.open(os.path.join(SITE, "hero", "dof-scene-subject.webp"))
+_s = Image.open(os.path.join(SITE, "hero", "dof-scene-person.webp"))
 _a = _s.getchannel("A"); _h = _a.histogram()
-chk("cut-out portrait: WebP with alpha, transparent top corners, solid bottom edge (half-bust crop)",
+chk("cut-out subject: WebP with alpha, transparent top corners, solid bottom edge (head to mid back)",
     _s.mode == "RGBA" and _a.getpixel((2, 2)) == 0 and _a.getpixel((_s.width - 3, 2)) == 0 and _a.getpixel((_s.width // 2, _s.height - 1)) == 255 and _h[0] > 1000 and _h[255] > 1000)
+chk("markup: subject size in the page = file size", f'src="hero/dof-scene-person.webp" alt="" width="{_s.width}" height="{_s.height}"' in H)
 cr = open(os.path.join(REPO, "CREDITS.md"), encoding="utf-8").read()
 chk("CREDITS.md: authors, licences and links", all(x in cr for x in ("waiam cia", "Alex1ruff", "CC BY 2.0", "CC BY-SA 4.0", "creativecommons.org/licenses/by/2.0", "creativecommons.org/licenses/by-sa/4.0",
-    "Wilfredor", "Brooke Cagle", "CC0", "Promenade_des_Premiers_Ministres", "Man_in_denim_jacket_posing", "birefnet-portrait")) and "Smiling_woman" not in cr and "rawpixel" not in cr)
+    "Wilfredor", "CC0", "Promenade_des_Premiers_Ministres", "Alex Neman", "Blond_woman_from_behind", "dof-scene-person.webp")) and "Smiling_woman" not in cr and "rawpixel" not in cr
+    and "Brooke Cagle" not in cr and "Man_in_denim" not in cr)
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW: cache sensorlens-v9l-1, deletes the previous sensorlens-* caches", 'const VERSION = "sensorlens-v9l-1";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw)
+chk("SW: cache sensorlens-v9l-2, deletes the previous sensorlens-* caches (v9l-1 included)", 'const VERSION = "sensorlens-v9l-2";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw)
 chk("page: \"Simulazione illustrativa su foto reali\" notice and the declared x3 amplification", "Simulazione illustrativa su foto reali" in H and "amplificato 3 volte per entrambi i sensori" in H)
 chk("page: no vector figure left in the scene (no \"fiori / lampione / alberi\")", not re.search(r"fiori|lampione|alberi a 40", H))
+chk("page: common blur reduction and the 12 m limit declared in the note", "tutte e due vengono ridotte con lo stesso fattore" in H and "fino a 12 m, sempre davanti allo sfondo" in H)
+chk("page: no 1x to 3x simulation left for primes (no \"sim\" mode, no \"Ingrandimento\")", '"sim"' not in H and "Ingrandimento ×" not in H and "fino a 3 volte" not in H)
+PV = open(os.path.join(SITE, "privacy-cookie.html"), encoding="utf-8").read()
+chk("privacy page: credit links to Flickr and Creative Commons, date updated (24 November 2026)",
+    'href="https://www.flickr.com/"' in PV and 'href="https://creativecommons.org/"' in PV and "Ultimo aggiornamento: 24 novembre 2026." in PV and "unsplash" not in PV.lower())
 
 UPD = os.path.join(REPO, "tools", "updater", "sensorlens_cameras_update.py")
 chk("camera updater unchanged since 0.11.0: the mount filter needs no updater change", open(UPD, "rb").read() == git_show("tools/updater/sensorlens_cameras_update.py"))
@@ -199,8 +219,10 @@ with sync_playwright() as p:
         _t = pg.evaluate("()=>{const e=document.querySelector('#rapido');return e?Math.round(e.getBoundingClientRect().top):null}"); _vh = pg.evaluate("innerHeight")
         chk(T + "B2: X-E5 + XF 23mm f/2 from the list, result card in the upper 35% of the viewport", _i is not None and _t is not None and -5 <= _t <= max(200, _vh * .35), (_i, _t, _vh))
         pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(800)
-        # 2. zoom ring
+        # 2. zoom ring (v9l.1: only with a zoom lens)
         camPick(pg, "Fujifilm X-E5$")
+        zvis = lambda: pg.evaluate("()=>{const w=$('zWrap');return {hidden:w.hidden,shown:!!w.offsetParent,mode:v9l.zoom().mode,tf:[...document.querySelectorAll('#hfTrack .hf-slide img')].map(i=>i.style.transform).join('')}}")
+        z = zvis(); chk(T + "ring: no lens chosen -> no zoom ring and no simulation", z["hidden"] and not z["shown"] and z["mode"] == "none" and "scale" not in z["tf"], z)
         pg.evaluate("()=>{const l=DB.L.find(l=>l.m==='Fujifilm X'&&l.f1===18&&l.f2===55);pick(l)}"); pg.wait_for_timeout(300)
         pg.evaluate("$('zRing').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
         fr = lambda: pg.evaluate("""()=>{const q=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect(),o=document.querySelector('.hf-stage').getBoundingClientRect();return [r.x-o.x,r.y-o.y,r.width,r.height].map(v=>Math.round(v))};
@@ -230,14 +252,22 @@ with sync_playwright() as p:
             pg.screenshot(path=os.path.join(SHOTS, "v9l-1280-ghiera-zoom.png"))
         pg.focus("#zRing"); [pg.keyboard.press("End")]; pg.wait_for_timeout(200)
         chk(T + "ring: keyboard (End -> 55 mm)", pg.evaluate("S.zf") == 55)
-        # prime: 1-3x simulation, calculation unchanged
-        pg.evaluate("()=>{const l=DB.L.find(l=>/XF 23mm f\\/2 R/.test(l.n));pick(l)}"); pg.wait_for_timeout(250)
-        z0 = fr(); pg.focus("#zRing"); pg.keyboard.press("End"); pg.wait_for_timeout(250); z1 = fr()
-        chk(T + "ring with a prime: simulation up to 3x (69 mm), the calculation stays at 23 mm", z1["zf"] == 23 and z1["foc"] == "23" and "69 mm" in z1["zv"] and "scale(3" in z1["tf"] and z0["ff"] == z1["ff"], [z0, z1])
-        pg.keyboard.press("Home"); pg.wait_for_timeout(150)
         if mob:
+            pg.keyboard.press("Home"); pg.wait_for_timeout(150)
             pg.evaluate("$('zRing').scrollIntoView({block:'center'})"); pg.wait_for_timeout(250)
             pg.screenshot(path=os.path.join(SHOTS, "v9l-390-ghiera-zoom.png"))
+        # prime (v9l.1): no ring, no simulation, the photo is not enlarged, the calculation stays at 23 mm
+        pg.evaluate("()=>{const l=DB.L.find(l=>/XF 23mm f\\/2 R/.test(l.n));pick(l)}"); pg.wait_for_timeout(300)
+        z = zvis(); z1 = fr()
+        chk(T + "ring with a prime (XF 23mm f/2): no zoom ring, no 1x to 3x simulation, photo not enlarged, calculation at 23 mm",
+            z["hidden"] and not z["shown"] and z["mode"] == "none" and "scale" not in z["tf"] and z1["foc"] == "23", [z, z1])
+        pg.evaluate("$('hfTrack').scrollIntoView({block:'center'})"); pg.wait_for_timeout(250)
+        pg.screenshot(path=os.path.join(SHOTS, f"v9l-{w}-obiettivo-fisso-senza-ghiera.png"))
+        # back to a zoom lens: the ring comes back with the real focal length range
+        pg.evaluate("()=>{const l=DB.L.find(l=>l.m==='Fujifilm X'&&l.f1===18&&l.f2===55);pick(l)}"); pg.wait_for_timeout(300)
+        z = zvis(); zz = pg.evaluate("v9l.zoom()")
+        chk(T + "ring with a zoom again (XF 18-55): ring visible, range = real focal lengths 18 to 55 mm", not z["hidden"] and z["shown"] and zz["mode"] == "lens" and zz["min"] == 18 and zz["max"] == 55, [z, zz])
+        pg.evaluate("()=>{const l=DB.L.find(l=>/XF 23mm f\\/2 R/.test(l.n));pick(l)}"); pg.wait_for_timeout(300)
         # 3. real photos
         pg.evaluate("$('dfF1').scrollIntoView({block:'center'})"); pg.wait_for_timeout(900)
         r = pg.evaluate("""()=>({s1:$('dfP1').getAttribute('src'),s2:$('dfP2').getAttribute('src'),ph:[$('dfF1').classList.contains('ph'),$('dfF2').classList.contains('ph')],
@@ -266,14 +296,31 @@ with sync_playwright() as p:
         chk(T + "DoF scene: captions with the computed limits, subject at 3 m", "3 m" in d["v"] and "zona nitida" in d["ca"] and "zona nitida" in d["cb"] and d["z"] >= 2, d)
         chk(T + "DoF scene: background blurrier on full frame at the same f-number", max(d["sa"]) > max(d["sb"]) > 0, d)
         chk(T + "DoF scene: declared as an illustrative simulation", d["n"].startswith("Simulazione illustrativa su foto reali"), d["n"][:80])
-        chk(T + "DoF scene: real photos loaded (background 960, portrait 640), CSS blur on the background, sharp subject",
-            d["nw"] == [960, 640, 960, 640] and d["fA"].startswith("blur(") and d["fS"] == "none", d)
-        chk(T + "DoF scene: attribution under the scene (Wilfredor, Brooke Cagle, CC0, Commons pages)",
-            "Wilfredor" in d["cred"] and "Brooke Cagle" in d["cred"] and "rawpixel" not in d["cred"] and "CC0" in d["cred"] and sum("commons.wikimedia.org/wiki/File:" in u for u in d["cl"]) == 2 and any("publicdomain/zero" in u for u in d["cl"]), d)
+        chk(T + "DoF scene: real photos loaded (background 960, subject 560), CSS blur on the background, sharp subject",
+            d["nw"] == [960, 560, 960, 560] and d["fA"].startswith("blur(") and d["fS"] == "none", d)
+        chk(T + "DoF scene: attribution under the scene (Wilfredor CC0, Alex Neman CC BY-SA 4.0, Commons pages, licence links)",
+            "Wilfredor" in d["cred"] and "Alex Neman" in d["cred"] and "CC BY-SA 4.0" in d["cred"] and "CC0" in d["cred"] and "Brooke" not in d["cred"]
+            and sum("commons.wikimedia.org/wiki/File:" in u for u in d["cl"]) == 2 and any("publicdomain/zero" in u for u in d["cl"]) and any("licenses/by-sa/4.0" in u for u in d["cl"]), d)
         chk(T + "DoF scene: ruler with \"sfondo (≈ 15 m)\" and none of the old scene objects", "sfondo (≈ 15 m)" in d["ruler"] and "lampione" not in d["ruler"], d["ruler"])
         chk(T + "DoF scene: distance value on a single line", d["vh"][0] == 1 and d["vh"][1] < 30, d["vh"])
         r2 = pg.evaluate("""()=>{v9l.setS(1000);const a=+$('dsA').dataset.blur;v9l.setS(5000);const b=+$('dsA').dataset.blur;v9l.setS(3000);return [a,b]}""")
         chk(T + "DoF scene: a closer subject blurs the background more", r2[0] > r2[1] > 0, r2)
+        # v9l.1: subject distance up to 12 m, always in front of the background (about 15 m)
+        r3 = pg.evaluate("()=>{const L=v9l;$('dsR').value='1000';$('dsR').dispatchEvent(new Event('input',{bubbles:true}));const s=v9l.dof().s;v9l.setS(20000);const s2=v9l.dof().s;v9l.setS(3000);return {smax:L.SMAX,dbg:L.DBG,s,s2}}")
+        chk(T + "DoF scene: slider at the end = 12 m, below the background distance (15 m); 20 m is clamped to 12 m",
+            r3["smax"] == 12000 and r3["smax"] < r3["dbg"] and abs(r3["s"] - 12000) < 1 and abs(r3["s2"] - 12000) < 1, r3)
+        # v9l.1: when the stronger blur exceeds 40 px, both scenes are scaled by the same factor (ratio unchanged)
+        r4 = pg.evaluate("""()=>{const A=$('dsA'),B=$('dsB'),f=FI[S.sel],dF=Math.hypot(36,24),dS=Math.hypot(f.w,f.h);
+            const out=[];for(const [L,N,s] of [[23,2,3000],[50,1.2,600],[90,1.4,600],[23,8,8000]]){
+              const a=v9l.dsPhoto(A,L*f.c,N,dF,s),b=v9l.dsPhoto(B,L,N,dS,s),k=v9l.dsBlur([A,B],[a,b]);
+              out.push({raw:[a.sd,b.sd],shown:[+A.dataset.blur,+B.dataset.blur],k,
+                tf:[A.querySelector('.dsbg').style.transform,B.querySelector('.dsbg').style.transform]})}
+            v9l.setS(3000);return out}""")
+        okr = all(abs(max(o["shown"]) - min(40, max(o["raw"]))) < .01 and (min(o["raw"]) < 1e-6 or abs(o["shown"][0] / o["shown"][1] - o["raw"][0] / o["raw"][1]) < .01 * o["raw"][0] / o["raw"][1]) and o["tf"] == ["", ""] for o in r4)
+        chk(T + "DoF scene: blur capped at 40 px with one common factor, FF / your sensor ratio unchanged, no blur-dependent scaling",
+            okr and any(o["k"] < 1 for o in r4) and any(o["k"] == 1 for o in r4), r4)
+        _bg = pg.evaluate("()=>{const p=$('dsA').getBoundingClientRect(),g=$('dsA').querySelector('.dsbg').getBoundingClientRect();return [g.left-p.left,p.right-g.right,g.top-p.top,p.bottom-g.bottom]}")
+        chk(T + "DoF scene: background 44 px wider than the frame on every side (blurred edges never show)", all(abs(x + 44) < 1.5 for x in _bg), _bg)
         bx = pg.locator("#dsR").bounding_box(); v0 = pg.evaluate("v9l.dof().s")
         if mob:
             cdp = ctx.new_cdp_session(pg); y = bx["y"] + bx["height"] / 2
@@ -285,9 +332,9 @@ with sync_playwright() as p:
         chk(T + f"DoF scene: distance slider ({'touch' if mob else 'mouse'}) moves the subject", v1 < v0, [v0, v1])
         pg.evaluate("v9l.setS(2000)"); pg.wait_for_timeout(400)
         pg.locator("#dsim").screenshot(path=os.path.join(SHOTS, f"v9l-{w}-zona-nitida.png"))
-        if w == 1280:
-            pg.evaluate("v9l.setS(1000)"); pg.wait_for_timeout(400)
-            pg.locator("#dsim").screenshot(path=os.path.join(SHOTS, "v9l-1280-zona-nitida-1m.png"))
+        for _s, _n in ((1000, "vicino-1m"), (12000, "lontano-12m")):
+            pg.evaluate(f"v9l.setS({_s})"); pg.wait_for_timeout(400)
+            pg.locator("#dsim").screenshot(path=os.path.join(SHOTS, f"v9l-{w}-zona-nitida-{_n}.png"))
         # labels fully visible
         over = []
         for sel in ("#zV", "#zS", "#dsV", ".dsim-ctl label span", "#camEditB", "#camAgain", "#mountN", ".dph-n", ".dph-row figcaption", "#dsAc", "#dsBc", "#vb3", "#lensWarn", "#camEditBar span"):

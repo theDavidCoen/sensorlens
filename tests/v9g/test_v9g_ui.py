@@ -309,7 +309,7 @@ def main():
             hasNoCookie: /non impostano cookie/i.test(t) || /non usa cookie/i.test(t),
             hasRCE: /RCE Foto/.test(t),
             hasAuthor: !!AUTHOR && t.includes(AUTHOR),
-            hasDate: /Ultimo aggiornamento: 18 novembre 2026/.test(t)
+            hasDate: /Ultimo aggiornamento: 24 novembre 2026/.test(t)
           };
         }""", author)
         pg.screenshot(path=str(OUT/"v9g-privacy-1280.png"), full_page=True)
