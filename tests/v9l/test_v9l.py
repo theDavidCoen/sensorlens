@@ -182,6 +182,22 @@ with sync_playwright() as p:
             pg.screenshot(path=os.path.join(SHOTS, "v9l-390-modifica-avviso.png"))
         r = pg.evaluate("()=>{$('again').click();return {cam:visCam.get(),warn:$('lensWarn').hidden&&$('lensWarnC').hidden,edit:document.body.classList.contains('cam-edit')}}")
         chk(T + "Ricomincia: everything reset, warnings gone", r["cam"] is None and r["warn"] and not r["edit"], r)
+        # B2: with a complete flow the result card is scrolled into the upper 35% of the viewport (threshold
+        # changed from 60% in 0.12.0 because the zoom ring makes the hero row taller)
+        chk(T + "B2: showResult() scroll threshold is 35% of the viewport height", "b.top>innerHeight*.35)r.scrollIntoView(" in H and "b.top>innerHeight*.6)r.scrollIntoView(" not in H)
+        pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(800)
+        camPick(pg, "Fujifilm X-E5$")
+        pg.evaluate("()=>{setMode('rce');visOpen(0)}"); pg.wait_for_timeout(250)
+        pg.fill("#q", "XF 23mm f/2"); pg.wait_for_timeout(450)
+        _n = pg.evaluate("()=>[...document.querySelectorAll('#lres .opt')].map(o=>o.innerText.replace(/\\s+/g,' '))")
+        _i = next((k for k, n in enumerate(_n) if "23mm f/2 R" in n), None)
+        if _i is not None:
+            pg.locator("#lres .opt").nth(_i).click(); pg.wait_for_timeout(900)
+            pg.evaluate("""(t)=>new Promise(res=>{let last=scrollY,same=0;const t0=Date.now();
+              const iv=setInterval(()=>{if(scrollY===last){same+=50}else{same=0;last=scrollY}
+                if(same>=300||Date.now()-t0>t){clearInterval(iv);res()}},50)})""", 4000)
+        _t = pg.evaluate("()=>{const e=document.querySelector('#rapido');return e?Math.round(e.getBoundingClientRect().top):null}"); _vh = pg.evaluate("innerHeight")
+        chk(T + "B2: X-E5 + XF 23mm f/2 from the list, result card in the upper 35% of the viewport", _i is not None and _t is not None and -5 <= _t <= max(200, _vh * .35), (_i, _t, _vh))
         pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(800)
         # 2. zoom ring
         camPick(pg, "Fujifilm X-E5$")

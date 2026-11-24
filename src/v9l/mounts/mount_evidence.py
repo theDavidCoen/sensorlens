@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Extracts the lens mount line from the official spec pages (the same "src" URLs of site/fotocamere.json),
 saved beforehand as <camera id>.* files in $SENSORLENS_MOUNT_PAGES (default .build/mount-pages/).
+The list of cameras (id and spec page URL) is read from $SENSORLENS_CAMERAS (default site/fotocamere.json).
 Output: $SENSORLENS_MOUNT_HITS (default .build/mount-hits.json), read by build_mounts.py."""
 import html, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -15,12 +16,13 @@ def text(fp):
     s = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", s)
     s = re.sub(r"<[^>]+>", " | ", s); s = html.unescape(s)
     return re.sub(r"[ \t\r\n|]+(\|[ \t\r\n|]*)*", " | ", s)
+CJ = os.environ.get("SENSORLENS_CAMERAS") or os.path.join(REPO, "site", "fotocamere.json")
+SRCS = [(c["id"], c["src"]) for c in json.load(open(CJ, encoding="utf-8"))["cameras"] if c.get("src")]
 out = {}
-for line in open("/tmp/srcs.txt"):
-    cid, src = line.rstrip("\n").split("\t")
+for cid, src in SRCS:
     fp = os.path.join(P, cid + ".html")
     t = text(fp) if os.path.exists(fp) and os.path.getsize(fp) > 500 else ""
-    ft = os.path.join(P, cid + ".txt")          # pagina letta con un browser headless (siti che rifiutano curl)
+    ft = os.path.join(P, cid + ".txt")          # page read with a headless browser (sites that refuse curl)
     if os.path.exists(ft):
         t = t + " | " + open(ft, encoding="utf-8", errors="replace").read()
     hits = []

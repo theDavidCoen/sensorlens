@@ -239,7 +239,7 @@ python3 tests/v9j4/test_v9j4_formats.py # formats, engine data, build chain     
 python3 tests/v9j4/test_v9j4_review.py  # H3DII-39, mf48 migration, strip, host   (expected: 44 PASS, 0 FAIL)
 # PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
 #   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 41 PASS, 0 FAIL)
-python3 tests/v9l/test_v9l.py          # mount filter, Modifica, zoom ring, photos, build (expected: 110 PASS, 0 FAIL)
+python3 tests/v9l/test_v9l.py          # mount filter, Modifica, zoom ring, photos, build (expected: 114 PASS, 0 FAIL)
 python3 tests/updater/test_web_server.py            # origin server + lens updater (offline)
 python3 tests/v9j/test_v9j_updater.py               # camera updater against a local fake RCE (offline, 66 PASS)
 python3 tests/resolving-power/test_potere_risolvente.py

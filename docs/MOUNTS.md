@@ -22,6 +22,10 @@ Used by the lens filter of 0.12.0: once a camera is chosen, the lens list shows 
 - 26 bodies: the official page did not contain a readable mount line; the mount comes from the
   product line only (`evidence: "linea di prodotto"`), still with the official page in `src`.
 - Rebuild: `src/v9l/mounts/mount_evidence.py` (reads the saved spec pages) then `src/v9l/mounts/build_mounts.py`.
+  `mount_evidence.py` takes the camera ids and spec page URLs (`src`) from `site/fotocamere.json` (override with
+  `SENSORLENS_CAMERAS`), reads the pages saved as `<camera id>.html` or `<camera id>.txt` in
+  `SENSORLENS_MOUNT_PAGES` (default `.build/mount-pages/`) and writes `SENSORLENS_MOUNT_HITS` (default
+  `.build/mount-hits.json`).
 
 ## Systems
 

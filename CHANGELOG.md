@@ -39,7 +39,7 @@ are unchanged.
   as evidence). `src/v9l/photos/` keeps the scripts that fetch and prepare the photos.
 - `src/v9l/build_v9l.py` (with `v9l.js`, `v9l.css`, `mountdb.json`): verifiable patch from the 0.11.0 page
   (942cc2d9...) to `site/index.html`, byte for byte.
-- `tests/v9l/test_v9l.py` (110 checks): mount filter, "Modifica", zoom ring, photos and credits, scene,
+- `tests/v9l/test_v9l.py` (114 checks): mount filter, "Modifica", result card scroll, zoom ring, photos and credits, scene,
   service worker, engine parity, mount table equal to `docs/mounts.json`, build reproducibility, updaters
   unchanged since 0.11.0. Run by `scripts/run-tests.sh` and CI.
 
@@ -48,9 +48,10 @@ are unchanged.
 - Service worker `sensorlens-v9l-1`: precaches the two scene photos and deletes the previous `sensorlens-*`
   caches (including `sensorlens-v9j-5`) on activation.
 - Tests of earlier versions adapted to 0.12.0: service worker name, hero precache and old cache cleanup in
-  `test_v9j_pwa.py` (41 checks), step 1 "Modifica" now visible with a chosen camera in `test_v9j1_fixes.py`,
+  `test_v9j_pwa.py` (41 checks), step 1 "Modifica" now visible with a chosen camera and the result card
+  scroll threshold at 35% (as in the page) in `test_v9j1_fixes.py`,
   build chain check in `test_v9j4_formats.py` now compares with the 0.11.0 page from git.
-- CI installs Pillow (used by `test_v9l.py` to check the photos).
+- CI installs Pillow (used by `test_v9l.py` to check the photos); Playwright and Pillow are pinned (1.65.*, 13.*).
 
 ## [0.11.0] - 2026-11-18
 

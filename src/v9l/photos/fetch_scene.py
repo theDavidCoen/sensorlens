@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.pat
 WORK = os.path.abspath(os.environ.get("SENSORLENS_PHOTO_DIR") or os.path.join(REPO, ".build", "photos")); os.makedirs(WORK, exist_ok=True)
 EV = os.path.join(REPO, "docs", "credits", "commons")
 RAW = WORK
-UA = {"User-Agent": "SensorLensPreview/1.0 (box research)"}
+UA = {"User-Agent": "SensorLensBuild/1.0 (one-off licence check and download)"}
 F = {"scene-bg": "File:Promenade des Premiers Ministres, Tree-lined promenade, Quebec City 01.jpg",
      "scene-subject": "File:Man in denim jacket posing (Unsplash).jpg"}
 def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()
