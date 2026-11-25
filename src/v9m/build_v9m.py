@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v9m (0.14.0) = v9l.2 (0.13.0, edf059a4...) + an install invitation.
+"""v9m (0.14.1) = v9l.2 (0.13.0, edf059a4...) + an install invitation.
 Chromium: our banner instead of the mini-infobar, after a calculation or a return visit.
 iOS/iPadOS Safari: instructions to use Share, then Add to Home Screen. Firefox and other browsers: nothing.
 "Non ora" is stored only in localStorage (equivFF.installa) for 30 days. Engine unchanged.
@@ -40,9 +40,9 @@ BANNER = '''<div id="slInstall" class="sl-install" role="region" aria-label="Inv
 '''
 js = open(os.path.join(HERE, "install.js"), encoding="utf-8").read()
 assert "</script" not in js.lower()
-rep('''<p class="hero-note" id="qNote">L'apertura equivalente riguarda lo sfocato e la profondità di campo, non l'esposizione.</p>
-    <div class="hzoom" id="hZoom" hidden>''', '''<p class="hero-note" id="qNote">L'apertura equivalente riguarda lo sfocato e la profondità di campo, non l'esposizione.</p>
-''' + BANNER + '''    <div class="hzoom" id="hZoom" hidden>''')
+rep('''<a class="skip" href="#calcolatore">Vai al calcolatore</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="lg-fujifilm"''', '''<a class="skip" href="#calcolatore">Vai al calcolatore</a>
+''' + BANNER + '''<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="lg-fujifilm"''')
 rep('''<script>
 /* v9i: web app installabile.''', '''<script>
 ''' + js + '''</script>

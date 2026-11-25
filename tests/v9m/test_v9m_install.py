@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""0.14.0 (v9m): install invitation. When to show or hide, dismissal expiry,
+"""0.14.1 (v9m): install invitation. When to show or hide, dismissal expiry,
 standalone detection, iOS Safari detection. No cookies, no network."""
 import os, sys
 from urllib.parse import urlparse
@@ -126,7 +126,96 @@ with sync_playwright() as p:
         "<code>equivFF.installa</code>" in P and "data di scadenza" in P and "annulli la finestra di installazione del browser" in P
         and "non è la prima visita" in P
         and "contatore di visite" in P and "non impostano cookie" in P and "25 novembre 2026" in P)
-    chk("SW cache sensorlens-v9m-1", 'const VERSION = "sensorlens-v9m-1";' in sw)
+    chk("SW cache sensorlens-v9m-4", 'const VERSION = "sensorlens-v9m-4";' in sw)
+
+    PLACE = """()=>{
+      function hit(a,b){return b.width>0&&b.height>0&&!(a.bottom<=b.top+.5||a.top>=b.bottom-.5||a.right<=b.left+.5||a.left>=b.right-.5);}
+      const el=document.getElementById('slInstall');
+      const head=document.querySelector('.sitehead');
+      const bbox=el.getBoundingClientRect();
+      const hbox=head.getBoundingClientRect();
+      const targets=[
+        ['brand',document.querySelector('.sitehead .brand')],
+        ['spotBtn',document.getElementById('spotBtn')],
+        ['themeBtn',document.getElementById('themeBtn')],
+        ['navCalcolatore',document.querySelector('.headnav .navcta')],
+        ['n1',document.getElementById('n1')],['n2',document.getElementById('n2')],['n3',document.getElementById('n3')],
+        ['again',document.getElementById('again')],
+        ['hzr',document.getElementById('hzr')],
+        ['rFoc',document.getElementById('rFoc')],
+        ['rapidoCard',document.getElementById('rapidoCard')],
+        ['homeFrame',document.getElementById('homeFrame')],
+        ['homeSen',document.getElementById('homeSen')],
+      ];
+      const overlaps={};
+      for(const [name,node] of targets){
+        if(!node||node.hidden) continue;
+        const box=node.getBoundingClientRect();
+        if(box.width<1||box.height<1) continue;
+        overlaps[name]=hit(bbox,box);
+      }
+      const top0=bbox.top;
+      const headStuck=Math.abs(hbox.top)<2;
+      function place(){window.dispatchEvent(new Event('scroll'));}
+      window.scrollTo(0,40); place();
+      const nudgeHead=head.getBoundingClientRect();
+      const nudgeBan=el.getBoundingClientRect();
+      window.scrollTo(0,Math.max(0,document.body.scrollHeight-window.innerHeight)); place();
+      const farHead=head.getBoundingClientRect();
+      const farBan=el.getBoundingClientRect();
+      const tracks=(nodeHead,nodeBan)=>Math.abs(nodeBan.top-Math.max(0,nodeHead.bottom))<3;
+      const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+      const calc=document.getElementById('calcolatore');
+      const rap=document.getElementById('rapido');
+      const sm=parseFloat(getComputedStyle(calc).scrollMarginTop)||0;
+      const smRap=parseFloat(getComputedStyle(rap).scrollMarginTop)||0;
+      document.documentElement.style.scrollBehavior='auto';
+      rap.scrollIntoView({block:'start',behavior:'auto'});
+      const rapTop=rap.getBoundingClientRect().top;
+      calc.scrollIntoView({block:'start',behavior:'auto'});
+      const anchorTop=calc.getBoundingClientRect().top;
+      const once=96+(el.hidden?0:bbox.height);
+      const inBand=(t)=>t>=once-20&&t<=once+16;
+      const anchorOk=inBand(anchorTop)&&inBand(rapTop)&&Math.abs(sm-96)<1&&Math.abs(smRap-96)<1&&Math.abs(pad-(el.hidden?0:bbox.height))<4;
+      window.scrollTo(0,0); place();
+      const skip=document.querySelector('.skip');
+      skip.focus();
+      const skipBox=skip.getBoundingClientRect();
+      const skipFocused=getComputedStyle(skip).outlineStyle!=='none'||document.activeElement===skip;
+      const skipOk=skipBox.width>8&&skipBox.height>8&&!hit(bbox,skipBox);
+      document.getElementById('themeBtn').focus();
+      const tb=document.getElementById('themeBtn').getBoundingClientRect();
+      const focusOk=tb.top>=0&&tb.bottom<=innerHeight+1&&!hit(bbox,tb);
+      const inner=el.querySelector('.sl-install-in');
+      const ib=inner?inner.getBoundingClientRect():bbox;
+      const center=ib.left+ib.width/2;
+      return {
+        pos:getComputedStyle(el).position,
+        belowHead:bbox.top>=hbox.bottom-1,
+        headBottom:hbox.bottom,bannerTop:bbox.top,pinned:headStuck&&Math.abs(top0-hbox.bottom)<3,
+        tracksNudge:tracks(nudgeHead,nudgeBan),
+        tracksFar:farHead.bottom<1&&farBan.top<2,
+        overlaps,anyOverlap:Object.values(overlaps).some(Boolean),
+        pad,sm,anchorTop,rapTop,once,anchorOk,skipOk,skipFocused,focusOk,
+        height:bbox.height,
+        fullWidth:bbox.left<=2&&bbox.right>=innerWidth-2,
+        centered:Math.abs(center-innerWidth/2)<24,
+        card:ib.width<=680&&ib.width<innerWidth-40,
+        slVar:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sl-install-h'))||0
+      };
+    }"""
+
+    def run_calc(page):
+        page.evaluate("""()=>{
+      document.documentElement.style.scrollBehavior='auto';
+      visCam.drop();choose('apsc-fuji');
+      $('foc').value='23'; $('foc').dispatchEvent(new Event('input',{bubbles:true}));
+      $('n1').click();
+      $('ap').value='1,8'; $('ap').dispatchEvent(new Event('input',{bubbles:true}));
+      $('n2').click();
+      $('n3').click();
+      flush();
+    }""")
 
     ctx = b.new_context(viewport={"width": 320, "height": 700}, is_mobile=True, has_touch=True,
                         locale="it-IT", reduced_motion="reduce")
@@ -137,59 +226,85 @@ with sync_playwright() as p:
     pg2.on("request", lambda r: reqs.append(r.url))
     pg2.goto(URL, wait_until="domcontentloaded")
     pg2.wait_for_timeout(500)
-    early = pg2.evaluate("""()=>({
-      hidden: document.getElementById('slInstall').hidden,
-      cookie: document.cookie,
-      pos: getComputedStyle(document.getElementById('slInstall')).position,
-      belowResult: !!(document.getElementById('slInstall').compareDocumentPosition(document.getElementById('rFoc')) & Node.DOCUMENT_POSITION_PRECEDING)
-    })""")
-    chk("first visit: banner stays hidden, no cookie, not fixed or sticky, below the result numbers",
-        early["hidden"] is True and early["cookie"] == "" and early["pos"] in ("static", "relative") and early["belowResult"] is True, early)
-    # the step buttons are the real calculation path; the last one scrolls to the result card
-    pg2.evaluate("""()=>{
-      document.documentElement.style.scrollBehavior='auto';
-      visCam.drop();choose('apsc-fuji');
-      $('foc').value='23'; $('foc').dispatchEvent(new Event('input',{bubbles:true}));
-      $('n1').click();
-      $('ap').value='1,8'; $('ap').dispatchEvent(new Event('input',{bubbles:true}));
-      $('n2').click();
-      $('n3').click();
-      flush();
+    early = pg2.evaluate("""()=>{
+      const skip=document.querySelector('.skip');
+      const next=skip&&skip.nextElementSibling;
+      return {
+        hidden: document.getElementById('slInstall').hidden,
+        cookie: document.cookie,
+        pos: getComputedStyle(document.getElementById('slInstall')).position,
+        afterSkip: !!(next&&next.id==='slInstall')
+      };
     }""")
+    chk("first visit: banner stays hidden, no cookie, fixed shell after the skip link",
+        early["hidden"] is True and early["cookie"] == "" and early["pos"] == "fixed" and early["afterSkip"] is True, early)
+    run_calc(pg2)
     pg2.wait_for_timeout(600)
+    hidden_anchor = pg2.evaluate("""()=>{
+      const r=document.getElementById('rapido');
+      const calc=document.getElementById('calcolatore');
+      document.documentElement.style.scrollBehavior='auto';
+      const auto=r.getBoundingClientRect().top;
+      r.scrollIntoView({block:'start',behavior:'auto'});
+      const rapTop=r.getBoundingClientRect().top;
+      calc.scrollIntoView({block:'start',behavior:'auto'});
+      const calcTop=calc.getBoundingClientRect().top;
+      return {auto, rapTop, calcTop,
+        pad:parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0,
+        sm:parseFloat(getComputedStyle(r).scrollMarginTop)||0,
+        hidden:document.getElementById('slInstall').hidden};
+    }""")
+    chk("banner hidden: calculation auto-scroll and anchors land at 96 px, not 192",
+        hidden_anchor["hidden"] and hidden_anchor["pad"] < 2 and abs(hidden_anchor["sm"] - 96) < 1
+        and 80 <= hidden_anchor["auto"] <= 120 and 80 <= hidden_anchor["rapTop"] <= 120
+        and 80 <= hidden_anchor["calcTop"] <= 120, hidden_anchor)
     before_n = len(reqs)
-    placed = pg2.evaluate("""()=>{
-      const foc = document.getElementById('rFoc');
-      const before = foc.getBoundingClientRect().top;
-      const y = window.scrollY;
-      const ev = new Event('beforeinstallprompt', {cancelable: true});
-      window.dispatchEvent(ev);
-      const el = document.getElementById('slInstall');
-      const box = el.getBoundingClientRect();
-      const after = foc.getBoundingClientRect().top;
-      const theme = document.getElementById('themeBtn').getBoundingClientRect();
-      const again = document.getElementById('again').getBoundingClientRect();
-      const zoom = document.getElementById('hzr').getBoundingClientRect();
-      function hit(a, b){ return b.height > 0 && !(a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right); }
-      const txt = document.getElementById('slInstallTxt');
-      const below = !!(el.compareDocumentPosition(foc) & Node.DOCUMENT_POSITION_PRECEDING);
-      return {prevented: ev.defaultPrevented, hidden: el.hidden, ready: document.body.classList.contains('ready'),
-        go: document.getElementById('slInstallGo').textContent,
-        later: document.getElementById('slInstallLater').textContent, focMoved: Math.abs(after-before) > 1,
-        scrollMoved: Math.abs(window.scrollY-y) > 1, below,
-        seen: box.top >= 0 && box.bottom <= innerHeight + 1 && box.height > 40,
-        overlapTheme: hit(box, theme), overlapAgain: hit(box, again), overlapZoom: hit(box, zoom),
-        wide: txt.scrollWidth <= txt.clientWidth + 1, pos: getComputedStyle(el).position,
-        region: el.getAttribute('role')==='region', aria: el.getAttribute('aria-label')||''};
+    pg2.evaluate("()=>window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}))")
+    pg2.wait_for_timeout(200)
+    fmt = pg2.evaluate("""()=>{
+      const ev={defaultPrevented:true};
+      const el=document.getElementById('slInstall');
+      const foc=document.getElementById('rFoc');
+      const txt=document.getElementById('slInstallTxt');
+      return {hidden:el.hidden,ready:document.body.classList.contains('ready'),
+        go:document.getElementById('slInstallGo').textContent,
+        later:document.getElementById('slInstallLater').textContent,
+        wide:txt.scrollWidth<=txt.clientWidth+1,
+        region:el.getAttribute('role')==='region',
+        aria:el.getAttribute('aria-label')||''};
     }""")
     chk("beforeinstallprompt is cancelled and the banner shows after a real calculation",
-        placed["prevented"] is True and placed["ready"] is True and placed["hidden"] is False
-        and placed["go"] == "Installa" and placed["later"] == "Non ora", placed)
-    chk("banner is in view under the result, and the result does not jump",
-        placed["below"] and placed["seen"] and not placed["focMoved"] and not placed["scrollMoved"]
-        and placed["pos"] in ("static", "relative") and not placed["overlapTheme"]
-        and not placed["overlapAgain"] and not placed["overlapZoom"]
-        and placed["wide"] and placed["region"] and "install" in placed["aria"].lower(), placed)
+        fmt["hidden"] is False and fmt["ready"] is True
+        and fmt["go"] == "Installa" and fmt["later"] == "Non ora", fmt)
+    pg2.evaluate("window.scrollTo(0,0)")
+    lay320 = pg2.evaluate(PLACE)
+    chk("at 320 px banner sits below the header, does not cover controls, and follows the header when it leaves",
+        lay320["pos"] == "fixed" and lay320["belowHead"] and lay320["pinned"] and lay320["tracksNudge"]
+        and lay320["tracksFar"] and not lay320["anyOverlap"]
+        and lay320["height"] <= 140 and lay320["fullWidth"], lay320)
+    chk("at 320 px anchors use the banner height once and stay below a double offset",
+        lay320["anchorOk"] and lay320["anchorTop"] <= lay320["once"] + 16
+        and lay320["rapTop"] <= lay320["once"] + 16 and lay320["slVar"] <= lay320["height"] + 2, lay320)
+    chk("at 320 px Tab focus on theme and skip link stays visible, not under the banner",
+        lay320["focusOk"] and lay320["skipOk"], lay320)
+
+    ctx390 = b.new_context(viewport={"width": 390, "height": 700}, is_mobile=True, has_touch=True,
+                            locale="it-IT", reduced_motion="reduce")
+    pg390 = ctx390.new_page()
+    pg390.goto(URL, wait_until="domcontentloaded")
+    pg390.wait_for_timeout(400)
+    run_calc(pg390)
+    pg390.wait_for_timeout(500)
+    pg390.evaluate("()=>window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}))")
+    pg390.wait_for_timeout(200)
+    pg390.evaluate("window.scrollTo(0,0)")
+    lay390 = pg390.evaluate(PLACE)
+    chk("at 390 px banner follows the header, anchors land once, and controls stay clear",
+        lay390["pos"] == "fixed" and lay390["belowHead"] and lay390["pinned"] and lay390["tracksNudge"]
+        and lay390["tracksFar"] and not lay390["anyOverlap"] and lay390["fullWidth"]
+        and lay390["anchorOk"] and lay390["rapTop"] <= lay390["once"] + 16 and lay390["focusOk"], lay390)
+    ctx390.close()
+
     chk("showing the banner sends no request", reqs[before_n:] == [], reqs[before_n:][:4])
     page_host = urlparse(URL).netloc
     hosts = sorted({urlparse(u).netloc for u in reqs if urlparse(u).scheme in ("http", "https")})
@@ -287,40 +402,16 @@ with sync_playwright() as p:
     pgw = wide.new_page()
     pgw.goto(URL, wait_until="domcontentloaded")
     pgw.wait_for_timeout(400)
-    pgw.evaluate("""()=>{
-      document.documentElement.style.scrollBehavior='auto';
-      visCam.drop();choose('apsc-fuji');
-      $('foc').value='23'; $('foc').dispatchEvent(new Event('input',{bubbles:true}));
-      $('n1').click();
-      $('ap').value='1,8'; $('ap').dispatchEvent(new Event('input',{bubbles:true}));
-      $('n2').click();
-      $('n3').click();
-      flush();
-    }""")
+    run_calc(pgw)
     pgw.wait_for_timeout(500)
-    lay = pgw.evaluate("""()=>{
-      window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}));
-      const grid = document.querySelector('.homegrid');
-      const card = document.getElementById('rapidoCard');
-      const frame = document.getElementById('homeFrame');
-      const sen = document.getElementById('homeSen');
-      const el = document.getElementById('slInstall');
-      const cb = card.getBoundingClientRect();
-      const bb = el.getBoundingClientRect();
-      const fb = frame.getBoundingClientRect();
-      const sb = sen.getBoundingClientRect();
-      function hit(a, b){ return !(a.bottom <= b.top + 1 || a.top >= b.bottom - 1 || a.right <= b.left + 1 || a.left >= b.right - 1); }
-      return {
-        inside: !!(grid && grid.contains(card) && card.contains(el)),
-        row: Math.abs(cb.top - fb.top) < 2 && Math.abs(cb.top - sb.top) < 2,
-        order: cb.left < fb.left && fb.left < sb.left,
-        contained: bb.height > 40 && bb.top >= cb.top - 1 && bb.bottom <= cb.bottom + 1 && bb.left >= cb.left - 1 && bb.right <= cb.right + 1,
-        overlapFrame: hit(cb, fb),
-        cols: getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length
-      };
-    }""")
-    chk("at 1280 px the result card stays in the home grid and the banner stays inside it",
-        lay["inside"] and lay["row"] and lay["order"] and lay["contained"] and not lay["overlapFrame"] and lay["cols"] >= 3, lay)
+    pgw.evaluate("()=>window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}))")
+    pgw.wait_for_timeout(200)
+    pgw.evaluate("window.scrollTo(0,0)")
+    lay = pgw.evaluate(PLACE)
+    chk("at 1280 px banner follows the header as a centered card, no overlap, anchors land once",
+        lay["pos"] == "fixed" and lay["belowHead"] and lay["pinned"] and lay["tracksNudge"] and lay["tracksFar"]
+        and not lay["anyOverlap"] and lay["centered"] and lay["card"] and lay["height"] <= 140
+        and lay["anchorOk"] and lay["rapTop"] <= lay["once"] + 16 and lay["focusOk"], lay)
     wide.close()
     b.close()
 

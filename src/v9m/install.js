@@ -1,4 +1,4 @@
-/* v9m (0.14.0): install invitation. Chromium uses beforeinstallprompt (the mini-infobar is cancelled).
+/* v9m (0.14.1): install invitation. Chromium uses beforeinstallprompt (the mini-infobar is cancelled).
    iOS/iPadOS Safari gets instructions only. Firefox and other browsers get nothing.
    "Non ora", and cancelling the browser install dialog, are remembered in localStorage for 30 days. No cookies, no network. */
 (function () {
@@ -87,8 +87,32 @@
     var again = document.getElementById("again");
     var el = (isShown(zoom) && zoom) || (isShown(again) && again) || document.getElementById("themeBtn") || document.querySelector(".sitehead a");
     if (!el || typeof el.focus !== "function") return;
-    try { el.focus({ preventScroll: true }); }
-    catch (err) { try { el.focus(); } catch (e2) {} }
+    try { el.focus(); }
+    catch (err) {}
+  }
+
+  function syncInstallLayout() {
+    var root = document.documentElement;
+    var head = document.querySelector(".sitehead");
+    /* .mast-wrap uses overflow:hidden, so the sticky header leaves with the mast.
+       Occupied height is how much of the header is still at the top of the viewport (0 once it has gone).
+       That height already includes the header's safe-area padding. */
+    var occupied = 0;
+    if (head) occupied = Math.max(0, Math.round(head.getBoundingClientRect().bottom));
+    root.style.setProperty("--sitehead-h", occupied + "px");
+    var el = document.getElementById("slInstall");
+    var h = "0px";
+    if (el && !el.hidden) {
+      var box = el.getBoundingClientRect();
+      if (box.height > 0) h = Math.ceil(box.height) + "px";
+    }
+    root.style.setProperty("--sl-install-h", h);
+  }
+
+  function scheduleLayoutSync() {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(syncInstallLayout);
+    });
   }
 
   function onPromptChoice(res) {
@@ -113,7 +137,11 @@
     if (!el) return;
     var go = document.getElementById("slInstallGo");
     var txt = document.getElementById("slInstallTxt");
-    if (!d.show) { el.hidden = true; return; }
+    if (!d.show) {
+      el.hidden = true;
+      scheduleLayoutSync();
+      return;
+    }
     if (d.kind === "ios") {
       txt.textContent = "Su iPhone e iPad: tocca Condividi, poi «Aggiungi alla schermata Home».";
       if (go) go.hidden = true;
@@ -122,6 +150,7 @@
       if (go) go.hidden = false;
     }
     el.hidden = false;
+    scheduleLayoutSync();
   }
 
   function recompute() { render(decide(env())); }
@@ -189,6 +218,18 @@
     }
     if (document.readyState === "complete") paint();
     else window.addEventListener("load", paint);
+    window.addEventListener("resize", scheduleLayoutSync, { passive: true });
+    window.addEventListener("scroll", syncInstallLayout, { passive: true });
+    var head = document.querySelector(".sitehead");
+    if (head && typeof ResizeObserver === "function") {
+      try {
+        var ro = new ResizeObserver(scheduleLayoutSync);
+        ro.observe(head);
+        var el = document.getElementById("slInstall");
+        if (el) ro.observe(el);
+      } catch (err) {}
+    }
+    scheduleLayoutSync();
   }
 
   window.slInstall = {

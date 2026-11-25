@@ -8,6 +8,18 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-11-25
+
+Internal name v9m. `site/index.html` sha256 `409e22218cd8801793af2ee466c77064478dbe52575958de95a8ce48ddec7c82`, `site/sw.js` sha256 `701f405124d926d8b982d8c20ccb36d6e9575f39fcfc96a1703cc1e6377cf9c2`
+(cache `sensorlens-v9m-4`).
+
+### Changed
+
+- The install invitation is a fixed strip directly below the sticky site header while that header occupies the top of the viewport, full width on narrow screens and a centered card on desktop. The page scrolls underneath. Existing `scroll-margin-top: 96px` is unchanged; only the banner height is added, once, as `scroll-padding-top`.
+- The banner shell follows the skip link in the DOM (tab order); logic, dismissal, and accessibility are unchanged.
+- Service worker cache `sensorlens-v9m-4`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-3`.
+- `tests/v9m/test_v9m_install.py`: placement at 320, 390 and 1280 px (no overlap with header controls or calculator chrome), anchor offset with an upper bound, focus-not-obscured, banner follows the header.
+
 ## [0.14.0] - 2026-11-25
 
 Internal name v9m. `site/index.html` sha256 `76272adef90e99f9204d3374f8f21289c3d2f0f41fd40df35f7f678da041bae9`, `site/sw.js` sha256 `1b1bfc904ea592b81874261e9c99ce1a1bfac8f3e64f3769b33b5d77d223e3cd`
