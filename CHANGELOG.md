@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [0.14.0] - 2026-11-25
 
-Internal name v9m. `site/index.html` sha256 `6aa44c7aca85fffcb8b6c2fce5e404f77339f2a6cc8e00d3c77782252fb3b4d9`, `site/sw.js` sha256 `1b1bfc904ea592b81874261e9c99ce1a1bfac8f3e64f3769b33b5d77d223e3cd`
+Internal name v9m. `site/index.html` sha256 `d0e155455e8e1251f0cfa67e75da421ad2970ea7bb2a879aba6e3cfcd83d135e`, `site/sw.js` sha256 `1b1bfc904ea592b81874261e9c99ce1a1bfac8f3e64f3769b33b5d77d223e3cd`
 (cache `sensorlens-v9m-1`).
 
 ### Added
@@ -27,6 +27,9 @@ Internal name v9m. `site/index.html` sha256 `6aa44c7aca85fffcb8b6c2fce5e404f7733
 - Privacy page lists `equivFF.installa` and the date is 25 November 2026. `docs/COOKIE-AUDIT.md` lists the same key.
 - Service worker cache `sensorlens-v9m-1`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9l-3`.
 - `tests/v9l/test_v9l.py` checks the 0.13.0 build by its sha and the 0.14.0 step against `site/index.html`.
+- The install banner sits inside the quick result card, under the equivalent numbers. That is the card the page scrolls to when a calculation finishes. While the banner is hidden it takes no space, so it does not push content that is already on screen.
+- "Installa" uses the install event once. If the native dialog is cancelled, the same 30-day expiry is stored. A value further than 30 days ahead is ignored. If storage throws, the choice is remembered only in memory for that page view.
+- Privacy text says the stored value is the expiry time, and that other listed keys mark a return visit. No visit counter is stored.
 
 ## [0.13.0] - 2026-11-24
 

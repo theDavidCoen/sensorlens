@@ -19,16 +19,20 @@
     return /Firefox\//.test(ua) && !/FxiOS/.test(ua);
   }
 
-  function dismissed(stored, now) {
-    var n = Number(stored);
-    return isFinite(n) && n > now;
+  function dismissed(e) {
+    if (e.sessionDismiss) return true;
+    var n = Number(e.dismissStored);
+    if (!isFinite(n)) return false;
+    var left = n - e.now;
+    /* A value further ahead than one dismissal window is ignored, so a bad clock cannot hide the banner forever. */
+    return left > 0 && left <= DISMISS_MS;
   }
 
   function decide(e) {
     var kind = null;
     var engaged = !!(e.priorVisit || e.calcDone);
     var standalone = !!e.displayModeStandalone || e.navStandalone === true;
-    var blocked = !e.painted || !engaged || standalone || !!e.installed || dismissed(e.dismissStored, e.now);
+    var blocked = !e.painted || !engaged || standalone || !!e.installed || dismissed(e);
     if (!blocked && e.chromiumPrompt && !firefoxDesktop(e.ua)) kind = "chromium";
     else if (!blocked && !e.chromiumPrompt && iosSafari(e.ua, e.navPlatform, e.maxTouchPoints)) kind = "ios";
     return { show: kind !== null, kind: kind };
@@ -36,7 +40,7 @@
 
   function dismissUntil(now) { return now + DISMISS_MS; }
 
-  var state = { prompt: null, calcDone: false, installed: false, painted: false, priorVisit: false };
+  var state = { prompt: null, calcDone: false, installed: false, painted: false, priorVisit: false, sessionDismiss: false };
 
   function readKey() {
     try { return localStorage.getItem(KEY); } catch (err) { return null; }
@@ -57,8 +61,37 @@
       painted: state.painted,
       installed: state.installed,
       dismissStored: readKey(),
+      sessionDismiss: state.sessionDismiss,
       now: Date.now()
     };
+  }
+
+  function storeDismiss() {
+    try { localStorage.setItem(KEY, String(dismissUntil(Date.now()))); }
+    catch (err) { state.sessionDismiss = true; }
+  }
+
+  function focusAfterClose() {
+    var el = document.getElementById("themeBtn") || document.querySelector(".sitehead a");
+    if (!el || typeof el.focus !== "function") return;
+    try { el.focus({ preventScroll: true }); }
+    catch (err) { try { el.focus(); } catch (e2) {} }
+  }
+
+  function onPromptChoice(res) {
+    if (res && res.outcome === "dismissed") storeDismiss();
+    recompute();
+  }
+
+  function runPrompt() {
+    var ev = state.prompt;
+    if (!ev || typeof ev.prompt !== "function") return;
+    state.prompt = null;
+    var pending;
+    try { pending = ev.prompt(); }
+    catch (err) { recompute(); return; }
+    var choice = (pending && typeof pending.then === "function") ? pending : ev.userChoice;
+    Promise.resolve(choice).then(onPromptChoice, function () { recompute(); });
   }
 
   function render(d) {
@@ -98,12 +131,11 @@
     noteSteps();
     var go = document.getElementById("slInstallGo");
     var later = document.getElementById("slInstallLater");
-    if (go) go.addEventListener("click", function () {
-      if (state.prompt && typeof state.prompt.prompt === "function") state.prompt.prompt();
-    });
+    if (go) go.addEventListener("click", runPrompt);
     if (later) later.addEventListener("click", function () {
-      try { localStorage.setItem(KEY, String(dismissUntil(Date.now()))); } catch (err) {}
+      storeDismiss();
       recompute();
+      focusAfterClose();
     });
     window.addEventListener("beforeinstallprompt", function (ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
@@ -112,6 +144,15 @@
     window.addEventListener("appinstalled", function () {
       state.installed = true;
       state.prompt = null;
+      recompute();
+    });
+    /* iOS has no appinstalled event. Leaving the tab (share sheet, or the installed app) hides the instructions for this page view. */
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "hidden") return;
+      var el = document.getElementById("slInstall");
+      var installBtn = document.getElementById("slInstallGo");
+      if (!el || el.hidden || !installBtn || !installBtn.hidden) return;
+      state.sessionDismiss = true;
       recompute();
     });
     ["complete", "advance", "flush"].forEach(function (name) {

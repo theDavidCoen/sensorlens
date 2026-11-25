@@ -2,6 +2,7 @@
 """0.14.0 (v9m): install invitation. When to show or hide, dismissal expiry,
 standalone detection, iOS Safari detection. No cookies, no network."""
 import os, sys
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,8 +45,8 @@ def base(**kw):
 
 src = open(JS, encoding="utf-8").read() if os.path.exists(JS) else ""
 chk("install.js exists", bool(src), JS)
-chk("install.js: no cookie, sessionStorage, fetch or third-party URL",
-    src and "document.cookie" not in src and "sessionStorage" not in src and "fetch(" not in src and "http://" not in src and "https://" not in src)
+chk("install.js: no cookie and no sessionStorage",
+    src and "document.cookie" not in src and "sessionStorage" not in src)
 chk("install.js: dismissal key is equivFF.installa", '"equivFF.installa"' in src)
 chk("install.js: no long dash", "\u2014" not in src)
 
@@ -104,6 +105,10 @@ with sync_playwright() as p:
         and show(base(ua=IPHONE, calcDone=True, dismissStored=str(NOW - 1))) == (True, "ios"))
     chk("a broken dismissal value does not hide the banner",
         show(base(ua=IPHONE, priorVisit=True, dismissStored="no")) == (True, "ios"))
+    chk("an expiry further ahead than 30 days does not hide the banner",
+        show(base(ua=CHROME, chromiumPrompt=True, calcDone=True, dismissStored=str(NOW + 30 * DAY + 1))) == (True, "chromium"))
+    chk("an in-memory dismissal hides the banner when storage cannot be written",
+        show(base(ua=CHROME, chromiumPrompt=True, calcDone=True, sessionDismiss=True)) == (False, None))
     ms = pg.evaluate("slInstall.DISMISS_MS")
     chk("dismissal length is 30 days", ms == 30 * DAY, ms)
     chk("dismissUntil is now plus 30 days", pg.evaluate("(n)=>slInstall.dismissUntil(n)", NOW) == NOW + 30 * DAY)
@@ -117,69 +122,135 @@ with sync_playwright() as p:
         and ">Installa<" in H and ">Non ora<" in H and "Aggiungi alla schermata Home" in src)
     chk("page: install script is inline (CSP has no external script host)",
         "src/v9m/install.js" not in H and "install.js" not in H and src.strip() in H)
-    chk("privacy: lists equivFF.installa and still says no cookies",
-        "<code>equivFF.installa</code>" in P and "non impostano cookie" in P and "25 novembre 2026" in P)
+    chk("privacy: lists equivFF.installa, the expiry, the return visit, and still says no cookies",
+        "<code>equivFF.installa</code>" in P and "data di scadenza" in P and "non è la prima visita" in P
+        and "contatore di visite" in P and "non impostano cookie" in P and "25 novembre 2026" in P)
     chk("SW cache sensorlens-v9m-1", 'const VERSION = "sensorlens-v9m-1";' in sw)
 
-    ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, locale="it-IT")
+    ctx = b.new_context(viewport={"width": 320, "height": 700}, is_mobile=True, has_touch=True,
+                        locale="it-IT", reduced_motion="reduce")
     pg2 = ctx.new_page()
     errs = []
+    reqs = []
     pg2.on("pageerror", lambda e: errs.append(str(e)))
+    pg2.on("request", lambda r: reqs.append(r.url))
     pg2.goto(URL, wait_until="domcontentloaded")
-    pg2.wait_for_timeout(400)
+    pg2.wait_for_timeout(500)
     early = pg2.evaluate("""()=>({
       hidden: document.getElementById('slInstall').hidden,
       cookie: document.cookie,
-      pos: getComputedStyle(document.getElementById('slInstall')).position
+      pos: getComputedStyle(document.getElementById('slInstall')).position,
+      belowResult: !!(document.getElementById('slInstall').compareDocumentPosition(document.getElementById('rFoc')) & Node.DOCUMENT_POSITION_PRECEDING)
     })""")
-    chk("first visit: banner stays hidden, no cookie, not fixed or sticky",
-        early["hidden"] is True and early["cookie"] == "" and early["pos"] in ("static", "relative"), early)
+    chk("first visit: banner stays hidden, no cookie, not fixed or sticky, below the result numbers",
+        early["hidden"] is True and early["cookie"] == "" and early["pos"] in ("static", "relative") and early["belowResult"] is True, early)
+    # the step buttons are the real calculation path; the last one scrolls to the result card
     pg2.evaluate("""()=>{
-      slInstall.markCalcDone();
-      slInstall.rememberPrompt({prompt: function(){ window.__prompted = true; }, userChoice: Promise.resolve({outcome:'dismissed'})});
+      document.documentElement.style.scrollBehavior='auto';
+      visCam.drop();choose('apsc-fuji');
+      $('foc').value='23'; $('foc').dispatchEvent(new Event('input',{bubbles:true}));
+      $('n1').click();
+      $('ap').value='1,8'; $('ap').dispatchEvent(new Event('input',{bubbles:true}));
+      $('n2').click();
+      $('n3').click();
+      flush();
     }""")
-    pg2.wait_for_timeout(50)
-    shown = pg2.evaluate("""()=>{
+    pg2.wait_for_timeout(600)
+    before_n = len(reqs)
+    placed = pg2.evaluate("""()=>{
+      const foc = document.getElementById('rFoc');
+      const before = foc.getBoundingClientRect().top;
+      const y = window.scrollY;
+      const ev = new Event('beforeinstallprompt', {cancelable: true});
+      window.dispatchEvent(ev);
       const el = document.getElementById('slInstall');
-      const go = document.getElementById('slInstallGo');
-      const later = document.getElementById('slInstallLater');
-      const txt = document.getElementById('slInstallTxt');
-      const theme = document.getElementById('themeBtn').getBoundingClientRect();
       const box = el.getBoundingClientRect();
-      const overlap = !(box.bottom <= theme.top || box.top >= theme.bottom || box.right <= theme.left || box.left >= theme.right);
-      const hit = document.elementFromPoint(theme.left + theme.width/2, theme.top + theme.height/2);
-      return {hidden: el.hidden, go: go.hidden, label: go.textContent, later: later.textContent,
-        aria: el.getAttribute('aria-label') || el.querySelector('[aria-label]') && el.querySelector('[role=region],[aria-label]').getAttribute('aria-label'),
-        region: !!el.querySelector('[role=region]') || el.getAttribute('role')==='region',
-        txt: txt.textContent, overlap, hitTheme: !!(hit && (hit.id==='themeBtn' || hit.closest('#themeBtn'))),
-        wide: txt.scrollWidth <= txt.clientWidth + 1, cookie: document.cookie};
+      const after = foc.getBoundingClientRect().top;
+      const theme = document.getElementById('themeBtn').getBoundingClientRect();
+      const again = document.getElementById('again').getBoundingClientRect();
+      const zoom = document.getElementById('hzr').getBoundingClientRect();
+      function hit(a, b){ return b.height > 0 && !(a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right); }
+      const txt = document.getElementById('slInstallTxt');
+      const below = !!(el.compareDocumentPosition(foc) & Node.DOCUMENT_POSITION_PRECEDING);
+      return {prevented: ev.defaultPrevented, hidden: el.hidden, ready: document.body.classList.contains('ready'),
+        go: document.getElementById('slInstallGo').textContent,
+        later: document.getElementById('slInstallLater').textContent, focMoved: Math.abs(after-before) > 1,
+        scrollMoved: Math.abs(window.scrollY-y) > 1, below,
+        seen: box.top >= 0 && box.bottom <= innerHeight + 1 && box.height > 40,
+        overlapTheme: hit(box, theme), overlapAgain: hit(box, again), overlapZoom: hit(box, zoom),
+        wide: txt.scrollWidth <= txt.clientWidth + 1, pos: getComputedStyle(el).position,
+        region: el.getAttribute('role')==='region', aria: el.getAttribute('aria-label')||''};
     }""")
-    chk("after a calculation, Chromium shows Installa and Non ora without covering the theme button",
-        shown["hidden"] is False and shown["go"] is False and shown["label"] == "Installa" and shown["later"] == "Non ora"
-        and "app" in shown["txt"].lower() and shown["overlap"] is False and shown["hitTheme"] is True and shown["wide"] is True
-        and shown["cookie"] == "", shown)
-    chk("banner region is labelled for assistive tech", shown["region"] and "install" in (shown["aria"] or "").lower(), shown)
-    pg2.locator("#slInstallGo").click()
-    chk("Installa calls the native prompt and does not write storage",
-        pg2.evaluate("window.__prompted===true && localStorage.getItem('equivFF.installa')===null"))
+    chk("beforeinstallprompt is cancelled and the banner shows after a real calculation",
+        placed["prevented"] is True and placed["ready"] is True and placed["hidden"] is False
+        and placed["go"] == "Installa" and placed["later"] == "Non ora", placed)
+    chk("banner is in view under the result, and the result does not jump",
+        placed["below"] and placed["seen"] and not placed["focMoved"] and not placed["scrollMoved"]
+        and placed["pos"] in ("static", "relative") and not placed["overlapTheme"]
+        and not placed["overlapAgain"] and not placed["overlapZoom"]
+        and placed["wide"] and placed["region"] and "install" in placed["aria"].lower(), placed)
+    chk("showing the banner sends no request", reqs[before_n:] == [], reqs[before_n:][:4])
+    page_host = urlparse(URL).netloc
+    hosts = sorted({urlparse(u).netloc for u in reqs if urlparse(u).scheme in ("http", "https")})
+    chk("every observed request stays on this origin", hosts == [page_host], hosts)
+
     pg2.locator("#slInstallLater").click()
     dismissed = pg2.evaluate("""()=>{
       const v = localStorage.getItem('equivFF.installa');
       const n = Number(v);
-      const left = n - Date.now();
-      return {hidden: document.getElementById('slInstall').hidden, v, days: left/86400000, cookie: document.cookie,
+      return {hidden: document.getElementById('slInstall').hidden, days: (n - Date.now())/86400000,
+        cookie: document.cookie, focus: document.activeElement && document.activeElement.id,
         keys: Object.keys(localStorage)};
     }""")
-    chk("Non ora hides the banner for about 30 days, only equivFF.installa, no cookie",
+    chk("Non ora stores the expiry, hides the banner, and moves focus to the header",
         dismissed["hidden"] is True and 29 <= dismissed["days"] <= 31 and dismissed["cookie"] == ""
-        and all(k.startswith("equivFF.") for k in dismissed["keys"]), dismissed)
-    pg2.evaluate("""()=>{ localStorage.setItem('equivFF.installa', String(Date.now()-1000)); slInstall.markCalcDone(); slInstall.recompute(); }""")
+        and dismissed["focus"] == "themeBtn" and all(k.startswith("equivFF.") for k in dismissed["keys"]), dismissed)
+    after_later = len(reqs)
+    pg2.evaluate("""()=>{ localStorage.setItem('equivFF.installa', String(Date.now()-1000)); slInstall.recompute(); }""")
     chk("an expired dismissal shows the banner again", pg2.evaluate("document.getElementById('slInstall').hidden") is False)
+    chk("dismissal writes no request", reqs[after_later:] == [], reqs[after_later:][:4])
+
+    def arm(outcome):
+        pg2.evaluate("""(outcome)=>{
+          window.__calls = 0;
+          slInstall.rememberPrompt({
+            prompt: function () {
+              window.__calls++;
+              if (window.__calls > 1) throw new Error('prompt twice');
+              return Promise.resolve({outcome: outcome});
+            }
+          });
+        }""", outcome)
+    arm("dismissed")
+    pg2.evaluate("""()=>{ const go = document.getElementById('slInstallGo'); go.click(); go.click(); }""")
+    pg2.wait_for_function("() => document.getElementById('slInstall').hidden === true")
+    gone = pg2.evaluate("""()=>({calls: window.__calls, days: (Number(localStorage.getItem('equivFF.installa'))-Date.now())/86400000})""")
+    chk("cancelling the native dialog dismisses for 30 days and a second click does not call prompt again",
+        gone["calls"] == 1 and 29 <= gone["days"] <= 31, gone)
+    pg2.evaluate("localStorage.removeItem('equivFF.installa')")
+    arm("accepted")
+    pg2.evaluate("""()=>{ const go = document.getElementById('slInstallGo'); go.click(); go.click(); }""")
+    pg2.wait_for_function("() => document.getElementById('slInstall').hidden === true")
+    accepted = pg2.evaluate("()=>({calls: window.__calls, stored: localStorage.getItem('equivFF.installa')})")
+    chk("accepting the native dialog hides the banner without storing a dismissal, and prompt() runs once",
+        accepted["calls"] == 1 and accepted["stored"] is None, accepted)
+
+    pg2.evaluate("""()=>{
+      const orig = localStorage.setItem.bind(localStorage);
+      localStorage.setItem = function (k, v) { if (k === 'equivFF.installa') throw new Error('blocked'); return orig(k, v); };
+      slInstall.rememberPrompt({prompt: function(){ return Promise.resolve({outcome:'accepted'}); }});
+    }""")
+    chk("banner is back so Non ora can be tried without storage", pg2.evaluate("document.getElementById('slInstall').hidden") is False)
+    pg2.locator("#slInstallLater").click()
+    blocked = pg2.evaluate("""()=>({hidden: document.getElementById('slInstall').hidden, stored: localStorage.getItem('equivFF.installa'),
+      focus: document.activeElement && document.activeElement.id})""")
+    chk("when storage throws, Non ora still hides the banner for this page view and moves focus",
+        blocked["hidden"] is True and blocked["stored"] is None and blocked["focus"] == "themeBtn", blocked)
 
     pg2.evaluate("""()=>{
       slInstall.render(slInstall.decide({ua: %s, navPlatform:'', maxTouchPoints:0, displayModeStandalone:false,
         navStandalone:false, chromiumPrompt:false, priorVisit:true, calcDone:false, painted:true, installed:false,
-        dismissStored:null, now: Date.now()}));
+        dismissStored:null, sessionDismiss:false, now: Date.now()}));
     }""" % __import__("json").dumps(IPHONE))
     ios = pg2.evaluate("""()=>{
       const go = document.getElementById('slInstallGo');
@@ -187,9 +258,7 @@ with sync_playwright() as p:
     }""")
     chk("iOS Safari copy explains Condividi then Aggiungi alla schermata Home, no Installa button",
         ios["hidden"] is False and ios["go"] is True and "Condividi" in ios["txt"] and "Aggiungi alla schermata Home" in ios["txt"], ios)
-    pg2.evaluate("window.dispatchEvent(new Event('appinstalled')); slInstall.recompute()")
-    # appinstalled only matters for the live state, not for a direct render. Drive it through the live path:
-    pg2.evaluate("""()=>{ slInstall.markCalcDone(); slInstall.rememberPrompt({prompt:function(){}, userChoice:Promise.resolve({outcome:'accepted'})});
+    pg2.evaluate("""()=>{ slInstall.rememberPrompt({prompt:function(){ return Promise.resolve({outcome:'accepted'}); }});
       window.dispatchEvent(new Event('appinstalled')); }""")
     chk("appinstalled hides the banner", pg2.evaluate("document.getElementById('slInstall').hidden") is True)
     chk("no JavaScript errors", not errs, errs[:3])

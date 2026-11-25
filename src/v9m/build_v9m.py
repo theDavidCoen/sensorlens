@@ -40,9 +40,9 @@ BANNER = '''<div id="slInstall" class="sl-install" role="region" aria-label="Inv
 '''
 js = open(os.path.join(HERE, "install.js"), encoding="utf-8").read()
 assert "</script" not in js.lower()
-rep('''</header>
-<header class="mast" aria-labelledby="mastH">''', '''</header>
-''' + BANNER + '''<header class="mast" aria-labelledby="mastH">''')
+rep('''<p class="hero-note" id="qNote">L'apertura equivalente riguarda lo sfocato e la profondità di campo, non l'esposizione.</p>
+    <div class="hzoom" id="hZoom" hidden>''', '''<p class="hero-note" id="qNote">L'apertura equivalente riguarda lo sfocato e la profondità di campo, non l'esposizione.</p>
+''' + BANNER + '''    <div class="hzoom" id="hZoom" hidden>''')
 rep('''<script>
 /* v9i: web app installabile.''', '''<script>
 ''' + js + '''</script>

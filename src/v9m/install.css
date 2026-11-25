@@ -1,5 +1,7 @@
-/* v9m (0.14.0): install invitation. In normal flow, under the site header, so it does not cover the header or the calculator. */
-.sl-install{margin:12px 16px 0;padding:10px 12px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+/* v9m (0.14.0): install invitation. In normal flow inside the quick result card, under the
+   numbers the page scrolls to when a calculation finishes. Hidden, it takes no space, so
+   nothing above the viewport moves when it appears. */
+.sl-install{margin:0 0 14px;padding:10px 12px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
 .sl-install[hidden]{display:none}
 .sl-install-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .sl-install p{margin:0;flex:1 1 14rem;min-width:0;font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}
@@ -9,7 +11,7 @@
 .sl-install .later{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .sl-install button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:420px){
-  .sl-install{margin:10px 12px 0;padding:10px}
+  .sl-install{margin:0 0 12px;padding:10px}
   .sl-install-btns{width:100%}
   .sl-install-btns button{flex:1 1 auto}
 }
