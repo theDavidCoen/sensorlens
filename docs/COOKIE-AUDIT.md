@@ -41,6 +41,7 @@ All keys use the `equivFF.` prefix, stay on the same origin and are never sent t
 | `equivFF.origine` | whether step 1 was completed with a camera (`cam`) or a sensor format (`fmt`), since 0.10.0 |
 | `equivFF.mpAuto` | identifier of the camera that filled in the resolution (so a manual value is never overwritten), since 0.10.0 |
 | `equivFF.passo1` | last open tab of step 1 (camera or format), since 0.10.0 |
+| `equivFF.installa` | expiry time in milliseconds, about 30 days after "Not now" or after the user cancels the browser's own install dialog. The invitation stays hidden until that time. A value further ahead than 30 days is ignored. The value stays on the device and is not sent to any server. If storage throws, the choice is kept in memory for the rest of that page view only and is not written (0.14.0) |
 
 `site/privacy-cookie.html` (Italian) lists all of these keys since 0.11.0 (it also describes the service worker
 cache and the camera catalogue, and its example format is "APS-C 1.5x"). In 0.11.0 the page also rewrites a
@@ -48,13 +49,15 @@ stored `equivFF.formato` value `mf48` (a format id that existed only in the firs
 
 `equivFF.theme` with value `"system"` is removed (the system setting is followed).
 
+A return visit is detected from the presence of any other `equivFF.*` key already listed above. No visit counter is stored.
+
 ## 4. `sessionStorage`
 
 No occurrence in the code. Empty at runtime.
 
 ## 5. Service worker cache (since v9i)
 
-`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0) of the page, its static files and the last JSON data,
+`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-1-*` in 0.14.0) of the page, its static files and the last JSON data,
 only to open the app offline. Same origin, no identifiers, nothing sent anywhere.
 
 ## 6. Third-party resources
@@ -79,3 +82,4 @@ Same origin, no cookies, data used in memory by the calculator. The only persist
 ## 8. Conclusion
 
 No cookies and no non-technical storage. No consent banner. Information page and footer link: yes.
+The install invitation added in 0.14.0 is not a consent banner: it is shown only in browsers that can install the app. "Not now", and cancelling the browser's own install dialog, write the `equivFF.installa` key above.

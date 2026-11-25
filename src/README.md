@@ -1,7 +1,7 @@
 # src/: page sources
 
 `site/index.html` is a single file (HTML + CSS + JS + images as data URIs). **It** is the reference version
-(0.13.0, internal name v9l.2, sha256 `edf059a4d6fc88cd1b6cdac6552470a5d364700e9e53e8021ca57347a664b0a8`).
+(0.14.0, internal name v9m, sha256 `76272adef90e99f9204d3374f8f21289c3d2f0f41fd40df35f7f678da041bae9`).
 
 This directory keeps the sources it was built from, so they can be read and modified:
 
@@ -17,12 +17,13 @@ This directory keeps the sources it was built from, so they can be read and modi
 | `v9l/` | 0.12.0: `build_v9l.py` (patch on the 0.11.0 page 942cc2d9...: mount filter, "Modifica" for the camera, zoom ring, depth-of-field photos and scene), `v9l.js`, `v9l.css`, `mountdb.json` (mount table embedded in the page). `mounts/`: scripts that build `mountdb.json` and `docs/mounts.json` (rules in `docs/MOUNTS.md`). `photos/`: scripts that fetch the Commons photos and their evidence (`docs/credits/commons/`) and build the scene images in `site/hero/`. |
 | `v9l1/` | 0.12.0 (v9l.1): `build_v9l1.py` (patch on the first cut a6f967a8...: depth-of-field subject seen from behind, `hero/dof-scene-person.webp`; zoom ring only with a zoom lens; common blur factor above 40 px; subject distance up to 12 m). |
 | `v9l2/` | 0.13.0 (v9l.2): `build_v9l2.py` (patch on 0.12.0 af8cb186...: no focal-length slider in the selected-lens card, zoom dialog), `v9l2.js`, `v9l2.css`. `photos/`: `fetch_large.py` (larger Commons thumbnails, licence check, evidence in `docs/credits/commons-large/`) and `make_large.py` (the `-2400`, `-1920` and `-1120` files in `site/hero/`). The lens card is changed by wrapping `buildLensCard` and `lensInfo`: the engine copy is not touched. |
+| `v9m/` | 0.14.0 (v9m): `build_v9m.py` (patch on 0.13.0 edf059a4...: install invitation), `install.js`, `install.css`. The engine copy is not touched. |
 | `icons/` | Favicon, maskable icon and hero generators. |
 
 Known limits: the v9e -> v9i chain cannot be rebuilt from scratch with a single command. `build_v9e.py` still
 expects files of the old working directory (`index.v3.html` for one photo), the v9f -> v9g and v9h steps were
 not kept as separate scripts, and `build_v9i.py` starts from `index.v9h.html` (sha256 `9025bf0c...`), which is
 not in this repository. From 0.10.0 on, the chain is reproducible from the 0.9.0 page: `src/v9j/build_v9j.py` then
-`src/v9j1/build_v9j1.py`, then `src/v9j2/build_v9j2.py`, then `src/v9j3/build_v9j3.py`, then `src/v9j4/build_v9j4.py`, then `src/v9l/build_v9l.py`, then `src/v9l1/build_v9l1.py`, then `src/v9l2/build_v9l2.py` rebuild `site/index.html` byte for byte (`src/v9j/build_v9j.py` and `src/v9j3/build_v9j3.py` need the historical camera catalogues in `.build/fotocamere.v9j.json` and `.build/fotocamere.v9j3.json`) (commands in the README, section "Build"). Future changes are made as verifiable patches on `site/index.html` (in the style of
+`src/v9j1/build_v9j1.py`, then `src/v9j2/build_v9j2.py`, then `src/v9j3/build_v9j3.py`, then `src/v9j4/build_v9j4.py`, then `src/v9l/build_v9l.py`, then `src/v9l1/build_v9l1.py`, then `src/v9l2/build_v9l2.py`, then `src/v9m/build_v9m.py` rebuild `site/index.html` byte for byte (`src/v9j/build_v9j.py` and `src/v9j3/build_v9j3.py` need the historical camera catalogues in `.build/fotocamere.v9j.json` and `.build/fotocamere.v9j3.json`) (commands in the README, section "Build"). Future changes are made as verifiable patches on `site/index.html` (in the style of
 `build_v9i.py`: sha of the input file, replacements with an exact count, sha of the result), followed by the
 full test suite. To deploy under another domain use `scripts/set-site-url.py` (see the README).

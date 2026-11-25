@@ -3,7 +3,7 @@
 A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
 **RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
 
-Current version: **0.13.0** (internal name v9l.2), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+Current version: **0.14.0** (internal name v9m), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
 
 SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
 a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
@@ -56,6 +56,13 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
 - **Guides** on equivalent focal length, equivalent aperture, crop factor and resolving power, with sources.
 - **Installable web app (PWA)**: manifest with `display: standalone`, maskable icons, service worker
   (`sw.js`) with a versioned cache; page and JSON data are network-first, offline shows the last copy.
+  After a calculation or a return visit, Chromium shows an install banner and iOS/iPadOS Safari shows
+  how to add the app to the Home Screen. The banner sits inside the quick result card, under the equivalent numbers, in normal flow.
+  "Not now", and cancelling the browser's own install dialog, store an expiry about 30 days ahead in `localStorage` only.
+  Two limits: an in-app Safari view on iOS (SFSafariViewController) uses the same browser string as Safari,
+  so it may show the Home Screen instructions even where that action is not available. After a successful
+  install, the original Safari tab does not receive an install event, so the instructions can remain there
+  until "Non ora" or until the tab is left (that hides them for the rest of the page view).
 - Light/dark theme, keyboard accessible, AA contrast, honours `prefers-reduced-motion`,
   no heavy `backdrop-filter`.
 - **Privacy**: no cookies, no third-party resources, only technical `localStorage`
@@ -179,8 +186,8 @@ differs from the reference value below; that is expected.
 
 ## Build
 
-`site/index.html` is the reference file of version 0.13.0
-(sha256 `edf059a4d6fc88cd1b6cdac6552470a5d364700e9e53e8021ca57347a664b0a8`).
+`site/index.html` is the reference file of version 0.14.0
+(sha256 `76272adef90e99f9204d3374f8f21289c3d2f0f41fd40df35f7f678da041bae9`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -198,19 +205,21 @@ python3 src/v9j3/build_v9j3.py    # -> .build/index.v9j3.html (sha256 5b3eabc4..
 python3 src/v9j4/build_v9j4.py    # -> .build/index.v9j4.html (sha256 942cc2d9..., 0.11.0)
 python3 src/v9l/build_v9l.py      # -> .build/index.v9l.html  (sha256 a6f967a8..., first 0.12.0 cut)
 python3 src/v9l1/build_v9l1.py    # -> .build/index.v9l1.html (sha256 af8cb186..., 0.12.0)
-python3 src/v9l2/build_v9l2.py    # -> .build/index.v9l2.html (sha256 edf059a4..., same as site/index.html)
+python3 src/v9l2/build_v9l2.py    # -> .build/index.v9l2.html (sha256 edf059a4..., 0.13.0)
+python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 76272ade..., same as site/index.html)
 ```
 
 `src/v9l/build_v9l.py` (0.12.0) adds the mount filter, "Modifica", the zoom ring and the depth-of-field photos;
 `src/v9l1/build_v9l1.py` applies the review changes (subject seen from behind, ring only with a zoom lens, common
 blur factor, 12 m limit); `src/v9l2/build_v9l2.py` (0.13.0) removes the focal-length slider from the lens card
 and adds the zoom dialog (`src/v9l2/v9l2.js`, `src/v9l2/v9l2.css`); its large photos are made by
-`src/v9l2/photos/` (evidence in `docs/credits/commons-large/`).
+`src/v9l2/photos/` (evidence in `docs/credits/commons-large/`). `src/v9m/build_v9m.py` (0.14.0) adds the
+install invitation (`src/v9m/install.js`, `src/v9m/install.css`).
 It embeds `src/v9l/mountdb.json` (rebuilt from `site/fotocamere.json` by `src/v9l/mounts/build_mounts.py`) and
 checks the photos in `site/hero/` against the evidence in `docs/credits/commons/` (fetched by the scripts in
 `src/v9l/photos/`, see [CREDITS.md](CREDITS.md)).
 
-`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps and the 0.13.0 step; each checks the result byte for byte
+`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps, the 0.13.0 step (checked by sha) and the 0.14.0 step; each checks the result byte for byte
 (they need the git history; CI checks out with `fetch-depth: 0`).
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
