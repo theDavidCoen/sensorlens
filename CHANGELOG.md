@@ -8,6 +8,18 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-11-25
+
+Internal name v9m. `site/index.html` sha256 `7d03828646a9e8aabd3c65c0fd705c91b465332a5c53e2478fbb0df88e1b6a31`, `site/sw.js` sha256 `1d20c60203829a771ecb949dfec524944f180a840f9d7421ab829c9d4db7d2e9`
+(cache `sensorlens-v9m-2`).
+
+### Changed
+
+- The install invitation is a fixed overlay at the top of the viewport (`env(safe-area-inset-top)`), full width on narrow screens and a centered card on desktop. The page scrolls underneath. Optional slide-in; `prefers-reduced-motion` turns it off.
+- The banner markup moves to the start of `body` (no longer inside the quick result card). Logic, dismissal, and accessibility are unchanged.
+- Service worker cache `sensorlens-v9m-2`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-1`.
+- `tests/v9m/test_v9m_install.py`: fixed placement at 390 px and 1280 px, pinned while scrolling, compact height.
+
 ## [0.14.0] - 2026-11-25
 
 Internal name v9m. `site/index.html` sha256 `76272adef90e99f9204d3374f8f21289c3d2f0f41fd40df35f7f678da041bae9`, `site/sw.js` sha256 `1b1bfc904ea592b81874261e9c99ce1a1bfac8f3e64f3769b33b5d77d223e3cd`

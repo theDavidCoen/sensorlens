@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""0.14.0 (v9m): install invitation. When to show or hide, dismissal expiry,
+"""0.14.1 (v9m): install invitation. When to show or hide, dismissal expiry,
 standalone detection, iOS Safari detection. No cookies, no network."""
 import os, sys
 from urllib.parse import urlparse
@@ -126,9 +126,9 @@ with sync_playwright() as p:
         "<code>equivFF.installa</code>" in P and "data di scadenza" in P and "annulli la finestra di installazione del browser" in P
         and "non è la prima visita" in P
         and "contatore di visite" in P and "non impostano cookie" in P and "25 novembre 2026" in P)
-    chk("SW cache sensorlens-v9m-1", 'const VERSION = "sensorlens-v9m-1";' in sw)
+    chk("SW cache sensorlens-v9m-2", 'const VERSION = "sensorlens-v9m-2";' in sw)
 
-    ctx = b.new_context(viewport={"width": 320, "height": 700}, is_mobile=True, has_touch=True,
+    ctx = b.new_context(viewport={"width": 390, "height": 700}, is_mobile=True, has_touch=True,
                         locale="it-IT", reduced_motion="reduce")
     pg2 = ctx.new_page()
     errs = []
@@ -141,10 +141,10 @@ with sync_playwright() as p:
       hidden: document.getElementById('slInstall').hidden,
       cookie: document.cookie,
       pos: getComputedStyle(document.getElementById('slInstall')).position,
-      belowResult: !!(document.getElementById('slInstall').compareDocumentPosition(document.getElementById('rFoc')) & Node.DOCUMENT_POSITION_PRECEDING)
+      inBody: document.body.firstElementChild && document.body.firstElementChild.id === 'slInstall'
     })""")
-    chk("first visit: banner stays hidden, no cookie, not fixed or sticky, below the result numbers",
-        early["hidden"] is True and early["cookie"] == "" and early["pos"] in ("static", "relative") and early["belowResult"] is True, early)
+    chk("first visit: banner stays hidden, no cookie, fixed overlay shell in the page",
+        early["hidden"] is True and early["cookie"] == "" and early["pos"] == "fixed" and early["inBody"] is True, early)
     # the step buttons are the real calculation path; the last one scrolls to the result card
     pg2.evaluate("""()=>{
       document.documentElement.style.scrollBehavior='auto';
@@ -167,28 +167,27 @@ with sync_playwright() as p:
       const el = document.getElementById('slInstall');
       const box = el.getBoundingClientRect();
       const after = foc.getBoundingClientRect().top;
-      const theme = document.getElementById('themeBtn').getBoundingClientRect();
-      const again = document.getElementById('again').getBoundingClientRect();
-      const zoom = document.getElementById('hzr').getBoundingClientRect();
-      function hit(a, b){ return b.height > 0 && !(a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right); }
       const txt = document.getElementById('slInstallTxt');
-      const below = !!(el.compareDocumentPosition(foc) & Node.DOCUMENT_POSITION_PRECEDING);
+      const beforeScroll = {focMoved: Math.abs(after-before) > 1, scrollMoved: Math.abs(window.scrollY-y) > 1};
+      const top0 = box.top;
+      window.scrollTo(0, Math.max(0, document.body.scrollHeight - innerHeight));
+      const scrolled = el.getBoundingClientRect();
       return {prevented: ev.defaultPrevented, hidden: el.hidden, ready: document.body.classList.contains('ready'),
         go: document.getElementById('slInstallGo').textContent,
-        later: document.getElementById('slInstallLater').textContent, focMoved: Math.abs(after-before) > 1,
-        scrollMoved: Math.abs(window.scrollY-y) > 1, below,
-        seen: box.top >= 0 && box.bottom <= innerHeight + 1 && box.height > 40,
-        overlapTheme: hit(box, theme), overlapAgain: hit(box, again), overlapZoom: hit(box, zoom),
+        later: document.getElementById('slInstallLater').textContent, focMoved: beforeScroll.focMoved,
+        scrollMoved: beforeScroll.scrollMoved,
         wide: txt.scrollWidth <= txt.clientWidth + 1, pos: getComputedStyle(el).position,
+        top: top0, pinned: Math.abs(scrolled.top - top0) < 2,
+        fullWidth: box.left <= 2 && box.right >= innerWidth - 2,
+        height: box.height,
         region: el.getAttribute('role')==='region', aria: el.getAttribute('aria-label')||''};
     }""")
     chk("beforeinstallprompt is cancelled and the banner shows after a real calculation",
         placed["prevented"] is True and placed["ready"] is True and placed["hidden"] is False
         and placed["go"] == "Installa" and placed["later"] == "Non ora", placed)
-    chk("banner is in view under the result, and the result does not jump",
-        placed["below"] and placed["seen"] and not placed["focMoved"] and not placed["scrollMoved"]
-        and placed["pos"] in ("static", "relative") and not placed["overlapTheme"]
-        and not placed["overlapAgain"] and not placed["overlapZoom"]
+    chk("at 390 px the banner is fixed at the top, full width, compact, and the page does not jump",
+        placed["pos"] == "fixed" and placed["top"] <= 12 and placed["pinned"] and placed["fullWidth"]
+        and placed["height"] <= 140 and not placed["focMoved"] and not placed["scrollMoved"]
         and placed["wide"] and placed["region"] and "install" in placed["aria"].lower(), placed)
     chk("showing the banner sends no request", reqs[before_n:] == [], reqs[before_n:][:4])
     page_host = urlparse(URL).netloc
@@ -300,27 +299,26 @@ with sync_playwright() as p:
     pgw.wait_for_timeout(500)
     lay = pgw.evaluate("""()=>{
       window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}));
-      const grid = document.querySelector('.homegrid');
-      const card = document.getElementById('rapidoCard');
-      const frame = document.getElementById('homeFrame');
-      const sen = document.getElementById('homeSen');
       const el = document.getElementById('slInstall');
-      const cb = card.getBoundingClientRect();
+      const inner = el.querySelector('.sl-install-in');
       const bb = el.getBoundingClientRect();
-      const fb = frame.getBoundingClientRect();
-      const sb = sen.getBoundingClientRect();
-      function hit(a, b){ return !(a.bottom <= b.top + 1 || a.top >= b.bottom - 1 || a.right <= b.left + 1 || a.left >= b.right - 1); }
+      const ib = inner.getBoundingClientRect();
+      const top0 = bb.top;
+      window.scrollTo(0, Math.max(0, document.body.scrollHeight - innerHeight));
+      const bb2 = el.getBoundingClientRect();
+      const center = ib.left + ib.width / 2;
       return {
-        inside: !!(grid && grid.contains(card) && card.contains(el)),
-        row: Math.abs(cb.top - fb.top) < 2 && Math.abs(cb.top - sb.top) < 2,
-        order: cb.left < fb.left && fb.left < sb.left,
-        contained: bb.height > 40 && bb.top >= cb.top - 1 && bb.bottom <= cb.bottom + 1 && bb.left >= cb.left - 1 && bb.right <= cb.right + 1,
-        overlapFrame: hit(cb, fb),
-        cols: getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length
+        pos: getComputedStyle(el).position,
+        top: bb.top,
+        pinned: Math.abs(bb2.top - top0) < 2,
+        centered: Math.abs(center - innerWidth / 2) < 24,
+        card: ib.width <= 680 && ib.width < innerWidth - 40,
+        height: bb.height
       };
     }""")
-    chk("at 1280 px the result card stays in the home grid and the banner stays inside it",
-        lay["inside"] and lay["row"] and lay["order"] and lay["contained"] and not lay["overlapFrame"] and lay["cols"] >= 3, lay)
+    chk("at 1280 px the banner is fixed at the top as a centered card and stays pinned while scrolling",
+        lay["pos"] == "fixed" and lay["top"] <= 12 and lay["pinned"] and lay["centered"] and lay["card"]
+        and lay["height"] <= 140, lay)
     wide.close()
     b.close()
 

@@ -25,7 +25,7 @@ H = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
 chk("engine: calculation region identical byte for byte to 0.11.0", engine(H) == engine(git_show("site/index.html").decode("utf-8")))
 chk("script_v8.js unchanged (f1ec30d2...)", hashlib.sha256(open(os.path.join(REPO, "src", "v9e", "script_v8.js"), "rb").read()).hexdigest().startswith("f1ec30d2"))
 SW = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW: cache sensorlens-v9m-1", 'const VERSION = "sensorlens-v9m-1";' in SW and "sensorlens-v9l-3\"" not in SW)
+chk("SW: cache sensorlens-v9m-2", 'const VERSION = "sensorlens-v9m-2";' in SW and "sensorlens-v9l-3\"" not in SW)
 chk("markup: the expand button is a <button> that opens a dialog (no link to #rapido)",
     re.search(r'<button type="button" class="hf-exp" aria-haspopup="dialog" aria-label="Ingrandisci[^"]*"', H) is not None and 'class="hf-exp" href="#rapido"' not in H)
 chk("markup: one modal dialog (aria-modal, labelled, close button labelled \"Chiudi\", Centra, zoom buttons)",

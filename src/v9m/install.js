@@ -1,4 +1,4 @@
-/* v9m (0.14.0): install invitation. Chromium uses beforeinstallprompt (the mini-infobar is cancelled).
+/* v9m (0.14.1): install invitation. Chromium uses beforeinstallprompt (the mini-infobar is cancelled).
    iOS/iPadOS Safari gets instructions only. Firefox and other browsers get nothing.
    "Non ora", and cancelling the browser install dialog, are remembered in localStorage for 30 days. No cookies, no network. */
 (function () {
