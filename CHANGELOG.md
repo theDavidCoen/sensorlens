@@ -8,6 +8,26 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-11-25
+
+Internal name v9m. `site/index.html` sha256 `6aa44c7aca85fffcb8b6c2fce5e404f77339f2a6cc8e00d3c77782252fb3b4d9`, `site/sw.js` sha256 `1b1bfc904ea592b81874261e9c99ce1a1bfac8f3e64f3769b33b5d77d223e3cd`
+(cache `sensorlens-v9m-1`).
+
+### Added
+
+- Install invitation, after a completed calculation or on a return visit, never on the first paint, and never when the app is already running installed (`display-mode: standalone` or `navigator.standalone`):
+  - Chromium (Chrome, Edge, Samsung Internet, including Android): the `beforeinstallprompt` mini-infobar is cancelled and a small banner offers "Installa" (opens the native prompt) and "Non ora". The banner hides on `appinstalled`.
+  - iOS/iPadOS Safari only: the banner explains to tap Condividi, then "Aggiungi alla schermata Home". Other iOS browsers and in-app browsers are unchanged.
+  - Firefox and browsers without an install path: no banner.
+- "Non ora" is stored only in `localStorage` (`equivFF.installa`) for about 30 days. No cookies, no network call, no third-party script.
+- `tests/v9m/test_v9m_install.py`: when to show or hide, dismissal expiry, standalone detection, iOS Safari detection, and the banner on a narrow screen.
+
+### Changed
+
+- Privacy page lists `equivFF.installa` and the date is 25 November 2026. `docs/COOKIE-AUDIT.md` lists the same key.
+- Service worker cache `sensorlens-v9m-1`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9l-3`.
+- `tests/v9l/test_v9l.py` checks the 0.13.0 build by its sha and the 0.14.0 step against `site/index.html`.
+
 ## [0.13.0] - 2026-11-24
 
 Internal name v9l.2. `site/index.html` sha256 `edf059a4d6fc88cd1b6cdac6552470a5d364700e9e53e8021ca57347a664b0a8`, `site/sw.js` sha256 `9f8a1034564ae6834a21fe66b714275ee6b6ee833c3f6246cbe1a05ced161080`
