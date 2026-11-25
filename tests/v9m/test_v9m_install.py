@@ -123,7 +123,8 @@ with sync_playwright() as p:
     chk("page: install script is inline (CSP has no external script host)",
         "src/v9m/install.js" not in H and "install.js" not in H and src.strip() in H)
     chk("privacy: lists equivFF.installa, the expiry, the return visit, and still says no cookies",
-        "<code>equivFF.installa</code>" in P and "data di scadenza" in P and "non è la prima visita" in P
+        "<code>equivFF.installa</code>" in P and "data di scadenza" in P and "annulli la finestra di installazione del browser" in P
+        and "non è la prima visita" in P
         and "contatore di visite" in P and "non impostano cookie" in P and "25 novembre 2026" in P)
     chk("SW cache sensorlens-v9m-1", 'const VERSION = "sensorlens-v9m-1";' in sw)
 
@@ -202,9 +203,9 @@ with sync_playwright() as p:
         cookie: document.cookie, focus: document.activeElement && document.activeElement.id,
         keys: Object.keys(localStorage)};
     }""")
-    chk("Non ora stores the expiry, hides the banner, and moves focus to the header",
+    chk("Non ora stores the expiry, hides the banner, and moves focus to Ricomincia",
         dismissed["hidden"] is True and 29 <= dismissed["days"] <= 31 and dismissed["cookie"] == ""
-        and dismissed["focus"] == "themeBtn" and all(k.startswith("equivFF.") for k in dismissed["keys"]), dismissed)
+        and dismissed["focus"] == "again" and all(k.startswith("equivFF.") for k in dismissed["keys"]), dismissed)
     after_later = len(reqs)
     pg2.evaluate("""()=>{ localStorage.setItem('equivFF.installa', String(Date.now()-1000)); slInstall.recompute(); }""")
     chk("an expired dismissal shows the banner again", pg2.evaluate("document.getElementById('slInstall').hidden") is False)
@@ -217,8 +218,10 @@ with sync_playwright() as p:
             prompt: function () {
               window.__calls++;
               if (window.__calls > 1) throw new Error('prompt twice');
-              return Promise.resolve({outcome: outcome});
-            }
+              var other = outcome === 'dismissed' ? 'accepted' : 'dismissed';
+              return Promise.resolve({outcome: other});
+            },
+            userChoice: Promise.resolve({outcome: outcome})
           });
         }""", outcome)
     arm("dismissed")
@@ -245,7 +248,23 @@ with sync_playwright() as p:
     blocked = pg2.evaluate("""()=>({hidden: document.getElementById('slInstall').hidden, stored: localStorage.getItem('equivFF.installa'),
       focus: document.activeElement && document.activeElement.id})""")
     chk("when storage throws, Non ora still hides the banner for this page view and moves focus",
-        blocked["hidden"] is True and blocked["stored"] is None and blocked["focus"] == "themeBtn", blocked)
+        blocked["hidden"] is True and blocked["stored"] is None and blocked["focus"] == "again", blocked)
+    order = pg2.evaluate("""()=>{
+      const zoomBox = document.getElementById('hZoom');
+      const again = document.getElementById('again');
+      const later = document.getElementById('slInstallLater');
+      zoomBox.hidden = false;
+      later.click();
+      const zoomFocus = document.activeElement && document.activeElement.id;
+      zoomBox.hidden = true;
+      again.hidden = true;
+      later.click();
+      const fallback = document.activeElement && document.activeElement.id;
+      again.hidden = false;
+      return {zoomFocus: zoomFocus, fallback: fallback};
+    }""")
+    chk("after close, focus goes to the zoom slider when it is visible, else to the header",
+        order["zoomFocus"] == "hzr" and order["fallback"] == "themeBtn", order)
 
     pg2.evaluate("""()=>{
       slInstall.render(slInstall.decide({ua: %s, navPlatform:'', maxTouchPoints:0, displayModeStandalone:false,
@@ -263,6 +282,46 @@ with sync_playwright() as p:
     chk("appinstalled hides the banner", pg2.evaluate("document.getElementById('slInstall').hidden") is True)
     chk("no JavaScript errors", not errs, errs[:3])
     ctx.close()
+
+    wide = b.new_context(viewport={"width": 1280, "height": 800}, locale="it-IT", reduced_motion="reduce")
+    pgw = wide.new_page()
+    pgw.goto(URL, wait_until="domcontentloaded")
+    pgw.wait_for_timeout(400)
+    pgw.evaluate("""()=>{
+      document.documentElement.style.scrollBehavior='auto';
+      visCam.drop();choose('apsc-fuji');
+      $('foc').value='23'; $('foc').dispatchEvent(new Event('input',{bubbles:true}));
+      $('n1').click();
+      $('ap').value='1,8'; $('ap').dispatchEvent(new Event('input',{bubbles:true}));
+      $('n2').click();
+      $('n3').click();
+      flush();
+    }""")
+    pgw.wait_for_timeout(500)
+    lay = pgw.evaluate("""()=>{
+      window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}));
+      const grid = document.querySelector('.homegrid');
+      const card = document.getElementById('rapidoCard');
+      const frame = document.getElementById('homeFrame');
+      const sen = document.getElementById('homeSen');
+      const el = document.getElementById('slInstall');
+      const cb = card.getBoundingClientRect();
+      const bb = el.getBoundingClientRect();
+      const fb = frame.getBoundingClientRect();
+      const sb = sen.getBoundingClientRect();
+      function hit(a, b){ return !(a.bottom <= b.top + 1 || a.top >= b.bottom - 1 || a.right <= b.left + 1 || a.left >= b.right - 1); }
+      return {
+        inside: !!(grid && grid.contains(card) && card.contains(el)),
+        row: Math.abs(cb.top - fb.top) < 2 && Math.abs(cb.top - sb.top) < 2,
+        order: cb.left < fb.left && fb.left < sb.left,
+        contained: bb.height > 40 && bb.top >= cb.top - 1 && bb.bottom <= cb.bottom + 1 && bb.left >= cb.left - 1 && bb.right <= cb.right + 1,
+        overlapFrame: hit(cb, fb),
+        cols: getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length
+      };
+    }""")
+    chk("at 1280 px the result card stays in the home grid and the banner stays inside it",
+        lay["inside"] and lay["row"] and lay["order"] and lay["contained"] and not lay["overlapFrame"] and lay["cols"] >= 3, lay)
+    wide.close()
     b.close()
 
 print(f"\n{len(OK)} PASS, {len(FAIL)} FAIL")

@@ -1,6 +1,6 @@
 /* v9m (0.14.0): install invitation. Chromium uses beforeinstallprompt (the mini-infobar is cancelled).
    iOS/iPadOS Safari gets instructions only. Firefox and other browsers get nothing.
-   "Non ora" is remembered in localStorage for 30 days. No cookies, no network. */
+   "Non ora", and cancelling the browser install dialog, are remembered in localStorage for 30 days. No cookies, no network. */
 (function () {
   var KEY = "equivFF.installa";
   var DISMISS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -71,8 +71,21 @@
     catch (err) { state.sessionDismiss = true; }
   }
 
+  function isShown(el) {
+    if (!el || el.hidden) return false;
+    var node = el;
+    while (node && node !== document.body) {
+      if (node.hidden) return false;
+      node = node.parentElement;
+    }
+    var box = el.getBoundingClientRect();
+    return box.width > 0 && box.height > 0;
+  }
+
   function focusAfterClose() {
-    var el = document.getElementById("themeBtn") || document.querySelector(".sitehead a");
+    var zoom = document.getElementById("hzr");
+    var again = document.getElementById("again");
+    var el = (isShown(zoom) && zoom) || (isShown(again) && again) || document.getElementById("themeBtn") || document.querySelector(".sitehead a");
     if (!el || typeof el.focus !== "function") return;
     try { el.focus({ preventScroll: true }); }
     catch (err) { try { el.focus(); } catch (e2) {} }
@@ -90,8 +103,9 @@
     var pending;
     try { pending = ev.prompt(); }
     catch (err) { recompute(); return; }
-    var choice = (pending && typeof pending.then === "function") ? pending : ev.userChoice;
-    Promise.resolve(choice).then(onPromptChoice, function () { recompute(); });
+    /* prompt() may resolve without the outcome. The outcome is userChoice. */
+    if (pending && typeof pending.then === "function") pending.then(function () {}, function () { recompute(); });
+    Promise.resolve(ev.userChoice).then(onPromptChoice, function () { recompute(); });
   }
 
   function render(d) {

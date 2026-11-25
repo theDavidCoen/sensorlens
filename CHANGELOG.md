@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [0.14.0] - 2026-11-25
 
-Internal name v9m. `site/index.html` sha256 `d0e155455e8e1251f0cfa67e75da421ad2970ea7bb2a879aba6e3cfcd83d135e`, `site/sw.js` sha256 `1b1bfc904ea592b81874261e9c99ce1a1bfac8f3e64f3769b33b5d77d223e3cd`
+Internal name v9m. `site/index.html` sha256 `76272adef90e99f9204d3374f8f21289c3d2f0f41fd40df35f7f678da041bae9`, `site/sw.js` sha256 `1b1bfc904ea592b81874261e9c99ce1a1bfac8f3e64f3769b33b5d77d223e3cd`
 (cache `sensorlens-v9m-1`).
 
 ### Added
@@ -19,7 +19,7 @@ Internal name v9m. `site/index.html` sha256 `d0e155455e8e1251f0cfa67e75da421ad29
   - Chromium (Chrome, Edge, Samsung Internet, including Android): the `beforeinstallprompt` mini-infobar is cancelled and a small banner offers "Installa" (opens the native prompt) and "Non ora". The banner hides on `appinstalled`.
   - iOS/iPadOS Safari only: the banner explains to tap Condividi, then "Aggiungi alla schermata Home". Other iOS browsers and in-app browsers are unchanged.
   - Firefox and browsers without an install path: no banner.
-- "Non ora" is stored only in `localStorage` (`equivFF.installa`) for about 30 days. No cookies, no network call, no third-party script.
+- "Non ora", and cancelling the browser's own install dialog, are stored only in `localStorage` (`equivFF.installa`) for about 30 days. No cookies, no network call, no third-party script.
 - `tests/v9m/test_v9m_install.py`: when to show or hide, dismissal expiry, standalone detection, iOS Safari detection, and the banner on a narrow screen.
 
 ### Changed
