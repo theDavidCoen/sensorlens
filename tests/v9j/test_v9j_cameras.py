@@ -74,7 +74,7 @@ chk("dati non ufficiali: almeno 2 fonti https di siti diversi, Wikipedia esclusa
 chk("dati non ufficiali: nessuna fonte del produttore (altrimenti sarebbero ufficiali)", all(not official_url(x["url"]) for c in un for x in c["sources"]))
 chk("D.by_source_type coerente con le schede", D.get("by_source_type", {}).get("official") == len(off) and D.get("by_source_type", {}).get("unofficial-corroborated") == len(un), D.get("by_source_type"))
 sw = open(os.path.join(REPO, "site", "sw.js")).read()
-chk("SW: cache sensorlens-v9m-*", 'const VERSION = "sensorlens-v9m-3";' in sw)
+chk("SW: cache sensorlens-v9m-*", 'const VERSION = "sensorlens-v9m-4";' in sw)
 chk("SW: fotocamere.json network-first e precache", "fotocamere" in sw.split("NETWORK_FIRST")[1][:120] and '"fotocamere.json"' in sw)
 chk("SW: cam-img cache-first", "(lens|cam)-img" in sw)
 

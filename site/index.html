@@ -1079,11 +1079,11 @@ dialog.zmod:not([data-kind=hero]) .zm-g{grid-template-rows:none;grid-auto-rows:a
 @media (prefers-reduced-motion:reduce){.zmod-p{transition:none!important}}
 .eqline .zfoc{display:block;margin-top:4px;font-size:.84rem;color:var(--mut)}
 .eqline .zfoc b{color:var(--ink)}
-/* v9m (0.14.1): install invitation. Fixed below the sticky header; page scrolls underneath. */
+/* v9m (0.14.1): install invitation. Fixed under the header while it occupies the top; page scrolls underneath.
+   The page already uses scroll-margin-top:96px. Only the banner height is added, once, via scroll-padding-top. */
 :root{--sitehead-h:52px;--sl-install-h:0px}
-html{scroll-padding-top:calc(96px + var(--sl-install-h, 0px))}
-.results,.step,#rapido,#guide,#tecnici,#tabella,#calcolatore,#guida-potere-risolvente{scroll-margin-top:calc(96px + var(--sl-install-h, 0px))}
-.sl-install{position:fixed;top:calc(var(--sitehead-h, 52px) + env(safe-area-inset-top, 0px));left:0;right:0;z-index:90;padding:0 10px 10px;pointer-events:none}
+html{scroll-padding-top:var(--sl-install-h, 0px)}
+.sl-install{position:fixed;top:var(--sitehead-h, 52px);left:0;right:0;z-index:90;padding:0 10px 10px;pointer-events:none}
 .sl-install[hidden]{display:none}
 .sl-install:not([hidden]){animation:slInstallIn .26s ease-out}
 @keyframes slInstallIn{from{transform:translateY(-110%);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -4491,7 +4491,12 @@ window.v9l2={openHero,openPair,openBlocks,openScene,close,state:()=>V?{kind:V.ki
   function syncInstallLayout() {
     var root = document.documentElement;
     var head = document.querySelector(".sitehead");
-    if (head) root.style.setProperty("--sitehead-h", head.getBoundingClientRect().height + "px");
+    /* .mast-wrap uses overflow:hidden, so the sticky header leaves with the mast.
+       Occupied height is how much of the header is still at the top of the viewport (0 once it has gone).
+       That height already includes the header's safe-area padding. */
+    var occupied = 0;
+    if (head) occupied = Math.max(0, Math.round(head.getBoundingClientRect().bottom));
+    root.style.setProperty("--sitehead-h", occupied + "px");
     var el = document.getElementById("slInstall");
     var h = "0px";
     if (el && !el.hidden) {
@@ -4611,6 +4616,7 @@ window.v9l2={openHero,openPair,openBlocks,openScene,close,state:()=>V?{kind:V.ki
     if (document.readyState === "complete") paint();
     else window.addEventListener("load", paint);
     window.addEventListener("resize", scheduleLayoutSync, { passive: true });
+    window.addEventListener("scroll", syncInstallLayout, { passive: true });
     var head = document.querySelector(".sitehead");
     if (head && typeof ResizeObserver === "function") {
       try {

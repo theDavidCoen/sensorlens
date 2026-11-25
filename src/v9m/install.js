@@ -94,7 +94,12 @@
   function syncInstallLayout() {
     var root = document.documentElement;
     var head = document.querySelector(".sitehead");
-    if (head) root.style.setProperty("--sitehead-h", head.getBoundingClientRect().height + "px");
+    /* .mast-wrap uses overflow:hidden, so the sticky header leaves with the mast.
+       Occupied height is how much of the header is still at the top of the viewport (0 once it has gone).
+       That height already includes the header's safe-area padding. */
+    var occupied = 0;
+    if (head) occupied = Math.max(0, Math.round(head.getBoundingClientRect().bottom));
+    root.style.setProperty("--sitehead-h", occupied + "px");
     var el = document.getElementById("slInstall");
     var h = "0px";
     if (el && !el.hidden) {
@@ -214,6 +219,7 @@
     if (document.readyState === "complete") paint();
     else window.addEventListener("load", paint);
     window.addEventListener("resize", scheduleLayoutSync, { passive: true });
+    window.addEventListener("scroll", syncInstallLayout, { passive: true });
     var head = document.querySelector(".sitehead");
     if (head && typeof ResizeObserver === "function") {
       try {

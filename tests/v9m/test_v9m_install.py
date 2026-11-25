@@ -126,7 +126,7 @@ with sync_playwright() as p:
         "<code>equivFF.installa</code>" in P and "data di scadenza" in P and "annulli la finestra di installazione del browser" in P
         and "non è la prima visita" in P
         and "contatore di visite" in P and "non impostano cookie" in P and "25 novembre 2026" in P)
-    chk("SW cache sensorlens-v9m-3", 'const VERSION = "sensorlens-v9m-3";' in sw)
+    chk("SW cache sensorlens-v9m-4", 'const VERSION = "sensorlens-v9m-4";' in sw)
 
     PLACE = """()=>{
       function hit(a,b){return b.width>0&&b.height>0&&!(a.bottom<=b.top+.5||a.top>=b.bottom-.5||a.right<=b.left+.5||a.left>=b.right-.5);}
@@ -155,15 +155,29 @@ with sync_playwright() as p:
         overlaps[name]=hit(bbox,box);
       }
       const top0=bbox.top;
-      window.scrollTo(0,Math.max(0,document.body.scrollHeight-window.innerHeight));
-      const pinned=Math.abs(el.getBoundingClientRect().top-top0)<2;
+      const headStuck=Math.abs(hbox.top)<2;
+      function place(){window.dispatchEvent(new Event('scroll'));}
+      window.scrollTo(0,40); place();
+      const nudgeHead=head.getBoundingClientRect();
+      const nudgeBan=el.getBoundingClientRect();
+      window.scrollTo(0,Math.max(0,document.body.scrollHeight-window.innerHeight)); place();
+      const farHead=head.getBoundingClientRect();
+      const farBan=el.getBoundingClientRect();
+      const tracks=(nodeHead,nodeBan)=>Math.abs(nodeBan.top-Math.max(0,nodeHead.bottom))<3;
       const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
       const calc=document.getElementById('calcolatore');
+      const rap=document.getElementById('rapido');
       const sm=parseFloat(getComputedStyle(calc).scrollMarginTop)||0;
-      const minTop=hbox.bottom+(el.hidden?0:bbox.height);
-      location.hash='calcolatore';
+      const smRap=parseFloat(getComputedStyle(rap).scrollMarginTop)||0;
+      document.documentElement.style.scrollBehavior='auto';
+      rap.scrollIntoView({block:'start',behavior:'auto'});
+      const rapTop=rap.getBoundingClientRect().top;
+      calc.scrollIntoView({block:'start',behavior:'auto'});
       const anchorTop=calc.getBoundingClientRect().top;
-      const anchorOk=anchorTop>=minTop-4&&pad>=96&&sm>=96;
+      const once=96+(el.hidden?0:bbox.height);
+      const inBand=(t)=>t>=once-20&&t<=once+16;
+      const anchorOk=inBand(anchorTop)&&inBand(rapTop)&&Math.abs(sm-96)<1&&Math.abs(smRap-96)<1&&Math.abs(pad-(el.hidden?0:bbox.height))<4;
+      window.scrollTo(0,0); place();
       const skip=document.querySelector('.skip');
       skip.focus();
       const skipBox=skip.getBoundingClientRect();
@@ -178,9 +192,11 @@ with sync_playwright() as p:
       return {
         pos:getComputedStyle(el).position,
         belowHead:bbox.top>=hbox.bottom-1,
-        headBottom:hbox.bottom,bannerTop:bbox.top,pinned,
+        headBottom:hbox.bottom,bannerTop:bbox.top,pinned:headStuck&&Math.abs(top0-hbox.bottom)<3,
+        tracksNudge:tracks(nudgeHead,nudgeBan),
+        tracksFar:farHead.bottom<1&&farBan.top<2,
         overlaps,anyOverlap:Object.values(overlaps).some(Boolean),
-        pad,sm,anchorTop,anchorOk,skipOk,skipFocused,focusOk,
+        pad,sm,anchorTop,rapTop,once,anchorOk,skipOk,skipFocused,focusOk,
         height:bbox.height,
         fullWidth:bbox.left<=2&&bbox.right>=innerWidth-2,
         centered:Math.abs(center-innerWidth/2)<24,
@@ -224,6 +240,24 @@ with sync_playwright() as p:
         early["hidden"] is True and early["cookie"] == "" and early["pos"] == "fixed" and early["afterSkip"] is True, early)
     run_calc(pg2)
     pg2.wait_for_timeout(600)
+    hidden_anchor = pg2.evaluate("""()=>{
+      const r=document.getElementById('rapido');
+      const calc=document.getElementById('calcolatore');
+      document.documentElement.style.scrollBehavior='auto';
+      const auto=r.getBoundingClientRect().top;
+      r.scrollIntoView({block:'start',behavior:'auto'});
+      const rapTop=r.getBoundingClientRect().top;
+      calc.scrollIntoView({block:'start',behavior:'auto'});
+      const calcTop=calc.getBoundingClientRect().top;
+      return {auto, rapTop, calcTop,
+        pad:parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0,
+        sm:parseFloat(getComputedStyle(r).scrollMarginTop)||0,
+        hidden:document.getElementById('slInstall').hidden};
+    }""")
+    chk("banner hidden: calculation auto-scroll and anchors land at 96 px, not 192",
+        hidden_anchor["hidden"] and hidden_anchor["pad"] < 2 and abs(hidden_anchor["sm"] - 96) < 1
+        and 80 <= hidden_anchor["auto"] <= 120 and 80 <= hidden_anchor["rapTop"] <= 120
+        and 80 <= hidden_anchor["calcTop"] <= 120, hidden_anchor)
     before_n = len(reqs)
     pg2.evaluate("()=>window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}))")
     pg2.wait_for_timeout(200)
@@ -244,11 +278,13 @@ with sync_playwright() as p:
         and fmt["go"] == "Installa" and fmt["later"] == "Non ora", fmt)
     pg2.evaluate("window.scrollTo(0,0)")
     lay320 = pg2.evaluate(PLACE)
-    chk("at 320 px banner sits below the header, does not cover controls, stays pinned on scroll",
-        lay320["pos"] == "fixed" and lay320["belowHead"] and lay320["pinned"] and not lay320["anyOverlap"]
+    chk("at 320 px banner sits below the header, does not cover controls, and follows the header when it leaves",
+        lay320["pos"] == "fixed" and lay320["belowHead"] and lay320["pinned"] and lay320["tracksNudge"]
+        and lay320["tracksFar"] and not lay320["anyOverlap"]
         and lay320["height"] <= 140 and lay320["fullWidth"], lay320)
-    chk("at 320 px anchor and scroll padding account for the banner height",
-        lay320["anchorOk"] and lay320["slVar"] >= lay320["height"] - 4, lay320)
+    chk("at 320 px anchors use the banner height once and stay below a double offset",
+        lay320["anchorOk"] and lay320["anchorTop"] <= lay320["once"] + 16
+        and lay320["rapTop"] <= lay320["once"] + 16 and lay320["slVar"] <= lay320["height"] + 2, lay320)
     chk("at 320 px Tab focus on theme and skip link stays visible, not under the banner",
         lay320["focusOk"] and lay320["skipOk"], lay320)
 
@@ -263,9 +299,10 @@ with sync_playwright() as p:
     pg390.wait_for_timeout(200)
     pg390.evaluate("window.scrollTo(0,0)")
     lay390 = pg390.evaluate(PLACE)
-    chk("at 390 px banner sits below the header, does not cover controls, stays pinned on scroll",
-        lay390["pos"] == "fixed" and lay390["belowHead"] and lay390["pinned"] and not lay390["anyOverlap"]
-        and lay390["fullWidth"] and lay390["anchorOk"] and lay390["focusOk"], lay390)
+    chk("at 390 px banner follows the header, anchors land once, and controls stay clear",
+        lay390["pos"] == "fixed" and lay390["belowHead"] and lay390["pinned"] and lay390["tracksNudge"]
+        and lay390["tracksFar"] and not lay390["anyOverlap"] and lay390["fullWidth"]
+        and lay390["anchorOk"] and lay390["rapTop"] <= lay390["once"] + 16 and lay390["focusOk"], lay390)
     ctx390.close()
 
     chk("showing the banner sends no request", reqs[before_n:] == [], reqs[before_n:][:4])
@@ -371,9 +408,10 @@ with sync_playwright() as p:
     pgw.wait_for_timeout(200)
     pgw.evaluate("window.scrollTo(0,0)")
     lay = pgw.evaluate(PLACE)
-    chk("at 1280 px banner sits below header as centered card, no control overlap, pinned on scroll",
-        lay["pos"] == "fixed" and lay["belowHead"] and lay["pinned"] and not lay["anyOverlap"]
-        and lay["centered"] and lay["card"] and lay["height"] <= 140 and lay["anchorOk"] and lay["focusOk"], lay)
+    chk("at 1280 px banner follows the header as a centered card, no overlap, anchors land once",
+        lay["pos"] == "fixed" and lay["belowHead"] and lay["pinned"] and lay["tracksNudge"] and lay["tracksFar"]
+        and not lay["anyOverlap"] and lay["centered"] and lay["card"] and lay["height"] <= 140
+        and lay["anchorOk"] and lay["rapTop"] <= lay["once"] + 16 and lay["focusOk"], lay)
     wide.close()
     b.close()
 

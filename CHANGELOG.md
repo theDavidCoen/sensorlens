@@ -10,15 +10,15 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [0.14.1] - 2026-11-25
 
-Internal name v9m. `site/index.html` sha256 `292634d45d12124501aa8198acfdd645d313dcb596ee8754e4481db1e073b638`, `site/sw.js` sha256 `3fe0f001da445ba2698495add1f6a63690c4658b591c75a9c32eade2e3e02e0e`
-(cache `sensorlens-v9m-3`).
+Internal name v9m. `site/index.html` sha256 `409e22218cd8801793af2ee466c77064478dbe52575958de95a8ce48ddec7c82`, `site/sw.js` sha256 `701f405124d926d8b982d8c20ccb36d6e9575f39fcfc96a1703cc1e6377cf9c2`
+(cache `sensorlens-v9m-4`).
 
 ### Changed
 
-- The install invitation is a fixed strip directly below the sticky site header (`--sitehead-h`, safe area), full width on narrow screens and a centered card on desktop. The page scrolls underneath. `--sl-install-h` drives `scroll-padding-top` and anchor `scroll-margin-top` while the banner is visible.
+- The install invitation is a fixed strip directly below the sticky site header while that header occupies the top of the viewport, full width on narrow screens and a centered card on desktop. The page scrolls underneath. Existing `scroll-margin-top: 96px` is unchanged; only the banner height is added, once, as `scroll-padding-top`.
 - The banner shell follows the skip link in the DOM (tab order); logic, dismissal, and accessibility are unchanged.
-- Service worker cache `sensorlens-v9m-3`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-2`.
-- `tests/v9m/test_v9m_install.py`: placement at 320, 390 and 1280 px (no overlap with header controls or calculator chrome), anchor offset, focus-not-obscured, pinned on scroll.
+- Service worker cache `sensorlens-v9m-4`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-3`.
+- `tests/v9m/test_v9m_install.py`: placement at 320, 390 and 1280 px (no overlap with header controls or calculator chrome), anchor offset with an upper bound, focus-not-obscured, banner follows the header.
 
 ## [0.14.0] - 2026-11-25
 

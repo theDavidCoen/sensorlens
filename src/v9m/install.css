@@ -1,8 +1,8 @@
-/* v9m (0.14.1): install invitation. Fixed below the sticky header; page scrolls underneath. */
+/* v9m (0.14.1): install invitation. Fixed under the header while it occupies the top; page scrolls underneath.
+   The page already uses scroll-margin-top:96px. Only the banner height is added, once, via scroll-padding-top. */
 :root{--sitehead-h:52px;--sl-install-h:0px}
-html{scroll-padding-top:calc(96px + var(--sl-install-h, 0px))}
-.results,.step,#rapido,#guide,#tecnici,#tabella,#calcolatore,#guida-potere-risolvente{scroll-margin-top:calc(96px + var(--sl-install-h, 0px))}
-.sl-install{position:fixed;top:calc(var(--sitehead-h, 52px) + env(safe-area-inset-top, 0px));left:0;right:0;z-index:90;padding:0 10px 10px;pointer-events:none}
+html{scroll-padding-top:var(--sl-install-h, 0px)}
+.sl-install{position:fixed;top:var(--sitehead-h, 52px);left:0;right:0;z-index:90;padding:0 10px 10px;pointer-events:none}
 .sl-install[hidden]{display:none}
 .sl-install:not([hidden]){animation:slInstallIn .26s ease-out}
 @keyframes slInstallIn{from{transform:translateY(-110%);opacity:0}to{transform:translateY(0);opacity:1}}

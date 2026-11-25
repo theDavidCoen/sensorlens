@@ -69,8 +69,8 @@ with sync_playwright() as p:
     chk("sw.js MIME JavaScript","javascript" in h.get("content-type",""),h.get("content-type"))
     chk("CSP header con worker-src 'self'","worker-src 'self'" in h.get("content-security-policy",""))
     keys=pg.evaluate("caches.keys()")
-    chk("cache versionate sensorlens-v9m-3-*",set(keys)>={"sensorlens-v9m-3-core"} and all(k.startswith("sensorlens-v9m-3-") for k in keys),keys)
-    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9m-3-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
+    chk("cache versionate sensorlens-v9m-4-*",set(keys)>={"sensorlens-v9m-4-core"} and all(k.startswith("sensorlens-v9m-4-") for k in keys),keys)
+    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9m-4-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
     chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest"}<=set(pre),pre)
     chk("precache: the two photos of the depth-of-field scene (0.12.0)",{"/hero/dof-scene-bg.webp","/hero/dof-scene-person.webp"}<=set(pre),pre)
     # pulizia vecchie cache: crea una cache finta 'sensorlens-v9h-0-core', forza update+activate di un SW nuovo non serve: verifichiamo la logica con una cache finta e un nuovo SW registrato con query
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     keys=pg.evaluate("caches.keys()")
     chk("activate cancella le cache di versioni precedenti (sensorlens-v9j-1-* ... v9j-5-*, v9l-1-*, v9l-2-*, v9l-3-*, runtime compresa)",
         "sensorlens-v9j-1-core" not in keys and "sensorlens-v9j-2-core" not in keys and "sensorlens-v9j-3-core" not in keys and "sensorlens-v9j-4-core" not in keys
-        and "sensorlens-v9j-5-core" not in keys and "sensorlens-v9j-5-runtime" not in keys and "sensorlens-v9l-1-core" not in keys and "sensorlens-v9l-1-runtime" not in keys and "sensorlens-v9l-2-core" not in keys and "sensorlens-v9l-2-runtime" not in keys and "sensorlens-v9l-3-core" not in keys and "sensorlens-v9l-3-runtime" not in keys and "sensorlens-v9m-1-core" not in keys and "sensorlens-v9m-1-runtime" not in keys and any(k.startswith("sensorlens-v9m-3-") for k in keys),keys)
+        and "sensorlens-v9j-5-core" not in keys and "sensorlens-v9j-5-runtime" not in keys and "sensorlens-v9l-1-core" not in keys and "sensorlens-v9l-1-runtime" not in keys and "sensorlens-v9l-2-core" not in keys and "sensorlens-v9l-2-runtime" not in keys and "sensorlens-v9l-3-core" not in keys and "sensorlens-v9l-3-runtime" not in keys and "sensorlens-v9m-1-core" not in keys and "sensorlens-v9m-1-runtime" not in keys and "sensorlens-v9m-3-core" not in keys and any(k.startswith("sensorlens-v9m-4-") for k in keys),keys)
     ctx.close(); shutil.rmtree(prof,True); shutil.rmtree(prof2,True)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)
