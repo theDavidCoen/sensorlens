@@ -187,7 +187,7 @@ differs from the reference value below; that is expected.
 ## Build
 
 `site/index.html` is the reference file of version 0.14.1
-(sha256 `7d03828646a9e8aabd3c65c0fd705c91b465332a5c53e2478fbb0df88e1b6a31`).
+(sha256 `292634d45d12124501aa8198acfdd645d313dcb596ee8754e4481db1e073b638`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -206,7 +206,7 @@ python3 src/v9j4/build_v9j4.py    # -> .build/index.v9j4.html (sha256 942cc2d9..
 python3 src/v9l/build_v9l.py      # -> .build/index.v9l.html  (sha256 a6f967a8..., first 0.12.0 cut)
 python3 src/v9l1/build_v9l1.py    # -> .build/index.v9l1.html (sha256 af8cb186..., 0.12.0)
 python3 src/v9l2/build_v9l2.py    # -> .build/index.v9l2.html (sha256 edf059a4..., 0.13.0)
-python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 7d038286..., same as site/index.html)
+python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 292634d4..., same as site/index.html)
 ```
 
 `src/v9l/build_v9l.py` (0.12.0) adds the mount filter, "Modifica", the zoom ring and the depth-of-field photos;

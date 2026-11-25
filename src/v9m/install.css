@@ -1,6 +1,8 @@
-/* v9m (0.14.1): install invitation. Fixed overlay at the top of the viewport.
-   Hidden, it takes no space. The page scrolls underneath. */
-.sl-install{position:fixed;top:0;left:0;right:0;z-index:90;padding:max(env(safe-area-inset-top,0px),8px) 10px 10px;pointer-events:none}
+/* v9m (0.14.1): install invitation. Fixed below the sticky header; page scrolls underneath. */
+:root{--sitehead-h:52px;--sl-install-h:0px}
+html{scroll-padding-top:calc(96px + var(--sl-install-h, 0px))}
+.results,.step,#rapido,#guide,#tecnici,#tabella,#calcolatore,#guida-potere-risolvente{scroll-margin-top:calc(96px + var(--sl-install-h, 0px))}
+.sl-install{position:fixed;top:calc(var(--sitehead-h, 52px) + env(safe-area-inset-top, 0px));left:0;right:0;z-index:90;padding:0 10px 10px;pointer-events:none}
 .sl-install[hidden]{display:none}
 .sl-install:not([hidden]){animation:slInstallIn .26s ease-out}
 @keyframes slInstallIn{from{transform:translateY(-110%);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -16,7 +18,7 @@
   .sl-install-in{max-width:none}
 }
 @media (max-width:420px){
-  .sl-install{padding:max(env(safe-area-inset-top,0px),6px) 8px 8px}
+  .sl-install{padding:0 8px 8px}
   .sl-install-in{padding:10px;border-radius:12px}
   .sl-install-btns{width:100%}
   .sl-install-btns button{flex:1 1 auto}

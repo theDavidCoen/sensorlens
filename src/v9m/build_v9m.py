@@ -40,9 +40,9 @@ BANNER = '''<div id="slInstall" class="sl-install" role="region" aria-label="Inv
 '''
 js = open(os.path.join(HERE, "install.js"), encoding="utf-8").read()
 assert "</script" not in js.lower()
-rep('''<body>
-<a class="skip" href="#calcolatore">Vai al calcolatore</a>''', '''<body>
-''' + BANNER + '''<a class="skip" href="#calcolatore">Vai al calcolatore</a>''')
+rep('''<a class="skip" href="#calcolatore">Vai al calcolatore</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="lg-fujifilm"''', '''<a class="skip" href="#calcolatore">Vai al calcolatore</a>
+''' + BANNER + '''<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="lg-fujifilm"''')
 rep('''<script>
 /* v9i: web app installabile.''', '''<script>
 ''' + js + '''</script>

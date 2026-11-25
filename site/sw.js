@@ -9,7 +9,7 @@
      hero/dof-scene-person-1120.webp): come le foto hero, scaricate solo quando si apre la finestra.
    - Cache versionata: all'attivazione le versioni precedenti vengono cancellate. */
 "use strict";
-const VERSION = "sensorlens-v9m-2";
+const VERSION = "sensorlens-v9m-3";
 const CORE = VERSION + "-core";
 const RUNTIME = VERSION + "-runtime";
 const PRECACHE = [

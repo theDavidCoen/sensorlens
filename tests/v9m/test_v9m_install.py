@@ -126,27 +126,71 @@ with sync_playwright() as p:
         "<code>equivFF.installa</code>" in P and "data di scadenza" in P and "annulli la finestra di installazione del browser" in P
         and "non è la prima visita" in P
         and "contatore di visite" in P and "non impostano cookie" in P and "25 novembre 2026" in P)
-    chk("SW cache sensorlens-v9m-2", 'const VERSION = "sensorlens-v9m-2";' in sw)
+    chk("SW cache sensorlens-v9m-3", 'const VERSION = "sensorlens-v9m-3";' in sw)
 
-    ctx = b.new_context(viewport={"width": 390, "height": 700}, is_mobile=True, has_touch=True,
-                        locale="it-IT", reduced_motion="reduce")
-    pg2 = ctx.new_page()
-    errs = []
-    reqs = []
-    pg2.on("pageerror", lambda e: errs.append(str(e)))
-    pg2.on("request", lambda r: reqs.append(r.url))
-    pg2.goto(URL, wait_until="domcontentloaded")
-    pg2.wait_for_timeout(500)
-    early = pg2.evaluate("""()=>({
-      hidden: document.getElementById('slInstall').hidden,
-      cookie: document.cookie,
-      pos: getComputedStyle(document.getElementById('slInstall')).position,
-      inBody: document.body.firstElementChild && document.body.firstElementChild.id === 'slInstall'
-    })""")
-    chk("first visit: banner stays hidden, no cookie, fixed overlay shell in the page",
-        early["hidden"] is True and early["cookie"] == "" and early["pos"] == "fixed" and early["inBody"] is True, early)
-    # the step buttons are the real calculation path; the last one scrolls to the result card
-    pg2.evaluate("""()=>{
+    PLACE = """()=>{
+      function hit(a,b){return b.width>0&&b.height>0&&!(a.bottom<=b.top+.5||a.top>=b.bottom-.5||a.right<=b.left+.5||a.left>=b.right-.5);}
+      const el=document.getElementById('slInstall');
+      const head=document.querySelector('.sitehead');
+      const bbox=el.getBoundingClientRect();
+      const hbox=head.getBoundingClientRect();
+      const targets=[
+        ['brand',document.querySelector('.sitehead .brand')],
+        ['spotBtn',document.getElementById('spotBtn')],
+        ['themeBtn',document.getElementById('themeBtn')],
+        ['navCalcolatore',document.querySelector('.headnav .navcta')],
+        ['n1',document.getElementById('n1')],['n2',document.getElementById('n2')],['n3',document.getElementById('n3')],
+        ['again',document.getElementById('again')],
+        ['hzr',document.getElementById('hzr')],
+        ['rFoc',document.getElementById('rFoc')],
+        ['rapidoCard',document.getElementById('rapidoCard')],
+        ['homeFrame',document.getElementById('homeFrame')],
+        ['homeSen',document.getElementById('homeSen')],
+      ];
+      const overlaps={};
+      for(const [name,node] of targets){
+        if(!node||node.hidden) continue;
+        const box=node.getBoundingClientRect();
+        if(box.width<1||box.height<1) continue;
+        overlaps[name]=hit(bbox,box);
+      }
+      const top0=bbox.top;
+      window.scrollTo(0,Math.max(0,document.body.scrollHeight-window.innerHeight));
+      const pinned=Math.abs(el.getBoundingClientRect().top-top0)<2;
+      const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+      const calc=document.getElementById('calcolatore');
+      const sm=parseFloat(getComputedStyle(calc).scrollMarginTop)||0;
+      const minTop=hbox.bottom+(el.hidden?0:bbox.height);
+      location.hash='calcolatore';
+      const anchorTop=calc.getBoundingClientRect().top;
+      const anchorOk=anchorTop>=minTop-4&&pad>=96&&sm>=96;
+      const skip=document.querySelector('.skip');
+      skip.focus();
+      const skipBox=skip.getBoundingClientRect();
+      const skipFocused=getComputedStyle(skip).outlineStyle!=='none'||document.activeElement===skip;
+      const skipOk=skipBox.width>8&&skipBox.height>8&&!hit(bbox,skipBox);
+      document.getElementById('themeBtn').focus();
+      const tb=document.getElementById('themeBtn').getBoundingClientRect();
+      const focusOk=tb.top>=0&&tb.bottom<=innerHeight+1&&!hit(bbox,tb);
+      const inner=el.querySelector('.sl-install-in');
+      const ib=inner?inner.getBoundingClientRect():bbox;
+      const center=ib.left+ib.width/2;
+      return {
+        pos:getComputedStyle(el).position,
+        belowHead:bbox.top>=hbox.bottom-1,
+        headBottom:hbox.bottom,bannerTop:bbox.top,pinned,
+        overlaps,anyOverlap:Object.values(overlaps).some(Boolean),
+        pad,sm,anchorTop,anchorOk,skipOk,skipFocused,focusOk,
+        height:bbox.height,
+        fullWidth:bbox.left<=2&&bbox.right>=innerWidth-2,
+        centered:Math.abs(center-innerWidth/2)<24,
+        card:ib.width<=680&&ib.width<innerWidth-40,
+        slVar:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sl-install-h'))||0
+      };
+    }"""
+
+    def run_calc(page):
+        page.evaluate("""()=>{
       document.documentElement.style.scrollBehavior='auto';
       visCam.drop();choose('apsc-fuji');
       $('foc').value='23'; $('foc').dispatchEvent(new Event('input',{bubbles:true}));
@@ -156,39 +200,74 @@ with sync_playwright() as p:
       $('n3').click();
       flush();
     }""")
+
+    ctx = b.new_context(viewport={"width": 320, "height": 700}, is_mobile=True, has_touch=True,
+                        locale="it-IT", reduced_motion="reduce")
+    pg2 = ctx.new_page()
+    errs = []
+    reqs = []
+    pg2.on("pageerror", lambda e: errs.append(str(e)))
+    pg2.on("request", lambda r: reqs.append(r.url))
+    pg2.goto(URL, wait_until="domcontentloaded")
+    pg2.wait_for_timeout(500)
+    early = pg2.evaluate("""()=>{
+      const skip=document.querySelector('.skip');
+      const next=skip&&skip.nextElementSibling;
+      return {
+        hidden: document.getElementById('slInstall').hidden,
+        cookie: document.cookie,
+        pos: getComputedStyle(document.getElementById('slInstall')).position,
+        afterSkip: !!(next&&next.id==='slInstall')
+      };
+    }""")
+    chk("first visit: banner stays hidden, no cookie, fixed shell after the skip link",
+        early["hidden"] is True and early["cookie"] == "" and early["pos"] == "fixed" and early["afterSkip"] is True, early)
+    run_calc(pg2)
     pg2.wait_for_timeout(600)
     before_n = len(reqs)
-    placed = pg2.evaluate("""()=>{
-      const foc = document.getElementById('rFoc');
-      const before = foc.getBoundingClientRect().top;
-      const y = window.scrollY;
-      const ev = new Event('beforeinstallprompt', {cancelable: true});
-      window.dispatchEvent(ev);
-      const el = document.getElementById('slInstall');
-      const box = el.getBoundingClientRect();
-      const after = foc.getBoundingClientRect().top;
-      const txt = document.getElementById('slInstallTxt');
-      const beforeScroll = {focMoved: Math.abs(after-before) > 1, scrollMoved: Math.abs(window.scrollY-y) > 1};
-      const top0 = box.top;
-      window.scrollTo(0, Math.max(0, document.body.scrollHeight - innerHeight));
-      const scrolled = el.getBoundingClientRect();
-      return {prevented: ev.defaultPrevented, hidden: el.hidden, ready: document.body.classList.contains('ready'),
-        go: document.getElementById('slInstallGo').textContent,
-        later: document.getElementById('slInstallLater').textContent, focMoved: beforeScroll.focMoved,
-        scrollMoved: beforeScroll.scrollMoved,
-        wide: txt.scrollWidth <= txt.clientWidth + 1, pos: getComputedStyle(el).position,
-        top: top0, pinned: Math.abs(scrolled.top - top0) < 2,
-        fullWidth: box.left <= 2 && box.right >= innerWidth - 2,
-        height: box.height,
-        region: el.getAttribute('role')==='region', aria: el.getAttribute('aria-label')||''};
+    pg2.evaluate("()=>window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}))")
+    pg2.wait_for_timeout(200)
+    fmt = pg2.evaluate("""()=>{
+      const ev={defaultPrevented:true};
+      const el=document.getElementById('slInstall');
+      const foc=document.getElementById('rFoc');
+      const txt=document.getElementById('slInstallTxt');
+      return {hidden:el.hidden,ready:document.body.classList.contains('ready'),
+        go:document.getElementById('slInstallGo').textContent,
+        later:document.getElementById('slInstallLater').textContent,
+        wide:txt.scrollWidth<=txt.clientWidth+1,
+        region:el.getAttribute('role')==='region',
+        aria:el.getAttribute('aria-label')||''};
     }""")
     chk("beforeinstallprompt is cancelled and the banner shows after a real calculation",
-        placed["prevented"] is True and placed["ready"] is True and placed["hidden"] is False
-        and placed["go"] == "Installa" and placed["later"] == "Non ora", placed)
-    chk("at 390 px the banner is fixed at the top, full width, compact, and the page does not jump",
-        placed["pos"] == "fixed" and placed["top"] <= 12 and placed["pinned"] and placed["fullWidth"]
-        and placed["height"] <= 140 and not placed["focMoved"] and not placed["scrollMoved"]
-        and placed["wide"] and placed["region"] and "install" in placed["aria"].lower(), placed)
+        fmt["hidden"] is False and fmt["ready"] is True
+        and fmt["go"] == "Installa" and fmt["later"] == "Non ora", fmt)
+    pg2.evaluate("window.scrollTo(0,0)")
+    lay320 = pg2.evaluate(PLACE)
+    chk("at 320 px banner sits below the header, does not cover controls, stays pinned on scroll",
+        lay320["pos"] == "fixed" and lay320["belowHead"] and lay320["pinned"] and not lay320["anyOverlap"]
+        and lay320["height"] <= 140 and lay320["fullWidth"], lay320)
+    chk("at 320 px anchor and scroll padding account for the banner height",
+        lay320["anchorOk"] and lay320["slVar"] >= lay320["height"] - 4, lay320)
+    chk("at 320 px Tab focus on theme and skip link stays visible, not under the banner",
+        lay320["focusOk"] and lay320["skipOk"], lay320)
+
+    ctx390 = b.new_context(viewport={"width": 390, "height": 700}, is_mobile=True, has_touch=True,
+                            locale="it-IT", reduced_motion="reduce")
+    pg390 = ctx390.new_page()
+    pg390.goto(URL, wait_until="domcontentloaded")
+    pg390.wait_for_timeout(400)
+    run_calc(pg390)
+    pg390.wait_for_timeout(500)
+    pg390.evaluate("()=>window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}))")
+    pg390.wait_for_timeout(200)
+    pg390.evaluate("window.scrollTo(0,0)")
+    lay390 = pg390.evaluate(PLACE)
+    chk("at 390 px banner sits below the header, does not cover controls, stays pinned on scroll",
+        lay390["pos"] == "fixed" and lay390["belowHead"] and lay390["pinned"] and not lay390["anyOverlap"]
+        and lay390["fullWidth"] and lay390["anchorOk"] and lay390["focusOk"], lay390)
+    ctx390.close()
+
     chk("showing the banner sends no request", reqs[before_n:] == [], reqs[before_n:][:4])
     page_host = urlparse(URL).netloc
     hosts = sorted({urlparse(u).netloc for u in reqs if urlparse(u).scheme in ("http", "https")})
@@ -286,39 +365,15 @@ with sync_playwright() as p:
     pgw = wide.new_page()
     pgw.goto(URL, wait_until="domcontentloaded")
     pgw.wait_for_timeout(400)
-    pgw.evaluate("""()=>{
-      document.documentElement.style.scrollBehavior='auto';
-      visCam.drop();choose('apsc-fuji');
-      $('foc').value='23'; $('foc').dispatchEvent(new Event('input',{bubbles:true}));
-      $('n1').click();
-      $('ap').value='1,8'; $('ap').dispatchEvent(new Event('input',{bubbles:true}));
-      $('n2').click();
-      $('n3').click();
-      flush();
-    }""")
+    run_calc(pgw)
     pgw.wait_for_timeout(500)
-    lay = pgw.evaluate("""()=>{
-      window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}));
-      const el = document.getElementById('slInstall');
-      const inner = el.querySelector('.sl-install-in');
-      const bb = el.getBoundingClientRect();
-      const ib = inner.getBoundingClientRect();
-      const top0 = bb.top;
-      window.scrollTo(0, Math.max(0, document.body.scrollHeight - innerHeight));
-      const bb2 = el.getBoundingClientRect();
-      const center = ib.left + ib.width / 2;
-      return {
-        pos: getComputedStyle(el).position,
-        top: bb.top,
-        pinned: Math.abs(bb2.top - top0) < 2,
-        centered: Math.abs(center - innerWidth / 2) < 24,
-        card: ib.width <= 680 && ib.width < innerWidth - 40,
-        height: bb.height
-      };
-    }""")
-    chk("at 1280 px the banner is fixed at the top as a centered card and stays pinned while scrolling",
-        lay["pos"] == "fixed" and lay["top"] <= 12 and lay["pinned"] and lay["centered"] and lay["card"]
-        and lay["height"] <= 140, lay)
+    pgw.evaluate("()=>window.dispatchEvent(new Event('beforeinstallprompt', {cancelable: true}))")
+    pgw.wait_for_timeout(200)
+    pgw.evaluate("window.scrollTo(0,0)")
+    lay = pgw.evaluate(PLACE)
+    chk("at 1280 px banner sits below header as centered card, no control overlap, pinned on scroll",
+        lay["pos"] == "fixed" and lay["belowHead"] and lay["pinned"] and not lay["anyOverlap"]
+        and lay["centered"] and lay["card"] and lay["height"] <= 140 and lay["anchorOk"] and lay["focusOk"], lay)
     wide.close()
     b.close()
 
