@@ -8,6 +8,18 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-11-27
+
+Internal name v9m. `site/index.html` sha256 `3e79e7c947d35992396415f06f7d43a76e002b62a6278105a2bc4cef9c5cd7e9`, `site/sw.js` sha256 `b9b75fa8352cb3c775ff014e75e4c64be16f6c9aeb214980f3d6707606b4ca0e`
+(cache `sensorlens-v9m-6`).
+
+### Changed
+
+- Canonical public URL for search engines and social previews: `https://www.sensorlens.it/` in `site/index.html` (canonical, hreflang, Open Graph, Twitter, JSON-LD), `site/privacy-cookie.html`, `site/manifest.webmanifest`, `site/robots.txt` and `site/sitemap.xml`.
+- Service worker cache `sensorlens-v9m-6`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-5` (the home page in the precache list changed).
+- `src/v9m/build_v9m3.py` and `src/v9m/build_seo.py` reproduce the served SEO files; `scripts/set-site-url.py` still updates the same paths for other hosts.
+- `tests/v9m/test_v9m_canonical.py`: canonical URL checks and build reproducibility.
+
 ## [0.14.2] - 2026-11-27
 
 Internal name v9m. `site/index.html` sha256 `efe4d0b9f8b4b4c23335ec5ba74dc58d5a3b232d984e0e1bf0aeffaae00925ac`, `site/sw.js` sha256 `bd4e4c3e7fa85a00fc8195795502e7c50ffaca68d68bca0b558873d2174e31b2`

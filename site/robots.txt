@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sensorlens.davidcoen.it/sitemap.xml
+Sitemap: https://www.sensorlens.it/sitemap.xml

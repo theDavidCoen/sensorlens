@@ -39,7 +39,7 @@ chk('index.html links favicon.ico', 'rel="icon" href="favicon.ico"' in H)
 chk("inline favicon links unchanged", 'rel="icon" type="image/svg+xml"' in H and 'rel="apple-touch-icon"' in H)
 
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk('SW cache sensorlens-v9m-5', 'const VERSION = "sensorlens-v9m-5";' in sw)
+chk('SW cache sensorlens-v9m-6', 'const VERSION = "sensorlens-v9m-6";' in sw)
 prec = sw[sw.index("PRECACHE"):sw.index("];", sw.index("PRECACHE"))]
 chk("SW precaches favicon.ico", '"favicon.ico"' in prec)
 
@@ -47,9 +47,11 @@ chk("SW precaches favicon.ico", '"favicon.ico"' in prec)
 import subprocess, shutil, tempfile
 
 LINK = '<link rel="icon" href="favicon.ico" sizes="any">\n'
+OLD_BASE = "https://sensorlens.davidcoen.it/"
+NEW_BASE = "https://www.sensorlens.it/"
 ref_txt = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
 chk("index.html has favicon.ico link", LINK in ref_txt)
-v9m_txt = ref_txt.replace(LINK, "", 1)
+v9m_txt = ref_txt.replace(NEW_BASE, OLD_BASE).replace(LINK, "", 1)
 chk(
     "0.14.1 index.html sha256 (without favicon link)",
     hashlib.sha256(v9m_txt.encode()).hexdigest()
@@ -66,12 +68,25 @@ try:
         capture_output=True,
         text=True,
     )
-    built = open(os.path.join(B, "index.v9m2.html"), "rb").read() if _r.returncode == 0 else b""
+    chk(
+        "build: src/v9m/build_v9m2.py gives 0.14.2 (efe4d0b9...)",
+        _r.returncode == 0
+        and hashlib.sha256(open(os.path.join(B, "index.v9m2.html"), "rb").read()).hexdigest()
+        == "efe4d0b9f8b4b4c23335ec5ba74dc58d5a3b232d984e0e1bf0aeffaae00925ac",
+        _r.stderr[-300:] if _r.returncode else "",
+    )
+    _r3 = subprocess.run(
+        [sys.executable, os.path.join(REPO, "src", "v9m", "build_v9m3.py")],
+        env=dict(os.environ, SENSORLENS_BUILD_DIR=B),
+        capture_output=True,
+        text=True,
+    )
+    built = open(os.path.join(B, "index.v9m3.html"), "rb").read() if _r3.returncode == 0 else b""
     ref = open(os.path.join(SITE, "index.html"), "rb").read()
     chk(
-        "build: src/v9m/build_v9m2.py reproduces site/index.html byte for byte",
-        _r.returncode == 0 and built == ref,
-        _r.stderr[-300:] if _r.returncode else (len(built), len(ref)),
+        "build: src/v9m/build_v9m3.py reproduces site/index.html byte for byte",
+        _r3.returncode == 0 and built == ref,
+        _r3.stderr[-300:] if _r3.returncode else (len(built), len(ref)),
     )
 finally:
     shutil.rmtree(B, True)

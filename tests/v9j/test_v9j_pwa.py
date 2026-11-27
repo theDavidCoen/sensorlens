@@ -9,7 +9,16 @@ import json, os, sys, time
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 _MANIFEST=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../site/manifest.webmanifest")
-ORIGIN=os.environ.get("SITE_ORIGIN") or json.load(open(_MANIFEST,encoding="utf-8"))["id"]
+_MAN=json.load(open(_MANIFEST,encoding="utf-8"))
+_mid=_MAN.get("id")
+if os.environ.get("SITE_ORIGIN"):
+    ORIGIN=os.environ["SITE_ORIGIN"]
+elif isinstance(_mid,str) and _mid.startswith("https://"):
+    ORIGIN=_mid
+else:
+    ORIGIN="https://www.sensorlens.it/"
+if not ORIGIN.endswith("/"):
+    ORIGIN+="/"
 HOST=urlparse(ORIGIN).hostname
 OUT=os.environ.get("OUT",os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../.test-output"))
 os.makedirs(OUT,exist_ok=True)
@@ -46,12 +55,12 @@ with sync_playwright() as p:
     pm=man.get("parsed") or {}
     js=json.loads(man.get("data") or "{}")
     chk("display standalone",js.get("display")=="standalone",js.get("display"))
-    chk("start_url/scope/id sull'origine",all(js.get(k)==ORIGIN for k in ("start_url","scope","id")))
+    chk("manifest id/start_url/scope relative",all(js.get(k)=="/" for k in ("start_url","scope","id")),js)
     chk("icone maskable 192 e 512",{i["sizes"] for i in js["icons"] if i.get("purpose")=="maskable"}=={"192x192","512x512"})
     inst=cdp.send("Page.getInstallabilityErrors")
     chk("Page.getInstallabilityErrors vuoto",inst.get("installabilityErrors")==[],inst)
     try:
-        ids=cdp.send("Page.getAppId"); chk("Page.getAppId = id del manifest",ids.get("appId")==ORIGIN,ids)
+        ids=cdp.send("Page.getAppId"); chk("Page.getAppId = origine",ids.get("appId")==ORIGIN,ids)
     except Exception as e: print("info getAppId non disponibile",e)
     csp=[l for l in logs if "Content Security Policy" in l.get("text","")]+[c for c in cons if "Content Security Policy" in c[1]]
     chk("nessuna violazione CSP (pagina, manifest, SW)",not csp,csp[:3])
@@ -69,8 +78,8 @@ with sync_playwright() as p:
     chk("sw.js MIME JavaScript","javascript" in h.get("content-type",""),h.get("content-type"))
     chk("CSP header con worker-src 'self'","worker-src 'self'" in h.get("content-security-policy",""))
     keys=pg.evaluate("caches.keys()")
-    chk("cache versionate sensorlens-v9m-5-*",set(keys)>={"sensorlens-v9m-5-core"} and all(k.startswith("sensorlens-v9m-5-") for k in keys),keys)
-    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9m-5-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
+    chk("cache versionate sensorlens-v9m-6-*",set(keys)>={"sensorlens-v9m-6-core"} and all(k.startswith("sensorlens-v9m-6-") for k in keys),keys)
+    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9m-6-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
     chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest","/favicon.ico"}<=set(pre),pre)
     chk("precache: the two photos of the depth-of-field scene (0.12.0)",{"/hero/dof-scene-bg.webp","/hero/dof-scene-person.webp"}<=set(pre),pre)
     # pulizia vecchie cache: crea una cache finta 'sensorlens-v9h-0-core', forza update+activate di un SW nuovo non serve: verifichiamo la logica con una cache finta e un nuovo SW registrato con query
@@ -115,13 +124,15 @@ with sync_playwright() as p:
       await caches.open('sensorlens-v9l-2-runtime').then(c=>c.put('/q',new Response('q')));
       await caches.open('sensorlens-v9l-3-core').then(c=>c.put('/p',new Response('p')));
       await caches.open('sensorlens-v9l-3-runtime').then(c=>c.put('/o',new Response('o')));
+      await caches.open('sensorlens-v9m-5-core').then(c=>c.put('/n',new Response('n')));
+      await caches.open('sensorlens-v9m-5-runtime').then(c=>c.put('/m',new Response('m')));
     }""")
     pg.goto(ORIGIN,wait_until="load")
     pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(800)
     keys=pg.evaluate("caches.keys()")
     chk("activate cancella le cache di versioni precedenti (sensorlens-v9j-1-* ... v9j-5-*, v9l-1-*, v9l-2-*, v9l-3-*, runtime compresa)",
         "sensorlens-v9j-1-core" not in keys and "sensorlens-v9j-2-core" not in keys and "sensorlens-v9j-3-core" not in keys and "sensorlens-v9j-4-core" not in keys
-        and "sensorlens-v9j-5-core" not in keys and "sensorlens-v9j-5-runtime" not in keys and "sensorlens-v9l-1-core" not in keys and "sensorlens-v9l-1-runtime" not in keys and "sensorlens-v9l-2-core" not in keys and "sensorlens-v9l-2-runtime" not in keys and "sensorlens-v9l-3-core" not in keys and "sensorlens-v9l-3-runtime" not in keys and "sensorlens-v9m-1-core" not in keys and "sensorlens-v9m-1-runtime" not in keys and "sensorlens-v9m-3-core" not in keys and "sensorlens-v9m-4-core" not in keys and "sensorlens-v9m-4-runtime" not in keys and any(k.startswith("sensorlens-v9m-5-") for k in keys),keys)
+        and "sensorlens-v9j-5-core" not in keys and "sensorlens-v9j-5-runtime" not in keys and "sensorlens-v9l-1-core" not in keys and "sensorlens-v9l-1-runtime" not in keys and "sensorlens-v9l-2-core" not in keys and "sensorlens-v9l-2-runtime" not in keys and "sensorlens-v9l-3-core" not in keys and "sensorlens-v9l-3-runtime" not in keys and "sensorlens-v9m-1-core" not in keys and "sensorlens-v9m-1-runtime" not in keys and "sensorlens-v9m-3-core" not in keys and "sensorlens-v9m-4-core" not in keys and "sensorlens-v9m-4-runtime" not in keys and "sensorlens-v9m-5-core" not in keys and "sensorlens-v9m-5-runtime" not in keys and any(k.startswith("sensorlens-v9m-6-") for k in keys),keys)
     ctx.close(); shutil.rmtree(prof,True); shutil.rmtree(prof2,True)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

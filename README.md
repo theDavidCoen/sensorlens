@@ -3,7 +3,7 @@
 A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
 **RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
 
-Current version: **0.14.2** (internal name v9m), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+Current version: **0.15.0** (internal name v9m), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
 
 SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
 a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
@@ -186,8 +186,8 @@ differs from the reference value below; that is expected.
 
 ## Build
 
-`site/index.html` is the reference file of version 0.14.2
-(sha256 `efe4d0b9f8b4b4c23335ec5ba74dc58d5a3b232d984e0e1bf0aeffaae00925ac`).
+`site/index.html` is the reference file of version 0.15.0
+(sha256 `3e79e7c947d35992396415f06f7d43a76e002b62a6278105a2bc4cef9c5cd7e9`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -207,7 +207,9 @@ python3 src/v9l/build_v9l.py      # -> .build/index.v9l.html  (sha256 a6f967a8..
 python3 src/v9l1/build_v9l1.py    # -> .build/index.v9l1.html (sha256 af8cb186..., 0.12.0)
 python3 src/v9l2/build_v9l2.py    # -> .build/index.v9l2.html (sha256 edf059a4..., 0.13.0)
 python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 409e2221..., 0.14.1)
-python3 src/v9m/build_v9m2.py     # -> .build/index.v9m2.html (sha256 efe4d0b9..., same as site/index.html)
+python3 src/v9m/build_v9m2.py     # -> .build/index.v9m2.html (sha256 efe4d0b9..., 0.14.2)
+python3 src/v9m/build_v9m3.py     # -> .build/index.v9m3.html (sha256 3e79e7c9..., same as site/index.html)
+python3 src/v9m/build_seo.py     # manifest, robots, sitemap, privacy-cookie (canonical host)
 ```
 
 `src/v9l/build_v9l.py` (0.12.0) adds the mount filter, "Modifica", the zoom ring and the depth-of-field photos;
@@ -216,12 +218,13 @@ blur factor, 12 m limit); `src/v9l2/build_v9l2.py` (0.13.0) removes the focal-le
 and adds the zoom dialog (`src/v9l2/v9l2.js`, `src/v9l2/v9l2.css`); its large photos are made by
 `src/v9l2/photos/` (evidence in `docs/credits/commons-large/`). `src/v9m/build_v9m.py` (0.14.1) adds the
 install invitation (`src/v9m/install.js`, `src/v9m/install.css`). `src/v9m/build_v9m2.py` (0.14.2) adds the
-`favicon.ico` asset link (`site/favicon.ico` from `src/v9e/favicon_v9/`).
+`favicon.ico` asset link (`site/favicon.ico` from `src/v9e/favicon_v9/`). `src/v9m/build_v9m3.py` (0.15.0) sets the
+canonical public URL to `https://www.sensorlens.it/`; `src/v9m/build_seo.py` updates the other served SEO files.
 It embeds `src/v9l/mountdb.json` (rebuilt from `site/fotocamere.json` by `src/v9l/mounts/build_mounts.py`) and
 checks the photos in `site/hero/` against the evidence in `docs/credits/commons/` (fetched by the scripts in
 `src/v9l/photos/`, see [CREDITS.md](CREDITS.md)).
 
-`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps, the 0.13.0 step (checked by sha), the 0.14.1 step and the 0.14.2 step; each checks the result byte for byte
+`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps, the 0.13.0 step (checked by sha), the 0.14.1, 0.14.2 and 0.15.0 steps; each checks the result byte for byte
 (they need the git history; CI checks out with `fetch-depth: 0`).
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
