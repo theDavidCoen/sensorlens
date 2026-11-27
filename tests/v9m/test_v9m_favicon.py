@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""0.14.2 (v9m): favicon.ico at site root, valid multi-size ICO, HTML and SW references."""
+import hashlib, os, struct, sys
+from PIL import Image
+
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+SITE = os.path.join(REPO, "site")
+OK, FAIL = [], []
+
+
+def chk(name, cond, info=""):
+    (OK if cond else FAIL).append(name if cond else f"{name}: {info}")
+    print(("ok  " if cond else "FAIL"), name, "" if cond else info)
+
+
+ICO = os.path.join(SITE, "favicon.ico")
+chk("site/favicon.ico exists", os.path.isfile(ICO))
+with open(ICO, "rb") as f:
+    raw = f.read()
+chk("favicon.ico is non-empty", len(raw) > 0, len(raw))
+chk("favicon.ico magic ICO", raw[:4] == b"\x00\x00\x01\x00")
+n = struct.unpack("<H", raw[4:6])[0]
+chk("favicon.ico embeds 3 images", n == 3, n)
+sizes = set()
+off = 6
+for _ in range(n):
+    w, h = raw[off], raw[off + 1]
+    off += 16
+    sizes.add((256 if w == 0 else w, 256 if h == 0 else h))
+chk("favicon.ico sizes 16, 32, 48", sizes == {(16, 16), (32, 32), (48, 48)}, sizes)
+try:
+    im = Image.open(ICO)
+    chk("Pillow opens favicon.ico", im.format == "ICO")
+except Exception as e:
+    chk("Pillow opens favicon.ico", False, str(e))
+
+H = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+chk('index.html links favicon.ico', 'rel="icon" href="favicon.ico"' in H)
+chk("inline favicon links unchanged", 'rel="icon" type="image/svg+xml"' in H and 'rel="apple-touch-icon"' in H)
+
+sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
+chk('SW cache sensorlens-v9m-5', 'const VERSION = "sensorlens-v9m-5";' in sw)
+prec = sw[sw.index("PRECACHE"):sw.index("];", sw.index("PRECACHE"))]
+chk("SW precaches favicon.ico", '"favicon.ico"' in prec)
+
+# build chain: v9m2 reproduces site/index.html
+import subprocess, shutil, tempfile
+
+B = tempfile.mkdtemp(prefix="sl-fav-")
+try:
+    r = subprocess.run(
+        ["git", "show", "main:site/index.html"],
+        capture_output=True,
+        cwd=REPO,
+    )
+    chk("git history has 0.14.1 index.html on main", r.returncode == 0)
+    v9m = r.stdout if r.returncode == 0 else b""
+    chk(
+        "0.14.1 index.html sha256",
+        hashlib.sha256(v9m).hexdigest() == "409e22218cd8801793af2ee466c77064478dbe52575958de95a8ce48ddec7c82",
+        hashlib.sha256(v9m).hexdigest()[:16] if v9m else "?",
+    )
+    open(os.path.join(B, "index.v9m.html"), "wb").write(v9m)
+    _r = subprocess.run(
+        [sys.executable, os.path.join(REPO, "src", "v9m", "build_v9m2.py")],
+        env=dict(os.environ, SENSORLENS_BUILD_DIR=B),
+        capture_output=True,
+        text=True,
+    )
+    built = open(os.path.join(B, "index.v9m2.html"), "rb").read() if _r.returncode == 0 else b""
+    ref = open(os.path.join(SITE, "index.html"), "rb").read()
+    chk(
+        "build: src/v9m/build_v9m2.py reproduces site/index.html byte for byte",
+        _r.returncode == 0 and built == ref,
+        _r.stderr[-300:] if _r.returncode else (len(built), len(ref)),
+    )
+finally:
+    shutil.rmtree(B, True)
+
+# ICO should match the generator output in src/v9e/favicon_v9 (same asset pipeline)
+src_ico = os.path.join(REPO, "src", "v9e", "favicon_v9", "favicon.ico")
+if os.path.isfile(src_ico):
+    chk(
+        "site/favicon.ico matches src/v9e/favicon_v9/favicon.ico",
+        hashlib.sha256(raw).hexdigest() == hashlib.sha256(open(src_ico, "rb").read()).hexdigest(),
+    )
+
+print("\n", len(OK), "ok,", len(FAIL), "fail")
+for f in FAIL:
+    print(" ", f)
+sys.exit(1 if FAIL else 0)

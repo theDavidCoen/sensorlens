@@ -97,7 +97,8 @@ def main() -> int:
     chk("theme-color dark", 'name="theme-color" content="#0B1226" media="(prefers-color-scheme: dark)"' in head)
     chk("manifest link", 'rel="manifest" href="manifest.webmanifest"' in head)
     chk("favicon e apple-touch restano",
-        'rel="icon" type="image/svg+xml"' in head and 'rel="apple-touch-icon"' in head)
+        'rel="icon" type="image/svg+xml"' in head and 'rel="apple-touch-icon"' in head
+        and 'rel="icon" href="favicon.ico"' in head)
 
     # LAN must not appear in head / seo files
     seo_files = [
