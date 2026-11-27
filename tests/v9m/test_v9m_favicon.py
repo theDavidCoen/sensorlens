@@ -46,21 +46,20 @@ chk("SW precaches favicon.ico", '"favicon.ico"' in prec)
 # build chain: v9m2 reproduces site/index.html
 import subprocess, shutil, tempfile
 
+LINK = '<link rel="icon" href="favicon.ico" sizes="any">\n'
+ref_txt = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+chk("index.html has favicon.ico link", LINK in ref_txt)
+v9m_txt = ref_txt.replace(LINK, "", 1)
+chk(
+    "0.14.1 index.html sha256 (without favicon link)",
+    hashlib.sha256(v9m_txt.encode()).hexdigest()
+    == "409e22218cd8801793af2ee466c77064478dbe52575958de95a8ce48ddec7c82",
+    hashlib.sha256(v9m_txt.encode()).hexdigest()[:16],
+)
+
 B = tempfile.mkdtemp(prefix="sl-fav-")
 try:
-    r = subprocess.run(
-        ["git", "show", "main:site/index.html"],
-        capture_output=True,
-        cwd=REPO,
-    )
-    chk("git history has 0.14.1 index.html on main", r.returncode == 0)
-    v9m = r.stdout if r.returncode == 0 else b""
-    chk(
-        "0.14.1 index.html sha256",
-        hashlib.sha256(v9m).hexdigest() == "409e22218cd8801793af2ee466c77064478dbe52575958de95a8ce48ddec7c82",
-        hashlib.sha256(v9m).hexdigest()[:16] if v9m else "?",
-    )
-    open(os.path.join(B, "index.v9m.html"), "wb").write(v9m)
+    open(os.path.join(B, "index.v9m.html"), "w", encoding="utf-8").write(v9m_txt)
     _r = subprocess.run(
         [sys.executable, os.path.join(REPO, "src", "v9m", "build_v9m2.py")],
         env=dict(os.environ, SENSORLENS_BUILD_DIR=B),
