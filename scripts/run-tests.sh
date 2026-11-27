@@ -29,6 +29,7 @@ run test_v9l          python3 "$REPO/tests/v9l/test_v9l.py"            # 0.12.0:
 run test_v9l2         python3 "$REPO/tests/v9l2/test_v9l2.py"          # 0.13.0: lens card without slider, zoom dialog (example photo, real photos, DoF scene); engine and build
 run test_v9m_install  python3 "$REPO/tests/v9m/test_v9m_install.py"    # 0.14.1: install invitation (when to show, dismissal, standalone, iOS Safari)
 run test_v9m_favicon  python3 "$REPO/tests/v9m/test_v9m_favicon.py"    # 0.14.2: favicon.ico at site root
+run test_v9m_canonical python3 "$REPO/tests/v9m/test_v9m_canonical.py"   # 0.15.0: canonical https://www.sensorlens.it/
 
 # 2) PWA behind the simulated nginx vhost (allowlist + headers from deploy/nginx) on local HTTPS.
 #    The public host comes from site/manifest.webmanifest "id" (or SITE_ORIGIN).
