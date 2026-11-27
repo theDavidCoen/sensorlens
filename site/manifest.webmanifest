@@ -1,10 +1,10 @@
 {
-  "id": "https://www.sensorlens.it/",
+  "id": "/",
   "name": "SensorLens",
   "short_name": "SensorLens",
   "description": "Calcola la focale equivalente e il fattore di crop tra APS-C, full frame e altri formati. Confronta l'inquadratura e consulta le guide, con fonti citate.",
-  "start_url": "https://www.sensorlens.it/",
-  "scope": "https://www.sensorlens.it/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "lang": "it",

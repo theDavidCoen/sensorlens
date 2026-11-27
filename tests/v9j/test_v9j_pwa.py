@@ -9,7 +9,16 @@ import json, os, sys, time
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 _MANIFEST=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../site/manifest.webmanifest")
-ORIGIN=os.environ.get("SITE_ORIGIN") or json.load(open(_MANIFEST,encoding="utf-8"))["id"]
+_MAN=json.load(open(_MANIFEST,encoding="utf-8"))
+_mid=_MAN.get("id")
+if os.environ.get("SITE_ORIGIN"):
+    ORIGIN=os.environ["SITE_ORIGIN"]
+elif isinstance(_mid,str) and _mid.startswith("https://"):
+    ORIGIN=_mid
+else:
+    ORIGIN="https://www.sensorlens.it/"
+if not ORIGIN.endswith("/"):
+    ORIGIN+="/"
 HOST=urlparse(ORIGIN).hostname
 OUT=os.environ.get("OUT",os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../.test-output"))
 os.makedirs(OUT,exist_ok=True)
@@ -46,12 +55,12 @@ with sync_playwright() as p:
     pm=man.get("parsed") or {}
     js=json.loads(man.get("data") or "{}")
     chk("display standalone",js.get("display")=="standalone",js.get("display"))
-    chk("start_url/scope/id sull'origine",all(js.get(k)==ORIGIN for k in ("start_url","scope","id")))
+    chk("manifest id/start_url/scope relative",all(js.get(k)=="/" for k in ("start_url","scope","id")),js)
     chk("icone maskable 192 e 512",{i["sizes"] for i in js["icons"] if i.get("purpose")=="maskable"}=={"192x192","512x512"})
     inst=cdp.send("Page.getInstallabilityErrors")
     chk("Page.getInstallabilityErrors vuoto",inst.get("installabilityErrors")==[],inst)
     try:
-        ids=cdp.send("Page.getAppId"); chk("Page.getAppId = id del manifest",ids.get("appId")==ORIGIN,ids)
+        ids=cdp.send("Page.getAppId"); chk("Page.getAppId = origine",ids.get("appId")==ORIGIN,ids)
     except Exception as e: print("info getAppId non disponibile",e)
     csp=[l for l in logs if "Content Security Policy" in l.get("text","")]+[c for c in cons if "Content Security Policy" in c[1]]
     chk("nessuna violazione CSP (pagina, manifest, SW)",not csp,csp[:3])
@@ -115,6 +124,8 @@ with sync_playwright() as p:
       await caches.open('sensorlens-v9l-2-runtime').then(c=>c.put('/q',new Response('q')));
       await caches.open('sensorlens-v9l-3-core').then(c=>c.put('/p',new Response('p')));
       await caches.open('sensorlens-v9l-3-runtime').then(c=>c.put('/o',new Response('o')));
+      await caches.open('sensorlens-v9m-5-core').then(c=>c.put('/n',new Response('n')));
+      await caches.open('sensorlens-v9m-5-runtime').then(c=>c.put('/m',new Response('m')));
     }""")
     pg.goto(ORIGIN,wait_until="load")
     pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(800)

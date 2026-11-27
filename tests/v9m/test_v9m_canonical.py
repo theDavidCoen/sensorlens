@@ -74,7 +74,9 @@ chk(
 with open(os.path.join(SITE, "manifest.webmanifest"), encoding="utf-8") as f:
     man = json.load(f)
 for key in ("id", "start_url", "scope"):
-    chk(f"manifest: {key}", man.get(key) == BASE, man.get(key))
+    val = man.get(key)
+    chk(f"manifest: {key} relative", val == "/", val)
+    chk(f"manifest: {key} not absolute URL", not (isinstance(val, str) and val.startswith("https://")), val)
 chk("manifest: no old host", OLD not in json.dumps(man))
 
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
