@@ -8,6 +8,21 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-11-27
+
+Internal name v9m. `site/index.html` sha256 `efe4d0b9f8b4b4c23335ec5ba74dc58d5a3b232d984e0e1bf0aeffaae00925ac`, `site/sw.js` sha256 `bd4e4c3e7fa85a00fc8195795502e7c50ffaca68d68bca0b558873d2174e31b2`
+(cache `sensorlens-v9m-5`).
+
+### Added
+
+- `site/favicon.ico` (16, 32 and 48 px), same icon as the existing PWA assets; served at `/favicon.ico` (nginx allowlist was already in place).
+- `<link rel="icon" href="favicon.ico" sizes="any">` in `site/index.html`; inline favicon links and the manifest are unchanged.
+
+### Changed
+
+- Service worker cache `sensorlens-v9m-5`; `favicon.ico` is in the core precache list; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-4`.
+- `tests/v9m/test_v9m_favicon.py`: ICO structure, HTML and SW wiring, and `src/v9m/build_v9m2.py` reproduces `site/index.html`.
+
 ## [0.14.1] - 2026-11-25
 
 Internal name v9m. `site/index.html` sha256 `409e22218cd8801793af2ee466c77064478dbe52575958de95a8ce48ddec7c82`, `site/sw.js` sha256 `701f405124d926d8b982d8c20ccb36d6e9575f39fcfc96a1703cc1e6377cf9c2`
