@@ -25,7 +25,7 @@ function slugOf(u){
   return p.length?p[p.length-1]:"";
 }
 function kicker(){
-  return '<div class="ol-kicker"><img src="img/opticallimits-logo.png" alt="OpticalLimits" width="67" height="20"><h3>Giudizio OpticalLimits</h3></div>';
+  return '<div class="ol-kicker"><img src="__OL_LOGO_DATA_URI__" alt="OpticalLimits" width="67" height="20"><h3>Giudizio OpticalLimits</h3></div>';
 }
 function block(lens){
   const slug=slugOf(lens&&lens.u);

@@ -10,13 +10,13 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [0.16.0] - 2026-11-28
 
-Internal name v9n. `site/index.html` sha256 `298bf3da2de6e54859c35f650e58009e62e4cc3a4e1ad2cd791210209090b751`, `site/sw.js` sha256 `e0e43d6552c08aedd040c6822c11f4fb45f5f1d2693a6e33a9e426e876c32547`
+Internal name v9n. `site/index.html` sha256 `6ccb4aadd67fa448ff9b83dde75aa49c9a5d76e39fbeedd4530e18bf81d5d4eb`, `site/sw.js` sha256 `9a8613e8669c742ddf0acdf1d621bd8d371bd7d4dbf2acc4d915b21a10465e91`
 (cache `sensorlens-v9m-7`).
 
 ### Added
 
 - OpticalLimits judgement on the selected-lens card, for the 216 safe matches in `data/opticallimits_verdicts.json`. The card shows the overall score (`/100` or `/10` from `overall_max`), the label when present, Optical Quality, Build Quality and Price / Performance when present, the English quote in guillemets when present, and a link to the review. Other lenses show "Dato non disponibile" and a short explanation. No resolution numbers, MTF or charts.
-- Self-hosted OpticalLimits header logo at `site/img/opticallimits-logo.png` (nginx allowlist, service worker precache). The page does not hotlink opticallimits.com images.
+- OpticalLimits header logo kept at `site/img/opticallimits-logo.png` and inlined in the page at build time as a `data:image/png;base64` URI. The card does not request that file. The page does not hotlink opticallimits.com images.
 
 ### Changed
 

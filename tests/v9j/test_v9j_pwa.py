@@ -69,7 +69,7 @@ with sync_playwright() as p:
     # icone e screenshot raggiungibili tramite allowlist e decodificabili
     F=lambda u: pg.evaluate("""async(u)=>{const r=await fetch(u,{cache:'no-store'});const h={};r.headers.forEach((v,k)=>h[k]=v);return {s:r.status,h}}""",u)
     CAMIMG=pg.evaluate("()=>{const c=visCam.db().L.find(c=>c.img);return c&&c.img}")
-    for u in ("favicon.ico","icon-maskable-192.png","icon-maskable-512.png","screenshots/mobile-1.png","screenshots/desktop-1.png","sw.js","manifest.webmanifest","fotocamere.json",CAMIMG,"hero/dof-m-f2-0.webp","hero/dof-b-f22.webp","hero/dof-scene-bg.webp","hero/dof-scene-person.webp","hero/hf-street-2400.webp","hero/dof-m-f4-0-1920.webp","hero/dof-b-f22-1920.webp","hero/dof-scene-bg-1920.webp","hero/dof-scene-person-1120.webp","img/opticallimits-logo.png"):
+    for u in ("favicon.ico","icon-maskable-192.png","icon-maskable-512.png","screenshots/mobile-1.png","screenshots/desktop-1.png","sw.js","manifest.webmanifest","fotocamere.json",CAMIMG,"hero/dof-m-f2-0.webp","hero/dof-b-f22.webp","hero/dof-scene-bg.webp","hero/dof-scene-person.webp","hero/hf-street-2400.webp","hero/dof-m-f4-0-1920.webp","hero/dof-b-f22-1920.webp","hero/dof-scene-bg-1920.webp","hero/dof-scene-person-1120.webp"):
         r=F(ORIGIN+u); chk(f"GET /{u} 200 (allowlist simulata)",r["s"]==200,r["s"])
     for u in ("index.v9h.html","obiettivi/","screenshots/x.txt","cam-img/x.txt","cam-img/../index.html.bak"):
         r=F(ORIGIN+u); chk(f"GET /{u} 404 (fuori allowlist)",r["s"]==404,r["s"])
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9m-7-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
     chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest","/favicon.ico"}<=set(pre),pre)
     chk("precache: the two photos of the depth-of-field scene (0.12.0)",{"/hero/dof-scene-bg.webp","/hero/dof-scene-person.webp"}<=set(pre),pre)
-    chk("precache: OpticalLimits logo", "/img/opticallimits-logo.png" in set(pre), pre)
+    chk("precache does not include the OpticalLimits logo file", "/img/opticallimits-logo.png" not in set(pre), pre)
     # pulizia vecchie cache: crea una cache finta 'sensorlens-v9h-0-core', forza update+activate di un SW nuovo non serve: verifichiamo la logica con una cache finta e un nuovo SW registrato con query
     # network-first per i dati: il SW non deve rispondere dalla cache quando la rete c'è
     stamp=pg.evaluate("""async()=>{const r=await fetch('update-status.json',{cache:'no-cache'});return r.headers.get('date')}""")

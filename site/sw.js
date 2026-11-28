@@ -24,8 +24,7 @@ const PRECACHE = [
   "fotocamere.json",
   "update-status.json",
   "hero/dof-scene-bg.webp",
-  "hero/dof-scene-person.webp",
-  "img/opticallimits-logo.png"
+  "hero/dof-scene-person.webp"
 ];
 const NETWORK_FIRST = /\/(lenses|fotocamere|update-status|resolving-power)\.json$|\/hero\/credits\.json$|\/manifest\.webmanifest$/;
 const MAX_RUNTIME = 300;

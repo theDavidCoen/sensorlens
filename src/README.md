@@ -1,7 +1,7 @@
 # src/: page sources
 
 `site/index.html` is a single file (HTML + CSS + JS + images as data URIs). **It** is the reference version
-(0.16.0, internal name v9n, sha256 `298bf3da2de6e54859c35f650e58009e62e4cc3a4e1ad2cd791210209090b751`).
+(0.16.0, internal name v9n, sha256 `6ccb4aadd67fa448ff9b83dde75aa49c9a5d76e39fbeedd4530e18bf81d5d4eb`).
 
 This directory keeps the sources it was built from, so they can be read and modified:
 
@@ -18,7 +18,7 @@ This directory keeps the sources it was built from, so they can be read and modi
 | `v9l1/` | 0.12.0 (v9l.1): `build_v9l1.py` (patch on the first cut a6f967a8...: depth-of-field subject seen from behind, `hero/dof-scene-person.webp`; zoom ring only with a zoom lens; common blur factor above 40 px; subject distance up to 12 m). |
 | `v9l2/` | 0.13.0 (v9l.2): `build_v9l2.py` (patch on 0.12.0 af8cb186...: no focal-length slider in the selected-lens card, zoom dialog), `v9l2.js`, `v9l2.css`. `photos/`: `fetch_large.py` (larger Commons thumbnails, licence check, evidence in `docs/credits/commons-large/`) and `make_large.py` (the `-2400`, `-1920` and `-1120` files in `site/hero/`). The lens card is changed by wrapping `buildLensCard` and `lensInfo`: the engine copy is not touched. |
 | `v9m/` | 0.14.1 (v9m): `build_v9m.py` (patch on 0.13.0 edf059a4...: install invitation), `install.js`, `install.css`. 0.14.2: `build_v9m2.py` (favicon.ico link). 0.15.0: `build_v9m3.py` and `build_seo.py` (canonical public URL `https://www.sensorlens.it/`, see `site_url.py`). The engine copy is not touched. |
-| `v9n/` | 0.16.0: `build_v9n.py` (patch on 0.15.0 3e79e7c9...: OpticalLimits judgement from `data/opticallimits_verdicts.json`), `v9n.js`, `v9n.css`. The lens card is changed by wrapping `buildLensCard`. The engine copy is not touched. |
+| `v9n/` | 0.16.0: `build_v9n.py` (patch on 0.15.0 3e79e7c9...: OpticalLimits judgement from `data/opticallimits_verdicts.json`, logo inlined from `site/img/opticallimits-logo.png`), `v9n.js`, `v9n.css`. The lens card is changed by wrapping `buildLensCard`. The engine copy is not touched. |
 | `icons/` | Favicon, maskable icon and hero generators. |
 
 Known limits: the v9e -> v9i chain cannot be rebuilt from scratch with a single command. `build_v9e.py` still

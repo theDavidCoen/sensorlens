@@ -7,6 +7,7 @@ shown on the card and fails unless every key joins exactly one lens.
 
 Input:  $SENSORLENS_BUILD_DIR/index.v9m3.html (sha256 3e79e7c9..., output of src/v9m/build_v9m3.py).
 Output: $SENSORLENS_BUILD_DIR/index.v9n.html (== site/index.html)."""
+import base64
 import hashlib
 import json
 import os
@@ -89,11 +90,18 @@ assert "</" not in payload and "ANTEPRIMA" not in payload
 for forbidden in ("rce_path", "rce_id", '"brand"', '"mount"', '"model"'):
     assert forbidden not in payload, forbidden
 
+LOGO_SHA = "e62d92cb3764d7db89ec5170cf5ed00cca3bba1f6fd2b7c3b8a66b209f8ec271"
+logo = open(os.path.join(REPO, "site", "img", "opticallimits-logo.png"), "rb").read()
+assert len(logo) == 7772 and hashlib.sha256(logo).hexdigest() == LOGO_SHA, "unexpected OpticalLimits logo"
+logo_uri = "data:image/png;base64," + base64.b64encode(logo).decode("ascii")
+
 css = open(os.path.join(HERE, "v9n.css"), encoding="utf-8").read()
 assert "</" not in css and "ANTEPRIMA" not in css
 js = open(os.path.join(HERE, "v9n.js"), encoding="utf-8").read()
+assert js.count("__OL_LOGO_DATA_URI__") == 1
+js = js.replace("__OL_LOGO_DATA_URI__", logo_uri)
 assert js.lower().count("</script") == 1 and js.rstrip().endswith("</script>")
-assert "ANTEPRIMA" not in js
+assert "ANTEPRIMA" not in js and "opticallimits-logo.png" not in js and logo_uri in js
 
 rep(
     """.sl-install-btns button{flex:1 1 auto}
@@ -117,6 +125,7 @@ rep(
 assert engine(out) == E0, "engine changed"
 assert out.count('id="ol-verdicts"') == 1
 assert out.count("Giudizio OpticalLimits") >= 1
-assert "img/opticallimits-logo.png" in out
+assert out.count(logo_uri) == 1
+assert "opticallimits-logo.png" not in out
 open(DST, "w", encoding="utf-8").write(out)
 print(hashlib.sha256(out.encode()).hexdigest(), len(out.encode()))

@@ -187,7 +187,7 @@ differs from the reference value below; that is expected.
 ## Build
 
 `site/index.html` is the reference file of version 0.16.0
-(sha256 `298bf3da2de6e54859c35f650e58009e62e4cc3a4e1ad2cd791210209090b751`).
+(sha256 `6ccb4aadd67fa448ff9b83dde75aa49c9a5d76e39fbeedd4530e18bf81d5d4eb`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -209,7 +209,7 @@ python3 src/v9l2/build_v9l2.py    # -> .build/index.v9l2.html (sha256 edf059a4..
 python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 409e2221..., 0.14.1)
 python3 src/v9m/build_v9m2.py     # -> .build/index.v9m2.html (sha256 efe4d0b9..., 0.14.2)
 python3 src/v9m/build_v9m3.py     # -> .build/index.v9m3.html (sha256 3e79e7c9..., 0.15.0)
-python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 298bf3da..., same as site/index.html)
+python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 6ccb4aad..., same as site/index.html)
 python3 src/v9m/build_seo.py     # manifest, robots, sitemap, privacy-cookie (canonical host)
 ```
 
@@ -222,7 +222,7 @@ install invitation (`src/v9m/install.js`, `src/v9m/install.css`). `src/v9m/build
 `favicon.ico` asset link (`site/favicon.ico` from `src/v9e/favicon_v9/`). `src/v9m/build_v9m3.py` (0.15.0) sets the
 canonical public URL to `https://www.sensorlens.it/`; `src/v9m/build_seo.py` updates the other served SEO files.
 `src/v9n/build_v9n.py` (0.16.0) adds the OpticalLimits judgement (`src/v9n/v9n.js`, `src/v9n/v9n.css`) from
-`data/opticallimits_verdicts.json`. The engine copy is not touched.
+`data/opticallimits_verdicts.json` and inlines `site/img/opticallimits-logo.png` as a data URI. The engine copy is not touched.
 It embeds `src/v9l/mountdb.json` (rebuilt from `site/fotocamere.json` by `src/v9l/mounts/build_mounts.py`) and
 checks the photos in `site/hero/` against the evidence in `docs/credits/commons/` (fetched by the scripts in
 `src/v9l/photos/`, see [CREDITS.md](CREDITS.md)).

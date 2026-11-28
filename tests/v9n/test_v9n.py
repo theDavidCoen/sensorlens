@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """0.16.0 (v9n): OpticalLimits judgement on the lens card, for the 216 safe matches only.
 Engine copy unchanged. Screenshots in $OUT/v9n/."""
+import base64
 import hashlib
 import json
 import os
@@ -52,29 +53,38 @@ chk(
     hashlib.sha256(v8).hexdigest() == "f1ec30d29b0526805ef62b31c67d47b493b329f222ddbe287d5938a9e0ef66ee",
 )
 chk("page: no ANTEPRIMA badge", "ANTEPRIMA" not in H)
+LOGO_SHA = "e62d92cb3764d7db89ec5170cf5ed00cca3bba1f6fd2b7c3b8a66b209f8ec271"
 logo = open(os.path.join(SITE, "img", "opticallimits-logo.png"), "rb").read()
 chk(
     "logo file: official OpticalLimits header, 7772 bytes, sha256 e62d92cb...",
-    len(logo) == 7772
-    and hashlib.sha256(logo).hexdigest() == "e62d92cb3764d7db89ec5170cf5ed00cca3bba1f6fd2b7c3b8a66b209f8ec271",
+    len(logo) == 7772 and hashlib.sha256(logo).hexdigest() == LOGO_SHA,
+)
+logo_srcs = re.findall(r'src="(data:image/png;base64,[A-Za-z0-9+/=]+)"', H)
+logo_src = logo_srcs[0] if len(logo_srcs) == 1 else ""
+decoded = base64.b64decode(logo_src.split(",", 1)[1]) if logo_src else b""
+chk(
+    "page inlines the logo as data:image/png;base64 and the bytes match the PNG",
+    logo_src.startswith("data:image/png;base64,") and hashlib.sha256(decoded).hexdigest() == LOGO_SHA,
+    hashlib.sha256(decoded).hexdigest() if decoded else "missing data URI",
 )
 chk(
-    "page references the self-hosted logo (no opticallimits.com image)",
-    'src="img/opticallimits-logo.png"' in H
+    "page does not request /img/opticallimits-logo.png and does not hotlink opticallimits.com",
+    "opticallimits-logo.png" not in H
     and "opticallimits.com/wp-content" not in H
     and not re.findall(r'<img[^>]+src="https?://', H),
 )
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v9m-7 precaches the logo",
-    'const VERSION = "sensorlens-v9m-7";' in sw and '"img/opticallimits-logo.png"' in sw,
+    "SW cache sensorlens-v9m-7 does not precache the logo file",
+    'const VERSION = "sensorlens-v9m-7";' in sw and "opticallimits-logo.png" not in sw,
 )
-nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), encoding="utf-8").read()
-chk(
-    "nginx allowlist serves /img/opticallimits-logo.png",
-    "location = /img/opticallimits-logo.png" in nginx
-    and "proxy_pass http://sensorlens_backend/obiettivi/img/opticallimits-logo.png;" in nginx,
-)
+nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), "rb").read()
+nginx_main = subprocess.run(
+    ["git", "-C", REPO, "show", "main:deploy/nginx/sensorlens"],
+    capture_output=True,
+    check=True,
+).stdout
+chk("deploy/nginx/sensorlens unchanged vs main", nginx == nginx_main)
 
 raw = json.load(open(os.path.join(REPO, "data", "opticallimits_verdicts.json"), encoding="utf-8"))
 verdicts = raw["lenses"]
@@ -168,7 +178,9 @@ with sync_playwright() as p:
         )
         pg = ctx.new_page()
         errs = []
+        logo_hits = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("request", lambda r: logo_hits.append(r.url) if "opticallimits-logo" in r.url else None)
         pg.goto(URL, wait_until="domcontentloaded")
         pg.wait_for_timeout(700)
         pg.evaluate("()=>{setMode('rce'); if (typeof visOpen==='function') visOpen(0)}")
@@ -186,7 +198,17 @@ with sync_playwright() as p:
         )
         q = verdicts["sony-fe-85mm-f1-4-gm-ii"]["quote"]
         chk(T + "GM II: quote in guillemets, review link", ("« " + q + " »") in gm["text"] and gm["href"] == verdicts["sony-fe-85mm-f1-4-gm-ii"]["review_url"] and gm["target"] == "_blank" and "noopener" in gm["rel"] and "noreferrer" in gm["rel"], gm["href"])
-        chk(T + "logo next to the title, about 20 px, alt OpticalLimits", gm["alt"] == "OpticalLimits" and gm["src"] == "img/opticallimits-logo.png" and 18 <= gm["ih"] <= 22, gm["ih"])
+        shown = gm.get("src") or ""
+        shown_bytes = base64.b64decode(shown.split(",", 1)[1]) if shown.startswith("data:image/png;base64,") else b""
+        chk(
+            T + "logo next to the title, about 20 px, alt OpticalLimits, inlined data URI",
+            gm["alt"] == "OpticalLimits"
+            and shown.startswith("data:image/png;base64,")
+            and hashlib.sha256(shown_bytes).hexdigest() == LOGO_SHA
+            and 18 <= gm["ih"] <= 22
+            and not logo_hits,
+            (gm["ih"], logo_hits[:3]),
+        )
         chk(T + "block sits after the equivalent focal length and before the RCE link", bool(gm["order"]), gm["order"])
         chk(T + "no ANTEPRIMA on the card", "ANTEPRIMA" not in gm["text"] and "ol-anteprima" not in gm["html"])
         if w <= 520:
