@@ -10,7 +10,9 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "tests"))
+from frozen_v9m3 import index_v9m3
 SITE = os.path.join(REPO, "site")
 BASE = "https://www.sensorlens.it/"
 OLD = "https://sensorlens.davidcoen.it/"
@@ -80,19 +82,20 @@ for key in ("id", "start_url", "scope"):
 chk("manifest: no old host", OLD not in json.dumps(man))
 
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW cache sensorlens-v9m-6", 'const VERSION = "sensorlens-v9m-6";' in sw)
+chk("SW cache sensorlens-v9m-7", 'const VERSION = "sensorlens-v9m-7";' in sw)
 
 V9M2_SHA = "efe4d0b9f8b4b4c23335ec5ba74dc58d5a3b232d984e0e1bf0aeffaae00925ac"
-INDEX_SHA = hashlib.sha256(H.encode()).hexdigest()
+V9M3_SHA = "3e79e7c947d35992396415f06f7d43a76e002b62a6278105a2bc4cef9c5cd7e9"
+page15 = index_v9m3()
 chk(
-    "site/index.html sha256 (0.15.0)",
-    INDEX_SHA == "3e79e7c947d35992396415f06f7d43a76e002b62a6278105a2bc4cef9c5cd7e9",
-    INDEX_SHA[:16],
+    "0.15.0 site/index.html sha256 (frozen)",
+    hashlib.sha256(page15).hexdigest() == V9M3_SHA,
+    hashlib.sha256(page15).hexdigest()[:16],
 )
 
 B = tempfile.mkdtemp(prefix="sl-can-")
 try:
-    v9m2_text = H.replace(BASE, OLD)
+    v9m2_text = page15.decode("utf-8").replace(BASE, OLD)
     chk("v9m2 input sha", hashlib.sha256(v9m2_text.encode()).hexdigest() == V9M2_SHA)
     open(os.path.join(B, "index.v9m2.html"), "w", encoding="utf-8").write(v9m2_text)
     _r = subprocess.run(
@@ -106,11 +109,10 @@ try:
         if _r.returncode == 0 and os.path.isfile(os.path.join(B, "index.v9m3.html"))
         else b""
     )
-    ref = open(os.path.join(SITE, "index.html"), "rb").read()
     chk(
-        "build: src/v9m/build_v9m3.py reproduces site/index.html byte for byte",
-        _r.returncode == 0 and built == ref,
-        _r.stderr[-300:] if _r.returncode else (len(built), len(ref)),
+        "build: src/v9m/build_v9m3.py reproduces the 0.15.0 page byte for byte",
+        _r.returncode == 0 and built == page15,
+        _r.stderr[-300:] if _r.returncode else (len(built), len(page15)),
     )
 
     _r2 = subprocess.run(

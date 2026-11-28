@@ -25,7 +25,7 @@ H = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
 chk("engine: calculation region identical byte for byte to 0.11.0", engine(H) == engine(git_show("site/index.html").decode("utf-8")))
 chk("script_v8.js unchanged (f1ec30d2...)", hashlib.sha256(open(os.path.join(REPO, "src", "v9e", "script_v8.js"), "rb").read()).hexdigest().startswith("f1ec30d2"))
 SW = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW: cache sensorlens-v9m-6", 'const VERSION = "sensorlens-v9m-6";' in SW and "sensorlens-v9l-3\"" not in SW)
+chk("SW: cache sensorlens-v9m-7", 'const VERSION = "sensorlens-v9m-7";' in SW and "sensorlens-v9l-3\"" not in SW)
 chk("markup: the expand button is a <button> that opens a dialog (no link to #rapido)",
     re.search(r'<button type="button" class="hf-exp" aria-haspopup="dialog" aria-label="Ingrandisci[^"]*"', H) is not None and 'class="hf-exp" href="#rapido"' not in H)
 chk("markup: one modal dialog (aria-modal, labelled, close button labelled \"Chiudi\", Centra, zoom buttons)",
@@ -33,7 +33,7 @@ chk("markup: one modal dialog (aria-modal, labelled, close button labelled \"Chi
     and 'id="zModIn" aria-label="Ingrandisci"' in H and 'id="zModOut" aria-label="Riduci"' in H)
 chk("CSS: prefers-reduced-motion turns the dialog transition off", "@media (prefers-reduced-motion:reduce){.zmod-p{transition:none!important}}" in H)
 noB64 = re.sub(r"base64,[A-Za-z0-9+/=]+", "", H)
-chk("no reference to Lenstip, OpticalLimits or v9k", not re.search(r"lenstip|opticallimits|v9k", noB64, re.I))
+chk("no reference to Lenstip or v9k", not re.search(r"lenstip|v9k", noB64, re.I))
 chk("no external image in the markup (no hotlinking)", not re.findall(r'<img[^>]+src="https?://', H) and "upload.wikimedia.org" not in noB64)
 from PIL import Image
 BIG = {f"hf-{k}-2400.webp": (2400, 1500) for k in ("street", "ritratto", "paesaggio", "animali", "architettura")}

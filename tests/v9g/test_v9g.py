@@ -140,7 +140,7 @@ def main():
         chk("trovato TTArtisan AF 23", ok, info)
         if ok:
             ui = pg.evaluate("""() => {
-              const img = document.querySelector('#lsel img, #lselPh img, .lsel-ph img');
+              const img = document.querySelector('#lsel .lsel-ph img, #lselPh img, .lsel-ph img');
               const n1 = ($('n1')&&$('n1').innerText)||'';
               const hint = $('apLockHint') && !$('apLockHint').hidden;
               const ed1 = $('ed1');
@@ -453,7 +453,7 @@ def main():
             broken=pg.evaluate("""() => {
               // force a missing src
               const fig=document.querySelector('#lsel figure, .lsel-ph, #lselPh');
-              const img=document.querySelector('#lsel img, .lsel-ph img');
+              const img=document.querySelector('#lsel .lsel-ph img, .lsel-ph img');
               return new Promise(res=>{
                 if(!img){res({noimg:true});return}
                 img.addEventListener('error',()=>{

@@ -86,3 +86,16 @@ consented to being photographed and to the publication of the photo. The CC0 ded
 copyright only, not the personality rights of the person shown, so the photo is used only as an example of the
 portrait genre, with no endorsement or commercial message attached to it. Recorded in `large.json` as
 `"personality_template": true, "consent": "full"`.
+
+## OpticalLimits verdicts and logo
+
+The judgements on the lens card come from OpticalLimits (Klaus Schroiff, [opticallimits.com](https://opticallimits.com/)).
+
+On 2026-11-18 Klaus Schroiff gave David Coen permission, by email, to show Verdict ratings, a short quoted conclusion, and a direct link to the review in SensorLens.
+
+That permission does not allow copying numbers (lp/mm, LW/PH and similar), test data, or charts.
+
+For each matched lens, SensorLens shows the overall score and its label, the Optical, Build and Price/Performance ratings, one quoted sentence, and a link to the review.
+
+The mark next to the title is the official OpticalLimits header logo
+([source](https://opticallimits.com/wp-content/uploads/2024/06/logo_sx.png)). It is used for attribution only. Its use is pending confirmation from Klaus Schroiff.

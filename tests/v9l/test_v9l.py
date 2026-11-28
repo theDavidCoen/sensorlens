@@ -30,7 +30,7 @@ chk("base 0.11.0 page = 942cc2d9...", hashlib.sha256(H4.encode()).hexdigest().st
 v8 = open(os.path.join(REPO, "src", "v9e", "script_v8.js"), encoding="utf-8").read()
 chk("script_v8.js unchanged (f1ec30d2...)", hashlib.sha256(v8.encode()).hexdigest().startswith("f1ec30d2"))
 noB64 = re.sub(r"base64,[A-Za-z0-9+/=]+", "", H)
-chk("no reference to Lenstip, OpticalLimits or v9k", not re.search(r"lenstip|opticallimits|v9k", noB64, re.I))
+chk("no reference to Lenstip or v9k", not re.search(r"lenstip|v9k", noB64, re.I))
 csp = lambda h: re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', h)
 chk("CSP unchanged (img-src 'self' data:, no external host)", csp(H) and csp(H4) and csp(H).group(1) == csp(H4).group(1) and "img-src 'self' data:" in csp(H).group(1))
 chk("no external image in the markup (no hotlinking)", not re.findall(r'<img[^>]+src="https?://', H))
@@ -66,8 +66,11 @@ _r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9m", "build_v9m
 chk("build: src/v9m/build_v9m2.py on the v9m page gives 0.14.2 (efe4d0b9...)",
     _r.returncode == 0 and hashlib.sha256(open(os.path.join(_B, "index.v9m2.html"), "rb").read()).hexdigest() == "efe4d0b9f8b4b4c23335ec5ba74dc58d5a3b232d984e0e1bf0aeffaae00925ac", _r.stderr[-400:])
 _r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9m", "build_v9m3.py")], env=dict(os.environ, SENSORLENS_BUILD_DIR=_B), capture_output=True, text=True)
-chk("build: src/v9m/build_v9m3.py on the v9m2 page reproduces site/index.html byte for byte",
-    _r.returncode == 0 and open(os.path.join(_B, "index.v9m3.html"), "rb").read() == open(os.path.join(SITE, "index.html"), "rb").read(), _r.stderr[-400:])
+chk("build: src/v9m/build_v9m3.py on the v9m2 page gives 0.15.0 (3e79e7c9...)",
+    _r.returncode == 0 and hashlib.sha256(open(os.path.join(_B, "index.v9m3.html"), "rb").read()).hexdigest() == "3e79e7c947d35992396415f06f7d43a76e002b62a6278105a2bc4cef9c5cd7e9", _r.stderr[-400:])
+_r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9n", "build_v9n.py")], env=dict(os.environ, SENSORLENS_BUILD_DIR=_B), capture_output=True, text=True)
+chk("build: src/v9n/build_v9n.py on the v9m3 page reproduces site/index.html byte for byte",
+    _r.returncode == 0 and open(os.path.join(_B, "index.v9n.html"), "rb").read() == open(os.path.join(SITE, "index.html"), "rb").read(), _r.stderr[-400:])
 import shutil; shutil.rmtree(_B, True)
 # photos and licences
 PH = json.loads(re.search(r'const PH=(\{.*?\});', H).group(1)) if re.search(r'const PH=(\{.*?\});', H) else None
@@ -115,7 +118,7 @@ chk("CREDITS.md: authors, licences and links", all(x in cr for x in ("waiam cia"
     "Wilfredor", "CC0", "Promenade_des_Premiers_Ministres", "Alex Neman", "Blond_woman_from_behind", "dof-scene-person.webp")) and "Smiling_woman" not in cr and "rawpixel" not in cr
     and "Brooke Cagle" not in cr and "Man_in_denim" not in cr)
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW: cache sensorlens-v9m-6 (0.15.0), deletes the previous sensorlens-* caches (v9m-5 included)", 'const VERSION = "sensorlens-v9m-6";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw)
+chk("SW: cache sensorlens-v9m-7 (0.16.0), deletes the previous sensorlens-* caches (v9m-6 included)", 'const VERSION = "sensorlens-v9m-7";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw and "opticallimits-logo.png" not in sw)
 chk("page: \"Simulazione illustrativa su foto reali\" notice and the declared x3 amplification", "Simulazione illustrativa su foto reali" in H and "amplificato 3 volte per entrambi i sensori" in H)
 chk("page: no vector figure left in the scene (no \"fiori / lampione / alberi\")", not re.search(r"fiori|lampione|alberi a 40", H))
 chk("page: common blur reduction and the 12 m limit declared in the note", "tutte e due vengono ridotte con lo stesso fattore" in H and "fino a 12 m, sempre davanti allo sfondo" in H)

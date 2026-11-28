@@ -3,7 +3,9 @@
 import hashlib, os, struct, sys
 from PIL import Image
 
-REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "tests"))
+from frozen_v9m3 import index_v9m3
 SITE = os.path.join(REPO, "site")
 OK, FAIL = [], []
 
@@ -39,7 +41,7 @@ chk('index.html links favicon.ico', 'rel="icon" href="favicon.ico"' in H)
 chk("inline favicon links unchanged", 'rel="icon" type="image/svg+xml"' in H and 'rel="apple-touch-icon"' in H)
 
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk('SW cache sensorlens-v9m-6', 'const VERSION = "sensorlens-v9m-6";' in sw)
+chk('SW cache sensorlens-v9m-7', 'const VERSION = "sensorlens-v9m-7";' in sw)
 prec = sw[sw.index("PRECACHE"):sw.index("];", sw.index("PRECACHE"))]
 chk("SW precaches favicon.ico", '"favicon.ico"' in prec)
 
@@ -49,9 +51,10 @@ import subprocess, shutil, tempfile
 LINK = '<link rel="icon" href="favicon.ico" sizes="any">\n'
 OLD_BASE = "https://sensorlens.davidcoen.it/"
 NEW_BASE = "https://www.sensorlens.it/"
-ref_txt = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
-chk("index.html has favicon.ico link", LINK in ref_txt)
-v9m_txt = ref_txt.replace(NEW_BASE, OLD_BASE).replace(LINK, "", 1)
+page15 = index_v9m3().decode("utf-8")
+chk("index.html has favicon.ico link", LINK in open(os.path.join(SITE, "index.html"), encoding="utf-8").read())
+chk("0.15.0 page has favicon.ico link", LINK in page15)
+v9m_txt = page15.replace(NEW_BASE, OLD_BASE).replace(LINK, "", 1)
 chk(
     "0.14.1 index.html sha256 (without favicon link)",
     hashlib.sha256(v9m_txt.encode()).hexdigest()
@@ -82,11 +85,10 @@ try:
         text=True,
     )
     built = open(os.path.join(B, "index.v9m3.html"), "rb").read() if _r3.returncode == 0 else b""
-    ref = open(os.path.join(SITE, "index.html"), "rb").read()
     chk(
-        "build: src/v9m/build_v9m3.py reproduces site/index.html byte for byte",
-        _r3.returncode == 0 and built == ref,
-        _r3.stderr[-300:] if _r3.returncode else (len(built), len(ref)),
+        "build: src/v9m/build_v9m3.py reproduces the 0.15.0 page byte for byte",
+        _r3.returncode == 0 and built == page15.encode("utf-8"),
+        _r3.stderr[-300:] if _r3.returncode else (len(built), len(page15.encode("utf-8"))),
     )
 finally:
     shutil.rmtree(B, True)
