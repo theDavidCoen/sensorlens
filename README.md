@@ -50,8 +50,10 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
   (logos), thumbnails (`lens-img/`), refreshed every night by the updater.
 - **OpticalLimits judgement** on the selected-lens card and in the quick result, only when that lens has a
   verdict: overall grade, partial judgements, quote and review link. A lens with no verdict shows no OpticalLimits block.
-  With a catalogue lens, the brand logos under the quick result keep only the brands whose cameras accept
-  that lens mount (see [docs/MOUNTS.md](docs/MOUNTS.md)). With no catalogue lens the logo row is unchanged.
+  Partial scores stay inline and can wrap in the narrow quick-result box. With a catalogue lens, the
+  brand logos under the quick result keep only the brands whose cameras accept that lens mount. The map
+  is read from the copies embedded in the page (see [docs/MOUNTS.md](docs/MOUNTS.md)). With no catalogue
+  lens the logo row is unchanged.
 - **"How much you frame"** and **"Sensor format"** views: frames drawn at a common scale on sample photos
   (portrait, landscape, street, architecture, animals); formats larger than full frame (medium format, 6x6)
   share a single scale.
@@ -191,7 +193,7 @@ differs from the reference value below; that is expected.
 ## Build
 
 `site/index.html` is the reference file of version 0.17.0
-(sha256 `35bb743c41d0bb0e0ad71a4d71a37adef94eb03ca041f6ae77508bfd214d1313`).
+(sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -214,7 +216,7 @@ python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 409e2221..
 python3 src/v9m/build_v9m2.py     # -> .build/index.v9m2.html (sha256 efe4d0b9..., 0.14.2)
 python3 src/v9m/build_v9m3.py     # -> .build/index.v9m3.html (sha256 3e79e7c9..., 0.15.0)
 python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 a2b64058..., 0.16.0)
-python3 src/v9o/build_v9o.py     # -> .build/index.v9o.html  (sha256 35bb743c..., same as site/index.html)
+python3 src/v9o/build_v9o.py     # -> .build/index.v9o.html  (sha256 2dcbf483..., same as site/index.html)
 python3 src/v9m/build_seo.py     # manifest, robots, sitemap, privacy-cookie (canonical host)
 ```
 

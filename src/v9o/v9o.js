@@ -22,6 +22,8 @@ function syncQuick(){
   const src=lensCard&&lensCard.querySelector(".ol-giudizio");
   if(!src||src.classList.contains("ol-nd"))return;
   const node=stripIds(src.cloneNode(true));
+  const label=src.getAttribute("aria-label");
+  if(label)node.setAttribute("aria-label",label+" (risultato)");
   const anchor=document.getElementById("qNote");
   if(anchor&&anchor.parentNode===card)anchor.insertAdjacentElement("afterend",node);
   else card.appendChild(node);

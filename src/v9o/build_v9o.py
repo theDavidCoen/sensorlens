@@ -3,8 +3,9 @@
 
 The judgement block in the quick result card is a copy of the lens-card block, made
 when a catalogue lens is chosen. The logo data URI stays in the v9n script only.
-Brand logos in the quick result follow the chosen lens mount (mountdb + camera
-catalogue). With no catalogue lens, that row is unchanged.
+Brand logos in the quick result follow the chosen lens mount. At runtime the
+map uses the #mountdb and #camdb copies embedded in the page, not the JSON
+files on disk. With no catalogue lens, that row is unchanged.
 
 Input:  $SENSORLENS_BUILD_DIR/index.v9n.html (sha256 a2b64058..., output of src/v9n/build_v9n.py).
 Output: $SENSORLENS_BUILD_DIR/index.v9o.html (== site/index.html)."""

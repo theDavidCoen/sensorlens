@@ -29,12 +29,13 @@ def engine(h):
 
 
 H = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
-old = subprocess.run(
-    ["git", "-C", REPO, "show", "5c3c757:site/index.html"],
-    capture_output=True,
-    check=True,
-).stdout.decode("utf-8")
-chk("engine: calculation region identical to 0.16.0 (5c3c757)", engine(H) == engine(old))
+# Stored hash of the calculation region. No git history is required.
+ENGINE_SHA = "d43c24c9aec7ee6937029d7567013b43517566e6964ebb5961bc1fbe47b7081e"
+V9N_SHA = "a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026"
+chk(
+    "engine: calculation region matches the stored 0.16.0 hash",
+    hashlib.sha256(engine(H).encode()).hexdigest() == ENGINE_SHA,
+)
 v8 = open(os.path.join(REPO, "src", "v9e", "script_v8.js"), "rb").read()
 chk(
     "script_v8.js unchanged (f1ec30d2...)",
@@ -48,10 +49,44 @@ chk(
     'const VERSION = "sensorlens-v9m-8";' in sw and "opticallimits-logo.png" not in sw,
 )
 
+def strip_v9o(page):
+    """Inverse of src/v9o/build_v9o.py, so the 0.16.0 page is recovered without git."""
+    css = open(os.path.join(REPO, "src", "v9o", "v9o.css"), encoding="utf-8").read()
+    js = open(os.path.join(REPO, "src", "v9o", "v9o.js"), encoding="utf-8").read()
+    new_sync = """    b.hidden=hide});
+  const afterLogos=window.v9oAfterLogos;if(afterLogos)afterLogos();
+}
+window.logoSync=logoSync;
+"""
+    old_sync = """    b.hidden=hide});
+}
+"""
+    assert page.count(new_sync) == 1
+    page = page.replace(new_sync, old_sync, 1)
+    marker_js = "/* v9n (0.16.0): giudizio OpticalLimits nella scheda dell'obiettivo."
+    i = page.index(marker_js)
+    j = page.index("</script>", i) + len("</script>")
+    inserted = "\n" + js
+    assert page.startswith(inserted, j)
+    page = page[:j] + page[j + len(inserted) :]
+    marker = "/* v9n (0.16.0): OpticalLimits judgement on the selected-lens card. */"
+    i = page.index(marker)
+    j = page.index("</style>", i)
+    inserted = css + "\n"
+    assert page.endswith(inserted, i, j) or page[j - len(inserted) : j] == inserted
+    page = page[: j - len(inserted)] + page[j:]
+    return page
+
+
 import tempfile
 
+recovered = strip_v9o(H)
+chk(
+    "strip: removing the v9o patch recovers the 0.16.0 page (a2b64058...)",
+    hashlib.sha256(recovered.encode()).hexdigest() == V9N_SHA,
+)
 B = tempfile.mkdtemp(prefix="sl-v9o-")
-open(os.path.join(B, "index.v9n.html"), "w", encoding="utf-8").write(old)
+open(os.path.join(B, "index.v9n.html"), "w", encoding="utf-8").write(recovered)
 _r = subprocess.run(
     [sys.executable, os.path.join(REPO, "src", "v9o", "build_v9o.py")],
     env=dict(os.environ, SENSORLENS_BUILD_DIR=B),
@@ -127,6 +162,14 @@ BLOCK = """() => {
     alt: img && img.alt,
     src: img && img.getAttribute('src'),
     href: link && link.getAttribute('href'),
+    labelLens: a && a.getAttribute('aria-label'),
+    labelQuick: b && b.getAttribute('aria-label'),
+    ratings: (() => {
+      const r = b && b.querySelector('.ol-ratings');
+      if (!r) return null;
+      const s = getComputedStyle(r);
+      return {dir: s.flexDirection, wrap: s.flexWrap};
+    })(),
     full: !!(b && Math.abs(ob.left - (box.left + insetL)) < 2
       && Math.abs(ob.right - (box.right - insetR)) < 2),
     inQuick: !!(b && b.parentElement === quick)
@@ -187,6 +230,23 @@ with sync_playwright() as p:
             block,
         )
         chk(T + "judgement spans the full width of the quick result", block["full"] is True, block)
+        chk(
+            T + "quick-result copy has its own accessible name",
+            block["labelLens"] == "Giudizio OpticalLimits" and block["labelQuick"] == "Giudizio OpticalLimits (risultato)",
+            (block.get("labelLens"), block.get("labelQuick")),
+        )
+        if w > 520:
+            chk(
+                T + "desktop: partial scores stay inline and may wrap",
+                block["ratings"] == {"dir": "row", "wrap": "wrap"},
+                block.get("ratings"),
+            )
+        else:
+            chk(
+                T + "phone: partial scores are stacked",
+                block["ratings"] and block["ratings"]["dir"] == "column",
+                block.get("ratings"),
+            )
 
         pg.evaluate("() => { choose('apsc-fuji'); flush(); }")
         pg.wait_for_timeout(200)
@@ -258,7 +318,7 @@ with sync_playwright() as p:
             (again, back_block.get("quickText")),
         )
 
-        for mount, brand in (("Fujifilm X", "Fujifilm"), ("Nikon Z", "Nikon"), ("Nikon F", "Nikon"), ("Pentax K", "Pentax")):
+        for mount, brand in (("Fujifilm X", "Fujifilm"), ("Fujifilm G (GFX)", "Fujifilm"), ("Nikon Z", "Nikon"), ("Nikon F", "Nikon"), ("Pentax K", "Pentax")):
             got = pg.evaluate(PICK, mount)
             pg.wait_for_timeout(150)
             row = pg.evaluate(BRANDS)

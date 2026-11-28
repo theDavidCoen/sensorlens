@@ -57,14 +57,14 @@ Used by the lens filter of 0.12.0: once a camera is chosen, the lens list shows 
 
 With no catalogue lens, the row under the quick result is unchanged: it lists every brand in `visCAM` for the sensor format (for APS-C 1.5x: Fujifilm, Sony, Nikon, Pentax).
 
-With a catalogue lens, each logo stays only when that brand has cameras whose system in this table accepts the lens mount (`m`). Brands are the camera field `b`, grouped by system. A brand with a single body on a system where another brand has at least five bodies is left out (Fujifilm S2 Pro on Nikon F, Pixii on Leica M): that body does not make the mount theirs.
+With a catalogue lens, each logo stays only when that brand has cameras whose system in this table accepts the lens mount (`m`). At runtime the map is built from the copies embedded in the page (`#mountdb` and `#camdb`), not from `src/v9l/mountdb.json` or `site/fotocamere.json` on disk. Brands are the camera field `b`, grouped by system. A brand with a single body on a system where another brand has at least five bodies is left out (Fujifilm S2 Pro on Nikon F, Pixii on Leica M): that body does not make the mount theirs.
 
 On the APS-C 1.5x row the intersection is:
 
 | Lens mount | Logo |
 | --- | --- |
 | Sony FE, Sony E (APS-C), Sony A, Sony A (APS-C) | Sony |
-| Fujifilm X | Fujifilm |
+| Fujifilm X, Fujifilm G (GFX) | Fujifilm |
 | Nikon F, Nikon F (DX), Nikon Z, Nikon Z (DX) | Nikon |
 | Pentax K, Pentax K (APS-C) | Pentax |
 
