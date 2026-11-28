@@ -79,12 +79,16 @@ chk(
     'const VERSION = "sensorlens-v9m-7";' in sw and "opticallimits-logo.png" not in sw,
 )
 nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), "rb").read()
+# CI checks out this branch only, so compare to the main commit in history (0.15.0), not the main ref.
 nginx_main = subprocess.run(
-    ["git", "-C", REPO, "show", "main:deploy/nginx/sensorlens"],
+    ["git", "-C", REPO, "show", "34e8aa17:deploy/nginx/sensorlens"],
     capture_output=True,
-    check=True,
-).stdout
-chk("deploy/nginx/sensorlens unchanged vs main", nginx == nginx_main)
+)
+chk(
+    "deploy/nginx/sensorlens unchanged vs main (34e8aa17)",
+    nginx_main.returncode == 0 and nginx == nginx_main.stdout,
+    nginx_main.stderr.decode()[-200:],
+)
 
 raw = json.load(open(os.path.join(REPO, "data", "opticallimits_verdicts.json"), encoding="utf-8"))
 verdicts = raw["lenses"]
