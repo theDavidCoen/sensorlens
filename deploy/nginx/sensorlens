@@ -195,6 +195,15 @@ server {
         proxy_pass http://sensorlens_backend/obiettivi/sitemap.xml;
     }
 
+    # OpticalLimits header logo, self-hosted (unhashed name: one day, not immutable).
+    location = /img/opticallimits-logo.png {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "public, max-age=86400" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/img/opticallimits-logo.png;
+    }
+
     location ~* ^/(favicon\.(ico|svg|png)|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-maskable-192\.png|icon-maskable-512\.png)$ {
         include /etc/nginx/snippets/sensorlens-proxy-params.conf;
         include /etc/nginx/snippets/sensorlens-security-headers.conf;

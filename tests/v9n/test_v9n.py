@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""0.16.0 (v9n): OpticalLimits judgement on the lens card, for the 216 safe matches only.
+Engine copy unchanged. Screenshots in $OUT/v9n/."""
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+URL = os.environ.get("URL", "http://127.0.0.1:8765/index.html")
+SHOTS = os.path.join(os.environ.get("OUT") or os.path.join(REPO, ".test-output"), "v9n")
+SITE = os.path.join(REPO, "site")
+os.makedirs(SHOTS, exist_ok=True)
+OK, FAIL = [], []
+
+
+def chk(name, cond, info=None):
+    (OK if cond else FAIL).append(name)
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -> {str(info)[:700]}"))
+
+
+def engine(h):
+    i = h.index("\nconst FF=Math.hypot(36,24);")
+    a = h.rindex("<script>", 0, i)
+    b = h.index("\n},{timeout:1500});", i)
+    return h[a:b]
+
+
+def slug(url):
+    parts = [p for p in str(url or "").split("/") if p]
+    return parts[-1] if parts else ""
+
+
+H = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+page15 = subprocess.run(
+    ["git", "-C", REPO, "show", "34e8aa17:site/index.html"],
+    capture_output=True,
+    check=True,
+).stdout.decode("utf-8")
+chk(
+    "engine: calculation region identical byte for byte to 0.15.0",
+    engine(H) == engine(page15),
+)
+v8 = open(os.path.join(REPO, "src", "v9e", "script_v8.js"), "rb").read()
+chk(
+    "script_v8.js unchanged (f1ec30d2...)",
+    hashlib.sha256(v8).hexdigest() == "f1ec30d29b0526805ef62b31c67d47b493b329f222ddbe287d5938a9e0ef66ee",
+)
+chk("page: no ANTEPRIMA badge", "ANTEPRIMA" not in H)
+logo = open(os.path.join(SITE, "img", "opticallimits-logo.png"), "rb").read()
+chk(
+    "logo file: official OpticalLimits header, 7772 bytes, sha256 e62d92cb...",
+    len(logo) == 7772
+    and hashlib.sha256(logo).hexdigest() == "e62d92cb3764d7db89ec5170cf5ed00cca3bba1f6fd2b7c3b8a66b209f8ec271",
+)
+chk(
+    "page references the self-hosted logo (no opticallimits.com image)",
+    'src="img/opticallimits-logo.png"' in H
+    and "opticallimits.com/wp-content" not in H
+    and not re.findall(r'<img[^>]+src="https?://', H),
+)
+sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
+chk(
+    "SW cache sensorlens-v9m-7 precaches the logo",
+    'const VERSION = "sensorlens-v9m-7";' in sw and '"img/opticallimits-logo.png"' in sw,
+)
+nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), encoding="utf-8").read()
+chk(
+    "nginx allowlist serves /img/opticallimits-logo.png",
+    "location = /img/opticallimits-logo.png" in nginx
+    and "proxy_pass http://sensorlens_backend/obiettivi/img/opticallimits-logo.png;" in nginx,
+)
+
+raw = json.load(open(os.path.join(REPO, "data", "opticallimits_verdicts.json"), encoding="utf-8"))
+verdicts = raw["lenses"]
+cat = json.load(open(os.path.join(SITE, "lenses.json"), encoding="utf-8"))
+by = {}
+for lens in cat["lenses"]:
+    by.setdefault(slug(lens.get("u")), []).append(lens["u"])
+unmatched = [k for k, hits in ((k, by.get(k, [])) for k in verdicts) if len(hits) != 1]
+chk("216 verdict keys each join exactly one lens", len(verdicts) == 216 and not unmatched, unmatched[:6])
+m = re.search(r'<script type="application/json" id="ol-verdicts">(.*?)</script>', H)
+embedded = json.loads(m.group(1)) if m else None
+SHOW = {"overall", "overall_max", "label", "optical", "build", "price_performance", "quote", "review_url"}
+chk(
+    "page embeds the 216 display fields only",
+    embedded
+    and set(embedded) == set(verdicts)
+    and all(set(row) == SHOW for row in embedded.values())
+    and all(embedded[k][f] == verdicts[k][f] for k in verdicts for f in SHOW),
+    None if embedded else "missing ol-verdicts",
+)
+chk("embedded data has no MTF or chart fields", embedded and not any(
+    k.lower() in ("mtf", "chart", "resolution", "center", "border") for row in embedded.values() for k in row
+))
+
+import tempfile
+
+B = tempfile.mkdtemp(prefix="sl-v9n-")
+open(os.path.join(B, "index.v9m3.html"), "w", encoding="utf-8").write(page15)
+_r = subprocess.run(
+    [sys.executable, os.path.join(REPO, "src", "v9n", "build_v9n.py")],
+    env=dict(os.environ, SENSORLENS_BUILD_DIR=B),
+    capture_output=True,
+    text=True,
+)
+built = open(os.path.join(B, "index.v9n.html"), "rb").read() if _r.returncode == 0 else b""
+chk(
+    "build: src/v9n/build_v9n.py reproduces site/index.html byte for byte",
+    _r.returncode == 0 and built == open(os.path.join(SITE, "index.html"), "rb").read(),
+    _r.stderr[-400:] if _r.returncode else (len(built),),
+)
+import shutil
+
+shutil.rmtree(B, True)
+
+MISS = "Per questo obiettivo non c'è una recensione OpticalLimits con Verdict per il modello e l'attacco esatti. Nessuna stima viene proposta al posto del dato."
+PICK = """(slug) => {
+  const l = DB.L.find(x => String(x.u).split('/').filter(Boolean).pop() === slug);
+  if (!l) return {missing: true};
+  pick(l);
+  const card = document.getElementById('lsel');
+  const ol = card.querySelector('.ol-giudizio');
+  const eql = card.querySelector('#eql');
+  const rce = card.querySelector('a.rce');
+  const img = ol && ol.querySelector('img');
+  const box = card.getBoundingClientRect();
+  const ob = ol.getBoundingClientRect();
+  const cs = getComputedStyle(card);
+  const fig = card.querySelector('.lsel-ph');
+  const fb = fig ? fig.getBoundingClientRect() : null;
+  return {
+    name: l.n,
+    text: ol.innerText,
+    html: ol.innerHTML,
+    cls: ol.className,
+    alt: img && img.alt,
+    src: img && img.getAttribute('src'),
+    ih: img ? img.getBoundingClientRect().height : 0,
+    href: ol.querySelector('a') && ol.querySelector('a').getAttribute('href'),
+    target: ol.querySelector('a') && ol.querySelector('a').target,
+    rel: ol.querySelector('a') && ol.querySelector('a').rel,
+    order: eql && rce && ol.compareDocumentPosition(eql) & Node.DOCUMENT_POSITION_PRECEDING
+      && ol.compareDocumentPosition(rce) & Node.DOCUMENT_POSITION_FOLLOWING,
+    full: Math.abs(ob.left - (box.left + parseFloat(cs.paddingLeft))) < 2
+      && Math.abs(ob.right - (box.right - parseFloat(cs.paddingRight))) < 2,
+    beside: fb ? ob.right < fb.left - 8 : null,
+    overlap: fb ? !(ob.right <= fb.left + 0.5 || ob.left >= fb.right - 0.5 || ob.bottom <= fb.top + 0.5 || ob.top >= fb.bottom - 0.5) : false,
+    w: innerWidth
+  };
+}"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(args=["--no-sandbox"], executable_path=os.environ.get("CHROME") or None)
+    for w, mob in ((1366, False), (390, True)):
+        T = f"[{w}] "
+        ctx = b.new_context(
+            viewport={"width": w, "height": 900 if not mob else 844},
+            is_mobile=mob,
+            has_touch=mob,
+            locale="it-IT",
+            device_scale_factor=1,
+        )
+        pg = ctx.new_page()
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(URL, wait_until="domcontentloaded")
+        pg.wait_for_timeout(700)
+        pg.evaluate("()=>{setMode('rce'); if (typeof visOpen==='function') visOpen(0)}")
+        gm = pg.evaluate(PICK, "sony-fe-85mm-f1-4-gm-ii")
+        chk(T + "Sony FE 85mm f/1.4 GM II is on the card", gm.get("name") == "Sony FE 85mm f/1.4 GM II", gm.get("name"))
+        chk(
+            T + "GM II: 95/100 Highly Recommended, Optical Quality 9.5/10, Build Quality 10/10, Price / Performance 8/10",
+            "95/100" in gm["text"]
+            and "Highly Recommended" in gm["text"]
+            and "Optical Quality 9.5/10" in gm["text"]
+            and "Build Quality 10/10" in gm["text"]
+            and "Price / Performance 8/10" in gm["text"]
+            and "Giudizio OpticalLimits" in gm["text"],
+            gm["text"],
+        )
+        q = verdicts["sony-fe-85mm-f1-4-gm-ii"]["quote"]
+        chk(T + "GM II: quote in guillemets, review link", ("« " + q + " »") in gm["text"] and gm["href"] == verdicts["sony-fe-85mm-f1-4-gm-ii"]["review_url"] and gm["target"] == "_blank" and "noopener" in gm["rel"] and "noreferrer" in gm["rel"], gm["href"])
+        chk(T + "logo next to the title, about 20 px, alt OpticalLimits", gm["alt"] == "OpticalLimits" and gm["src"] == "img/opticallimits-logo.png" and 18 <= gm["ih"] <= 22, gm["ih"])
+        chk(T + "block sits after the equivalent focal length and before the RCE link", bool(gm["order"]), gm["order"])
+        chk(T + "no ANTEPRIMA on the card", "ANTEPRIMA" not in gm["text"] and "ol-anteprima" not in gm["html"])
+        if w <= 520:
+            chk(T + "mobile: judgement spans the full card width", gm["full"] is True, gm)
+        else:
+            chk(T + "desktop: judgement sits in the content column beside the photo", gm["beside"] is True and gm["overlap"] is False, gm)
+        pg.locator("#lsel").scroll_into_view_if_needed()
+        pg.wait_for_timeout(200)
+        pg.locator("#lsel").screenshot(path=os.path.join(SHOTS, f"v9n-{w}-sony-fe-85-gm-ii.png"))
+
+        ten = pg.evaluate(PICK, "canon-ef-35mm-f1-4l-ii-usm")
+        chk(T + "overall_max 10 is shown as 6/10, not 6/100", "6/10" in ten["text"] and "6/100" not in ten["text"] and "/100" not in ten["text"], ten["text"])
+
+        nq = pg.evaluate(PICK, "nikon-z-14-24mm-f2-8-s")
+        chk(T + "null quote omits the quotation line", "ol-quote" not in nq["html"] and "«" not in nq["text"] and "80/100" in nq["text"], nq["text"])
+
+        pp = pg.evaluate(PICK, "sigma-105mm-f1-4-dg-hsm-art-2")
+        chk(
+            T + "null price/performance is omitted; 8/10 Highly Recommended, optical 8.5 and build 10 stay",
+            "8/10" in pp["text"]
+            and "Highly Recommended" in pp["text"]
+            and "Optical Quality 8.5/10" in pp["text"]
+            and "Build Quality 10/10" in pp["text"]
+            and "Price / Performance" not in pp["text"],
+            pp["text"],
+        )
+        em = verdicts["sigma-17mm-f4-dg-dn-c-2"]["quote"]
+        sig = pg.evaluate(PICK, "sigma-17mm-f4-dg-dn-c-2")
+        chk(T + "source quote is kept as given", em in sig["text"], sig["text"][:240])
+
+        missing = pg.evaluate(PICK, "sony-fe-35mm-f1-4-gm")
+        chk(T + "lens without data: Sony FE 35mm F/1.4 GM", "35mm" in missing.get("name", "") and "F/1.4 GM" in missing.get("name", ""), missing.get("name"))
+        chk(
+            T + "missing verdict: Dato non disponibile and the short explanation, no score",
+            "Dato non disponibile" in missing["text"]
+            and MISS in missing["text"]
+            and "/10" not in missing["text"]
+            and "/100" not in missing["text"]
+            and "ol-nd" in missing["cls"]
+            and missing["href"] is None,
+            missing["text"],
+        )
+        if w <= 520:
+            chk(T + "mobile, no data: judgement spans the full card width", missing["full"] is True, missing)
+        pg.locator("#lsel").scroll_into_view_if_needed()
+        pg.wait_for_timeout(150)
+        pg.locator("#lsel").screenshot(path=os.path.join(SHOTS, f"v9n-{w}-sony-fe-35-gm-missing.png"))
+        chk(T + "no JavaScript errors", not errs, errs[:3])
+        ctx.close()
+    b.close()
+
+print(f"\n{len(OK)} PASS, {len(FAIL)} FAIL")
+sys.exit(1 if FAIL else 0)

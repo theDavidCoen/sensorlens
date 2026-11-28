@@ -8,6 +8,21 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-11-28
+
+Internal name v9n. `site/index.html` sha256 `298bf3da2de6e54859c35f650e58009e62e4cc3a4e1ad2cd791210209090b751`, `site/sw.js` sha256 `e0e43d6552c08aedd040c6822c11f4fb45f5f1d2693a6e33a9e426e876c32547`
+(cache `sensorlens-v9m-7`).
+
+### Added
+
+- OpticalLimits judgement on the selected-lens card, for the 216 safe matches in `data/opticallimits_verdicts.json`. The card shows the overall score (`/100` or `/10` from `overall_max`), the label when present, Optical Quality, Build Quality and Price / Performance when present, the English quote in guillemets when present, and a link to the review. Other lenses show "Dato non disponibile" and a short explanation. No resolution numbers, MTF or charts.
+- Self-hosted OpticalLimits header logo at `site/img/opticallimits-logo.png` (nginx allowlist, service worker precache). The page does not hotlink opticallimits.com images.
+
+### Changed
+
+- Service worker cache `sensorlens-v9m-7`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-6`.
+- `src/v9n/build_v9n.py` reproduces `site/index.html` from the 0.15.0 page. The build fails unless all 216 verdict keys join exactly one lens. The calculation engine is unchanged.
+
 ## [0.15.0] - 2026-11-27
 
 Internal name v9m. `site/index.html` sha256 `3e79e7c947d35992396415f06f7d43a76e002b62a6278105a2bc4cef9c5cd7e9`, `site/sw.js` sha256 `b9b75fa8352cb3c775ff014e75e4c64be16f6c9aeb214980f3d6707606b4ca0e`
