@@ -187,7 +187,7 @@ differs from the reference value below; that is expected.
 ## Build
 
 `site/index.html` is the reference file of version 0.16.0
-(sha256 `8fe053c8298f3adf2e2cd7b68f29474b72736b139e9e7d022efe60cb28861280`).
+(sha256 `a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -209,7 +209,7 @@ python3 src/v9l2/build_v9l2.py    # -> .build/index.v9l2.html (sha256 edf059a4..
 python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 409e2221..., 0.14.1)
 python3 src/v9m/build_v9m2.py     # -> .build/index.v9m2.html (sha256 efe4d0b9..., 0.14.2)
 python3 src/v9m/build_v9m3.py     # -> .build/index.v9m3.html (sha256 3e79e7c9..., 0.15.0)
-python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 8fe053c8..., same as site/index.html)
+python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 a2b64058..., same as site/index.html)
 python3 src/v9m/build_seo.py     # manifest, robots, sitemap, privacy-cookie (canonical host)
 ```
 

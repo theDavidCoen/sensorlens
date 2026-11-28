@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [0.16.0] - 2026-11-28
 
-Internal name v9n. `site/index.html` sha256 `8fe053c8298f3adf2e2cd7b68f29474b72736b139e9e7d022efe60cb28861280`, `site/sw.js` sha256 `9a8613e8669c742ddf0acdf1d621bd8d371bd7d4dbf2acc4d915b21a10465e91`
+Internal name v9n. `site/index.html` sha256 `a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026`, `site/sw.js` sha256 `9a8613e8669c742ddf0acdf1d621bd8d371bd7d4dbf2acc4d915b21a10465e91`
 (cache `sensorlens-v9m-7`).
 
 ### Added
@@ -21,7 +21,7 @@ Internal name v9n. `site/index.html` sha256 `8fe053c8298f3adf2e2cd7b68f29474b727
 
 ### Changed
 
-- Verdict quotes are the conclusion about each lens. Labels are normalized for spelling and casing (Title Case). The source file records that in `labels_note`. Two lenses have no quote: `nikon-z-14-24mm-f2-8-s` and `tokina-firin-20mm-f2-fe-mf`.
+- Verdict quotes are the conclusion about each lens. Labels are normalized for spelling and casing (Title Case). The source file records that in `labels_note`. Two lenses have no quote: `nikon-z-14-24mm-f2-8-s` and `tokina-firin-20mm-f2-fe-mf`. The Canon EF 11-24mm f/4 L USM quote is the verdict conclusion from that review. `tokina-firin-20mm-f2-fe-mf` shares the AF review, so Build and Price/Performance are null (`mf_note`) and the card omits those rows. Overall, optical, label and the review link stay.
 - The review link is rendered only when the URL is `https` and the host is `opticallimits.com` or `www.opticallimits.com`.
 - Card text sizes use `font-size`. The previous `font` shorthand did not set a size.
 - Service worker cache `sensorlens-v9m-7`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-6`.

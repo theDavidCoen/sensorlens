@@ -96,6 +96,36 @@ chk(
     raw.get("labels_note"),
 )
 chk("labels_note is not embedded in the page", "labels_note" not in H)
+chk(
+    "mf_note explains the Tokina Firin MF scores",
+    raw.get("mf_note")
+    == "tokina-firin-20mm-f2-fe-mf shares the AF review. Build and Price/Performance are null so the manual-focus card does not show the AF lens scores. Overall, optical, label and the review link stay.",
+    raw.get("mf_note"),
+)
+chk("mf_note is not embedded in the page", "mf_note" not in H)
+firin = verdicts["tokina-firin-20mm-f2-fe-mf"]
+chk(
+    "Tokina Firin MF keeps overall and optical; build and price are null",
+    firin["overall"] == 7
+    and firin["overall_max"] == 10
+    and firin["optical"] == 7.5
+    and firin["label"] is None
+    and firin["build"] is None
+    and firin["price_performance"] is None
+    and firin["quote"] is None
+    and firin["review_url"] == "https://opticallimits.com/sony/tokina-firin-20mm-f-2-fe-af-review/",
+)
+af = verdicts["tokina-firin-20mm-f2-fe-af"]
+chk(
+    "Tokina Firin AF keeps its own build and price scores",
+    af["build"] == 8 and af["price_performance"] == 8 and af["optical"] == 7.5,
+)
+canon1124 = verdicts["canon-ef-11-24mm-f4-l-usm"]
+chk(
+    "Canon EF 11-24mm quote is the verdict conclusion",
+    canon1124["quote"]
+    == "The center quality is nothing short of outstanding straight from f/4 and throughout the focal length range. However, the outer image region isn't all that hot at 11mm and especially at max. aperture and the high level of lateral CAs (extreme in the corners) doesn't help either here.",
+)
 null_quotes = {k for k, row in verdicts.items() if row.get("quote") is None}
 chk(
     "null quotes are nikon-z-14-24mm-f2-8-s and tokina-firin-20mm-f2-fe-mf",
@@ -337,6 +367,23 @@ with sync_playwright() as p:
             and "Build Quality 10/10" in pp["text"]
             and "Price / Performance" not in pp["text"],
             pp["text"],
+        )
+        mf = pg.evaluate(PICK, "tokina-firin-20mm-f2-fe-mf")
+        chk(
+            T + "null build is omitted; Tokina Firin MF shows 7/10 and optical 7.5, no Build or Price",
+            "7/10" in mf["text"]
+            and "Optical Quality 7.5/10" in mf["text"]
+            and "Build Quality" not in mf["text"]
+            and "Price / Performance" not in mf["text"]
+            and "ol-quote" not in mf["html"]
+            and mf["href"] == verdicts["tokina-firin-20mm-f2-fe-mf"]["review_url"],
+            mf["text"],
+        )
+        wide = pg.evaluate(PICK, "canon-ef-11-24mm-f4-l-usm")
+        chk(
+            T + "Canon EF 11-24mm shows the full verdict quote",
+            verdicts["canon-ef-11-24mm-f4-l-usm"]["quote"] in wide["text"],
+            wide["text"][:320],
         )
         em = verdicts["sigma-17mm-f4-dg-dn-c-2"]["quote"]
         sig = pg.evaluate(PICK, "sigma-17mm-f4-dg-dn-c-2")

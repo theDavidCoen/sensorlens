@@ -4,6 +4,7 @@
   "generated_at": "2026-11-28",
   "count": 216,
   "labels_note": "labels normalized for spelling and casing",
+  "mf_note": "tokina-firin-20mm-f2-fe-mf shares the AF review. Build and Price/Performance are null so the manual-focus card does not show the AF lens scores. Overall, optical, label and the review link stay.",
   "lenses": {
     "canon-ef-11-24mm-f4-l-usm": {
       "rce_id": "canon-ef-11-24mm-f4-l-usm",
@@ -18,7 +19,7 @@
       "optical": 6,
       "build": 9,
       "price_performance": 7,
-      "quote": "Well, they succeeded... only partially."
+      "quote": "The center quality is nothing short of outstanding straight from f/4 and throughout the focal length range. However, the outer image region isn't all that hot at 11mm and especially at max. aperture and the high level of lateral CAs (extreme in the corners) doesn't help either here."
     },
     "canon-ef-16-35mm-f2-8-l-iii-usm": {
       "rce_id": "canon-ef-16-35mm-f2-8-l-iii-usm",
@@ -2821,8 +2822,8 @@
       "overall_max": 10,
       "label": null,
       "optical": 7.5,
-      "build": 8,
-      "price_performance": 8,
+      "build": null,
+      "price_performance": null,
       "quote": null
     },
     "tokina-firin-20mm-f2-fe-af": {
