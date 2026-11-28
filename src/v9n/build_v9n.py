@@ -11,6 +11,7 @@ import base64
 import hashlib
 import json
 import os
+from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -59,6 +60,7 @@ def slug(url):
 raw = json.load(open(os.path.join(REPO, "data", "opticallimits_verdicts.json"), encoding="utf-8"))
 lenses = raw["lenses"]
 assert raw.get("count") == 216 and len(lenses) == 216, (raw.get("count"), len(lenses))
+assert isinstance(raw.get("labels_note"), str) and raw["labels_note"].strip()
 db = json.load(open(os.path.join(REPO, "site", "lenses.json"), encoding="utf-8"))
 by = {}
 for lens in db["lenses"]:
@@ -73,7 +75,11 @@ for key, row in lenses.items():
         bad.append(key)
     if row.get("overall_max") not in (10, 100):
         bad.append(key)
-    if not str(row.get("review_url") or "").startswith("https://opticallimits.com/"):
+    parsed = urlparse(str(row.get("review_url") or ""))
+    if parsed.scheme != "https" or (parsed.hostname or "").lower() not in (
+        "opticallimits.com",
+        "www.opticallimits.com",
+    ):
         bad.append(key)
 if missing or bad:
     raise SystemExit(f"OpticalLimits join failed: unmatched={missing[:8]} bad={bad[:8]}")

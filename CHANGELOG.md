@@ -10,16 +10,20 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [0.16.0] - 2026-11-28
 
-Internal name v9n. `site/index.html` sha256 `6ccb4aadd67fa448ff9b83dde75aa49c9a5d76e39fbeedd4530e18bf81d5d4eb`, `site/sw.js` sha256 `9a8613e8669c742ddf0acdf1d621bd8d371bd7d4dbf2acc4d915b21a10465e91`
+Internal name v9n. `site/index.html` sha256 `8fe053c8298f3adf2e2cd7b68f29474b72736b139e9e7d022efe60cb28861280`, `site/sw.js` sha256 `9a8613e8669c742ddf0acdf1d621bd8d371bd7d4dbf2acc4d915b21a10465e91`
 (cache `sensorlens-v9m-7`).
 
 ### Added
 
 - OpticalLimits judgement on the selected-lens card, for the 216 safe matches in `data/opticallimits_verdicts.json`. The card shows the overall score (`/100` or `/10` from `overall_max`), the label when present, Optical Quality, Build Quality and Price / Performance when present, the English quote in guillemets when present, and a link to the review. Other lenses show "Dato non disponibile" and a short explanation. No resolution numbers, MTF or charts.
-- OpticalLimits header logo kept at `site/img/opticallimits-logo.png` and inlined in the page at build time as a `data:image/png;base64` URI. The card does not request that file. The page does not hotlink opticallimits.com images.
+- OpticalLimits header logo kept at `site/img/opticallimits-logo.png` and inlined in the page at build time as a `data:image/png;base64` URI. The card does not request that file. The page does not hotlink opticallimits.com images. The white logo sits on a small dark rounded backing so it stays readable on the light theme.
+- `CREDITS.md` records the OpticalLimits source, the 2026-11-18 permission to David Coen (Verdict ratings, a short quoted conclusion, a direct review link), what is not allowed (lp/mm, LW/PH and similar numbers, test data, charts), and that logo use is pending confirmation from Klaus Schroiff.
 
 ### Changed
 
+- Verdict quotes are the conclusion about each lens. Labels are normalized for spelling and casing (Title Case). The source file records that in `labels_note`. Two lenses have no quote: `nikon-z-14-24mm-f2-8-s` and `tokina-firin-20mm-f2-fe-mf`.
+- The review link is rendered only when the URL is `https` and the host is `opticallimits.com` or `www.opticallimits.com`.
+- Card text sizes use `font-size`. The previous `font` shorthand did not set a size.
 - Service worker cache `sensorlens-v9m-7`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-6`.
 - `src/v9n/build_v9n.py` reproduces `site/index.html` from the 0.15.0 page. The build fails unless all 216 verdict keys join exactly one lens. The calculation engine is unchanged.
 

@@ -3,7 +3,9 @@
 import hashlib, os, struct, sys
 from PIL import Image
 
-REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "tests"))
+from frozen_v9m3 import index_v9m3
 SITE = os.path.join(REPO, "site")
 OK, FAIL = [], []
 
@@ -49,11 +51,7 @@ import subprocess, shutil, tempfile
 LINK = '<link rel="icon" href="favicon.ico" sizes="any">\n'
 OLD_BASE = "https://sensorlens.davidcoen.it/"
 NEW_BASE = "https://www.sensorlens.it/"
-page15 = subprocess.run(
-    ["git", "-C", REPO, "show", "34e8aa17:site/index.html"],
-    capture_output=True,
-    check=True,
-).stdout.decode("utf-8")
+page15 = index_v9m3().decode("utf-8")
 chk("index.html has favicon.ico link", LINK in open(os.path.join(SITE, "index.html"), encoding="utf-8").read())
 chk("0.15.0 page has favicon.ico link", LINK in page15)
 v9m_txt = page15.replace(NEW_BASE, OLD_BASE).replace(LINK, "", 1)

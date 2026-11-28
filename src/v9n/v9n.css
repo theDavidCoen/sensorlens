@@ -1,18 +1,19 @@
 /* v9n (0.16.0): OpticalLimits judgement on the selected-lens card. */
 .ol-giudizio{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:10px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--acc) 6%,var(--bg2))}
 .ol-kicker{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.ol-logo{display:inline-flex;align-items:center;flex:none;line-height:0;padding:3px 8px;border-radius:999px;background:#12142C}
 .ol-kicker img{height:20px;width:auto;display:block;flex:none}
 .ol-kicker h3{margin:0;font:650 .92rem/1.25 var(--font);color:var(--ink)}
 .ol-overall{margin:0 0 4px;font:650 .95rem/1.35 var(--font);color:var(--ink)}
 .ol-label{font-weight:550;color:var(--mut)}
-.ol-ratings{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 0 6px;font:.82rem;line-height:1.35;color:var(--mut)}
+.ol-ratings{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 0 6px;font-size:.82rem;line-height:1.35;color:var(--mut)}
 .ol-crit+.ol-crit::before{content:" · "}
 .ol-crit-n{color:var(--ink);font-weight:650}
-.ol-quote{margin:0 0 6px;font:.86rem;line-height:1.4;font-style:italic;color:var(--ink)}
-.ol-src{margin:0;font:.8rem;line-height:1.35;color:var(--mut)}
+.ol-quote{margin:0 0 6px;font-size:.86rem;line-height:1.4;font-style:italic;color:var(--ink)}
+.ol-src{margin:0;font-size:.8rem;line-height:1.35;color:var(--mut)}
 .ol-src a{color:var(--acc);font-weight:650}
 .ol-missing{margin:0 0 4px;font:650 .9rem/1.35 var(--font);color:var(--ink)}
-.ol-explain{margin:0;font:.82rem;line-height:1.4;color:var(--mut)}
+.ol-explain{margin:0;font-size:.82rem;line-height:1.4;color:var(--mut)}
 @media (max-width:520px){
   /* The photo column rule (.lsel-body > *:not(.top)) would keep this block in the narrow column.
      A higher-specificity rule puts it on its own full-width row. The photo stays beside the equivalent-focal line only. */

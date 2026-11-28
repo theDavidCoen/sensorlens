@@ -1,7 +1,7 @@
 # src/: page sources
 
 `site/index.html` is a single file (HTML + CSS + JS + images as data URIs). **It** is the reference version
-(0.16.0, internal name v9n, sha256 `6ccb4aadd67fa448ff9b83dde75aa49c9a5d76e39fbeedd4530e18bf81d5d4eb`).
+(0.16.0, internal name v9n, sha256 `8fe053c8298f3adf2e2cd7b68f29474b72736b139e9e7d022efe60cb28861280`).
 
 This directory keeps the sources it was built from, so they can be read and modified:
 

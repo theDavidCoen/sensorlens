@@ -3,6 +3,7 @@
   "permission": "Allowed by email 2026-11-18: Verdict ratings, short quoted conclusion, and review link. No resolution numbers, MTF, charts, or other test data.",
   "generated_at": "2026-11-28",
   "count": 216,
+  "labels_note": "labels normalized for spelling and casing",
   "lenses": {
     "canon-ef-11-24mm-f4-l-usm": {
       "rce_id": "canon-ef-11-24mm-f4-l-usm",
@@ -17,7 +18,7 @@
       "optical": 6,
       "build": 9,
       "price_performance": 7,
-      "quote": "The center quality is nothing short of outstanding straight from f/4 and throughout the focal length range."
+      "quote": "Well, they succeeded... only partially."
     },
     "canon-ef-16-35mm-f2-8-l-iii-usm": {
       "rce_id": "canon-ef-16-35mm-f2-8-l-iii-usm",
@@ -32,7 +33,7 @@
       "optical": 6.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Canon EF 16-35mm f/2.8 USM L III is, of course, an improvement over its predecessors."
+      "quote": "Unless you have to deal with moving objects, the EF 16-35mm f/4 USM L IS has actually more potential for low-light photography due to its image stabilizer."
     },
     "canon-ef-24-105mm-f4-l-is-ii-usm": {
       "rce_id": "canon-ef-24-105mm-f4-l-is-ii-usm",
@@ -47,7 +48,7 @@
       "optical": 5,
       "build": 8,
       "price_performance": 5,
-      "quote": "Let's be honest - the Canon EF 24-105mm f/4 USM L IS (mk I) was not the greatest lens Canon ever produced."
+      "quote": "Honestly, we would recommend to skip this lens."
     },
     "canon-ef-35mm-f1-4l-ii-usm": {
       "rce_id": "canon-ef-35mm-f1-4l-ii-usm",
@@ -62,7 +63,7 @@
       "optical": 6,
       "build": 10,
       "price_performance": 6,
-      "quote": "The Canon EF 35mm f/1.4 USM L II is certainly an improvement over its predecessor but it's not a new world wonder either."
+      "quote": "Speaking of the competition we are primarily talking about the Sigma 35mm f/1.4 DG HSM Art."
     },
     "canon-ef-70-200mm-f4-l-is-ii-usm": {
       "rce_id": "canon-ef-70-200mm-f4-l-is-ii-usm",
@@ -92,7 +93,7 @@
       "optical": 6,
       "build": 7,
       "price_performance": 10,
-      "quote": "Usually you can bank on Canon for delivering some of the best tele lenses across all classes and that also applies to the Canon EF 70-300mm f/4-5.6 USM IS II."
+      "quote": "Given the sum of its qualities, the Canon EF 70-300mm f/4-5.6 USM IS II is a very obvious choice in this lens class."
     },
     "canon-ef-85mm-f1-4-l-is-usm": {
       "rce_id": "canon-ef-85mm-f1-4-l-is-usm",
@@ -107,7 +108,7 @@
       "optical": 7.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "We weren't overly thrilled by the characteristics of the Canon EF 85mm f/1.2 USM L II."
+      "quote": "Given the sum of its qualities, it is a no-brainer to give the Canon EF 85mm f/1.4 USM L IS our \"highly recommended\" badge."
     },
     "canon-rf-10-20mm-f4-l-is-stm": {
       "rce_id": "canon-rf-10-20mm-f4-l-is-stm",
@@ -118,11 +119,11 @@
       "review_url": "https://opticallimits.com/canon/canon-rf/canon-rf-10-20mm-f-4-l-is-stm-review/",
       "overall": 75,
       "overall_max": 100,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 7.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "It's a Canon L lens so it's no surprise that the Canon RF 10-20mm f/4 L IS STM comes with a good portion of greatness ... and a steep price tag."
+      "quote": "Needless to say but the Canon RF 10-20mm f/4 L IS STM is an expensive beast."
     },
     "canon-rf-100-400mm-f5-6-8-is-usm": {
       "rce_id": "canon-rf-100-400mm-f5-6-8-is-usm",
@@ -137,7 +138,7 @@
       "optical": 5.5,
       "build": 6.5,
       "price_performance": 9,
-      "quote": "Yes, the Canon RF 100-400mm f/5.6-8 IS USM may not be the most fancy lens around, but it has to balance price and quality."
+      "quote": "Overall, the Canon RF 100-400mm f/5.6-8 IS USM is a good lens for the money, especially for those with a lower-megapixel camera body."
     },
     "canon-rf-100-500mm-f4-5-7-1-l-is-usm": {
       "rce_id": "canon-rf-100-500mm-f4-5-7-1-l-is-usm",
@@ -152,7 +153,7 @@
       "optical": 8,
       "build": 8.5,
       "price_performance": 7.5,
-      "quote": "The Canon RF 100-500mm f/4.5-7.1 USM L IS is another impressive product in the Canon lineup and we expected no less."
+      "quote": "Within its scope, we can still rate it as \"highly recommended\"."
     },
     "canon-rf-100mm-f2-8-l-is-usm-macro": {
       "rce_id": "canon-rf-100mm-f2-8-l-is-usm-macro",
@@ -167,7 +168,7 @@
       "optical": 8.5,
       "build": 9,
       "price_performance": 6,
-      "quote": "The Canon RF 100mm f/2.8 L USM macro IS is a great lens with some added weirdness."
+      "quote": "Still, this doesn't diminish the qualities of this lens - highly recommended!"
     },
     "canon-rf-135-f1-8-l-is-usm": {
       "rce_id": "canon-rf-135-f1-8-l-is-usm",
@@ -182,7 +183,7 @@
       "optical": 9,
       "build": 10,
       "price_performance": 8,
-      "quote": "The Canon RF 135mm f/1.8 L IS USM is one of the sharpest - if not the sharpest - lens that we've ever tested."
+      "quote": "Overall, Canon delivered an impressive piece of engineering here."
     },
     "canon-rf-14-35mm-f4-l-is-usm": {
       "rce_id": "canon-rf-14-35mm-f4-l-is-usm",
@@ -197,7 +198,7 @@
       "optical": 8,
       "build": 8.5,
       "price_performance": 8.5,
-      "quote": "The Canon RF 14-35mm f/4 L USM IS is one of the best ultra-wide zoom lenses that we have tested to date."
+      "quote": "And unless you really need an extra stop in speed, the Canon RF 14-35mm f/4 L USM IS is an easy recommendation."
     },
     "canon-rf-15-35mm-f2-8-l-is-usm": {
       "rce_id": "canon-rf-15-35mm-f2-8-l-is-usm",
@@ -208,11 +209,11 @@
       "review_url": "https://opticallimits.com/canon/canon-rf/canon-rf-15-35mm-f-2-8-usm-l-is-review-30mp/",
       "overall": 75,
       "overall_max": 100,
-      "label": "Highly recommended!",
+      "label": "Highly Recommended",
       "optical": 7.5,
       "build": 9,
       "price_performance": 7.5,
-      "quote": "However, despite the rush, they didn't forget about making it right and that also applies to the Canon RF 15-35mm f/2.8 USM L IS."
+      "quote": "The RF 15-35mm has a few weak points but overall, it is, once again, one of the best ultra-wide lenses that we have tested so far."
     },
     "canon-rf-16-28mm-f2-8-is-stm": {
       "rce_id": "canon-rf-16-28mm-f2-8-is-stm",
@@ -227,7 +228,7 @@
       "optical": 7,
       "build": 7,
       "price_performance": 8,
-      "quote": "It delivers a superb center performance and decent border & corner quality through the zoom range."
+      "quote": "You can find arguments against Canon's design philosophy, which lets image distortion and vignetting \"float\", but ultimately it works fine with image autocorrection - and the Canon RF 16-28mm f/2.8 IS STM is a testament to this."
     },
     "canon-rf-16mm-f2-8-stm": {
       "rce_id": "canon-rf-16mm-f2-8-stm",
@@ -242,7 +243,7 @@
       "optical": 5.5,
       "build": 7,
       "price_performance": 10,
-      "quote": "The Canon RF 16mm f/2.8 STM is a lens with many facets."
+      "quote": "Overall, you may argue that you get what you pay for but this isn't really true."
     },
     "canon-rf-24-105mm-f4-l-is-usm": {
       "rce_id": "canon-rf-24-105mm-f4-l-is-usm",
@@ -272,7 +273,7 @@
       "optical": 4,
       "build": 7,
       "price_performance": 4,
-      "quote": "A verdict on the Canon RF 24-105mm f/4-7.1 STM IS has to be a bit more varied than usual."
+      "quote": "However, if you can stretch it, you'd really be better off with the Canon RF 24-105mm f/4 USM L IS."
     },
     "canon-rf-24-240mm-f4-6-3-is-usm": {
       "rce_id": "canon-rf-24-240mm-f4-6-3-is-usm",
@@ -287,7 +288,7 @@
       "optical": 7,
       "build": 7,
       "price_performance": 6,
-      "quote": "If we reviewed this lens during the early 2010s - thus before the era of image auto-correction - we'd have rated the Canon RF 24-240mm f/4-6.3 USM IS as ... trash."
+      "quote": "Overall, we were positively surprised by the quality of the (auto-corrected) images, so we shouldn't complain too much about it."
     },
     "canon-rf-24-70mm-f2-8-l-is-usm": {
       "rce_id": "canon-rf-24-70mm-f2-8-l-is-usm",
@@ -302,7 +303,7 @@
       "optical": 7.5,
       "build": 9,
       "price_performance": 6,
-      "quote": "The Canon RF 24-70mm f/2.8 USM L IS is the best fast standard zoom lenses that we tested to date."
+      "quote": "There is nothing to complain with respect to the build quality of the Canon RF 24-70mm f/2.8 USM L IS."
     },
     "canon-rf-24mm-f1-4-l-vcm": {
       "rce_id": "canon-rf-24mm-f1-4-l-vcm",
@@ -332,7 +333,7 @@
       "optical": 7,
       "build": 7,
       "price_performance": 7.5,
-      "quote": "The Canon RF 24mm f/1.8 IS STM macro fills an interesting niche."
+      "quote": "Overall, the Canon RF 24mm f/1.8 IS STM macro represents good value."
     },
     "canon-rf-28-70mm-f2-l-usm": {
       "rce_id": "canon-rf-28-70mm-f2-l-usm",
@@ -347,7 +348,7 @@
       "optical": 8,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Canon RF 28-70mm f/2 USM L is everything that you can expect from it - it is a monster of a lens with a monster performance."
+      "quote": "If you want the very best and fastest standard zoom lens, there is, the RF 28-70mm f/2 USM L is the one to go for - at least for photographic purposes."
     },
     "canon-rf-28-70mm-f2-8-is-stm": {
       "rce_id": "canon-rf-28-70mm-f2-8-is-stm",
@@ -362,7 +363,7 @@
       "optical": 6,
       "build": 7,
       "price_performance": 5,
-      "quote": "The Canon RF 28-70mm f/2.8 STM IS is a somewhat strange combination of qualities that you can find in professional and budget lenses."
+      "quote": "Canon used lots of plastics, but overall the lens feels well-made - if it wasn't for the retractable zoom mechanism."
     },
     "canon-rf-28mm-f2-8-stm": {
       "rce_id": "canon-rf-28mm-f2-8-stm",
@@ -373,11 +374,11 @@
       "review_url": "https://opticallimits.com/canon/canon-rf/canon-rf-28mm-f-2-8-stm/",
       "overall": 90,
       "overall_max": 100,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 9,
       "build": 7,
       "price_performance": 10,
-      "quote": "The Canon RF 28mm f/2.8 STM is a pleasant surprise, especially in terms of sharpness."
+      "quote": "Overall, the Canon RF 28mm f/2.8 STM isn't just adorable for its tiny size; it's also extremely capable - within its scope."
     },
     "canon-rf-35mm-f1-4-l-vcm": {
       "rce_id": "canon-rf-35mm-f1-4-l-vcm",
@@ -392,7 +393,7 @@
       "optical": 8,
       "build": 9,
       "price_performance": 7,
-      "quote": "The performance of the Canon RF 35mm f/1.4 L VCM is a bit difficult to summarize into a single figure."
+      "quote": "If you can afford Canon L glass, this doesn't really matter and the Canon RF 35mm f/1.4 L VCM is certainly a desirable lens with just a few caveats."
     },
     "canon-rf-35mm-f1-8-macro-is-stm": {
       "rce_id": "canon-rf-35mm-f1-8-macro-is-stm",
@@ -407,7 +408,7 @@
       "optical": 7.5,
       "build": 7,
       "price_performance": 8,
-      "quote": "The Canon RF 35mm f/1.8 STM IS macro may not be the sexiest lens around but it is capable of delivering very high-quality results."
+      "quote": "Another positive aspect of the Canon RF 35mm f/1.8 STM IS macro is that it doesn't break your bank - something that can't be said about most other genuine Canon RF lenses really."
     },
     "canon-rf-45mm-f1-2-stm": {
       "rce_id": "canon-rf-45mm-f1-2-stm",
@@ -422,7 +423,7 @@
       "optical": 4,
       "build": 7,
       "price_performance": 5,
-      "quote": "However, the fact that it has an f/1.2 setting is almost the only glorious aspect of this lens - and for some, this may be enough, and that's perfectly fine."
+      "quote": "Overall, it's surprising that they decided to offer this lens."
     },
     "canon-rf-50mm-f1-2-l-usm": {
       "rce_id": "canon-rf-50mm-f1-2-l-usm",
@@ -463,7 +464,7 @@
       "review_url": "https://opticallimits.com/canon/canon-rf/canon-rf-70-200mm-f-2-8-usm-l-is-review-30mp/",
       "overall": 90,
       "overall_max": 100,
-      "label": "Highly Recommneded",
+      "label": "Highly Recommended",
       "optical": 9,
       "build": 9,
       "price_performance": 6,
@@ -482,7 +483,7 @@
       "optical": 7,
       "build": 8,
       "price_performance": 10,
-      "quote": "We didn't expect too much from the Canon RF 800mm f/11 IS STM."
+      "quote": "While the Canon RF 800mm f/11 IS STM can deliver nice, if not great, results, we still wished that it was one f-stop faster."
     },
     "canon-rf-85mm-f1-2-l-usm": {
       "rce_id": "canon-rf-85mm-f1-2-l-usm",
@@ -493,7 +494,7 @@
       "review_url": "https://opticallimits.com/canon/canon-rf/canon-rf-85mm-f-1-2-usm-l-review-30mp/",
       "overall": 92,
       "overall_max": 100,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 9.5,
       "build": 10,
       "price_performance": 8,
@@ -512,7 +513,7 @@
       "optical": 8.5,
       "build": 6.5,
       "price_performance": 8,
-      "quote": "Just like basically all fast, medium-tele prime lenses, the Canon RF 85mm f/2 STM IS macro is capable of delivering outstanding image quality."
+      "quote": "However, despite a few downsides, the Canon RF 85mm f/2 STM IS macro remains a very desirable and versatile lens with a fairly attractive price point."
     },
     "fujifilm-xf-10-24mm-f4-r-ois-wr": {
       "rce_id": "fujifilm-xf-10-24mm-f4-r-ois-wr",
@@ -527,7 +528,7 @@
       "optical": 6,
       "build": 9,
       "price_performance": 5,
-      "quote": "The Fujinon XF 10-24mm f/4 R OIS WR is still a fairly solid option."
+      "quote": "It's still a decent lens but the competition has caught up and surpassed it optically somewhat while also being more affordable."
     },
     "fujifilm-xf-150-600mm-f5-6-8-r-lm-ois-wr": {
       "rce_id": "fujifilm-xf-150-600mm-f5-6-8-r-lm-ois-wr",
@@ -538,7 +539,7 @@
       "review_url": "https://opticallimits.com/fujifilm/fujinon-xf-150-600mm-f-5-6-8-r-lm-ois-wr/",
       "overall": 70,
       "overall_max": 100,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 7,
       "build": 9.5,
       "price_performance": 8,
@@ -572,7 +573,7 @@
       "optical": 4.5,
       "build": 8,
       "price_performance": 6,
-      "quote": "Let's be honest: this is not a lens you'd consider buying because of its outstanding optical performance."
+      "quote": "So, if you're in the market for a new standard zoom, the question you need to answer yourself is not \"is it stellar?\"."
     },
     "fujifilm-xf-16mm-f2-8-r-wr": {
       "rce_id": "fujifilm-xf-16mm-f2-8-r-wr",
@@ -587,7 +588,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Fujinon XF 16mm f/2.8 R WR is almost a bit of an oldie by now, but it has aged fairly well."
+      "quote": "Overall, it may no longer be the obvious choice in this class, but it's still an attractive \"Fujicron\"."
     },
     "fujifilm-xf-18mm-f1-4-r-lm-wr": {
       "rce_id": "fujifilm-xf-18mm-f1-4-r-lm-wr",
@@ -602,7 +603,7 @@
       "optical": 8.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "We had high expectations for the Fujinon XF 18mm f/1.4 R LM WR and the lens didn't disappoint."
+      "quote": "Overall, an easy recommendation despite the fairly high price tag."
     },
     "fujifilm-xf-200mm-f2-r-lm-ois-wr": {
       "rce_id": "fujifilm-xf-200mm-f2-r-lm-ois-wr",
@@ -617,7 +618,7 @@
       "optical": 8.5,
       "build": 10,
       "price_performance": 8,
-      "quote": "Testing a rather exotic tele lens is always fun time and this wasn't any different with the Fujinon XF 200mm f/2 R LM OIS WR."
+      "quote": "It's not perfect in the absolute sense but still - highly recommended ... if you can afford it ..."
     },
     "fujifilm-xf-23mm-f1-4-r-lm-wr": {
       "rce_id": "fujifilm-xf-23mm-f1-4-r-lm-wr",
@@ -632,7 +633,7 @@
       "optical": 8,
       "build": 9,
       "price_performance": 8,
-      "quote": "The lens is perfectly usable straight from f/1.4, even in the image corners."
+      "quote": "The Fujifilm lens is fairly pricey but worth the money."
     },
     "fujifilm-xf-23mm-f2-r-wr": {
       "rce_id": "fujifilm-xf-23mm-f2-r-wr",
@@ -662,7 +663,7 @@
       "optical": 8,
       "build": 8,
       "price_performance": 8,
-      "quote": "The Fujinon XF 23mm f/2.8 R WR may be tiny, but it certainly delivers."
+      "quote": "If you can live with the rather slow speed (for a prime lens), the XF 23mm f/2.8 R WR is certainly an interesting candidate for your camera bag."
     },
     "fujifilm-xf-27mm-f2-8-r-wr": {
       "rce_id": "fujifilm-xf-27mm-f2-8-r-wr",
@@ -677,7 +678,7 @@
       "optical": 7,
       "build": 8,
       "price_performance": 8,
-      "quote": "The Fujinon XF 27mm f/2.8 R WR may be tiny, but it is still fairly mighty in terms of image quality."
+      "quote": "If you are into pancake lenses with a \"normal\" field-of-view, the Fujinon XF 27mm f/2.8 R WR remains an attractive option."
     },
     "fujifilm-xf-30mm-f2-8-r-lm-wr-macro": {
       "rce_id": "fujifilm-xf-30mm-f2-8-r-lm-wr-macro",
@@ -692,7 +693,7 @@
       "optical": 6.5,
       "build": 9,
       "price_performance": 5,
-      "quote": "The Fujinon XF 30mm f/2.8 R LM WR macro leaves us with rather mixed emotions although this may relate to the difference between lab results and the real world."
+      "quote": "If the Fujinon XF 30mm f/2.8 R LM WR macro was more affordable, we wouldn't complain, but it feels fairly overpriced for what it is."
     },
     "fujifilm-xf-50mm-f1-0-r-wr": {
       "rce_id": "fujifilm-xf-50mm-f1-0-r-wr",
@@ -707,7 +708,7 @@
       "optical": 6,
       "build": 8,
       "price_performance": 7,
-      "quote": "From a real-world perspective, the Fujinon XF 50mm f/1 R WR is very usable at f/1 because the center quality is actually plenty sharp."
+      "quote": "As engineering showcases go, the Fujinon XF 50mm f/1 R WR certainly delivers."
     },
     "fujifilm-xf-50mm-f2-r-wr": {
       "rce_id": "fujifilm-xf-50mm-f2-r-wr",
@@ -718,11 +719,11 @@
       "review_url": "https://opticallimits.com/fujifilm/fujinon-xf-50mm-f-2-r-wr-fujifilm-review/",
       "overall": 80,
       "overall_max": 100,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 9,
       "price_performance": 7,
-      "quote": "The Fujinon XF 50mm f/2 R WR is the best of the current \"Fujicron\" trio."
+      "quote": "Despite its age, it's still \"highly recommended,\" but if you go for one make sure that you've got a good sample (...)."
     },
     "fujifilm-xf-56mm-f1-2-r-wr": {
       "rce_id": "fujifilm-xf-56mm-f1-2-r-wr",
@@ -737,7 +738,7 @@
       "optical": 8,
       "build": 8,
       "price_performance": 8,
-      "quote": "The Fujinon XF 56mm f/1.2 R WR is a welcome evolution over its predecessor."
+      "quote": "Overall, it's still an easy recommendation for Fujifilm users, but it's no longer undisputed."
     },
     "fujifilm-xf-70-300mm-f4-5-6-r-lm-ois-wr": {
       "rce_id": "fujifilm-xf-70-300mm-f4-5-6-r-lm-ois-wr",
@@ -767,7 +768,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 5,
-      "quote": "The Fujinon XF 8-16mm f/2.8 R LM WR produced commendable results in the lab as well as in real life - when keeping in mind that such lenses are never truly perfect."
+      "quote": "The Fujinon XF 8-16mm f/2.8 R LM WR is certainly an interesting beast."
     },
     "fujifilm-xf-80mm-f2-8-r-lm-ois-wr-macro": {
       "rce_id": "fujifilm-xf-80mm-f2-8-r-lm-ois-wr-macro",
@@ -797,7 +798,7 @@
       "optical": 5,
       "build": 9,
       "price_performance": 5,
-      "quote": "Let's be straight about it - the Fujinon XF 8mm f/3.5 R WR isn't Fujifilm's greatest shot."
+      "quote": "While the Fujinon XF 8mm f/3.5 R WR has its obvious shortcomings, it's still a fun lens to use."
     },
     "fujifilm-xf-90mm-f2-r-lm-wr": {
       "rce_id": "fujifilm-xf-90mm-f2-r-lm-wr",
@@ -812,7 +813,7 @@
       "optical": 9,
       "build": 8.5,
       "price_performance": 5,
-      "quote": "The Fujinon XF 90mm f/2 R LM WR reconfirmed the results of our initial test from a decade ago."
+      "quote": "The Fujinon XF 90mm f/2 R LM WR may no longer be the undisputed king of the hill in its segment but it's still one of the best buys albeit a very expensive one."
     },
     "laowa-50mm-f2-8": {
       "rce_id": "laowa-50mm-f2-8",
@@ -842,7 +843,7 @@
       "optical": 4,
       "build": 7.5,
       "price_performance": 4,
-      "quote": "The Laowa 15mm f/2 FE Zero-D is a capable lens … within certain limits."
+      "quote": "The Laowa 15mm f/2 FE Zero-D is not a cheap lens at around 800USD/1000EUR."
     },
     "nikon-af-s-105mm-f1-4-e-ed": {
       "rce_id": "nikon-af-s-105mm-f1-4-e-ed",
@@ -857,7 +858,7 @@
       "optical": 9,
       "build": 9,
       "price_performance": 9,
-      "quote": "It's difficult not to be excited about the Nikkor AF-S 105mm f/1.4 E ED."
+      "quote": "In summary, the lens well deserves our \"Highly Recommended\" rating."
     },
     "nikon-af-s-14-24mm-f2-8-g-ed": {
       "rce_id": "nikon-af-s-14-24mm-f2-8-g-ed",
@@ -872,7 +873,7 @@
       "optical": 6,
       "build": 9,
       "price_performance": 5,
-      "quote": "The lens is still pretty good in this context but by today's standards it doesn't stand out anymore."
+      "quote": "Overall, the lens had its day."
     },
     "nikon-af-s-50mm-f1-8-g": {
       "rce_id": "nikon-af-s-50mm-f1-8-g",
@@ -913,7 +914,7 @@
       "review_url": "https://opticallimits.com/nikon/nikkor-af-s-85mm-f-1-8-g/",
       "overall": 8,
       "overall_max": 10,
-      "label": "Highly recommended!",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 8,
       "price_performance": 10,
@@ -947,7 +948,7 @@
       "optical": 6,
       "build": 7,
       "price_performance": 7,
-      "quote": "The Nikkor Z 14-30mm f/4 S delivers reasonable quality for a lens this wide but it's also not something to rave about either."
+      "quote": "Overall, it's an okay choice in the Nikon ecosystem - if it has to be a zoom lens."
     },
     "nikon-z-180-600mm-f5-6-6-3-vr": {
       "rce_id": "nikon-z-180-600mm-f5-6-6-3-vr",
@@ -962,7 +963,7 @@
       "optical": 6.5,
       "build": 9,
       "price_performance": 9,
-      "quote": "The Nikkor Z 180-600mm f/5.6-6.3 VR is capable of providing a decent and pretty consistent performance."
+      "quote": "Overall, it's an easy value recommendation."
     },
     "nikon-z-20mm-f1-8-s": {
       "rce_id": "nikon-z-20mm-f1-8-s",
@@ -977,7 +978,7 @@
       "optical": 8.5,
       "build": 9,
       "price_performance": 9,
-      "quote": "The Nikkor Z 20mm f/1.8 S is an excellent ultra-wide-angle lens that also illustrates the progress that lens design has made over the last few years."
+      "quote": "While not cheap, it's quite obvious that the Nikkor Z 20mm f/1.8 S deserves our highest praise - highly recommended!"
     },
     "nikon-z-24-105mm-f4-7-1": {
       "rce_id": "nikon-z-24-105mm-f4-7-1",
@@ -992,7 +993,7 @@
       "optical": 6,
       "build": 5,
       "price_performance": 7,
-      "quote": "The Nikkor Z 24-105mm f/4-7.1 may not be the most exciting lens around, but it does a good job relative to its price tag."
+      "quote": "If you are running on a moderate budget the Nikon Z 24-105mm f/4-7.1 is actually a reasonable offer."
     },
     "nikon-z-24-120mm-f4-s": {
       "rce_id": "nikon-z-24-120mm-f4-s",
@@ -1007,7 +1008,7 @@
       "optical": 7.5,
       "build": 8,
       "price_performance": 8,
-      "quote": "It's not surprising that the Nikkor Z 24-120mm f/4 S is so popular among Nikon shooters."
+      "quote": "Overall, an attractive offering at a reasonable price point."
     },
     "nikon-z-24-200mm-f4-6-3-vr": {
       "rce_id": "nikon-z-24-200mm-f4-6-3-vr",
@@ -1022,7 +1023,7 @@
       "optical": 5,
       "build": 7.5,
       "price_performance": 8,
-      "quote": "Just like most members of its class, the Nikkor Z 24-200mm f/4-6.3 VR isn't flawless."
+      "quote": "It feels quite sturdy overall - with the exception of the control ring and the question marks around the long-term reliability (centering) of a duo-cam zoom mechanism."
     },
     "nikon-z-24-50mm-f4-6-3": {
       "rce_id": "nikon-z-24-50mm-f4-6-3",
@@ -1037,7 +1038,7 @@
       "optical": 6,
       "build": 5,
       "price_performance": 10,
-      "quote": "And the Nikkor Z 24-50mm f/4-6.3 isn't bad either."
+      "quote": "So yes, the Nikkor Z 24-50mm f/4-6.3 is a budget lens but it's actually fairly decent although the new Nikkor Z 24-105mm f/4-7.1 is probably the more attractive option for a few bucks more."
     },
     "nikon-z-24-70mm-f2-8-s": {
       "rce_id": "nikon-z-24-70mm-f2-8-s",
@@ -1052,7 +1053,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 7,
-      "quote": "The Nikkor Z 24-70mm f/2.8 S almost made the top mark... if it wasn't for the 70mm setting."
+      "quote": "The Nikkor Z 24-70mm f/2.8 S may not be perfect, but if you can navigate around its shortcomings it's still an impressive tool."
     },
     "nikon-z-24-70mm-f4-s": {
       "rce_id": "nikon-z-24-70mm-f4-s",
@@ -1067,7 +1068,7 @@
       "optical": 7,
       "build": 7,
       "price_performance": 7,
-      "quote": "The Nikkor Z 24-70mm f/4 S may be an oldie in the Nikon lens lineup, but it still does a good job."
+      "quote": "Overall, it's still worth considering the Nikkor Z 24-70mm f/4 S when purchased as part of a camera kit whereas it seems a bit overpriced as a standalone offering compared to the Z 24-120mm f/4 S."
     },
     "nikon-z-24mm-f1-8-s": {
       "rce_id": "nikon-z-24mm-f1-8-s",
@@ -1082,7 +1083,7 @@
       "optical": 6,
       "build": 9,
       "price_performance": 5,
-      "quote": "The Nikkor Z 24mm f/1.8 S is a mixed bag."
+      "quote": "Given its mixed performance, the current retail price of around 900 EUR/1000 USD feels like a bit too much for what the lens offers."
     },
     "nikon-z-28-75mm-f2-8": {
       "rce_id": "nikon-z-28-75mm-f2-8",
@@ -1097,7 +1098,7 @@
       "optical": 5.5,
       "build": 7,
       "price_performance": 5,
-      "quote": "The Nikkor Z 28-75mm f/2.8 is an older lens, and it shows."
+      "quote": "Overall, the Nikkor Z 28-75mm f/2.8 had its time, but if can't afford the S-class Nikkors, you should really prefer the improved Tamron G2 lens over this one."
     },
     "nikon-z-28mm-f2-8": {
       "rce_id": "nikon-z-28mm-f2-8",
@@ -1127,7 +1128,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 6,
-      "quote": "The Nikkor Z 35mm f/1.8 S is a very good lens, although it stays a little short of the high expectations that we had from our previous reviews of Z-mount prime lenses."
+      "quote": "It may not be our top choice among the new Nikkor prime lenses but for the vast majority of applications, it gets the job done with grace."
     },
     "nikon-z-40mm-f2": {
       "rce_id": "nikon-z-40mm-f2",
@@ -1142,7 +1143,7 @@
       "optical": 5,
       "build": 5,
       "price_performance": 6,
-      "quote": "Nikon's Z 40mm f/2 is an affordable option for budget-minded photographers - and there are many of them."
+      "quote": "Overall, it's not the most impressive lens of them all but if you know what you are doing it can produce decent results - especially on lower-megapixel Nikon cameras."
     },
     "nikon-z-50mm-f1-2": {
       "rce_id": "nikon-z-50mm-f1-2",
@@ -1157,7 +1158,7 @@
       "optical": 7.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Nikkor Z 50mm f/1.2 S delivers where it counts the most."
+      "quote": "So while the Nikkor Z 50mm f/1.2 S may not be perfect from a lab perspective, it'll do the job in real life."
     },
     "nikon-z-50mm-f1-8-s": {
       "rce_id": "nikon-z-50mm-f1-8-s",
@@ -1172,7 +1173,7 @@
       "optical": 9,
       "build": 9,
       "price_performance": 10,
-      "quote": "The Nikkor Z 50mm f/1.8 S delivers extremely sharp images, combined with very pleasing background blur."
+      "quote": "In summary, a really impressive lens that easily deserves our 'Highly Recommended' badge."
     },
     "nikon-z-70-200mm-f2-8-vr-s": {
       "rce_id": "nikon-z-70-200mm-f2-8-vr-s",
@@ -1187,7 +1188,7 @@
       "optical": 8.5,
       "build": 9,
       "price_performance": 9,
-      "quote": "The Nikkor Z 70-200mm f/2.8 VR S may not be the latest interpretation of the medium-tele lens topic, but it's still a great performer."
+      "quote": "Thus, unless you really require the improvements that Nikon applied in the Mk II, it's still a \"highly recommended\" lens in our book."
     },
     "nikon-z-70-200mm-f2-8-vr-s-ii": {
       "rce_id": "nikon-z-70-200mm-f2-8-vr-s-ii",
@@ -1202,7 +1203,7 @@
       "optical": 8.5,
       "build": 9.5,
       "price_performance": 8.5,
-      "quote": "Nikon's primary goal with the Nikkor Z 70-200mm f/2.8 VR S II was obviously a length and very noticeable weight reduction."
+      "quote": "Overall, the Z 70-200mm f/2.8 VR S II is impressive but if you can live with the higher weight and somewhat slower AF there isn't really a compelling reason for an upgrade if you already own the mk I."
     },
     "nikon-z-85mm-f1-2-s": {
       "rce_id": "nikon-z-85mm-f1-2-s",
@@ -1232,7 +1233,7 @@
       "optical": 8.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Nikkor Z 85mm f/1.8 S performs on a very high level, delivering very high resolution across the whole frame straight from the maximum aperture."
+      "quote": "Performing on such a high level, the lens easily deserves our \"Highly Recommended\" badge."
     },
     "nikon-z-mc-105mm-f2-8-vr-s": {
       "rce_id": "nikon-z-mc-105mm-f2-8-vr-s",
@@ -1262,7 +1263,7 @@
       "optical": 7,
       "build": 8,
       "price_performance": 7,
-      "quote": "The Olympus M.Zuiko 17mm f/1.8 may not be a stellar performer but it is certainly an interesting lens considering its strengths."
+      "quote": "Some argue that there's no substitution for speed than more speed and the M.Zuiko is about as fast as it gets in this lens class within the micro-four-thirds system."
     },
     "olympus-m-zuiko-digital-25mm-f1-8": {
       "rce_id": "olympus-m-zuiko-digital-25mm-f1-8",
@@ -1277,7 +1278,7 @@
       "optical": 7,
       "build": 8,
       "price_performance": 6,
-      "quote": "The Olympus M.Zuiko 25mm f/1.8 is undoubtedly a high quality lens with a tiny form factor."
+      "quote": "A 25mm f/1.8 prime feels a little too limited in terms of its depth-of-field potential (in the scope of the MFT format)."
     },
     "olympus-m-zuiko-digital-ed-12-100mm-f4-is-pro": {
       "rce_id": "olympus-m-zuiko-digital-ed-12-100mm-f4-is-pro",
@@ -1307,7 +1308,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Olympus M.Zuiko ED 12-45mm f/4 PRO offers very high performance in a very small package."
+      "quote": "However, if you want maximum portability, the ED 12-45mm f/4 PRO has its merits - especially when combined with one of the smaller Olympus cameras like the E-M5 III."
     },
     "olympus-m-zuiko-digital-ed-17mm-f1-2-pro": {
       "rce_id": "olympus-m-zuiko-digital-ed-17mm-f1-2-pro",
@@ -1322,7 +1323,7 @@
       "optical": 7,
       "build": 10,
       "price_performance": 7,
-      "quote": "The Olympus M.Zuiko 17mm f/1.2 PRO may not be quite as stellar as the 45mm f/1.2 PRO but it doesn't mean that it's a dud."
+      "quote": "The Olympus M.Zuiko 17mm f/1.2 PRO is a pricey lens."
     },
     "olympus-m-zuiko-digital-ed-45mm-f1-2-pro": {
       "rce_id": "olympus-m-zuiko-digital-ed-45mm-f1-2-pro",
@@ -1337,7 +1338,7 @@
       "optical": 10,
       "build": 10,
       "price_performance": 10,
-      "quote": "Olympus put all the right ingredients into the Olympus M.Zuiko 45mm f/1.2 PRO for making it one of the best, if not THE best, lens available for Micro-Four-Thirds."
+      "quote": "All in all the Olympus M.Zuiko 45mm f/1.2 PRO is one of the best lenses that we reviewed - ever."
     },
     "olympus-m-zuiko-digital-ed-60mm-f2-8-macro": {
       "rce_id": "olympus-m-zuiko-digital-ed-60mm-f2-8-macro",
@@ -1382,7 +1383,7 @@
       "optical": 9,
       "build": 9,
       "price_performance": 7,
-      "quote": "The Olympus M.Zuiko 75mm f/1.8 ED is, by quite a margin, the best micro-four-thirds lens that we have tested to date."
+      "quote": "Highly recommended … of course - despite the high price tag."
     },
     "olympus-m-zuiko-ed-40-150mm-f2-8-pro": {
       "rce_id": "olympus-m-zuiko-ed-40-150mm-f2-8-pro",
@@ -1408,11 +1409,11 @@
       "review_url": "https://opticallimits.com/micro-four-thirds/leica-dg-vario-elmar-100-400mm-f-4-6-3-asph-power-ois-review/",
       "overall": 7,
       "overall_max": 10,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 7.5,
       "build": 8,
       "price_performance": 10,
-      "quote": "The Leica DG Vario-Elmar 100-400mm f/4-6.3 ASPH Power OIS is a unique and probably quite under-appreciated lens."
+      "quote": "If you are into sports and wildlife and want to limit the burden of carrying a even bigger, fast(er) lens - and who doesn't - it's an obvious choice."
     },
     "panasonic-leica-dg-12-60mm-f2-8-4-0-asph-ois": {
       "rce_id": "panasonic-leica-dg-12-60mm-f2-8-4-0-asph-ois",
@@ -1442,7 +1443,7 @@
       "optical": 6.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "As you might expect, the Leica DG Vario-Elmarit 8-18mm f/2.8-4 ASPH is a very decent performer in its category."
+      "quote": "Overall the Leica DG Vario-Elmarit 8-18mm f/2.8-4 ASPH follows a balanced approach in this category."
     },
     "panasonic-leica-dg-vario-elmarit-50-200mm-f2-8-4-asph-power-ois": {
       "rce_id": "panasonic-leica-dg-vario-elmarit-50-200mm-f2-8-4-asph-power-ois",
@@ -1472,7 +1473,7 @@
       "optical": 7.5,
       "build": 7.5,
       "price_performance": 9,
-      "quote": "The Panasonic Lumix G 20mm f/1.7 ASPH II is an interesting little being."
+      "quote": "We had much fun with the lens out there and it's very reasonably priced for what it is."
     },
     "panasonic-lumix-g-macro-30mm-f2-8-asph-ois": {
       "rce_id": "panasonic-lumix-g-macro-30mm-f2-8-asph-ois",
@@ -1487,7 +1488,7 @@
       "optical": 8,
       "build": 7.5,
       "price_performance": 7.5,
-      "quote": "The Panasonic Lumix G 30mm f/2.8 ASPH Mega OIS macro delivered a more than solid performance during our tests."
+      "quote": "The Olympus lens isn't superior but it can provide a longer working distance to your main subject."
     },
     "panasonic-lumix-g-vario-12-32mm-f3-5-5-6-ois": {
       "rce_id": "panasonic-lumix-g-vario-12-32mm-f3-5-5-6-ois",
@@ -1517,7 +1518,7 @@
       "optical": 5.5,
       "build": 7,
       "price_performance": 6,
-      "quote": "The Panasonic Lumix G 12-60mm f/3.5-5.6 ASPH Power OIS is a jack of (almost) all trades but a master of none."
+      "quote": "To be fair - the Panasonic lens shares this characterization with many similar lenses (in different systems) but as such it's also a missed opportunity once again."
     },
     "panasonic-lumix-g-x-12-35mm-f2-8-ois": {
       "rce_id": "panasonic-lumix-g-x-12-35mm-f2-8-ois",
@@ -1532,7 +1533,7 @@
       "optical": 6.5,
       "build": 9,
       "price_performance": 6,
-      "quote": "The lens is, undoubtedly, a good one but not stellar."
+      "quote": "That said we are still not convinced that the lens is really worth its very high price tag although there's no doubt that most users can get perfectly happy with it."
     },
     "samyang-af-14mm-f2-8-rf-canon": {
       "rce_id": "samyang-af-14mm-f2-8-rf-canon",
@@ -1547,7 +1548,7 @@
       "optical": 5,
       "build": 7.5,
       "price_performance": 9,
-      "quote": "The Samyang / Rokinon AF 14mm f/2.8 RF is an extreme lens sold at an extremely low price relative to its specs."
+      "quote": "The Samyang / Rokinon AF 14mm f/2.8 RF is an interesting lens but besides its characteristics, there are two caveats."
     },
     "samyang-af-12mm-f2-e": {
       "rce_id": "samyang-af-12mm-f2-e",
@@ -1562,7 +1563,7 @@
       "optical": 6.5,
       "build": 7,
       "price_performance": 10,
-      "quote": "The Samyang AF 12mm f/2 E strikes a nice balance between quality and pricing."
+      "quote": "The Samyang AF 12mm f/2 E may not be the best ultra-wide angle lens in its class, but if you are on a budget, it is a viable choice."
     },
     "rokinon-af-35mm-f1-4-fe": {
       "rce_id": "rokinon-af-35mm-f1-4-fe",
@@ -1577,7 +1578,7 @@
       "optical": 8,
       "build": 7.5,
       "price_performance": 10,
-      "quote": "To be very honest with you - we didn't have the highest expectations but the Samyang AF 35mm f/1.4 FE smashed them - mostly."
+      "quote": "Overall Samyang AF 35mm f/1.4 FE represents an outstanding value and it's awesome to see that Samyang aims to provide this level of quality in a high-speed lens to a broader audience."
     },
     "samyang-af-135mm-f1-8-fe": {
       "rce_id": "samyang-af-135mm-f1-8-fe",
@@ -1592,7 +1593,7 @@
       "optical": 8,
       "build": 8.5,
       "price_performance": 10,
-      "quote": "The Samyang AF 135mm f/1.8 FE delivered a mostly impressive performance during our testing."
+      "quote": "The Samyang AF 135mm f/1.8 FE is an attractive option in this market segment."
     },
     "samyang-af-14mm-f2-8-fe": {
       "rce_id": "samyang-af-14mm-f2-8-fe",
@@ -1607,7 +1608,7 @@
       "optical": 5,
       "build": 7.5,
       "price_performance": 9,
-      "quote": "In the introduction, we asked the question of whether a 14mm f/2.8 and a low price tag 500USD/EUR is a winning combination."
+      "quote": "Overall we aren't overly thrilled by the optical performance."
     },
     "samyang-af-14mm-f2-8-fe-2": {
       "rce_id": "samyang-af-14mm-f2-8-fe-2",
@@ -1622,7 +1623,7 @@
       "optical": 5,
       "build": 7.5,
       "price_performance": 9,
-      "quote": "In the introduction, we asked the question of whether a 14mm f/2.8 and a low price tag 500USD/EUR is a winning combination."
+      "quote": "Overall we aren't overly thrilled by the optical performance."
     },
     "samyang-af-18mm-f2-8-fe": {
       "rce_id": "samyang-af-18mm-f2-8-fe",
@@ -1637,7 +1638,7 @@
       "optical": 6,
       "build": 7,
       "price_performance": 9,
-      "quote": "The Samyang AF 18mm f/2.8 FE isn't the silver bullet in its segment but given its size and also price tag this can't be expected anyway."
+      "quote": "And it's not only affordable but it also represents a great value proposition."
     },
     "samyang-af-24-70mm-f2-8-fe": {
       "rce_id": "samyang-af-24-70mm-f2-8-fe",
@@ -1652,7 +1653,7 @@
       "optical": 4,
       "build": 8,
       "price_performance": 4,
-      "quote": "The Samyang AF 24-70mm f/2.8 FE has its merits, but its resolution characteristic is, overall, sub-standard."
+      "quote": "As you may have concluded, we are not overly impressed - overall, the Samyang AF 24-70mm f/2.8 FE is just too heavy and too flawed."
     },
     "samyang-af-50mm-f1-4-fe": {
       "rce_id": "samyang-af-50mm-f1-4-fe",
@@ -1667,7 +1668,7 @@
       "optical": 4,
       "build": 7.5,
       "price_performance": 6,
-      "quote": "The Samyang AF 50mm f/1.4 FE is a bit of a disappointment."
+      "quote": "Overall we are not convinced that the Samyang AF 50mm f/1.4 FE is a good choice in this class."
     },
     "samyang-af-85mm-f1-4-fe": {
       "rce_id": "samyang-af-85mm-f1-4-fe",
@@ -1682,7 +1683,7 @@
       "optical": 7.5,
       "build": 8.5,
       "price_performance": 10,
-      "quote": "The Samyang AF 85mm f/1.4 FE has been substantially improved compared to the older DSLR variant."
+      "quote": "The few weaknesses have to be balanced with the price tag of the lens and the Samyang AF 85mm f/1.4 FE is hard to beat in this respect - a true value king."
     },
     "samyang-fe-35mm-f1-4-af": {
       "rce_id": "samyang-fe-35mm-f1-4-af",
@@ -1697,7 +1698,7 @@
       "optical": 8,
       "build": 7.5,
       "price_performance": 10,
-      "quote": "To be very honest with you - we didn't have the highest expectations but the Samyang AF 35mm f/1.4 FE smashed them - mostly."
+      "quote": "Overall Samyang AF 35mm f/1.4 FE represents an outstanding value and it's awesome to see that Samyang aims to provide this level of quality in a high-speed lens to a broader audience."
     },
     "sigma-10-18mm-f2-8-dc-dn": {
       "rce_id": "sigma-10-18mm-f2-8-dc-dn",
@@ -1727,7 +1728,7 @@
       "optical": 8.5,
       "build": 10,
       "price_performance": null,
-      "quote": "The Sigma 105mm f/1.4 DG HSM ART is quite a beast."
+      "quote": "In Nikon mount, the Sigma 105mm f/1.4 DG HSM ART faces stiff competition from the Nikkor AF-S 105mm f/1.4 E."
     },
     "sigma-16mm-f1-4-dc-dn-c": {
       "rce_id": "sigma-16mm-f1-4-dc-dn-c",
@@ -1757,7 +1758,7 @@
       "optical": 8,
       "build": 7.5,
       "price_performance": 10,
-      "quote": "The Sigma 56mm f/1.4 DC DN Contemporary is an excellent example for how mirrorless lenses should be."
+      "quote": "The sum of its qualities combined with the very reasonable price tag make the Sigma 56mm f/1.4 DC DN Contemporary an obvious choice in its class."
     },
     "sigma-100-400mm-f5-6-3-dg-dn-os-c": {
       "rce_id": "sigma-100-400mm-f5-6-3-dg-dn-os-c",
@@ -1772,7 +1773,7 @@
       "optical": 6.5,
       "build": 8,
       "price_performance": 10,
-      "quote": "The Sigma 100-400mm f/5-6.3 DG DN OS Contemporary is a subtle improvement over the older DSLR version - both optically as well as mechanically."
+      "quote": "The decent optical- and mechanical qualities don't even cost a fortune either and, as so often with Sigma lenses, the 100-400mm f/5-6.3 DG DN OS Contemporary is an obvious value king."
     },
     "sigma-16-28mm-f2-8-dg-dn-c": {
       "rce_id": "sigma-16-28mm-f2-8-dg-dn-c",
@@ -1783,11 +1784,11 @@
       "review_url": "https://opticallimits.com/sony/sony-fe-full-format/sigma-16-28mm-f-2-8-dg-dn-contemporary-review/",
       "overall": 80,
       "overall_max": 100,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 8,
       "price_performance": 10,
-      "quote": "The Sigma 16-28mm f/2.8 DG DN Contemporary is a bit of a surprise."
+      "quote": "Overall, Sigma has created a winner that combines high optical and mechanical qualities with an attractive price."
     },
     "sigma-17mm-f4-dg-dn-c-2": {
       "rce_id": "sigma-17mm-f4-dg-dn-c-2",
@@ -1802,7 +1803,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Sigma 17mm f/4 DG DN Contemporary | Series I isn't just cute—it also delivers robust performance, although it doesn't beat the best in class."
+      "quote": "The Sigma 17mm f/4 DG DN Contemporary is probably not a crowd-pleaser."
     },
     "sigma-20-200mm-f3-5-6-3-dg-c": {
       "rce_id": "sigma-20-200mm-f3-5-6-3-dg-c",
@@ -1817,7 +1818,7 @@
       "optical": 5.5,
       "build": 7,
       "price_performance": 8,
-      "quote": "For the best results, you should still stop down to at least f/8 where the overall quality is actually quite decent."
+      "quote": "Having said this, it's not terrible either."
     },
     "sigma-24-70mm-f2-8-dg-dn-art": {
       "rce_id": "sigma-24-70mm-f2-8-dg-dn-art",
@@ -1832,7 +1833,7 @@
       "optical": 6,
       "build": 9,
       "price_performance": 10,
-      "quote": "The Sigma 24-70mm f/2.8 DG DN ART shows many of the strengths and weaknesses of a fast standard zoom lens."
+      "quote": "If you are in the market for a fast standard zoom lens, the Sigma 24-70mm f/2.8 DG DN ART probably qualifies as the most reasonable choice..."
     },
     "sigma-24-70mm-f2-8-dg-dn-ii-art": {
       "rce_id": "sigma-24-70mm-f2-8-dg-dn-ii-art",
@@ -1847,7 +1848,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 9,
-      "quote": "The Sigma 24-70mm f/2.8 DG DN ART II improves upon its predecessor across several aspects."
+      "quote": "Overall, we can see why this lens is so popular."
     },
     "sigma-24mm-f1-4-dg-dn-art-2": {
       "rce_id": "sigma-24mm-f1-4-dg-dn-art-2",
@@ -1862,7 +1863,7 @@
       "optical": 7,
       "build": 9.5,
       "price_performance": 7,
-      "quote": "The Sigma 24mm f/1.4 DG DN ART left us with some mixed impressions - especially following the outstanding results that we've seen from the Sigma 35mm f/1.4 DG DN ART."
+      "quote": "Overall, the Sigma lens represents good value but it isn't an obvious choice."
     },
     "sigma-28-70mm-f2-8-dg-dn-c": {
       "rce_id": "sigma-28-70mm-f2-8-dg-dn-c",
@@ -1892,7 +1893,7 @@
       "optical": 8,
       "build": 9.5,
       "price_performance": 10,
-      "quote": "The Sigma 35mm f/1.4 DG DN ART is another great option for high-speed prime lovers."
+      "quote": "Overall, Sigma has another winner here, and it's even affordable relatively to the performance."
     },
     "sigma-45mm-f2-8-dg-dn": {
       "rce_id": "sigma-45mm-f2-8-dg-dn",
@@ -1907,7 +1908,7 @@
       "optical": 8,
       "build": 9.5,
       "price_performance": 8,
-      "quote": "There are probably two camps of people out there when it comes to the Sigma 45mm f/2.8 DG DN Contemporary."
+      "quote": "So regarding the \"love it\" or \"hate it\" group question, yours truly is certainly in the first group - thus highly recommended!"
     },
     "sigma-65mm-f2-dg-dn": {
       "rce_id": "sigma-65mm-f2-dg-dn",
@@ -1922,7 +1923,7 @@
       "optical": 9,
       "build": 9.5,
       "price_performance": 9,
-      "quote": "The Sigma 65mm f/2 DG DN Contemporary may not be a mainstream lens but this doesn't make it any less desirable."
+      "quote": "And if you are a sucker for premium glass, the Sigma 65mm f/2 DG DN Contemporary Series I is definitely worth a look."
     },
     "sigma-85mm-f1-4-dg-dn-art": {
       "rce_id": "sigma-85mm-f1-4-dg-dn-art",
@@ -1933,7 +1934,7 @@
       "review_url": "https://opticallimits.com/sony/sigma-85mm-f-1-4-dn-dg-art/",
       "overall": 85,
       "overall_max": 100,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 8.5,
       "build": 9.5,
       "price_performance": 10,
@@ -1967,7 +1968,7 @@
       "optical": 8,
       "build": 8,
       "price_performance": 5,
-      "quote": "The Zeiss Sonnar T* E 24mm f/1.8 ZA is a great little lens - if you can get a well-centered sample at least."
+      "quote": "If you want a high-performance, yet low-profile wide-angle lens for your APS-C Sony camera, the Zeiss is an obvious choice."
     },
     "sony-e-10-20mm-f4-pz-g": {
       "rce_id": "sony-e-10-20mm-f4-pz-g",
@@ -1997,7 +1998,7 @@
       "optical": 7,
       "build": 8,
       "price_performance": 10,
-      "quote": "If you believe the hype around the Sony E 11mm f/1.8 over on YouTube, it has to be the best lens ever since sliced bread."
+      "quote": "Third-party options aren't really any cheaper, and the Sony E 11mm f/1.8 is the obvious choice if you are in the market for an APS-C ultra-wide prime lens."
     },
     "sony-e-16-55mm-f2-8-g": {
       "rce_id": "sony-e-16-55mm-f2-8-g",
@@ -2012,7 +2013,7 @@
       "optical": 8,
       "build": 8,
       "price_performance": 5.5,
-      "quote": "With activated image auto-correction, it's probably the best APS-C standard zoom lens there is on the market today."
+      "quote": "That being said ... if you can afford the rather expensive Sony E 16-55mm f/2.8 G, you probably tend to have the latest and greatest camera body anyway."
     },
     "sony-e-70-350mm-f4-5-6-3-g-oss": {
       "rce_id": "sony-e-70-350mm-f4-5-6-3-g-oss",
@@ -2042,7 +2043,7 @@
       "optical": 3,
       "build": 8,
       "price_performance": 2,
-      "quote": "Sony/Zeiss did many things right - range, build quality, image stabilization but optical quality is not part of the list."
+      "quote": "As such we can only conclude ... not recommended."
     },
     "sony-distagon-t-fe-35mm-f1-4-za": {
       "rce_id": "sony-distagon-t-fe-35mm-f1-4-za",
@@ -2057,7 +2058,7 @@
       "optical": 5,
       "build": 9,
       "price_performance": 7,
-      "quote": "It isn't easy to come to a conclusion about the Zeiss Distagon T* FE 35mm f/1.4 ZA."
+      "quote": "A 35mm f/1.4 isn't meant for action photography so for most that shouldn't be an issue though."
     },
     "sony-fe-100-400mm-f4-5-5-6-gm-oss": {
       "rce_id": "sony-fe-100-400mm-f4-5-5-6-gm-oss",
@@ -2072,7 +2073,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 6.5,
-      "quote": "The Sony FE 100-400mm f/4.5-5.6 GM OSS delivered decent, albeit not exceptional results during our testing."
+      "quote": "The Sony FE 100-400mm f/4.5-5.6 GM OSS is interesting for users who prefer a more compact size, lower weight and higher versatility compared to the current breed of 500mm/600mm zoom lenses."
     },
     "sony-fe-100mm-f2-8-macro-gm-oss": {
       "rce_id": "sony-fe-100mm-f2-8-macro-gm-oss",
@@ -2087,7 +2088,7 @@
       "optical": 9.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Sony FE 100mm f/2.8 macro GM OSS does everything a little better than its predecessor."
+      "quote": "Overall, this is a near-perfect macro lens now."
     },
     "sony-fe-100mm-f2-8-stf-gm-oss": {
       "rce_id": "sony-fe-100mm-f2-8-stf-gm-oss",
@@ -2098,11 +2099,11 @@
       "review_url": "https://opticallimits.com/sony/sony-fe-full-format/sony-fe-100mm-f-2-8-stf-gm-oss-sel100f28gm-review/",
       "overall": 80,
       "overall_max": 100,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 9,
       "price_performance": 7,
-      "quote": "The Sony FE 100mm f/2.8 STF GM OSS is certainly a controversial lens."
+      "quote": "Coming to a final conclusion isn't really easy because you can be very opinionated about the pros and cons of the Sony FE 100mm f/2.8 STF GM OSS."
     },
     "sony-fe-12-24mm-f4-g": {
       "rce_id": "sony-fe-12-24mm-f4-g",
@@ -2117,7 +2118,7 @@
       "optical": 7,
       "build": 9,
       "price_performance": 9,
-      "quote": "The Sony FE 12-24mm f/4 G is a bit of a surprising lens in a couple of ways."
+      "quote": "However, if ultra-wide perspectives are simply your thing then the Sony is a no-brainer."
     },
     "sony-fe-135mm-f1-8-gm": {
       "rce_id": "sony-fe-135mm-f1-8-gm",
@@ -2132,7 +2133,7 @@
       "optical": 9,
       "build": 10,
       "price_performance": 8,
-      "quote": "The Sony FE 135mm f/1.8 FE delivers an almost impeccable performance."
+      "quote": "The Sony FE 135mm f/1.8 GM is an awesome, but pricey lens, and it easily deserves our \"Highly Recommended\" mark."
     },
     "sony-fe-14mm-f1-8-gm": {
       "rce_id": "sony-fe-14mm-f1-8-gm",
@@ -2143,11 +2144,11 @@
       "review_url": "https://opticallimits.com/sony/sony-fe-14mm-f-1-8-gm-sel14f18gm/",
       "overall": 70,
       "overall_max": 100,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 7,
       "build": 9.5,
       "price_performance": 8,
-      "quote": "The Sony FE 14mm f/1.8 GM has its flaws but within its category, it is an exceptional lens."
+      "quote": "If you are an ultra-wide fanatic, the Sony FE 14mm f/1.8 GM is your ticket."
     },
     "sony-fe-16-25mm-f2-8-g": {
       "rce_id": "sony-fe-16-25mm-f2-8-g",
@@ -2162,7 +2163,7 @@
       "optical": 7.5,
       "build": 8.5,
       "price_performance": 8,
-      "quote": "The Sony FE 16-25mm f/2.8 G delivers a consistently high performance throughout its zoom range - which is still fairly unusual in this lens class."
+      "quote": "In summary - the Sony lens delivers a solid performance while not costing an arm and a leg."
     },
     "sony-fe-16-35mm-f2-8-gm": {
       "rce_id": "sony-fe-16-35mm-f2-8-gm",
@@ -2192,7 +2193,7 @@
       "optical": 8,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Sony FE 16-35mm f/2.8 GM II does many things right - if you've got a good copy, at least."
+      "quote": "Overall, the FE 16-35mm f/2.8 GM II is a clear improvement over its predecessor - and it's (mostly) worth the high price tag."
     },
     "sony-fe-16-35mm-f4-g-pz": {
       "rce_id": "sony-fe-16-35mm-f4-g-pz",
@@ -2207,7 +2208,7 @@
       "optical": 7.5,
       "build": 9.5,
       "price_performance": 8,
-      "quote": "The Sony FE PZ 16-35mm f/4 G stands out in a couple of ways."
+      "quote": "Overall, the Sony FE PZ 16-35mm f/4 G represents a significant update over the old Zeiss \"predecessor\" while keeping a relatively sane price level."
     },
     "sony-fe-16-35mm-f4-za-oss-vario-tessar-t": {
       "rce_id": "sony-fe-16-35mm-f4-za-oss-vario-tessar-t",
@@ -2222,7 +2223,7 @@
       "optical": 7,
       "build": 8.5,
       "price_performance": 7,
-      "quote": "The Carl-Zeiss Vario Tessar T* FE 16-35mm f/4 OSS ZA may not be able to convince completely but we actually like it quite a bit."
+      "quote": "Thus all in all it is not a perfect lens but a desirable one."
     },
     "sony-fe-20-70mm-f4-g": {
       "rce_id": "sony-fe-20-70mm-f4-g",
@@ -2237,7 +2238,7 @@
       "optical": 8,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Sony FE 20-70mm f/4 G is one of the more exciting lenses released in recent years."
+      "quote": "Overall, the Sony FE 20-70mm f/4 G is a winner unless you are into shallow depth-of-field photography."
     },
     "sony-fe-200-600mm-f5-6-6-3-g-oss": {
       "rce_id": "sony-fe-200-600mm-f5-6-6-3-g-oss",
@@ -2267,7 +2268,7 @@
       "optical": 6,
       "build": 8,
       "price_performance": 8,
-      "quote": "Overall the Sony FE 24-105mm f/4 G OSS is an obvious choice in the Sony lineup."
+      "quote": "So it's certainly a lens we can recommend to Sony FE users."
     },
     "sony-fe-24-70mm-f2-8-gm-ii": {
       "rce_id": "sony-fe-24-70mm-f2-8-gm-ii",
@@ -2282,7 +2283,7 @@
       "optical": 8,
       "build": 9.5,
       "price_performance": 9,
-      "quote": "The Sony FE 24-70mm f/2.8 GM II is a positive surprise in this lens class."
+      "quote": "Overall, the Sony FE 24-70mm f/2.8 GM II is an impressive piece of equipment and at least for the time being, it's back at the top of the food chain."
     },
     "sony-fe-24-70mm-f4-za-oss-vario-tessar-t": {
       "rce_id": "sony-fe-24-70mm-f4-za-oss-vario-tessar-t",
@@ -2312,7 +2313,7 @@
       "optical": 7.5,
       "build": 10,
       "price_performance": 8,
-      "quote": "The Sony FE 24mm f/1.4 GM is the best lens in its class - at the time of this review at least."
+      "quote": "The Sony lens shows that this isn't really a necessity and we hope that the FE 24mm f/1.4 GM will not be the last in the line of compact, yet high performance lenses."
     },
     "sony-fe-28-70mm-f3-5-5-6-oss": {
       "rce_id": "sony-fe-28-70mm-f3-5-5-6-oss",
@@ -2327,7 +2328,7 @@
       "optical": 3.5,
       "build": 7,
       "price_performance": 4,
-      "quote": "It's probably not coming as a huge surprise but the Sony FE 28-70mm f/3.5-5.6 OSS just doesn't cut it."
+      "quote": "The Sony lens may be quite affordable especially when buying it as part of a camera kit but, honestly, it is not worth it - at least if you are targeting Sony's A7R class cameras."
     },
     "sony-fe-28mm-f2": {
       "rce_id": "sony-fe-28mm-f2",
@@ -2342,7 +2343,7 @@
       "optical": 5,
       "build": 7.5,
       "price_performance": 6,
-      "quote": "The Sony FE 28mm f/2 may be a prime lens but it's quite obvious that Sony had (or wanted) to cut a couple of corners in order to save costs."
+      "quote": "In the case of the Sony FE 28mm f/2, it's about an extra stop or two of speed."
     },
     "sony-fe-35mm-f1-8": {
       "rce_id": "sony-fe-35mm-f1-8",
@@ -2357,7 +2358,7 @@
       "optical": 7.5,
       "build": 8,
       "price_performance": 7.5,
-      "quote": "The Sony FE 35mm f/1.8 is a decent performer but it doesn't excel in all categories."
+      "quote": "The Sony FE 35mm f/1.8 is certainly a very reasonable option in this market segment."
     },
     "sony-fe-35mm-f2-8-za-sonnar-t": {
       "rce_id": "sony-fe-35mm-f2-8-za-sonnar-t",
@@ -2387,7 +2388,7 @@
       "optical": 8.5,
       "build": 9.5,
       "price_performance": 8,
-      "quote": "The Sony FE 50-150mm f/2. GM is certainly a dream lens in terms of specs."
+      "quote": "Overall, the Sony FE 50-150mm f/2. GM is certainly a game changer (although we don't like the overuse of this word in social media, really)."
     },
     "sony-fe-50mm-f1-2-gm": {
       "rce_id": "sony-fe-50mm-f1-2-gm",
@@ -2447,7 +2448,7 @@
       "optical": 7.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Sony FE 70-200mm f/2.8 GM OSS is an impressive piece of equipment."
+      "quote": "If you want to achieve shallow depth-of-field with a zoom lens, the Sony FE 70-200mm f/2.8 GM OSS is certainly a go-to lens in the Sony system - albeit a pricey one."
     },
     "sony-fe-70-200mm-f2-8-gm-oss-ii": {
       "rce_id": "sony-fe-70-200mm-f2-8-gm-oss-ii",
@@ -2458,11 +2459,11 @@
       "review_url": "https://opticallimits.com/sony/sony-fe-full-format/sony-fe-70-200mm-f-2-8-gm-oss-ii-review/",
       "overall": 90,
       "overall_max": 100,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 9,
       "build": 10,
       "price_performance": 9,
-      "quote": "The Sony FE 70-200mm f/2.8 GM OSS II is a superb lens - it doesn't really get much better than this in its class."
+      "quote": "The Sony FE 70-200mm f/2.8 GM OSS II is a worthy upgrade over its predecessor, and it deserves our highest praise - \"Highly Recommended\"."
     },
     "sony-fe-70-200mm-f4-g-oss": {
       "rce_id": "sony-fe-70-200mm-f4-g-oss",
@@ -2477,7 +2478,7 @@
       "optical": 7,
       "build": 10,
       "price_performance": 7,
-      "quote": "The Sony FE 70-200mm f/4 G OSS is, undoubtedly, a high quality with just a few weaknesses."
+      "quote": "However, the A7 and A7s should be able to exploit the really high potential of the Sony FE 70-200mm f/4 G OSS."
     },
     "sony-fe-70-200mm-f4-macro-g-oss-ii": {
       "rce_id": "sony-fe-70-200mm-f4-macro-g-oss-ii",
@@ -2488,11 +2489,11 @@
       "review_url": "https://opticallimits.com/sony/sony-fe-full-format/sony-fe-70-200mm-f-4-g-oss-macro-ii-review/",
       "overall": 80,
       "overall_max": 100,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 9,
       "price_performance": 7,
-      "quote": "The Sony FE 70-200mm f/4 G OSS macro II is a high-performance lens with an interesting form factor."
+      "quote": "Overall, it's an attractive package with evolutionary progress in image quality and revolutionized macro capability ... but it's also extensive for what it is."
     },
     "sony-fe-70-300mm-f4-5-5-6-g-oss": {
       "rce_id": "sony-fe-70-300mm-f4-5-5-6-g-oss",
@@ -2507,7 +2508,7 @@
       "optical": 6,
       "build": 8,
       "price_performance": 4,
-      "quote": "Honestly, the Sony FE 70-300mm f/4.5-5.6 G OSS disappointed us a little."
+      "quote": "The lens is a bit expensive relative to its performance."
     },
     "sony-fe-85mm-f1-4-gm": {
       "rce_id": "sony-fe-85mm-f1-4-gm",
@@ -2522,7 +2523,7 @@
       "optical": 8.5,
       "build": 9,
       "price_performance": 8,
-      "quote": "The Sony FE 85mm f/1.4 GM is an excellent example of what a lens should look like in this class - albeit it is still not perfect."
+      "quote": "Overall, if you are in need for the extra speed and/or just want the best native AF lens in this class, the Sony FE 85mm f/1.4 GM - highly recommended!"
     },
     "sony-fe-85mm-f1-4-gm-ii": {
       "rce_id": "sony-fe-85mm-f1-4-gm-ii",
@@ -2537,7 +2538,7 @@
       "optical": 9.5,
       "build": 10,
       "price_performance": 8,
-      "quote": "There are lenses, then there are good lenses, and very rarely, there are exceptional ones - and the Sony FE 85mm f/1.4 GM II is in this last category."
+      "quote": "Sony achieved this while still substantially reducing the size and weight compared to the initial iteration of the 85mm f/1.4."
     },
     "sony-fe-85mm-f1-8": {
       "rce_id": "sony-fe-85mm-f1-8",
@@ -2548,11 +2549,11 @@
       "review_url": "https://opticallimits.com/sony/sony-fe-full-format/sony-fe-85mm-f-1-8-sel85f18-review/",
       "overall": 90,
       "overall_max": 100,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 9,
       "build": 9,
       "price_performance": 10,
-      "quote": "Moderately fast (as opposed to insanely fast) 85mm or 100mm lenses are generally an easy choice unless something went terribly wrong during the design phase."
+      "quote": "Still, honours where honours are deserved - the Sony FE 85mm f/1.8 is an epic lens."
     },
     "sony-fe-90mm-f2-8-macro-g-oss": {
       "rce_id": "sony-fe-90mm-f2-8-macro-g-oss",
@@ -2563,7 +2564,7 @@
       "review_url": "https://opticallimits.com/sony/sony-fe-full-format/sony-fe-90mm-f-2-8-g-oss-macro-sel90m28g-review/",
       "overall": 80,
       "overall_max": 100,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 8,
       "price_performance": 8,
@@ -2582,7 +2583,7 @@
       "optical": 6,
       "build": 7,
       "price_performance": 6,
-      "quote": "The TTArtisan AF 27mm f/2.8 is a case of the proof-is-in-the-pudding rather than in the lab tests."
+      "quote": "It's difficult to come to a final conclusion about the TTArtisan AF 27mm f/2.8."
     },
     "tamron-18-300mm-f3-5-6-3-di-iii-a-vc-vxd-2": {
       "rce_id": "tamron-18-300mm-f3-5-6-3-di-iii-a-vc-vxd-2",
@@ -2597,7 +2598,7 @@
       "optical": 4,
       "build": 6,
       "price_performance": 6,
-      "quote": "To cite a reader - the Tamron 18-300mm f/3.5-6.3 Di III-A VC VXD is all about being able to take \"the shot\" at any time."
+      "quote": "Overall, you have to manage your expectations here."
     },
     "tamron-11-20mm-f2-8-di-iii-a-rxd": {
       "rce_id": "tamron-11-20mm-f2-8-di-iii-a-rxd",
@@ -2608,7 +2609,7 @@
       "review_url": "https://opticallimits.com/sony/tamron-11-20mm-f-2-8-di-iii-a-rxd-review/",
       "overall": 8,
       "overall_max": 10,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 6.5,
       "price_performance": 8,
@@ -2627,7 +2628,7 @@
       "optical": 6,
       "build": 8,
       "price_performance": 9,
-      "quote": "The Tamron 150-500mm f/5-6.7 Di III VC VXD is a very capable super-tele zoom lens."
+      "quote": "The small focus ring isn’t the best in the business but the zoom ring is surprisingly smooth despite the heavy weight of the inner lens tube."
     },
     "tamron-17-28mm-f2-8-di-iii-rxd": {
       "rce_id": "tamron-17-28mm-f2-8-di-iii-rxd",
@@ -2642,7 +2643,7 @@
       "optical": 6.5,
       "build": 8,
       "price_performance": 9,
-      "quote": "The Tamron 17-28mm f/2.8 Di III RXD delivers a quite convincing performance with just a few caveats."
+      "quote": "Overall, the Tamron 17-28mm f/2.8 Di III RXD is a solid performer."
     },
     "tamron-17-50mm-f4-di-iii-vxd": {
       "rce_id": "tamron-17-50mm-f4-di-iii-vxd",
@@ -2657,7 +2658,7 @@
       "optical": 5.5,
       "build": 7,
       "price_performance": 6.5,
-      "quote": "We have to give it to Tamron - they innovated and produced a quite unique lens with the Tamron 17-50mm f/4 Di III VXD."
+      "quote": "Overall, we wouldn't recommend this lens for professional photography, but it could still be a viable choice for video where the quality requirements aren't quite as high."
     },
     "tamron-20mm-f2-8-di-iii-osd-m12": {
       "rce_id": "tamron-20mm-f2-8-di-iii-osd-m12",
@@ -2672,7 +2673,7 @@
       "optical": 6,
       "build": 5.5,
       "price_performance": 9,
-      "quote": "The Tamron 20mm f/2.8 Di III OSD M1:2 is a bit of a complicated being."
+      "quote": "Overall, the Tamron 20mm f/2.8 Di III OSD M1:2 is a good lens for a great price but it's not an obvious choice."
     },
     "tamron-24mm-f2-8-di-iii-osd": {
       "rce_id": "tamron-24mm-f2-8-di-iii-osd",
@@ -2717,7 +2718,7 @@
       "optical": 5.5,
       "build": 7.5,
       "price_performance": 8.5,
-      "quote": "It is easy to spot why the Tamron 28-75mm f/2.8 Di III RXD is so popular."
+      "quote": "Some users will surely also appreciate the close focus capabilities of the lens which is a classic value-add on many Tamron lenses."
     },
     "tamron-28-75mm-f2-8-di-iii-vxd-g2": {
       "rce_id": "tamron-28-75mm-f2-8-di-iii-vxd-g2",
@@ -2747,7 +2748,7 @@
       "optical": 7.5,
       "build": 5.5,
       "price_performance": 9,
-      "quote": "The Tamron 35mm f/2.8 Di III OSD M1:2 is a high-quality lens in terms of its optical performance."
+      "quote": "The Tamron lens has none of this - except a low price."
     },
     "tamron-70-180mm-f2-8-di-iii-vc-vxd-g2": {
       "rce_id": "tamron-70-180mm-f2-8-di-iii-vc-vxd-g2",
@@ -2762,7 +2763,7 @@
       "optical": 8,
       "build": 7.5,
       "price_performance": 10,
-      "quote": "The Tamron 70-180mm f/2.8 Di III VC VXD G2 is an amazingly compact and especially lightweight fast medium tele zoom range."
+      "quote": "The Tamron 70-180mm f/2.8 Di III VC VXD G2 is, in many ways, a typical Tamron product."
     },
     "tamron-70-180mm-f2-8-di-iii-vxd": {
       "rce_id": "tamron-70-180mm-f2-8-di-iii-vxd",
@@ -2777,7 +2778,7 @@
       "optical": 7.5,
       "build": 8,
       "price_performance": 10,
-      "quote": "While we have seen similar lenses from Canon, the Tamron 70-180mm f/2.8 Di III VXD is a refreshingly different approach to a fast tele zoom lens in Sony E-mount."
+      "quote": "Overall it's awesome to see that such lenses can be relatively compact and light-weight - and affordable, too."
     },
     "thypoch-simera-35mm-f1-4-asph": {
       "rce_id": "thypoch-simera-35mm-f1-4-asph",
@@ -2822,7 +2823,7 @@
       "optical": 7.5,
       "build": 8,
       "price_performance": 8,
-      "quote": "Combined with the impressive peak performance, the Tokina is a highly attractive option in this market segment."
+      "quote": null
     },
     "tokina-firin-20mm-f2-fe-af": {
       "rce_id": "tokina-firin-20mm-f2-fe-af",
@@ -2867,7 +2868,7 @@
       "optical": 8,
       "build": 9,
       "price_performance": 10,
-      "quote": "As mentioned in the introduction, the Viltrox AF 27mm f/1.2 XF Pro occupies a spot that hasn't been taken by Fujifilm or Sigma yet."
+      "quote": "\"Highly Recommended,\" and we are already looking forward to the next one."
     },
     "viltrox-af-33mm-f1-4-stm-ed-if": {
       "rce_id": "viltrox-af-33mm-f1-4-stm-ed-if",
@@ -2897,7 +2898,7 @@
       "optical": 7.5,
       "build": 9,
       "price_performance": 10,
-      "quote": "Anyway, the Viltrox AF 56mm f/1.2 Pro XF (also available in E- and Z-mount) is certainly another very welcome addition - especially given the high prices that Fujifilm is asking these days."
+      "quote": "Overall, we really liked the handling and the quality of the image that we've taken with the Viltrox AF 56mm f/1.2 Pro XF."
     },
     "viltrox-af-56mm-1-7-xf": {
       "rce_id": "viltrox-af-56mm-1-7-xf",
@@ -2912,7 +2913,7 @@
       "optical": 7.5,
       "build": 7.5,
       "price_performance": 10,
-      "quote": "The Viltrox AF 56mm f/1.7 X is a rather surprising performer."
+      "quote": "At this price point, the Viltrox AF 56mm f/1.7 X is clearly a value king."
     },
     "viltrox-af-75mm-f1-2-pro": {
       "rce_id": "viltrox-af-75mm-f1-2-pro",
@@ -2927,7 +2928,7 @@
       "optical": 8,
       "build": 9,
       "price_performance": 10,
-      "quote": "The Viltrox AF 75mm f/1.2 PRO XF caused quite a stir when the first rumors emerged."
+      "quote": "As such, it receives our \"highly recommended\" badge."
     },
     "viltrox-af-90mm-f2-2-evo-3": {
       "rce_id": "viltrox-af-90mm-f2-2-evo-3",
@@ -2942,7 +2943,7 @@
       "optical": 9,
       "build": 8,
       "price_performance": 10,
-      "quote": "The Viltrox AF 90mm f/2.2 EVO delivers extremely sharp results with minimal lateral and moderate axial CAs."
+      "quote": "The Viltrox AF 90mm f/2.2 EVO is an easy value recommendation!"
     },
     "viltrox-pfu-rbmh-85mm-f1-8-stm-3": {
       "rce_id": "viltrox-pfu-rbmh-85mm-f1-8-stm-3",
@@ -2957,7 +2958,7 @@
       "optical": 7,
       "build": 8,
       "price_performance": 10,
-      "quote": "The Viltrox PFU RBMH 85mm f/1.8 STM is an attractive medium tele lens for Fujifilm cameras."
+      "quote": "Of course, designing a 85mm f/1.8 isn't science fiction but getting all the required acts together at a very attractive price point is an achievement."
     },
     "viltrox-af-16mm-f1-8-z": {
       "rce_id": "viltrox-af-16mm-f1-8-z",
@@ -2968,11 +2969,11 @@
       "review_url": "https://opticallimits.com/nikon/nikon-z/viltrox-af-16mm-f-1-8-z-review/",
       "overall": 7,
       "overall_max": 10,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 7.5,
       "build": 9.5,
       "price_performance": 10,
-      "quote": "The Viltrox AF 16mm f/1.8 Z continues to impress in Nikon Z mount as well."
+      "quote": "At the time of this review, Nikon doesn't offer any comparable prime lens, so if you need something this wide and this fast, there's no way around the 16mm f/1.8 Z."
     },
     "viltrox-af-28mm-f4-5-z-2": {
       "rce_id": "viltrox-af-28mm-f4-5-z-2",
@@ -2987,7 +2988,7 @@
       "optical": 4,
       "build": 6,
       "price_performance": 8,
-      "quote": "The Viltrox AF 28mm f/4.5 VCM Z takes the pancake concept to the extreme."
+      "quote": "So if it fits with your shooting style, the Viltrox AF 28mm f/4.5 VCM Z could be a fun option - especially at this price point."
     },
     "viltrox-af-40mm-f2-5-z": {
       "rce_id": "viltrox-af-40mm-f2-5-z",
@@ -3002,7 +3003,7 @@
       "optical": 7,
       "build": 7.5,
       "price_performance": 10,
-      "quote": "The Viltrox AF 40mm f/2.5 Z is a bit of an oddity as a prime lens."
+      "quote": "Overall, the Viltrox AF 40mm f/2.5 Z seems to be stuck between a rock and a hard place."
     },
     "viltrox-af-50mm-f1-4-pro": {
       "rce_id": "viltrox-af-50mm-f1-4-pro",
@@ -3017,7 +3018,7 @@
       "optical": 7.5,
       "build": 9,
       "price_performance": 9,
-      "quote": "The Viltrox AF 50mm f/1.4 Z Pro confirms what we've already seen in the E-mount version of this lens."
+      "quote": "In summary, the Viltrox AF 50mm f/1.4 Z Pro strikes a nice balance between speed and price."
     },
     "viltrox-af-55mm-f1-8-evo": {
       "rce_id": "viltrox-af-55mm-f1-8-evo",
@@ -3028,7 +3029,7 @@
       "review_url": "https://opticallimits.com/nikon/nikon-z/viltrox-af-55mm-f-1-8-evo-z-review/",
       "overall": 90,
       "overall_max": 100,
-      "label": "Highly recommended!",
+      "label": "Highly Recommended",
       "optical": 9,
       "build": 8,
       "price_performance": 10,
@@ -3047,7 +3048,7 @@
       "optical": 8.5,
       "build": 8,
       "price_performance": 10,
-      "quote": "The Viltrox AF 85mm f/2 EVO Z basically repeated the great results that we've already seen the our E-mount review."
+      "quote": "Overall, the Viltrox AF 85mm f/2 punches WAY beyond its price class, and it's a clear value recommendation."
     },
     "viltrox-af-56mm-f1-7-s": {
       "rce_id": "viltrox-af-56mm-f1-7-s",
@@ -3062,7 +3063,7 @@
       "optical": 8.5,
       "build": 7.5,
       "price_performance": 10,
-      "quote": "Unsurprisingly, the Viltrox AF 56mm f/1.7 E maintains the high quality levels that we've already seen with the X-mount version of the lens."
+      "quote": "The Viltrox AF 56mm f/1.7 E is quite a steal at just $180 USD."
     },
     "viltrox-af-9mm-f2-8-air-e": {
       "rce_id": "viltrox-af-9mm-f2-8-air-e",
@@ -3077,7 +3078,7 @@
       "optical": 8,
       "build": 7,
       "price_performance": 10,
-      "quote": "It's an amazingly sharp lens despite the extreme focal length."
+      "quote": "So it's more than just a simple value recommendation here."
     },
     "viltrox-af-135mm-f1-8-lab": {
       "rce_id": "viltrox-af-135mm-f1-8-lab",
@@ -3092,7 +3093,7 @@
       "optical": 9,
       "build": 8.5,
       "price_performance": 10,
-      "quote": "We've been plenty impressed by the Viltrox AF 135mm f/1.8 LAB FE."
+      "quote": "Overall, it deserves our highest praise thanks to its combination of excellent image quality and reasonable pricing."
     },
     "viltrox-af-16mm-f1-8": {
       "rce_id": "viltrox-af-16mm-f1-8",
@@ -3103,7 +3104,7 @@
       "review_url": "https://opticallimits.com/sony/viltrox-af-16mm-f-1-8-fe-review/",
       "overall": 8,
       "overall_max": 10,
-      "label": "Highly Recommended!",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 9.5,
       "price_performance": 10,
@@ -3122,7 +3123,7 @@
       "optical": 6,
       "build": 7.5,
       "price_performance": 10,
-      "quote": "The Viltrox AF 20mm f/2.8 FE is a super affordable ultra-wide lens that is capable of very good results - with a flaw."
+      "quote": "Overall, the Viltrox AF 20mm f/2.8 FE is probably the go-to lens for people who are on a budget."
     },
     "viltrox-af-26mm-f2-8-evo-2": {
       "rce_id": "viltrox-af-26mm-f2-8-evo-2",
@@ -3137,7 +3138,7 @@
       "optical": 7,
       "build": 8,
       "price_performance": 10,
-      "quote": "There are only a couple affordable yet still cool lenses out there, and the Viltrox AF 26mm f/2.8 EVO FE is among them."
+      "quote": "There may be slightly better wide-angle lenses out there, but none are as small and lightweight as the Viltrox AF 26mm f/2.8 EVO FE."
     },
     "viltrox-af-28mm-f4-5-2": {
       "rce_id": "viltrox-af-28mm-f4-5-2",
@@ -3152,7 +3153,7 @@
       "optical": 4,
       "build": 6,
       "price_performance": 8,
-      "quote": "The Viltrox AF 28mm f/4.5 VCM is an interesting interpretation of the pancake lens theme."
+      "quote": "In conclusion - make sure that the Viltrox AF 28mm f/4.5 VCM fits your shooting style."
     },
     "viltrox-af-50mm-f1-4-pro-fe": {
       "rce_id": "viltrox-af-50mm-f1-4-pro-fe",
@@ -3167,7 +3168,7 @@
       "optical": 7.5,
       "build": 9,
       "price_performance": 9,
-      "quote": "The Viltrox AF 50mm f/1.4 FE Pro is an impressive lens in many ways, but it's not flawless."
+      "quote": "So unless you want to invest an arm and a leg, the Viltrox AF 50mm f/1.4 FE Pro should be on your radar."
     },
     "viltrox-af-50mm-f2-0-air-full-frame-lens-for-sony-e-mount": {
       "rce_id": "viltrox-af-50mm-f2-0-air-full-frame-lens-for-sony-e-mount",
@@ -3182,7 +3183,7 @@
       "optical": 8,
       "build": 7,
       "price_performance": 9,
-      "quote": "The Viltrox AF 50mm f/2 FE is not only very consistent but also very sharp across the relevant aperture range."
+      "quote": "And the Viltrox AF 50mm f/2 FE is probably the best of the affordable 50mm lenses that we tested so far."
     },
     "viltrox-85mm-f1-4-pro-fe": {
       "rce_id": "viltrox-85mm-f1-4-pro-fe",
@@ -3197,7 +3198,7 @@
       "optical": 8,
       "build": 8.5,
       "price_performance": 9,
-      "quote": "The Viltrox AF 85mm f/1.4 PRO FE delivers a very solid performance with a few caveats."
+      "quote": "Overall, a very attractive option that doesn't cost an arm and a leg."
     },
     "viltrox-af-85mm-f2-0-evo": {
       "rce_id": "viltrox-af-85mm-f2-0-evo",
@@ -3223,11 +3224,11 @@
       "review_url": "https://opticallimits.com/sony/zeiss-batis-18mm-f-2-8-revie/",
       "overall": 8,
       "overall_max": 10,
-      "label": "Highly recommended",
+      "label": "Highly Recommended",
       "optical": 8,
       "build": 8,
       "price_performance": 7,
-      "quote": "The Zeiss Batis 18mm f/2.8 is an excellent ultra-wide prime lens."
+      "quote": "We'll do some more testing of ultra-wide lenses soon but we'd be surprised to see a lens that could outperform this Zeiss lens - therefore highly recommended!"
     },
     "zeiss-batis-85mm-f1-8-2": {
       "rce_id": "zeiss-batis-85mm-f1-8-2",
@@ -3242,7 +3243,7 @@
       "optical": 9,
       "build": 8,
       "price_performance": 7,
-      "quote": "The Zeiss Batis 85mm f/1.8 is one of the best lenses that we have reviewed so far."
+      "quote": "Even when taking its downsides into account - the Zeiss Batis 85mm f/1.8 is an awesome lens."
     }
   }
 }

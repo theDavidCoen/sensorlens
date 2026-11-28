@@ -10,7 +10,9 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "tests"))
+from frozen_v9m3 import index_v9m3
 SITE = os.path.join(REPO, "site")
 BASE = "https://www.sensorlens.it/"
 OLD = "https://sensorlens.davidcoen.it/"
@@ -84,11 +86,7 @@ chk("SW cache sensorlens-v9m-7", 'const VERSION = "sensorlens-v9m-7";' in sw)
 
 V9M2_SHA = "efe4d0b9f8b4b4c23335ec5ba74dc58d5a3b232d984e0e1bf0aeffaae00925ac"
 V9M3_SHA = "3e79e7c947d35992396415f06f7d43a76e002b62a6278105a2bc4cef9c5cd7e9"
-page15 = subprocess.run(
-    ["git", "-C", REPO, "show", "34e8aa17:site/index.html"],
-    capture_output=True,
-    check=True,
-).stdout
+page15 = index_v9m3()
 chk(
     "0.15.0 site/index.html sha256 (frozen)",
     hashlib.sha256(page15).hexdigest() == V9M3_SHA,
