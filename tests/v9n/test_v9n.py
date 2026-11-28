@@ -73,8 +73,8 @@ chk(
 )
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v9m-7 does not precache the logo file",
-    'const VERSION = "sensorlens-v9m-7";' in sw and "opticallimits-logo.png" not in sw,
+    "SW cache sensorlens-v9m-8 does not precache the logo file",
+    'const VERSION = "sensorlens-v9m-8";' in sw and "opticallimits-logo.png" not in sw,
 )
 nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), "rb").read()
 chk(
@@ -226,9 +226,9 @@ _r = subprocess.run(
 )
 built = open(os.path.join(B, "index.v9n.html"), "rb").read() if _r.returncode == 0 else b""
 chk(
-    "build: src/v9n/build_v9n.py reproduces site/index.html byte for byte",
-    _r.returncode == 0 and built == open(os.path.join(SITE, "index.html"), "rb").read(),
-    _r.stderr[-400:] if _r.returncode else (len(built),),
+    "build: src/v9n/build_v9n.py reproduces the 0.16.0 page (a2b64058...)",
+    _r.returncode == 0 and hashlib.sha256(built).hexdigest() == "a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026",
+    _r.stderr[-400:] if _r.returncode else hashlib.sha256(built).hexdigest()[:16],
 )
 import shutil
 
@@ -241,6 +241,11 @@ PICK = """(slug) => {
   pick(l);
   const card = document.getElementById('lsel');
   const ol = card.querySelector('.ol-giudizio');
+  if (!ol) {
+    const quick = document.getElementById('rapidoCard');
+    const cardText = (card.innerText || '') + '\\n' + (quick ? quick.innerText : '');
+    return {name: l.n, absent: true, blocks: document.querySelectorAll('.ol-giudizio').length, cardText, text: '', html: '', cls: '', href: null};
+  }
   const eql = card.querySelector('#eql');
   const rce = card.querySelector('a.rce');
   const img = ol && ol.querySelector('img');
@@ -392,17 +397,14 @@ with sync_playwright() as p:
         missing = pg.evaluate(PICK, "sony-fe-35mm-f1-4-gm")
         chk(T + "lens without data: Sony FE 35mm F/1.4 GM", "35mm" in missing.get("name", "") and "F/1.4 GM" in missing.get("name", ""), missing.get("name"))
         chk(
-            T + "missing verdict: Dato non disponibile and the short explanation, no score",
-            "Dato non disponibile" in missing["text"]
-            and MISS in missing["text"]
-            and "/10" not in missing["text"]
-            and "/100" not in missing["text"]
-            and "ol-nd" in missing["cls"]
-            and missing["href"] is None,
-            missing["text"],
+            T + "missing verdict: no OpticalLimits block and no Dato non disponibile",
+            missing.get("absent") is True
+            and missing.get("blocks") == 0
+            and "Dato non disponibile" not in missing.get("cardText", "")
+            and "Giudizio OpticalLimits" not in missing.get("cardText", "")
+            and MISS not in missing.get("cardText", ""),
+            missing.get("cardText"),
         )
-        if w <= 520:
-            chk(T + "mobile, no data: judgement spans the full card width", missing["full"] is True, missing)
         pg.locator("#lsel").scroll_into_view_if_needed()
         pg.wait_for_timeout(150)
         pg.locator("#lsel").screenshot(path=os.path.join(SHOTS, f"v9n-{w}-sony-fe-35-gm-missing.png"))

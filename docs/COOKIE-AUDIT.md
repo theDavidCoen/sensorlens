@@ -57,7 +57,7 @@ No occurrence in the code. Empty at runtime.
 
 ## 5. Service worker cache (since v9i)
 
-`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-6-*` in 0.15.0, `sensorlens-v9m-7-*` in 0.16.0) of the page, its static files and the last JSON data,
+`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-6-*` in 0.15.0, `sensorlens-v9m-7-*` in 0.16.0, `sensorlens-v9m-8-*` in 0.17.0) of the page, its static files and the last JSON data,
 only to open the app offline. Same origin, no identifiers, nothing sent anywhere.
 
 ## 6. Third-party resources

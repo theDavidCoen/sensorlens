@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # tests/v9j4 rebuilds the page from the 0.9.0 commit
+          fetch-depth: 0   # older build tests rebuild the page from the 0.9.0 commit. tests/v9o checks a stored hash and does not need commit 5c3c757
 
       - uses: actions/setup-python@v5
         with:

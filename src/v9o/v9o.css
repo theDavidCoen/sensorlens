@@ -1,0 +1,4 @@
+/* v9o (0.17.0): the same judgement block inside the quick result card.
+   The card is a column, so the block uses the full content width, including on a phone.
+   It sits above the decorative mount shape. */
+#rapidoCard > .ol-giudizio{position:relative;z-index:1;width:100%;max-width:100%;align-self:stretch;flex:0 0 auto}
