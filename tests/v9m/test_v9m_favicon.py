@@ -41,7 +41,7 @@ chk('index.html links favicon.ico', 'rel="icon" href="favicon.ico"' in H)
 chk("inline favicon links unchanged", 'rel="icon" type="image/svg+xml"' in H and 'rel="apple-touch-icon"' in H)
 
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk('SW cache sensorlens-v9m-7', 'const VERSION = "sensorlens-v9m-7";' in sw)
+chk('SW cache sensorlens-v9m-8', 'const VERSION = "sensorlens-v9m-8";' in sw)
 prec = sw[sw.index("PRECACHE"):sw.index("];", sw.index("PRECACHE"))]
 chk("SW precaches favicon.ico", '"favicon.ico"' in prec)
 

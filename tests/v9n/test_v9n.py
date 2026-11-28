@@ -73,8 +73,8 @@ chk(
 )
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v9m-7 does not precache the logo file",
-    'const VERSION = "sensorlens-v9m-7";' in sw and "opticallimits-logo.png" not in sw,
+    "SW cache sensorlens-v9m-8 does not precache the logo file",
+    'const VERSION = "sensorlens-v9m-8";' in sw and "opticallimits-logo.png" not in sw,
 )
 nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), "rb").read()
 chk(
@@ -226,9 +226,9 @@ _r = subprocess.run(
 )
 built = open(os.path.join(B, "index.v9n.html"), "rb").read() if _r.returncode == 0 else b""
 chk(
-    "build: src/v9n/build_v9n.py reproduces site/index.html byte for byte",
-    _r.returncode == 0 and built == open(os.path.join(SITE, "index.html"), "rb").read(),
-    _r.stderr[-400:] if _r.returncode else (len(built),),
+    "build: src/v9n/build_v9n.py reproduces the 0.16.0 page (a2b64058...)",
+    _r.returncode == 0 and hashlib.sha256(built).hexdigest() == "a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026",
+    _r.stderr[-400:] if _r.returncode else hashlib.sha256(built).hexdigest()[:16],
 )
 import shutil
 

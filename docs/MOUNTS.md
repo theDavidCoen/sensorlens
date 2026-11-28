@@ -52,3 +52,20 @@ Used by the lens filter of 0.12.0: once a camera is chosen, the lens list shows 
 | Hasselblad XCD | 5 | Hasselblad XCD |
 | Hasselblad H | 2 | Hasselblad H |
 | Sigma SA | 1 | Sigma SA, Sigma SA (APS-C) |
+
+## Brand logos in the quick result (0.17.0)
+
+With no catalogue lens, the row under the quick result is unchanged: it lists every brand in `visCAM` for the sensor format (for APS-C 1.5x: Fujifilm, Sony, Nikon, Pentax).
+
+With a catalogue lens, each logo stays only when that brand has cameras whose system in this table accepts the lens mount (`m`). Brands are the camera field `b`, grouped by system. A brand with a single body on a system where another brand has at least five bodies is left out (Fujifilm S2 Pro on Nikon F, Pixii on Leica M): that body does not make the mount theirs.
+
+On the APS-C 1.5x row the intersection is:
+
+| Lens mount | Logo |
+| --- | --- |
+| Sony FE, Sony E (APS-C), Sony A, Sony A (APS-C) | Sony |
+| Fujifilm X | Fujifilm |
+| Nikon F, Nikon F (DX), Nikon Z, Nikon Z (DX) | Nikon |
+| Pentax K, Pentax K (APS-C) | Pentax |
+
+A third-party lens follows the mount, not the name on the lens (a Sigma on Sony FE still shows Sony). Canon, Micro 4/3, L-Mount, Leica M, Hasselblad, Sigma SA, Leica R and Leica S have no brand in that row, so every logo in the row is hidden and the label stays. Leica R and Leica S are not in this table at all. The same rule applies on the other format rows (full frame, Micro 4/3, and so on).

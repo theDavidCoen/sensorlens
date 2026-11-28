@@ -3,7 +3,7 @@
 A **full-frame equivalence calculator** for focal length and aperture, with the used-lens catalogue of
 **RCE Foto**, lens photos, and **resolving power** data when an official manufacturer source exists.
 
-Current version: **0.16.0** (internal name v9n), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
+Current version: **0.17.0** (internal name v9o), see [CHANGELOG.md](CHANGELOG.md). The user interface is in Italian.
 
 SensorLens is meant to be deployable by anyone on their own server: a small Python origin server,
 a reverse proxy (nginx templates included) and, optionally, a dynamic DNS updater.
@@ -48,6 +48,10 @@ Parity check: **23 mm f/1.8 on APS-C 1.5x = 35 mm f/2.8 on full frame**.
   [CREDITS.md](CREDITS.md).
 - **RCE Foto lens catalogue** (used lenses, about 1800 items) with links to the shop pages, brand filter
   (logos), thumbnails (`lens-img/`), refreshed every night by the updater.
+- **OpticalLimits judgement** on the selected-lens card and in the quick result: overall grade, partial
+  judgements, quote and review link, or "Dato non disponibile" when that exact lens and mount have no verdict.
+  With a catalogue lens, the brand logos under the quick result keep only the brands whose cameras accept
+  that lens mount (see [docs/MOUNTS.md](docs/MOUNTS.md)). With no catalogue lens the logo row is unchanged.
 - **"How much you frame"** and **"Sensor format"** views: frames drawn at a common scale on sample photos
   (portrait, landscape, street, architecture, animals); formats larger than full frame (medium format, 6x6)
   share a single scale.
@@ -186,8 +190,8 @@ differs from the reference value below; that is expected.
 
 ## Build
 
-`site/index.html` is the reference file of version 0.16.0
-(sha256 `a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026`).
+`site/index.html` is the reference file of version 0.17.0
+(sha256 `d0eb627bff2806fb043b3e86db1b832f7ae24f976955d77dc02f2a5f3a788609`).
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -209,7 +213,8 @@ python3 src/v9l2/build_v9l2.py    # -> .build/index.v9l2.html (sha256 edf059a4..
 python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 409e2221..., 0.14.1)
 python3 src/v9m/build_v9m2.py     # -> .build/index.v9m2.html (sha256 efe4d0b9..., 0.14.2)
 python3 src/v9m/build_v9m3.py     # -> .build/index.v9m3.html (sha256 3e79e7c9..., 0.15.0)
-python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 a2b64058..., same as site/index.html)
+python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 a2b64058..., 0.16.0)
+python3 src/v9o/build_v9o.py     # -> .build/index.v9o.html  (sha256 d0eb627b..., same as site/index.html)
 python3 src/v9m/build_seo.py     # manifest, robots, sitemap, privacy-cookie (canonical host)
 ```
 
@@ -223,12 +228,13 @@ install invitation (`src/v9m/install.js`, `src/v9m/install.css`). `src/v9m/build
 canonical public URL to `https://www.sensorlens.it/`; `src/v9m/build_seo.py` updates the other served SEO files.
 `src/v9n/build_v9n.py` (0.16.0) adds the OpticalLimits judgement (`src/v9n/v9n.js`, `src/v9n/v9n.css`) from
 `data/opticallimits_verdicts.json` and inlines `site/img/opticallimits-logo.png` as a data URI. The engine copy is not touched.
+`src/v9o/build_v9o.py` (0.17.0) copies that judgement into the quick result and filters the brand logos by the chosen lens mount (`src/v9o/v9o.js`, `src/v9o/v9o.css`). The engine copy is not touched.
 What may be shown, and the logo status, are recorded in [CREDITS.md](CREDITS.md).
 It embeds `src/v9l/mountdb.json` (rebuilt from `site/fotocamere.json` by `src/v9l/mounts/build_mounts.py`) and
 checks the photos in `site/hero/` against the evidence in `docs/credits/commons/` (fetched by the scripts in
 `src/v9l/photos/`, see [CREDITS.md](CREDITS.md)).
 
-`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps, the 0.13.0 step (checked by sha), the 0.14.1, 0.14.2, 0.15.0 and 0.16.0 steps; each checks the result byte for byte
+`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps, the 0.13.0 step (checked by sha), the 0.14.1, 0.14.2, 0.15.0, 0.16.0 and 0.17.0 steps; each checks the result byte for byte
 (they need the git history; CI checks out with `fetch-depth: 0`).
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
@@ -271,8 +277,10 @@ python3 tests/v9j4/test_v9j4_formats.py # formats, engine data, build chain     
 python3 tests/v9j4/test_v9j4_review.py  # H3DII-39, mf48 migration, strip, host   (expected: 44 PASS, 0 FAIL)
 # PWA behind the simulated vhost (allowlist and headers from deploy/nginx/), local self-signed HTTPS:
 #   see scripts/run-tests.sh for certificate, SPKI and tests/v9i/sim_nginx.py  (expected: 41 PASS, 0 FAIL)
-python3 tests/v9l/test_v9l.py          # mount filter, Modifica, zoom ring, photos, build (expected: 132 PASS, 0 FAIL)
+python3 tests/v9l/test_v9l.py          # mount filter, Modifica, zoom ring, photos, build (expected: 137 PASS, 0 FAIL)
 python3 tests/v9l2/test_v9l2.py        # lens card, zoom dialog, large photos, build    (expected: 121 PASS, 0 FAIL)
+python3 tests/v9n/test_v9n.py          # OpticalLimits judgement on the lens card
+python3 tests/v9o/test_v9o.py          # judgement in the quick result, APS-C logos by mount
 python3 tests/updater/test_web_server.py            # origin server + lens updater (offline)
 python3 tests/v9j/test_v9j_updater.py               # camera updater against a local fake RCE (offline, 66 PASS)
 python3 tests/resolving-power/test_potere_risolvente.py

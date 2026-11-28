@@ -8,6 +8,21 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-11-28
+
+Internal name v9o. `site/index.html` sha256 `d0eb627bff2806fb043b3e86db1b832f7ae24f976955d77dc02f2a5f3a788609`, `site/sw.js` sha256 `1dd76083f527c6eaf41ad6c121447aec5d15bbd84fec47d5294c6a1578d9e213`
+(cache `sensorlens-v9m-8`).
+
+### Added
+
+- The OpticalLimits judgement is also inside the quick result ("Calcolatore rapido"), as well as on the lens card. It is the same block: logo, overall grade, partial judgements, quote and review link, or "Dato non disponibile" when the lens has no verdict. It is a copy of the lens-card block, so the page still inlines the logo once and the two blocks do not share element ids. It fills the width of the result card, including on a phone. It updates when the catalogue lens changes and it is removed when no catalogue lens is chosen.
+- With a catalogue lens, the brand logos under the quick result keep only the brands whose cameras accept that lens mount. The map comes from `src/v9l/mountdb.json` and `site/fotocamere.json` (see `docs/MOUNTS.md`). On "Fotocamere con sensore APS-C" (APS-C 1.5x): Sony FE, Sony E and Sony A show Sony; Fujifilm X shows Fujifilm; Nikon Z and Nikon F show Nikon; Pentax K shows Pentax. A third-party lens follows the mount. A single body of another maker on someone else's system is ignored (Fujifilm S2 Pro on Nikon F, Pixii on Leica M). If the mount matches none of the brands in the current row (Canon, Micro 4/3, L-Mount, Leica M, Hasselblad, Sigma SA, Leica R, Leica S on the APS-C 1.5x row), every logo in that row is hidden and the label stays. With no catalogue lens the row is unchanged.
+
+### Changed
+
+- Service worker cache `sensorlens-v9m-8`; activation deletes the previous `sensorlens-*` caches, including `sensorlens-v9m-7`.
+- `src/v9o/build_v9o.py` reproduces `site/index.html` from the 0.16.0 page. The calculation engine is unchanged.
+
 ## [0.16.0] - 2026-11-28
 
 Internal name v9n. `site/index.html` sha256 `a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026`, `site/sw.js` sha256 `9a8613e8669c742ddf0acdf1d621bd8d371bd7d4dbf2acc4d915b21a10465e91`
