@@ -16,9 +16,11 @@ function syncQuick(){
   if(!card)return;
   const old=card.querySelector(":scope > .ol-giudizio");
   if(old)old.remove();
+  const lensCard=document.getElementById("lsel");
+  if(lensCard)lensCard.querySelectorAll(".ol-giudizio.ol-nd").forEach(function(el){el.remove()});
   if(typeof S==="undefined"||!S.lens)return;
-  const src=document.querySelector("#lsel .ol-giudizio");
-  if(!src)return;
+  const src=lensCard&&lensCard.querySelector(".ol-giudizio");
+  if(!src||src.classList.contains("ol-nd"))return;
   const node=stripIds(src.cloneNode(true));
   const anchor=document.getElementById("qNote");
   if(anchor&&anchor.parentNode===card)anchor.insertAdjacentElement("afterend",node);

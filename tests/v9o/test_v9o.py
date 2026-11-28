@@ -224,14 +224,38 @@ with sync_playwright() as p:
             }"""
         )
         pg.wait_for_timeout(200)
-        miss = pg.evaluate(BLOCK)
+        miss = pg.evaluate(
+            """() => {
+              const nodes = document.querySelectorAll('.ol-giudizio');
+              const lens = document.getElementById('lsel');
+              const quick = document.getElementById('rapidoCard');
+              const text = ((lens && lens.innerText) || '') + '\\n' + ((quick && quick.innerText) || '');
+              return {n: nodes.length, text};
+            }"""
+        )
         chk(T + "lens without a verdict is Sony FE 35mm F/1.4 GM", "35mm" in missing.get("n", "") and "GM" in missing.get("n", ""), missing)
         chk(
-            T + "quick result shows Dato non disponibile, and the lens card matches",
-            miss["same"] and "Dato non disponibile" in miss["quickText"] and MISS in miss["quickText"]
-            and "/10" not in miss["quickText"] and "/100" not in miss["quickText"]
-            and "ol-nd" in miss["cls"] and miss["href"] is None and miss["dup"] == [],
-            miss["quickText"],
+            T + "no verdict: no OpticalLimits block anywhere and no Dato non disponibile",
+            miss["n"] == 0
+            and "Dato non disponibile" not in miss["text"]
+            and "Giudizio OpticalLimits" not in miss["text"]
+            and MISS not in miss["text"],
+            miss["text"],
+        )
+        again = pg.evaluate(
+            """() => {
+              const l = DB.L.find(x => String(x.u).split('/').filter(Boolean).pop() === 'sony-fe-85mm-f1-4-gm-ii');
+              pick(l);
+              flush();
+              return document.querySelectorAll('.ol-giudizio').length;
+            }"""
+        )
+        pg.wait_for_timeout(150)
+        back_block = pg.evaluate(BLOCK)
+        chk(
+            T + "a later lens with a verdict shows the block again in the result and on the card",
+            again == 2 and back_block["same"] and back_block["nQuick"] == 1 and back_block["nLens"] == 1 and "95/100" in back_block["quickText"],
+            (again, back_block.get("quickText")),
         )
 
         for mount, brand in (("Fujifilm X", "Fujifilm"), ("Nikon Z", "Nikon"), ("Nikon F", "Nikon"), ("Pentax K", "Pentax")):
@@ -247,10 +271,9 @@ with sync_playwright() as p:
         canon = pg.evaluate(PICK, "Canon EF")
         pg.wait_for_timeout(150)
         empty = pg.evaluate(BRANDS)
-        still = pg.evaluate(BLOCK)
         chk(
             T + "Canon EF on the APS-C 1.5x row: label stays, no brand logo (that mount is not in the row)",
-            canon.get("m") == "Canon EF" and empty["lab"] == "Fotocamere con sensore APS-C" and empty["visible"] == [] and empty["all"] == ["Fujifilm", "Sony", "Nikon", "Pentax"] and still["nQuick"] == 1,
+            canon.get("m") == "Canon EF" and empty["lab"] == "Fotocamere con sensore APS-C" and empty["visible"] == [] and empty["all"] == ["Fujifilm", "Sony", "Nikon", "Pentax"],
             (canon, empty),
         )
 
