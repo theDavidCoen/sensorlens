@@ -1386,9 +1386,13 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0}
 #sl2 .cta.ghost{background:#fff;color:var(--acc);box-shadow:none;border:1.5px solid #c9c2ef}
 #sl2 .cta.green{background:#14804A;box-shadow:none}
 #sl2 .cta.slim{width:auto;padding:0 16px}
+#sl2 .cta.on-card{background:#fff;color:#4F3AD6;box-shadow:none;border:0}
+#sl2 .cta.glass{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;border:1.5px solid rgba(255,255,255,.82)}
+#sl2 .sl2-body .cta.on-card{background:#fff;color:#4F3AD6}
+#sl2 .sl2-body .cta.glass{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.82)}
 #sl2 .sl2-bar{display:flex;align-items:center;gap:8px;min-height:56px;padding:calc(8px + env(safe-area-inset-top)) 8px 0}
 #sl2 .sl2-bar h2{flex:1;margin:0;font-size:20px;letter-spacing:-.02em}
-#sl2 .sl2-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fffffffa;border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(18,20,44,.05)}
+#sl2 .sl2-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#FFFFFF;border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(18,20,44,.05)}
 #sl2 .sl2-nav button{border:0;background:transparent;color:var(--mut);font-weight:650;font-size:11px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0}
 #sl2 .sl2-nav button.on{color:var(--acc)}
 #sl2 .sl2-nav .pill{width:64px;height:32px;border-radius:999px;display:grid;place-items:center}
@@ -1412,11 +1416,12 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0}
 #sl2 .sl2-badge{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;background:#12142C;color:#fff;font-size:11px;font-weight:700;margin-left:6px}
 #sl2 .sl2-badge.soft{background:var(--accSoft);color:var(--acc)}
 #sl2 .sl2-badge.rare{background:#FFF1E6;color:#C2410C}
-#sl2 .sl2-result{background:linear-gradient(155deg,#4C38D4,#5B3FE8 48%,#6D3AED);color:#fff;border-radius:24px;padding:16px;display:grid;grid-template-columns:1fr 118px;gap:10px}
+#sl2 .sl2-result{background:linear-gradient(155deg,#4C38D4,#5B3FE8 48%,#6D3AED);color:#fff;border-radius:24px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,108px);gap:10px;align-items:stretch}
+#sl2 .sl2-result > div:first-child{container-type:inline-size;min-width:0}
 #sl2 .sl2-result .k{font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin:0}
-#sl2 .sl2-result .big{font-size:42px;font-weight:750;letter-spacing:-.03em;margin:0;line-height:1}
+#sl2 .sl2-result .big{font-size:clamp(26px, 22cqi, 40px);font-weight:750;letter-spacing:-.04em;margin:0;line-height:1.05;white-space:nowrap}
 #sl2 .sl2-result .sub{margin:0 0 10px;opacity:.9}
-#sl2 .sl2-shot{border-radius:16px;overflow:hidden;min-height:112px;background:#1a1460 center/cover no-repeat;position:relative}
+#sl2 .sl2-shot{border-radius:16px;overflow:hidden;min-height:112px;min-width:0;width:100%;background:#1a1460 center/cover no-repeat;position:relative}
 #sl2 .sl2-shot img{width:100%;height:100%;object-fit:cover;display:block;min-height:112px}
 #sl2 .sl2-fbox{margin-top:8px;background:rgba(255,255,255,.14);border-radius:16px;padding:10px 12px}
 #sl2 .sl2-ol{margin-top:12px}
@@ -1426,12 +1431,12 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0}
 #sl2 .sl2-meter{height:8px;border-radius:8px;background:#E4DFF0;overflow:hidden;margin:4px 0 8px}
 #sl2 .sl2-meter i{display:block;height:100%;background:#4F3AD6;border-radius:8px}
 #sl2 .sl2-chips{display:flex;gap:8px;overflow:auto;padding-bottom:4px;margin:8px 0}
-#sl2 .chip{min-height:48px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 14px;font-weight:700;white-space:nowrap}
+#sl2 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 14px;font-weight:700;white-space:nowrap}
 #sl2 .chip.on{background:#4F3AD6;color:#fff;border-color:#4F3AD6}
 #sl2 .sl2-sheet{position:fixed;inset:0;z-index:40;background:rgba(18,20,44,.4);display:flex;align-items:flex-end}
 #sl2 .sl2-panel{background:#F4F1FA;width:100%;max-height:min(88dvh,760px);overflow:auto;border-radius:24px 24px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
 #sl2 .sl2-grip{width:48px;height:5px;border-radius:5px;background:#D9D3EA;margin:6px auto 10px}
-#sl2 .sl2-actions{display:flex;gap:8px;margin-top:12px}
+#sl2 .sl2-actions{display:flex;align-items:center;gap:8px;margin-top:12px}
 #sl2 .sl2-actions .cta{flex:1}
 #sl2 .sl2-note{background:#EAF8EF;color:#146C3A;border-radius:12px;padding:8px 10px;font-weight:650;font-size:14px}
 #sl2 .sl2-warn{background:#FFF6E8;color:#9A5B12;border-radius:14px;padding:12px;margin-top:12px}
@@ -5678,6 +5683,9 @@ window.v9oAfterLogos=lensBrandFilter;
     pickU: null, bagA: {}, bagB: {}, detailU: null
   };
 
+  function countIt(n, one, many) {
+    return n + " " + (n === 1 ? one : many);
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
@@ -6065,7 +6073,7 @@ window.v9oAfterLogos=lensBrandFilter;
       (S.genre ? '<p class="sl2-mini">' + esc(S.genre) + " · " + rows.length + "</p>" : "") +
       '<div id="sl2-list">' + shown.map(function (lens) { return rowHtml(lens, '<span class="sl2-ico" style="width:36px;height:36px">' + icon(I.plus) + "</span>"); }).join("") + "</div>" +
       (rows.length > shown.length ? '<button type="button" class="cta ghost" style="margin-top:12px" data-act="more">Vedi tutti i ' + rows.length + "</button>" : "") +
-      '<p class="sl2-foot" data-count="' + rows.length + '">' + rows.length + " obiettivi</p></div>";
+      '<p class="sl2-foot" data-count="' + rows.length + '">' + countIt(rows.length, "obiettivo", "obiettivi") + "</p></div>";
   }
   function mountName() {
     var b = body();
@@ -6091,8 +6099,8 @@ window.v9oAfterLogos=lensBrandFilter;
       }).join("");
     }
     var note = "";
-    if (fill.gaps.length && fill.open.length === 0) note = '<p class="sl2-note">La wishlist colma i ' + fill.gaps.length + (fill.gaps.length === 1 ? " buco" : " buchi") + "</p>";
-    else if (fill.gaps.length) note = '<p class="sl2-warn">' + fill.gaps.length + (fill.gaps.length === 1 ? " buco" : " buchi") + " nella copertura</p>";
+    if (fill.gaps.length && fill.open.length === 0) note = '<p class="sl2-note">' + (fill.gaps.length === 1 ? "La wishlist colma il buco" : "La wishlist colma i " + fill.gaps.length + " buchi") + "</p>";
+    else if (fill.gaps.length) note = '<p class="sl2-warn">' + countIt(fill.gaps.length, "buco", "buchi") + " nella copertura</p>";
     return '<section class="card" style="margin-top:12px" data-coverage="1"><div class="sl2-hrow"><b>Copertura focale</b>' +
       '<button type="button" class="sl2-linkish" data-act="wishbar">' + (kit.showWish ? "Wishlist on" : "Mostra wishlist") + "</button></div>" +
       '<div class="sl2-track">' + holes + bars(owned, "sl2-own") + (kit.showWish ? bars(wish, "sl2-wishbar") : "") + "</div>" +
@@ -6128,7 +6136,7 @@ window.v9oAfterLogos=lensBrandFilter;
         '</span><p><b>' + esc(b.n) + "</b><small>Corpo attivo · crop " + L.formatIt(crop(), 3) + '×</small></p><button type="button" data-act="sheet" data-sheet="body">Cambia</button></div>' :
         '<button type="button" class="cta" data-act="sheet" data-sheet="body">Scegli la fotocamera</button>') +
       coverageBlock() +
-      '<p class="sl2-mini">' + (view === "wish" ? wish.length + " desideri" : owned.length + " obiettivi posseduti") + (b ? " · equivalente su " + esc(b.n.replace(/^Sony\s+/, "")) : "") + "</p>" +
+      '<p class="sl2-mini">' + (view === "wish" ? countIt(wish.length, "desiderio", "desideri") : countIt(owned.length, "obiettivo posseduto", "obiettivi posseduti")) + (b ? " · equivalente su " + esc(b.n.replace(/^Sony\s+/, "")) : "") + "</p>" +
       (list.length ? list.map(function (lens) {
         if (view === "wish") return wishCard(lens);
         return rowHtml(lens, "");
@@ -6160,8 +6168,8 @@ window.v9oAfterLogos=lensBrandFilter;
       '<div class="sl2-grid"><div class="card" style="color:#12142C"><b>' + esc(prof.preferred) + '</b><small>focale eq. preferita</small></div>' +
       '<div class="card" style="color:#12142C"><b>' + esc(prof.aperture) + "</b><small>apertura più usata</small></div></div>" +
       '<p style="margin:10px 0">' + esc(L.formatInt(prof.shots)) + " scatti</p>" +
-      '<div class="sl2-actions"><button type="button" class="cta" data-act="sheet" data-sheet="profile" style="background:#fff;color:#4F3AD6">Apri dettagli</button>' +
-      '<button type="button" class="cta ghost" data-act="sheet" data-sheet="exif" style="color:#fff;border-color:#fff">Aggiorna JSON</button></div></section>';
+      '<div class="sl2-actions"><button type="button" class="cta on-card" data-act="sheet" data-sheet="profile">Apri dettagli</button>' +
+      '<button type="button" class="cta glass" data-act="sheet" data-sheet="exif">Aggiorna JSON</button></div></section>';
   }
   function detailSheet() {
     var lens = lensByU[S.detailU] || null;
@@ -6245,7 +6253,7 @@ window.v9oAfterLogos=lensBrandFilter;
           '<button type="button" class="chip' + (S.bagA[key] ? " on" : "") + '" data-act="bag" data-side="a" data-key="' + esc(key) + '">A</button>' +
           '<button type="button" class="chip' + (S.bagB[key] ? " on" : "") + '" data-act="bag" data-side="b" data-key="' + esc(key) + '">B</button></div>';
       }).join("") +
-      "<p><b>A</b> " + a.length + " obiettivi · <b>B</b> " + b.length + " obiettivi</p>" +
+      "<p><b>A</b> " + countIt(a.length, "obiettivo", "obiettivi") + " · <b>B</b> " + countIt(b.length, "obiettivo", "obiettivi") + "</p>" +
       "<p>Buchi di A: " + L.coverageGaps(ranges(a)).map(function (g) { return g.label; }).join(", ") + ".</p>" +
       "<p>Buchi di B: " + L.coverageGaps(ranges(b)).map(function (g) { return g.label; }).join(", ") + ".</p>";
   }
@@ -6262,7 +6270,7 @@ window.v9oAfterLogos=lensBrandFilter;
   }
   function filterSheet() {
     var n = filtered().length;
-    return "<h2>Filtri</h2><p data-live-count=\"" + n + "\">" + n + " obiettivi con questi filtri.</p>" +
+    return "<h2>Filtri</h2><p data-live-count=\"" + n + "\">" + countIt(n, "obiettivo", "obiettivi") + " con questi filtri.</p>" +
       '<button type="button" class="chip' + (S.mountOn ? " on" : "") + '" data-act="mount-toggle">Solo attacco attivo</button> ' +
       '<button type="button" class="chip' + (S.olOnly ? " on" : "") + '" data-act="ol-toggle">Solo con giudizio OpticalLimits</button>' +
       '<div class="sl2-chips" style="margin-top:8px"><button type="button" class="chip' + (S.prime === "" ? " on" : "") + '" data-act="prime" data-prime="">Tutti</button>' +

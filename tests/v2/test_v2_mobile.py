@@ -196,6 +196,27 @@ with sync_playwright() as p:
     chk("OpticalLimits sheet has the score and a review link", "95/100" in sheet and "opticallimits.com" in page.locator(".sl2-sheet").inner_html(), sheet[:240])
     page.go_back()
     page.wait_for_selector(".sl2-sheet", state="detached")
+    layout = page.evaluate("""() => {
+      const big = document.querySelector('#sl2-result .big');
+      const cs = getComputedStyle(big);
+      const lh = parseFloat(cs.lineHeight) || big.getBoundingClientRect().height;
+      const chip = document.querySelector('.sl2-ol .chip');
+      const ccs = getComputedStyle(chip);
+      const cr = chip.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(chip);
+      const tr = range.getBoundingClientRect();
+      return {
+        text: big.textContent,
+        lines: big.getBoundingClientRect().height / lh,
+        nowrap: cs.whiteSpace,
+        chipDisplay: ccs.display,
+        chipAlign: ccs.alignItems,
+        padDelta: Math.abs((tr.top - cr.top) - (cr.bottom - tr.bottom))
+      };
+    }""")
+    chk("equivalent focal stays on one line", layout["text"] == "131 mm" and layout["nowrap"] == "nowrap" and layout["lines"] < 1.6, layout)
+    chk("Highly Recommended label is vertically centered", "flex" in layout["chipDisplay"] and layout["chipAlign"] == "center" and layout["padDelta"] < 4, layout)
     shot(page, "sl2-04-risultato-ol")
 
     page.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
@@ -215,6 +236,10 @@ with sync_playwright() as p:
     page.wait_for_selector(".sl2-sheet", state="detached")
     page.locator("#sl2-find").fill("85mm f/1.4 GM II")
     page.wait_for_selector("#sl2-list [data-act='detail']")
+    foot_n = int(page.locator("[data-count]").get_attribute("data-count"))
+    foot = page.locator("[data-count]").inner_text().strip()
+    foot_expect = "1 obiettivo" if foot_n == 1 else f"{foot_n} obiettivi"
+    chk("esplora count uses the Italian singular", foot == foot_expect, (foot_n, foot))
     shot(page, "sl2-05-esplora")
     page.locator("#sl2-list [data-act='detail']", has_text="GM II").first.click()
     page.wait_for_selector(".sl2-sheet")
@@ -230,6 +255,8 @@ with sync_playwright() as p:
     page.locator("[data-view='owned']").click()
     chk("example kit is labeled as not yours", "non è il tuo corredo" in page.locator("#sl2").inner_text())
     chk("example kit fills both gaps from the wishlist", "La wishlist colma i 2 buchi" in page.locator("#sl2").inner_text())
+    nav_bg = page.evaluate("() => getComputedStyle(document.querySelector('#sl2 .sl2-nav')).backgroundColor")
+    chk("bottom nav is solid white", nav_bg == "rgb(255, 255, 255)", nav_bg)
     shot(page, "sl2-06-corredo-possiedo")
     page.locator("[data-view='wish']").click()
     page.wait_for_selector("[data-wish='1']")
@@ -294,6 +321,19 @@ with sync_playwright() as p:
     page.wait_for_selector(".sl2-sheet", state="detached")
     page.wait_for_selector("[data-pct='4']")
     chk("corredo shows the shot share, orange under 10%", page.locator(".sl2-badge.rare").count() >= 1)
+    update_btn = page.evaluate("""() => {
+      const b = document.querySelector("[data-exif='ready'] [data-sheet='exif']");
+      const s = getComputedStyle(b);
+      return {text: (b.textContent || '').trim(), color: s.color, bg: s.backgroundColor};
+    }""")
+    bg_key = update_btn["bg"].replace(" ", "")
+    chk(
+        "Aggiorna JSON stays readable on the purple card",
+        "Aggiorna" in update_btn["text"]
+        and update_btn["color"].replace(" ", "") in ("rgb(255,255,255)", "rgba(255,255,255,1)")
+        and bg_key not in ("rgb(255,255,255)", "rgba(255,255,255,1)"),
+        update_btn,
+    )
     shot(page, "sl2-09-corredo-percentuali")
     os.unlink(bad_path)
     os.unlink(good_path)

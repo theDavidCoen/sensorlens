@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.0.0] - 2026-12-03
 
-Phone interface on the same page. `site/index.html` sha256 `19a066951c3f7eec3823e1c52d9a673ebad36527f65b629b33675071f2a51a56`, `site/sw.js` sha256 `23c4e117c065df408d6cab1057cc2688e99743efc759e0c29d34bb89e880061f` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
+Phone interface on the same page. `site/index.html` sha256 `02a9cccc4ffbac6704a96c21bb47b2e15ec21b9f4533930ef0c4ec1b5ad6e9dd`, `site/sw.js` sha256 `23c4e117c065df408d6cab1057cc2688e99743efc759e0c29d34bb89e880061f` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
 
 ### Added
 
@@ -26,6 +26,14 @@ Phone interface on the same page. `site/index.html` sha256 `19a066951c3f7eec3823
 
 - `scripts/run-tests.sh` opens the classic page with `?mobile=0`, so the existing suite does not enter the phone UI.
 - `deploy/nginx/sensorlens` serves `/.well-known/assetlinks.json`.
+
+### Fixed
+
+- "Aggiorna JSON" on the purple photographer card is a translucent outline with white text, so the label stays readable.
+- The OpticalLimits recommendation pill centers its label on the same row as "Approfondisci".
+- The equivalent focal length on the result card stays on one line.
+- A count of one uses the Italian singular ("1 obiettivo", "1 desiderio", "1 obiettivo posseduto", "1 buco").
+- The bottom tab bar is solid white, so rows scrolling underneath do not show through.
 
 ## [0.17.0] - 2026-11-28
 

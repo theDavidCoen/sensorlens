@@ -47,6 +47,9 @@
     pickU: null, bagA: {}, bagB: {}, detailU: null
   };
 
+  function countIt(n, one, many) {
+    return n + " " + (n === 1 ? one : many);
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
@@ -434,7 +437,7 @@
       (S.genre ? '<p class="sl2-mini">' + esc(S.genre) + " · " + rows.length + "</p>" : "") +
       '<div id="sl2-list">' + shown.map(function (lens) { return rowHtml(lens, '<span class="sl2-ico" style="width:36px;height:36px">' + icon(I.plus) + "</span>"); }).join("") + "</div>" +
       (rows.length > shown.length ? '<button type="button" class="cta ghost" style="margin-top:12px" data-act="more">Vedi tutti i ' + rows.length + "</button>" : "") +
-      '<p class="sl2-foot" data-count="' + rows.length + '">' + rows.length + " obiettivi</p></div>";
+      '<p class="sl2-foot" data-count="' + rows.length + '">' + countIt(rows.length, "obiettivo", "obiettivi") + "</p></div>";
   }
   function mountName() {
     var b = body();
@@ -460,8 +463,8 @@
       }).join("");
     }
     var note = "";
-    if (fill.gaps.length && fill.open.length === 0) note = '<p class="sl2-note">La wishlist colma i ' + fill.gaps.length + (fill.gaps.length === 1 ? " buco" : " buchi") + "</p>";
-    else if (fill.gaps.length) note = '<p class="sl2-warn">' + fill.gaps.length + (fill.gaps.length === 1 ? " buco" : " buchi") + " nella copertura</p>";
+    if (fill.gaps.length && fill.open.length === 0) note = '<p class="sl2-note">' + (fill.gaps.length === 1 ? "La wishlist colma il buco" : "La wishlist colma i " + fill.gaps.length + " buchi") + "</p>";
+    else if (fill.gaps.length) note = '<p class="sl2-warn">' + countIt(fill.gaps.length, "buco", "buchi") + " nella copertura</p>";
     return '<section class="card" style="margin-top:12px" data-coverage="1"><div class="sl2-hrow"><b>Copertura focale</b>' +
       '<button type="button" class="sl2-linkish" data-act="wishbar">' + (kit.showWish ? "Wishlist on" : "Mostra wishlist") + "</button></div>" +
       '<div class="sl2-track">' + holes + bars(owned, "sl2-own") + (kit.showWish ? bars(wish, "sl2-wishbar") : "") + "</div>" +
@@ -497,7 +500,7 @@
         '</span><p><b>' + esc(b.n) + "</b><small>Corpo attivo · crop " + L.formatIt(crop(), 3) + '×</small></p><button type="button" data-act="sheet" data-sheet="body">Cambia</button></div>' :
         '<button type="button" class="cta" data-act="sheet" data-sheet="body">Scegli la fotocamera</button>') +
       coverageBlock() +
-      '<p class="sl2-mini">' + (view === "wish" ? wish.length + " desideri" : owned.length + " obiettivi posseduti") + (b ? " · equivalente su " + esc(b.n.replace(/^Sony\s+/, "")) : "") + "</p>" +
+      '<p class="sl2-mini">' + (view === "wish" ? countIt(wish.length, "desiderio", "desideri") : countIt(owned.length, "obiettivo posseduto", "obiettivi posseduti")) + (b ? " · equivalente su " + esc(b.n.replace(/^Sony\s+/, "")) : "") + "</p>" +
       (list.length ? list.map(function (lens) {
         if (view === "wish") return wishCard(lens);
         return rowHtml(lens, "");
@@ -529,8 +532,8 @@
       '<div class="sl2-grid"><div class="card" style="color:#12142C"><b>' + esc(prof.preferred) + '</b><small>focale eq. preferita</small></div>' +
       '<div class="card" style="color:#12142C"><b>' + esc(prof.aperture) + "</b><small>apertura più usata</small></div></div>" +
       '<p style="margin:10px 0">' + esc(L.formatInt(prof.shots)) + " scatti</p>" +
-      '<div class="sl2-actions"><button type="button" class="cta" data-act="sheet" data-sheet="profile" style="background:#fff;color:#4F3AD6">Apri dettagli</button>' +
-      '<button type="button" class="cta ghost" data-act="sheet" data-sheet="exif" style="color:#fff;border-color:#fff">Aggiorna JSON</button></div></section>';
+      '<div class="sl2-actions"><button type="button" class="cta on-card" data-act="sheet" data-sheet="profile">Apri dettagli</button>' +
+      '<button type="button" class="cta glass" data-act="sheet" data-sheet="exif">Aggiorna JSON</button></div></section>';
   }
   function detailSheet() {
     var lens = lensByU[S.detailU] || null;
@@ -614,7 +617,7 @@
           '<button type="button" class="chip' + (S.bagA[key] ? " on" : "") + '" data-act="bag" data-side="a" data-key="' + esc(key) + '">A</button>' +
           '<button type="button" class="chip' + (S.bagB[key] ? " on" : "") + '" data-act="bag" data-side="b" data-key="' + esc(key) + '">B</button></div>';
       }).join("") +
-      "<p><b>A</b> " + a.length + " obiettivi · <b>B</b> " + b.length + " obiettivi</p>" +
+      "<p><b>A</b> " + countIt(a.length, "obiettivo", "obiettivi") + " · <b>B</b> " + countIt(b.length, "obiettivo", "obiettivi") + "</p>" +
       "<p>Buchi di A: " + L.coverageGaps(ranges(a)).map(function (g) { return g.label; }).join(", ") + ".</p>" +
       "<p>Buchi di B: " + L.coverageGaps(ranges(b)).map(function (g) { return g.label; }).join(", ") + ".</p>";
   }
@@ -631,7 +634,7 @@
   }
   function filterSheet() {
     var n = filtered().length;
-    return "<h2>Filtri</h2><p data-live-count=\"" + n + "\">" + n + " obiettivi con questi filtri.</p>" +
+    return "<h2>Filtri</h2><p data-live-count=\"" + n + "\">" + countIt(n, "obiettivo", "obiettivi") + " con questi filtri.</p>" +
       '<button type="button" class="chip' + (S.mountOn ? " on" : "") + '" data-act="mount-toggle">Solo attacco attivo</button> ' +
       '<button type="button" class="chip' + (S.olOnly ? " on" : "") + '" data-act="ol-toggle">Solo con giudizio OpticalLimits</button>' +
       '<div class="sl2-chips" style="margin-top:8px"><button type="button" class="chip' + (S.prime === "" ? " on" : "") + '" data-act="prime" data-prime="">Tutti</button>' +
