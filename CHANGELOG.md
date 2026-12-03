@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.0.0] - 2026-12-03
 
-Phone interface on the same page. `site/index.html` sha256 `23e605919a6b296ecd2786e4134835539d5f24c4f338271bce7c2f44054ee76d`, `site/sw.js` sha256 `7e862f6f1ff93860ff84e45ffde53ff648c5f0362e4b5191809455856b155f42` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
+Phone interface on the same page. `site/index.html` sha256 `100f316b452b44d5e86405a8f9199036896687025845213edecf0fc70283d355`, `site/sw.js` sha256 `7e862f6f1ff93860ff84e45ffde53ff648c5f0362e4b5191809455856b155f42` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
 
 ### Added
 
@@ -25,6 +25,8 @@ Phone interface on the same page. `site/index.html` sha256 `23e605919a6b296ecd27
 ### Changed
 
 - The phone screens follow the reference prototypes: the aperture logo, the horizontal preset cards, the crop-frame result, the four genre tiles, the two-track focal coverage, the wishlist cards, and the guide hub.
+- All 21 phone screens now match the prototypes 1:1 with live data: Scelta corpo, the OpticalLimits sheet, Aggiungi rapido (the manual `f/` field stays inside the viewport), Simula corpo, Cosa porto oggi, the new Analisi e suggerimenti screen, the lens detail with a working Rimuovi, Filtri, the Esplora lens sheet, the guide card, the mini-quiz (feedback, no auto-skip, Prossima domanda), the three-step EXIF import and the profile. Home gets a streak chip, Esplora sorts OpticalLimits verdicts first, and Corredo gets the "Da Esplora" dock.
+- The profile share is now an image card (`Card immagine: nessun dato sensibile`) instead of a text summary.
 - `scripts/run-tests.sh` opens the classic page with `?mobile=0`, so the existing suite does not enter the phone UI.
 - `deploy/nginx/sensorlens` serves `/.well-known/assetlinks.json`.
 
