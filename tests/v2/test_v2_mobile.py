@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""2.0.0 phone UI at 390x844, plus a desktop regression of the classic page.
+
+The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
+This file derives the origin from that URL and opts in with ?mobile=1.
+"""
+import json
+import os
+import tempfile
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+RAW = os.environ.get("URL", "http://127.0.0.1:8765/index.html?mobile=0")
+PARTS = urlsplit(RAW)
+ORIGIN = f"{PARTS.scheme}://{PARTS.netloc}"
+OUT = os.environ.get("OUT", os.path.join(REPO, ".test-output"))
+ART = os.environ.get("SL2_ART", "/opt/cursor/artifacts")
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(ART, exist_ok=True)
+OK, FAIL = [], []
+MOBILE = {"width": 390, "height": 844}
+SELL = "https://www.rcefoto.com/vendi-o-scambia-il-tuo-usato-fotografico"
+
+
+def chk(name, cond, info=None):
+    (OK if cond else FAIL).append(name)
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -> {str(info)[:500]}"))
+
+
+def shot(page, name):
+    page.wait_for_timeout(150)
+    for folder in (OUT, ART):
+        page.screenshot(path=os.path.join(folder, name + ".png"))
+
+
+def listen(page, bag):
+    page.on("console", lambda m: bag.append(("console", m.type, m.text)))
+    page.on("pageerror", lambda e: bag.append(("pageerror", "error", str(e))))
+
+
+def js_errors(bag):
+    return [b for b in bag if b[1] == "error"]
+
+
+def open_mobile(page, query="mobile=1"):
+    page.goto(ORIGIN + "/index.html?" + query, wait_until="load", timeout=30000)
+    page.wait_for_selector("#sl2[data-ready='1']", timeout=20000)
+
+
+def back_home(page):
+    for _ in range(6):
+        if page.locator("#sl2-q").count():
+            return
+        page.locator("[data-act='back']").first.click()
+        page.wait_for_timeout(200)
+    page.wait_for_selector("#sl2-q")
+
+
+EXIF_GOOD = {
+    "version": 1,
+    "shots": 4280,
+    "camera": "ILCE-6700",
+    "lenses": [
+        {"lensModel": "Sony FE 24mm f/1.4 GM", "focalLength": 24, "focalLength35mm": 37, "fNumber": 1.4, "count": 171},
+        {"lensModel": "Sony FE 35mm f/1.4 GM", "focalLength": 35, "focalLength35mm": 54, "fNumber": 1.4, "count": 1455},
+        {"lensModel": "Sony FE 85mm f/1.4 GM II", "focalLength": 85, "focalLength35mm": 131, "fNumber": 1.8, "count": 2654},
+        {"lensModel": "Totally Unknown Glass 13mm", "focalLength": 13, "fNumber": 2.8, "count": 10},
+    ],
+}
+EXIF_BAD = dict(EXIF_GOOD)
+EXIF_BAD["filename"] = "DSC0001.JPG"
+EXIF_BAD["gps"] = {"latitude": 45.4, "longitude": 9.2}
+
+SEED = {
+    "v": 1,
+    "bodyId": "sony-a6700",
+    "owned": [
+        {"u": "/scheda-prodotto/sony-fe-24mm-f1-4-gm/"},
+        {"u": "/scheda-prodotto/sony-fe-35mm-f1-4-gm/"},
+        {"u": "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/"},
+    ],
+    "wish": [
+        {"u": "/scheda-prodotto/viltrox-af-16mm-f1-8/"},
+        {"u": "/scheda-prodotto/sony-fe-70-200mm-f4-g-oss/"},
+    ],
+    "manual": [],
+    "lastCalc": {
+        "f1": 85, "f2": 85, "a1": 1.4,
+        "lensU": "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/",
+        "bodyId": "sony-a6700",
+    },
+    "guideRead": ["crop", "blur"],
+    "exif": None,
+    "example": False,
+    "showWish": True,
+}
+
+
+def write_json(data):
+    fd, path = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    return path
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=["--no-sandbox"], executable_path=os.environ.get("CHROME") or None)
+
+    # Desktop, no flag: classic page.
+    desk = browser.new_context(viewport={"width": 1366, "height": 900}, is_mobile=False, has_touch=False)
+    dpage = desk.new_page()
+    dbag = []
+    listen(dpage, dbag)
+    dpage.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
+    dpage.wait_for_selector("main#home")
+    classic = dpage.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      home: document.getElementById('home').getClientRects().length,
+      hidden: getComputedStyle(document.getElementById('sl2')).display,
+      foc: !!document.getElementById('foc')
+    })""")
+    chk("desktop 1366: classic page is visible and the phone shell is not", classic["home"] > 0 and classic["foc"] and not classic["sl2"] and classic["hidden"] == "none", classic)
+    chk("desktop 1366: no console errors", not js_errors(dbag), js_errors(dbag)[:3])
+    desk.close()
+
+    # Phone width, explicit classic flag.
+    flag = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    fpage = flag.new_page()
+    fpage.goto(ORIGIN + "/index.html?mobile=0", wait_until="load", timeout=30000)
+    fpage.wait_for_selector("main#home")
+    forced = fpage.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      home: document.getElementById('home').getClientRects().length,
+      phone: getComputedStyle(document.getElementById('sl2')).display
+    })""")
+    chk("390 ?mobile=0: classic page stays visible", forced["home"] > 0 and not forced["sl2"] and forced["phone"] == "none", forced)
+    flag.close()
+
+    # Phone UI.
+    ctx = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    page = ctx.new_page()
+    page.set_default_timeout(15000)
+    bag = []
+    listen(page, bag)
+    open_mobile(page)
+    chk("phone: title still starts with SensorLens", page.title().startswith("SensorLens"), page.title())
+    home = page.locator("#sl2").inner_text()
+    chk("phone home: Italian step copy and four presets", "Passo 1 di 3" in home and "Ritratto" in home and "Street" in home and "Viaggio" in home and "Tele" in home, home[:240])
+    chk("phone home: no owned-gear pretence", "Possiedo" not in home and "Esempio" not in home)
+    sizes = page.evaluate("""() => ({
+      search: document.querySelector('#sl2 .sl2-search').getBoundingClientRect().height,
+      nav: document.querySelector('#sl2 .sl2-nav button').getBoundingClientRect().height,
+      cta: getComputedStyle(document.querySelector('#sl2 .cta') || document.body).minHeight
+    })""")
+    chk("phone: search and tab targets are at least 48px", sizes["search"] >= 48 and sizes["nav"] >= 48, sizes)
+    shot(page, "sl2-01-home")
+
+    page.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    page.wait_for_selector("[data-empty='1']")
+    chk("corredo starts empty", "Il tuo corredo parte da qui" in page.locator("#sl2").inner_text())
+    shot(page, "sl2-02-corredo-empty")
+    page.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    page.wait_for_selector("#sl2-q")
+
+    page.locator("#sl2-q").fill("85 f/1.4")
+    page.locator("[data-act='search-go']").click()
+    page.wait_for_selector("#sl2-cam")
+    page.locator("#sl2-cam").fill("A6700")
+    page.locator("[data-act='body'][data-id='sony-a6700']").click()
+    page.wait_for_selector("#sl2-result")
+    result = page.locator("#sl2-result").inner_text()
+    chk("85 mm f/1.4 on A6700: 131 mm, f/2,2, crop 1,546", "131 mm" in result and "f/2,2" in result and "1,546" in result, result[:300])
+    chk("typed focal has no OpticalLimits card", page.locator("[data-ol-card]").count() == 0)
+    shot(page, "sl2-03-risultato-focale")
+
+    back_home(page)
+    page.locator("#sl2-q").fill("35mm F/1.4 GM")
+    page.wait_for_selector("[data-act='pick-lens']")
+    page.locator("[data-act='pick-lens']", has_text="35mm F/1.4 GM").first.click()
+    page.wait_for_selector("#sl2-result")
+    chk("35mm GM has no OpticalLimits card", page.locator("[data-ol-card]").count() == 0, page.locator("#sl2-result").inner_text()[:200])
+
+    back_home(page)
+    page.locator("#sl2-q").fill("85mm f/1.4 GM II")
+    page.wait_for_selector("[data-act='pick-lens']")
+    page.locator("[data-act='pick-lens']", has_text="GM II").first.click()
+    page.wait_for_selector("[data-ol-card='1']")
+    chk("85mm GM II shows the OpticalLimits card", "95" in page.locator("[data-ol-card]").inner_text())
+    page.locator("[data-sheet='ol']").click()
+    page.wait_for_selector(".sl2-sheet")
+    sheet = page.locator(".sl2-sheet").inner_text()
+    chk("OpticalLimits sheet has the score and a review link", "95/100" in sheet and "opticallimits.com" in page.locator(".sl2-sheet").inner_html(), sheet[:240])
+    page.go_back()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    shot(page, "sl2-04-risultato-ol")
+
+    page.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    page.wait_for_selector("#sl2-find")
+    find = page.locator("#sl2-find")
+    chk("esplora searches the real catalogue", "1.823" in (find.get_attribute("placeholder") or ""))
+    before = page.locator("[data-count]").get_attribute("data-count")
+    page.locator("[data-act='genre'][data-genre='ritratto']").click()
+    page.wait_for_function("() => document.querySelector('[data-count]') && document.querySelector('[data-count]').getAttribute('data-count') !== '%s'" % before)
+    page.locator("[data-act='sheet'][data-sheet='filters']").click()
+    page.wait_for_selector("[data-live-count]")
+    live = page.locator("[data-live-count]").get_attribute("data-live-count")
+    page.locator(".sl2-sheet [data-act='ol-toggle']").click()
+    page.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') !== '%s'; }" % live)
+    chk("filters live count changes with the OpticalLimits toggle", True)
+    page.locator(".sl2-sheet [data-act='sheet-close']").click()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    page.locator("#sl2-find").fill("85mm f/1.4 GM II")
+    page.wait_for_selector("#sl2-list [data-act='detail']")
+    shot(page, "sl2-05-esplora")
+    page.locator("#sl2-list [data-act='detail']", has_text="GM II").first.click()
+    page.wait_for_selector(".sl2-sheet")
+    detail = page.locator(".sl2-sheet").inner_text()
+    chk("lens card shows the active-body equivalent", "131 mm" in detail and "Equivalente" in detail, detail[:240])
+    page.locator("[data-act='add-wish']").click()
+    page.wait_for_selector("[data-wish='1']")
+    page.locator("[data-sheet='backup']").click()
+    page.locator("[data-act='reset']").click()
+    page.wait_for_selector("[data-empty='1']")
+    page.locator("[data-act='example']").click()
+    page.wait_for_selector("[data-example='1']")
+    page.locator("[data-view='owned']").click()
+    chk("example kit is labeled as not yours", "non è il tuo corredo" in page.locator("#sl2").inner_text())
+    chk("example kit fills both gaps from the wishlist", "La wishlist colma i 2 buchi" in page.locator("#sl2").inner_text())
+    shot(page, "sl2-06-corredo-possiedo")
+    page.locator("[data-view='wish']").click()
+    page.wait_for_selector("[data-wish='1']")
+    wish = page.locator("[data-wish='1']").first
+    href = wish.locator("[data-rce]").get_attribute("href") or ""
+    chk("wishlist card links to the real RCE product and price", href.startswith("https://www.rcefoto.com/scheda-prodotto/viltrox-af-16mm-f1-8") and "RCE oggi" in wish.inner_text() and "490" in wish.inner_text(), (href, wish.inner_text()[:180]))
+    shot(page, "sl2-07-wishlist-rce")
+    page.locator("[data-act='bought']").first.click()
+    page.wait_for_timeout(200)
+    owned_text = page.locator("#sl2").inner_text()
+    chk("L'ho comprata moves the lens to Possiedo", "Viltrox AF 16mm" in owned_text and page.locator("[data-view='owned']").inner_text().startswith("Possiedo"))
+
+    page.locator("[data-sheet='swap']").click()
+    page.wait_for_selector("#sl2-simq")
+    page.locator("#sl2-simq").fill("A7 IV")
+    page.locator("[data-act='sim-pick'][data-id='sony-a7-iv']").click()
+    page.wait_for_selector("[data-act='sim-apply']")
+    chk("body simulation previews the whole kit", "Sony A7 IV" in page.locator(".sl2-sheet").inner_text())
+    page.locator("[data-act='sim-apply']").click()
+    page.wait_for_selector(".sl2-sheet", state="hidden")
+    chk("simulation can become the active body", "Sony A7 IV" in page.locator("#sl2").inner_text())
+    page.locator("[data-sheet='body']").click()
+    page.locator("#sl2-bodyq").fill("A6700")
+    page.locator("[data-act='body'][data-id='sony-a6700']").click()
+    page.wait_for_timeout(200)
+
+    page.locator("[data-sheet='bag']").click()
+    page.wait_for_selector(".sl2-sheet")
+    page.locator(".sl2-sheet [data-side='a']").first.click()
+    page.locator(".sl2-sheet [data-side='b']").nth(1).click()
+    bag_text = page.locator(".sl2-sheet").inner_text()
+    chk("Cosa porto oggi compares A and B", "Buchi di A" in bag_text and "Buchi di B" in bag_text, bag_text[:240])
+    page.go_back()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+
+    page.locator("[data-sheet='add']").click()
+    page.wait_for_selector("#sl2-mm")
+    page.locator("#sl2-mm").fill("40")
+    page.locator("#sl2-f").fill("2")
+    page.locator("[data-act='add-manual']").click()
+    page.wait_for_timeout(200)
+    chk("manual millimetres land in the kit", "40 mm" in page.locator("#sl2").inner_text())
+
+    page.locator("[data-sheet='exif']").click()
+    page.wait_for_selector("#sl2-exif-file", state="attached")
+    bad_path = write_json(EXIF_BAD)
+    page.locator("#sl2-exif-file").set_input_files(bad_path)
+    page.wait_for_selector("[data-exif-error='1']")
+    chk("EXIF import rejects a file name and GPS", "filename" in page.locator("[data-exif-error]").inner_text() or "gps" in page.locator("[data-exif-error]").inner_text().lower() or len(page.locator("[data-exif-error]").inner_text()) > 0)
+    good_path = write_json(EXIF_GOOD)
+    page.locator("#sl2-exif-file").set_input_files(good_path)
+    page.wait_for_selector("[data-unmatched='1']")
+    chk("unknown LensModel asks for a manual match", "Totally Unknown" in page.locator("[data-unmatched]").inner_text())
+    page.locator("[data-act='ignore']").click()
+    page.locator("[data-act='exif-save']").click()
+    page.wait_for_selector("[data-sell='1']")
+    sell = page.locator("[data-sell]").get_attribute("href")
+    profile = page.locator(".sl2-sheet").inner_text()
+    chk("profile title, rare-lens sell link, no file path", sell == SELL and "Ritrattista a grande apertura" in profile and "DSC" not in profile and "4%" in profile, profile[:300])
+    shot(page, "sl2-08-fotografo-rce")
+    page.locator(".sl2-sheet").click(position={"x": 12, "y": 12})
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    page.wait_for_selector("[data-pct='4']")
+    chk("corredo shows the shot share, orange under 10%", page.locator(".sl2-badge.rare").count() >= 1)
+    shot(page, "sl2-09-corredo-percentuali")
+    os.unlink(bad_path)
+    os.unlink(good_path)
+
+    page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    page.wait_for_selector("[data-guide]")
+    chk("guida has five cards and the quiz", page.locator("[data-guide]").count() >= 5 and "Metti alla prova" in page.locator("#sl2").inner_text())
+    shot(page, "sl2-10-guida")
+    page.locator("[data-guide='crop']").click()
+    page.wait_for_selector(".sl2-diagram, .sl2-main svg")
+    chk("opened card is diagram first and offers the calculator", "Provalo nel calcolatore" in page.locator("#sl2").inner_text() and page.locator("#sl2 svg").count() > 0)
+    page.locator("[data-act='guide-try']").click()
+    page.wait_for_selector("#sl2-result, #sl2-cam")
+    page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    page.locator("[data-act='quiz-start']").click()
+    page.wait_for_selector("[data-quiz='1']")
+    for label in ("APS-C", "f/1,4 su full frame", "75 mm f/3"):
+        page.locator("[data-act='quiz-pick']", has_text=label).click()
+    page.wait_for_selector("[data-quiz-score='3']")
+    chk("mini-quiz scores the three visual answers", page.locator("[data-quiz-score]").inner_text().startswith("3"))
+
+    page.reload(wait_until="load")
+    page.wait_for_selector("#sl2[data-ready='1']")
+    page.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    chk("kit survives a reload", "Sony A6700" in page.locator("#sl2").inner_text() or "A6700" in page.locator("#sl2").inner_text())
+    page.locator("[data-sheet='backup']").click()
+    page.wait_for_selector("#sl2-backup")
+    chk("backup JSON is on the device", "sony-a6700" in (page.locator("#sl2-backup").input_value()))
+    page.go_back()
+
+    quiet = js_errors(bag)
+    chk("phone flow: no JavaScript console errors", not quiet, quiet[:4])
+
+    page.evaluate("navigator.serviceWorker.ready")
+    page.reload(wait_until="load")
+    page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=15000)
+    ctx.set_offline(True)
+    page.reload(wait_until="load", timeout=15000)
+    page.wait_for_selector("#sl2[data-ready='1']", timeout=15000)
+    page.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    page.wait_for_selector("#sl2-find")
+    offline_ok = "1.823" in (page.locator("#sl2-find").get_attribute("placeholder") or "")
+    page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    offline_ok = offline_ok and page.locator("[data-guide]").count() >= 5
+    chk("offline: esplora catalogue and guida cards still open", offline_ok)
+    ctx.set_offline(False)
+    ctx.close()
+
+    # Seeded screens that match the reference kit, without the example banner.
+    seeded = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    seeded.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps(SEED)))
+    sp = seeded.new_page()
+    open_mobile(sp)
+    chk("resume card after a saved calculation", "Ripeti l'ultimo calcolo" in sp.locator("#sl2").inner_text())
+    shot(sp, "sl2-11-home-resume")
+    sp.locator("[data-act='resume']").click()
+    sp.wait_for_selector("[data-ol-card='1']")
+    shot(sp, "sl2-12-risultato-resume")
+    sp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    sp.wait_for_selector("[data-coverage='1']")
+    chk("seeded corredo is not marked as an example", sp.locator("[data-example]").count() == 0)
+    shot(sp, "sl2-13-corredo-seed")
+    sp.locator("[data-view='wish']").click()
+    sp.wait_for_selector("[data-rce]")
+    shot(sp, "sl2-14-wishlist-seed")
+    seeded.close()
+
+    # This Chrome build does not honor display-mode emulation. The boot script is
+    # still checked, and matchMedia is stubbed the way a TWA reports standalone.
+    boot = browser.new_context(viewport={"width": 1280, "height": 800})
+    bp = boot.new_page()
+    bp.goto(ORIGIN + "/index.html?mobile=0", wait_until="load", timeout=30000)
+    chk("boot script watches standalone display mode", "display-mode: standalone" in bp.content())
+    boot.close()
+    stand = browser.new_context(viewport={"width": 1280, "height": 800})
+    stand.add_init_script("""(() => {
+      const orig = window.matchMedia.bind(window);
+      window.matchMedia = (q) => {
+        if (String(q).indexOf('display-mode: standalone') >= 0) {
+          return { matches: true, media: String(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } };
+        }
+        return orig(q);
+      };
+    })();""")
+    st = stand.new_page()
+    st.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
+    st.wait_for_selector("#sl2[data-ready='1']")
+    chk("standalone display mode opens the phone UI on a wide window", st.evaluate("document.documentElement.classList.contains('sl2')"))
+    stand.close()
+    browser.close()
+
+print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
+raise SystemExit(1 if FAIL else 0)

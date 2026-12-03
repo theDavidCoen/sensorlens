@@ -82,7 +82,7 @@ for key in ("id", "start_url", "scope"):
 chk("manifest: no old host", OLD not in json.dumps(man))
 
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW cache sensorlens-v9m-8", 'const VERSION = "sensorlens-v9m-8";' in sw)
+chk("SW cache sensorlens-v2-1", 'const VERSION = "sensorlens-v2-1";' in sw)
 
 V9M2_SHA = "efe4d0b9f8b4b4c23335ec5ba74dc58d5a3b232d984e0e1bf0aeffaae00925ac"
 V9M3_SHA = "3e79e7c947d35992396415f06f7d43a76e002b62a6278105a2bc4cef9c5cd7e9"

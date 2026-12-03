@@ -192,8 +192,9 @@ differs from the reference value below; that is expected.
 
 ## Build
 
-`site/index.html` is the reference file of version 0.17.0
-(sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`).
+`site/index.html` is the reference file of version 2.0.0. The 0.17.0 page
+(sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`)
+is the input of `src/v2/build_v2.py`, which adds the phone interface.
 
 It is rebuilt from the 0.9.0 page with five verifiable patches, `src/v9j/build_v9j.py` (camera step, label
 changes), `src/v9j1/build_v9j1.py` (fixes), `src/v9j2/build_v9j2.py` (wording), `src/v9j3/build_v9j3.py`
@@ -216,7 +217,8 @@ python3 src/v9m/build_v9m.py      # -> .build/index.v9m.html  (sha256 409e2221..
 python3 src/v9m/build_v9m2.py     # -> .build/index.v9m2.html (sha256 efe4d0b9..., 0.14.2)
 python3 src/v9m/build_v9m3.py     # -> .build/index.v9m3.html (sha256 3e79e7c9..., 0.15.0)
 python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 a2b64058..., 0.16.0)
-python3 src/v9o/build_v9o.py     # -> .build/index.v9o.html  (sha256 2dcbf483..., same as site/index.html)
+python3 src/v9o/build_v9o.py     # -> .build/index.v9o.html  (sha256 2dcbf483..., frozen 0.17.0 page)
+python3 src/v2/build_v2.py       # -> .build/index.v2.html   (same as site/index.html, 2.0.0)
 python3 src/v9m/build_seo.py     # manifest, robots, sitemap, privacy-cookie (canonical host)
 ```
 
@@ -231,12 +233,13 @@ canonical public URL to `https://www.sensorlens.it/`; `src/v9m/build_seo.py` upd
 `src/v9n/build_v9n.py` (0.16.0) adds the OpticalLimits judgement (`src/v9n/v9n.js`, `src/v9n/v9n.css`) from
 `data/opticallimits_verdicts.json` and inlines `site/img/opticallimits-logo.png` as a data URI. The engine copy is not touched.
 `src/v9o/build_v9o.py` (0.17.0) copies that judgement into the quick result and filters the brand logos by the chosen lens mount (`src/v9o/v9o.js`, `src/v9o/v9o.css`). The engine copy is not touched.
+`src/v2/build_v2.py` (2.0.0) adds the phone interface (`src/v2/logic.js`, `src/v2/app.js`, `src/v2/v2.css`) on that frozen page. Desktop viewports stay on the classic UI. The engine copy is not touched.
 What may be shown, and the logo status, are recorded in [CREDITS.md](CREDITS.md).
 It embeds `src/v9l/mountdb.json` (rebuilt from `site/fotocamere.json` by `src/v9l/mounts/build_mounts.py`) and
 checks the photos in `site/hero/` against the evidence in `docs/credits/commons/` (fetched by the scripts in
 `src/v9l/photos/`, see [CREDITS.md](CREDITS.md)).
 
-`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps, the 0.13.0 step (checked by sha), the 0.14.1, 0.14.2, 0.15.0, 0.16.0 and 0.17.0 steps; each checks the result byte for byte
+`tests/v9j4/test_v9j4_formats.py` runs the chain up to 0.11.0 and `tests/v9l/test_v9l.py` runs the two 0.12.0 steps, the 0.13.0 step (checked by sha), the 0.14.1, 0.14.2, 0.15.0, 0.16.0, 0.17.0 and 2.0.0 steps; each checks the result byte for byte
 (they need the git history; CI checks out with `fetch-depth: 0`).
 
 Three data files in `site/` were edited in the repository after the 0.9.0 deployment, to drop references to the
@@ -254,6 +257,12 @@ replacements with an exact count (`assert`), sha of the result printed. The calc
 (`src/v9e/script_v8.js`, sha256 `f1ec30d29b0526805ef62b31c67d47b493b329f222ddbe287d5938a9e0ef66ee`)
 is embedded unchanged in the page and **is not modified**. Limits of the historical build chain are in
 `src/README.md`.
+
+## Mobile
+
+Version 2.0.0 adds a phone interface on the same page. A desktop window still gets the classic SensorLens page. The phone UI turns on when the viewport is at most 820px wide, when the display mode is standalone (installed PWA or Play Store TWA), or when the URL has `?mobile=1`. `?mobile=0` forces the classic page, including on a phone. The classic test suite uses that flag.
+
+The phone UI is Italian. It has four tabs (Calcola, Esplora, Corredo, Guida), reads the catalogues already embedded in the page, and stores the kit on the device (`localStorage` key `sensorlens.v2`, mirrored to IndexedDB `sensorlens-v2`). A new kit starts empty. "Prova con un esempio" is labeled as an example. Play Store TWA steps are in [docs/play-store-twa.md](docs/play-store-twa.md).
 
 ## Tests
 

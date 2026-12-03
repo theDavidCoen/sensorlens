@@ -1,7 +1,8 @@
 # src/: page sources
 
 `site/index.html` is a single file (HTML + CSS + JS + images as data URIs). **It** is the reference version
-(0.17.0, internal name v9o, sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`).
+(2.0.0). The frozen 0.17.0 page (internal name v9o, sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`)
+is the input of `v2/build_v2.py`.
 
 This directory keeps the sources it was built from, so they can be read and modified:
 
@@ -19,13 +20,14 @@ This directory keeps the sources it was built from, so they can be read and modi
 | `v9l2/` | 0.13.0 (v9l.2): `build_v9l2.py` (patch on 0.12.0 af8cb186...: no focal-length slider in the selected-lens card, zoom dialog), `v9l2.js`, `v9l2.css`. `photos/`: `fetch_large.py` (larger Commons thumbnails, licence check, evidence in `docs/credits/commons-large/`) and `make_large.py` (the `-2400`, `-1920` and `-1120` files in `site/hero/`). The lens card is changed by wrapping `buildLensCard` and `lensInfo`: the engine copy is not touched. |
 | `v9m/` | 0.14.1 (v9m): `build_v9m.py` (patch on 0.13.0 edf059a4...: install invitation), `install.js`, `install.css`. 0.14.2: `build_v9m2.py` (favicon.ico link). 0.15.0: `build_v9m3.py` and `build_seo.py` (canonical public URL `https://www.sensorlens.it/`, see `site_url.py`). The engine copy is not touched. |
 | `v9n/` | 0.16.0: `build_v9n.py` (patch on 0.15.0 3e79e7c9...: OpticalLimits judgement from `data/opticallimits_verdicts.json`, logo inlined from `site/img/opticallimits-logo.png`), `v9n.js`, `v9n.css`. The lens card is changed by wrapping `buildLensCard`. The engine copy is not touched. |
-| `v9o/` | 0.17.0: `build_v9o.py` (patch on 0.16.0 a2b64058...: the same judgement inside the quick result, brand logos filtered by the chosen lens mount), `v9o.js`, `v9o.css`. `buildLensCard` and `dropLens` are wrapped. The engine copy is not touched. |
+| `v9o/` | 0.17.0: `build_v9o.py` (patch on 0.16.0 a2b64058...: the same judgement inside the quick result, brand logos filtered by the chosen lens mount), `v9o.js`, `v9o.css`. `buildLensCard` and `dropLens` are wrapped. The engine copy is not touched. Output is the frozen page `2dcbf483...`, not the live `site/index.html`. |
+| `v2/` | 2.0.0: `build_v2.py` (phone interface on the frozen 0.17.0 page), `logic.js` (crop, coverage, EXIF match, kit), `app.js`, `v2.css`. Active when `html.sl2` is set: `?mobile=1`, a phone-width viewport, or a standalone display mode. `?mobile=0` forces the classic page. The engine copy is not touched. |
 | `icons/` | Favicon, maskable icon and hero generators. |
 
 Known limits: the v9e -> v9i chain cannot be rebuilt from scratch with a single command. `build_v9e.py` still
 expects files of the old working directory (`index.v3.html` for one photo), the v9f -> v9g and v9h steps were
 not kept as separate scripts, and `build_v9i.py` starts from `index.v9h.html` (sha256 `9025bf0c...`), which is
 not in this repository. From 0.10.0 on, the chain is reproducible from the 0.9.0 page: `src/v9j/build_v9j.py` then
-`src/v9j1/build_v9j1.py`, then `src/v9j2/build_v9j2.py`, then `src/v9j3/build_v9j3.py`, then `src/v9j4/build_v9j4.py`, then `src/v9l/build_v9l.py`, then `src/v9l1/build_v9l1.py`, then `src/v9l2/build_v9l2.py`, then `src/v9m/build_v9m.py`, then `src/v9m/build_v9m2.py`, then `src/v9m/build_v9m3.py`, then `src/v9n/build_v9n.py`, then `src/v9o/build_v9o.py` rebuild `site/index.html` byte for byte (`src/v9j/build_v9j.py` and `src/v9j3/build_v9j3.py` need the historical camera catalogues in `.build/fotocamere.v9j.json` and `.build/fotocamere.v9j3.json`; `src/v9m/build_seo.py` updates the other served SEO files) (commands in the README, section "Build"). Future changes are made as verifiable patches on `site/index.html` (in the style of
+`src/v9j1/build_v9j1.py`, then `src/v9j2/build_v9j2.py`, then `src/v9j3/build_v9j3.py`, then `src/v9j4/build_v9j4.py`, then `src/v9l/build_v9l.py`, then `src/v9l1/build_v9l1.py`, then `src/v9l2/build_v9l2.py`, then `src/v9m/build_v9m.py`, then `src/v9m/build_v9m2.py`, then `src/v9m/build_v9m3.py`, then `src/v9n/build_v9n.py`, then `src/v9o/build_v9o.py`, then `src/v2/build_v2.py` rebuild `site/index.html` byte for byte (`src/v9j/build_v9j.py` and `src/v9j3/build_v9j3.py` need the historical camera catalogues in `.build/fotocamere.v9j.json` and `.build/fotocamere.v9j3.json`; `src/v9m/build_seo.py` updates the other served SEO files) (commands in the README, section "Build"). Future changes are made as verifiable patches on `site/index.html` (in the style of
 `build_v9i.py`: sha of the input file, replacements with an exact count, sha of the result), followed by the
 full test suite. To deploy under another domain use `scripts/set-site-url.py` (see the README).

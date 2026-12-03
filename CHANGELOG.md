@@ -8,6 +8,25 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-03
+
+Phone interface on the same page. `site/index.html` sha256 `19a066951c3f7eec3823e1c52d9a673ebad36527f65b629b33675071f2a51a56`, `site/sw.js` sha256 `23c4e117c065df408d6cab1057cc2688e99743efc759e0c29d34bb89e880061f` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
+
+### Added
+
+- Mobile UI for viewports up to 820px, for standalone/fullscreen/minimal-ui display mode (installed PWA and Play Store TWA), and for `?mobile=1`. `?mobile=0` keeps the classic page. Desktop windows without the flag are unchanged.
+- Four Italian tabs: Calcola (3 steps, presets, compact result, OpticalLimits card and sheet only when a verdict exists), Esplora (real catalogue, mount filter, genre, filters with a live count), Il mio corredo (empty start, coverage gaps, wishlist, body simulation, A/B kit, manual mm and f/), Guida (five short cards and a 3-question quiz).
+- Wishlist with real RCE Foto prices and product links, and "L'ho comprata!" to move a lens into the owned kit.
+- "Che fotografo sei?": a local EXIF count summary. The import rejects unexpected fields and file names, paths, GPS, and dates. LensModel matching has a manual or ignore fallback. Rare lenses (under 10% of shots) link to the RCE trade-in page.
+- On-device kit in `localStorage` (`sensorlens.v2`) and IndexedDB (`sensorlens-v2`), with JSON backup. No sample gear is presented as the user's own.
+- PWA manifest orientation `portrait`, shortcuts, and service worker `sensorlens-v2-1` (previous `sensorlens-*` caches are deleted on activate).
+- `site/.well-known/assetlinks.json` template and `docs/play-store-twa.md`. No keystore and no real signing fingerprint.
+
+### Changed
+
+- `scripts/run-tests.sh` opens the classic page with `?mobile=0`, so the existing suite does not enter the phone UI.
+- `deploy/nginx/sensorlens` serves `/.well-known/assetlinks.json`.
+
 ## [0.17.0] - 2026-11-28
 
 Internal name v9o. `site/index.html` sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`, `site/sw.js` sha256 `1dd76083f527c6eaf41ad6c121447aec5d15bbd84fec47d5294c6a1578d9e213`

@@ -32,6 +32,7 @@ H = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
 # Stored hash of the calculation region. No git history is required.
 ENGINE_SHA = "d43c24c9aec7ee6937029d7567013b43517566e6964ebb5961bc1fbe47b7081e"
 V9N_SHA = "a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026"
+V9O_SHA = "2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a"
 chk(
     "engine: calculation region matches the stored 0.16.0 hash",
     hashlib.sha256(engine(H).encode()).hexdigest() == ENGINE_SHA,
@@ -45,8 +46,8 @@ logo_srcs = re.findall(r'src="(data:image/png;base64,[A-Za-z0-9+/=]+)"', H)
 chk("page still inlines the judgement logo once", len(logo_srcs) == 1, len(logo_srcs))
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v9m-8",
-    'const VERSION = "sensorlens-v9m-8";' in sw and "opticallimits-logo.png" not in sw,
+    "SW cache sensorlens-v2-1",
+    'const VERSION = "sensorlens-v2-1";' in sw and "opticallimits-logo.png" not in sw,
 )
 
 def strip_v9o(page):
@@ -78,9 +79,29 @@ window.logoSync=logoSync;
     return page
 
 
+def strip_v2(page):
+    """Inverse of src/v2/build_v2.py. Markers are unique and each block ends with a newline."""
+    for start, end in (
+        ("<!--sl2-boot-->", "<!--/sl2-boot-->"),
+        ("<!--sl2-css-->", "<!--/sl2-css-->"),
+        ("<!--sl2-mount-->", "<!--/sl2-mount-->"),
+    ):
+        i = page.index(start)
+        j = page.index(end, i) + len(end)
+        if page[j:j + 1] == "\n":
+            j += 1
+        page = page[:i] + page[j:]
+    return page
+
+
 import tempfile
 
-recovered = strip_v9o(H)
+frozen = strip_v2(H)
+chk(
+    "strip: removing the 2.0.0 layer recovers the 0.17.0 page (2dcbf483...)",
+    hashlib.sha256(frozen.encode()).hexdigest() == V9O_SHA,
+)
+recovered = strip_v9o(frozen)
 chk(
     "strip: removing the v9o patch recovers the 0.16.0 page (a2b64058...)",
     hashlib.sha256(recovered.encode()).hexdigest() == V9N_SHA,
@@ -95,9 +116,21 @@ _r = subprocess.run(
 )
 built = open(os.path.join(B, "index.v9o.html"), "rb").read() if _r.returncode == 0 else b""
 chk(
-    "build: src/v9o/build_v9o.py reproduces site/index.html byte for byte",
-    _r.returncode == 0 and built == open(os.path.join(SITE, "index.html"), "rb").read(),
-    _r.stderr[-400:] if _r.returncode else (len(built),),
+    "build: src/v9o/build_v9o.py reproduces the frozen 0.17.0 page",
+    _r.returncode == 0 and built == frozen.encode(),
+    _r.stderr[-400:] if _r.returncode else (len(built), hashlib.sha256(built).hexdigest() if built else ""),
+)
+_r2 = subprocess.run(
+    [sys.executable, os.path.join(REPO, "src", "v2", "build_v2.py")],
+    env=dict(os.environ, SENSORLENS_BUILD_DIR=B),
+    capture_output=True,
+    text=True,
+)
+built2 = open(os.path.join(B, "index.v2.html"), "rb").read() if _r2.returncode == 0 else b""
+chk(
+    "build: src/v2/build_v2.py reproduces site/index.html byte for byte",
+    _r2.returncode == 0 and built2 == open(os.path.join(SITE, "index.html"), "rb").read(),
+    _r2.stderr[-400:] if _r2.returncode else (len(built2), hashlib.sha256(built2).hexdigest() if built2 else ""),
 )
 import shutil
 

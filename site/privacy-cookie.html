@@ -88,6 +88,7 @@ footer{max-width:68ch;margin:0 auto;padding:0 22px 48px;color:var(--mut);font-si
     <li><code>equivFF.installa</code>: se scegli «Non ora», oppure se annulli la finestra di installazione del browser, qui viene salvata solo la data di scadenza, circa 30 giorni dopo. Fino a quella data l’invito non ricompare. Il valore resta sul dispositivo e non viene inviato a nessun server. Se il browser non permette la scrittura, la scelta vale solo finché questa pagina resta aperta e non viene salvata.</li>
   </ul>
   <p>Se nel browser c’è già una delle altre chiavi elencate sopra, il sito capisce che non è la prima visita e può mostrare l’invito a installare senza un nuovo calcolo. Non viene salvato nessun contatore di visite.</p>
+  <p>L’interfaccia per telefono (schermi stretti, app installata, oppure <code>?mobile=1</code>) salva il corredo sul dispositivo: chiave <code>sensorlens.v2</code> in <code>localStorage</code> e una copia in IndexedDB (<code>sensorlens-v2</code>, archivio <code>kit</code>). Ci sono il corpo scelto, gli obiettivi, la wishlist, l’ultimo calcolo, le schede guida lette e, se lo importi tu, un riepilogo di conteggi senza nomi di file, percorsi, date o posizione. Il backup JSON resta sul telefono finché non lo copi. Questi dati non vengono inviati a nessun server.</p>
   <p>Non si usa <code>sessionStorage</code>. Questi dati restano sul tuo dispositivo: non vengono inviati
     a SensorLens, a David Coen, né a terzi, e non servono a profilarti o a farti pubblicità.</p>
 

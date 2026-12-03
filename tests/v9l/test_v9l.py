@@ -72,8 +72,11 @@ _r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9n", "build_v9n
 chk("build: src/v9n/build_v9n.py on the v9m3 page gives 0.16.0 (a2b64058...)",
     _r.returncode == 0 and hashlib.sha256(open(os.path.join(_B, "index.v9n.html"), "rb").read()).hexdigest() == "a2b640586f05fdb356435396d9bbab19c4fdd370a33969637b784fcef9f69026", _r.stderr[-400:])
 _r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v9o", "build_v9o.py")], env=dict(os.environ, SENSORLENS_BUILD_DIR=_B), capture_output=True, text=True)
-chk("build: src/v9o/build_v9o.py on the v9n page reproduces site/index.html byte for byte",
-    _r.returncode == 0 and open(os.path.join(_B, "index.v9o.html"), "rb").read() == open(os.path.join(SITE, "index.html"), "rb").read(), _r.stderr[-400:])
+chk("build: src/v9o/build_v9o.py on the v9n page gives the frozen 0.17.0 page (2dcbf483...)",
+    _r.returncode == 0 and hashlib.sha256(open(os.path.join(_B, "index.v9o.html"), "rb").read()).hexdigest() == "2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a", _r.stderr[-400:])
+_r = subprocess.run([sys.executable, os.path.join(REPO, "src", "v2", "build_v2.py")], env=dict(os.environ, SENSORLENS_BUILD_DIR=_B), capture_output=True, text=True)
+chk("build: src/v2/build_v2.py on the frozen 0.17.0 page reproduces site/index.html byte for byte",
+    _r.returncode == 0 and open(os.path.join(_B, "index.v2.html"), "rb").read() == open(os.path.join(SITE, "index.html"), "rb").read(), _r.stderr[-400:])
 import shutil; shutil.rmtree(_B, True)
 # photos and licences
 PH = json.loads(re.search(r'const PH=(\{.*?\});', H).group(1)) if re.search(r'const PH=(\{.*?\});', H) else None
@@ -121,7 +124,7 @@ chk("CREDITS.md: authors, licences and links", all(x in cr for x in ("waiam cia"
     "Wilfredor", "CC0", "Promenade_des_Premiers_Ministres", "Alex Neman", "Blond_woman_from_behind", "dof-scene-person.webp")) and "Smiling_woman" not in cr and "rawpixel" not in cr
     and "Brooke Cagle" not in cr and "Man_in_denim" not in cr)
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW: cache sensorlens-v9m-8 (0.17.0), deletes the previous sensorlens-* caches (v9m-7 included)", 'const VERSION = "sensorlens-v9m-8";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw and "opticallimits-logo.png" not in sw)
+chk("SW: cache sensorlens-v2-1 (0.17.0), deletes the previous sensorlens-* caches (v9m-7 included)", 'const VERSION = "sensorlens-v2-1";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw and "opticallimits-logo.png" not in sw)
 chk("page: \"Simulazione illustrativa su foto reali\" notice and the declared x3 amplification", "Simulazione illustrativa su foto reali" in H and "amplificato 3 volte per entrambi i sensori" in H)
 chk("page: no vector figure left in the scene (no \"fiori / lampione / alberi\")", not re.search(r"fiori|lampione|alberi a 40", H))
 chk("page: common blur reduction and the 12 m limit declared in the note", "tutte e due vengono ridotte con lo stesso fattore" in H and "fino a 12 m, sempre davanti allo sfondo" in H)
