@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.0.0] - 2026-12-03
 
-Phone interface on the same page. `site/index.html` sha256 `4ea5f730150b944e97b8ab3eb68cbd2fc6f9a02e94dae7794f148d4a3903d95a`, `site/sw.js` sha256 `7e862f6f1ff93860ff84e45ffde53ff648c5f0362e4b5191809455856b155f42` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
+Phone interface on the same page. `site/index.html` sha256 `23e605919a6b296ecd2786e4134835539d5f24c4f338271bce7c2f44054ee76d`, `site/sw.js` sha256 `7e862f6f1ff93860ff84e45ffde53ff648c5f0362e4b5191809455856b155f42` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
 
 ### Added
 
@@ -24,6 +24,7 @@ Phone interface on the same page. `site/index.html` sha256 `4ea5f730150b944e97b8
 
 ### Changed
 
+- The phone screens follow the reference prototypes: the aperture logo, the horizontal preset cards, the crop-frame result, the four genre tiles, the two-track focal coverage, the wishlist cards, and the guide hub.
 - `scripts/run-tests.sh` opens the classic page with `?mobile=0`, so the existing suite does not enter the phone UI.
 - `deploy/nginx/sensorlens` serves `/.well-known/assetlinks.json`.
 

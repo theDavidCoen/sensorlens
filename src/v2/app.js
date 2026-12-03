@@ -59,25 +59,54 @@
     return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
   }
   var I = {
-    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
-    user: '<circle cx="12" cy="8" r="3"/><path d="M5 19c1.5-3 3.5-4.5 7-4.5S17.5 16 19 19"/>',
-    city: '<path d="M4 20V10l5-3v13M9 20V7l6-3v16M15 20v-8l5 2v6"/>',
-    mount: '<path d="M3 18l5-8 4 5 3-4 6 7"/>',
-    tele: '<circle cx="12" cy="12" r="3"/><path d="M4 12h5M15 12h5M12 4v5M12 15v5"/>',
-    calc: '<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h2M13 12h2M9 16h2M13 16h2"/>',
-    compass: '<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5l-1 4-4 1 1-4z"/>',
-    bag: '<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
-    book: '<path d="M5 5h9a4 4 0 0 1 4 4v11H8a3 3 0 0 0-3 3z"/><path d="M5 5v14"/>',
-    back: '<path d="M15 5l-7 7 7 7"/>',
-    fwd: '<path d="M9 5l7 7-7 7"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4.1-6 7.5-6s6.3 2 7.5 6"/>',
+    city: '<path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M13 10h3M13 13h3M13 16h3"/>',
+    mount: '<path d="M3 18 9.5 8l4 6 2.5-3.5L21 18z"/><circle cx="17" cy="6" r="2"/>',
+    tele: '<path d="M3 15.5 15.5 9l2 4L5 19.5z"/><path d="M15.5 9 20 7l1.5 3-4 3"/><path d="M8 18l-1 3M11 16.5l2 4.5"/>',
+    calc: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    cam: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    back: '<path d="M15 5 8 12l7 7"/>',
+    fwd: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
-    heart: '<path d="M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/>',
-    check: '<path d="M5 12l5 5L20 7"/>',
-    share: '<circle cx="6" cy="12" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="17" cy="17" r="2"/><path d="M8 12l7-4M8 12l7 4"/>',
-    bolt: '<path d="M13 3L6 13h6l-1 8 7-10h-6z"/>'
+    heart: '<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    lens: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    up: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    blur: '<circle cx="8" cy="9" r="4"/><circle cx="16.5" cy="8" r="2.5"/><circle cx="15" cy="16" r="5"/>',
+    frames: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
+    swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>'
   };
   function logo() {
-    return '<svg class="sl2-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="sl2g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D5CFF"/><stop offset="1" stop-color="#3B2FE0"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#sl2g)"/><circle cx="16" cy="16" r="8.2" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="16" cy="16" r="2.2" fill="#1A1460"/></svg>';
+    return '<svg class="sl2-logo" viewBox="0 0 32 32" aria-hidden="true">' +
+      '<defs><linearGradient id="sl2ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D5CFF"/><stop offset="1" stop-color="#3B2FE0"/></linearGradient></defs>' +
+      '<circle cx="16" cy="16" r="16" fill="url(#sl2ga)"/>' +
+      '<circle cx="16" cy="16" r="11.6" fill="#1a1460" fill-opacity=".15"/>' +
+      '<circle cx="16" cy="16" r="11.6" fill="none" stroke="#fff" stroke-width="1.55"/>' +
+      '<path d="M16.000,4.600L17.488,4.698L18.951,4.988L20.363,5.468L21.700,6.127L22.940,6.956L24.061,7.939L25.044,9.060L25.873,10.300L19.660,15.460L17.362,12.560Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>' +
+      '<path d="M25.873,10.300L26.532,11.637L27.012,13.049L27.302,14.512L27.400,16.000L27.302,17.488L27.012,18.951L26.532,20.363L25.873,21.700L18.298,18.900L19.660,15.460Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>' +
+      '<path d="M25.873,21.700L25.044,22.940L24.061,24.061L22.940,25.044L21.700,25.873L20.363,26.532L18.951,27.012L17.488,27.302L16.000,27.400L14.638,19.440L18.298,18.900Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>' +
+      '<path d="M16.000,27.400L14.512,27.302L13.049,27.012L11.637,26.532L10.300,25.873L9.060,25.044L7.939,24.061L6.956,22.940L6.127,21.700L12.340,16.540L14.638,19.440Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>' +
+      '<path d="M6.127,21.700L5.468,20.363L4.988,18.951L4.698,17.488L4.600,16.000L4.698,14.512L4.988,13.049L5.468,11.637L6.127,10.300L13.702,13.100L12.340,16.540Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>' +
+      '<path d="M6.127,10.300L6.956,9.060L7.939,7.939L9.060,6.956L10.300,6.127L11.637,5.468L13.049,4.988L14.512,4.698L16.000,4.600L17.362,12.560L13.702,13.100Z" fill="#fff" stroke="#5B4AE0" stroke-width=".35" stroke-linejoin="round"/>' +
+      '<polygon points="17.850,12.796 19.700,16.000 17.850,19.204 14.150,19.204 12.300,16.000 14.150,12.796" fill="#2A1F9A"/>' +
+      '<circle cx="16" cy="16" r="2.1" fill="#1A1460"/></svg>';
+  }
+  function mtn() {
+    return '<svg class="mtn" viewBox="0 0 360 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V44l40-18 34 14 46-30 52 28 38-16 44 22 40-26 66 30v22z" fill="#2E1F9E"/></svg>';
   }
   function readJson(id) {
     var el = document.getElementById(id);
@@ -323,29 +352,44 @@
       return u.protocol === "https:" && (u.hostname === "opticallimits.com" || u.hostname === "www.opticallimits.com");
     } catch (e) { return false; }
   }
-  function rowHtml(lens, extra) {
+  function olPill(v) {
+    if (!v) return "";
+    var top = Number(v.overall) / Number(v.overall_max || 100) >= 0.9;
+    return '<span class="olp' + (top ? " hr" : "") + '">OL <i>' + esc(v.overall) + "/" + esc(v.overall_max) + "</i></span>";
+  }
+  function eqParts(lens) {
     var c = crop();
     var eq1 = L.equivFocal(lens.f1, c);
     var eq2 = L.equivFocal(lens.f2 || lens.f1, c);
     var ap = L.equivAperture(lens.a1, c);
     var eq = Math.round(eq1) === Math.round(eq2) ? L.formatMm(eq1) : Math.round(eq1) + "-" + Math.round(eq2) + " mm";
+    return { eq: eq, ap: L.formatF(ap), range: [eq1, eq2] };
+  }
+  function nativeSpec(lens) {
+    var hi = lens.f2 || lens.f1;
+    var focal = Math.round(lens.f1) === Math.round(hi) ? Math.round(lens.f1) + " mm" : Math.round(lens.f1) + "-" + Math.round(hi) + " mm";
+    return focal + " " + L.formatF(lens.a1);
+  }
+  function rowHtml(lens, mode) {
+    var parts = eqParts(lens);
     var v = verdict(lens);
     var pct = pctFor(lens);
-    var badge = "";
-    if (v) badge += '<span class="sl2-badge">OL ' + esc(v.overall) + "/" + esc(v.overall_max) + "</span>";
-    if (pct != null) badge += '<span class="sl2-badge ' + (pct < 10 ? "rare" : "soft") + '" data-pct="' + pct + '">' + pct + "% scatti</span>";
+    var badges = olPill(v);
+    if (pct != null) badges += '<span class="sl2-badge ' + (pct < 10 ? "rare" : "soft") + '" data-pct="' + pct + '">' + pct + "% scatti</span>";
     var owned = hasRef(kit.owned, lens);
+    var trail = mode === "owned"
+      ? '<span class="go">' + icon(I.chev) + "</span>"
+      : (owned ? '<span class="add in">' + icon(I.check) + "</span>" : '<span class="add">' + icon(I.plus) + "</span>");
+    var aside = mode === "owned" ? nativeSpec(lens) : (lens.m || lens.b || "");
     return '<button type="button" class="sl2-row" data-act="detail" data-u="' + esc(lens.u || "") + '" data-id="' + esc(lens.id || "") + '">' +
-      '<span class="ph">' + icon(I.tele) + "</span><span class=\"tx\"><b>" + esc(lens.n) + "</b><small>" + esc(lens.m || lens.b) + badge +
-      (pct != null && pct < 10 ? " · Quasi mai usata" : "") + "</small></span>" +
-      '<span class="sl2-eq">' + esc(eq) + "<span>" + esc(L.formatF(ap)) + "</span></span>" +
-      (owned ? '<span class="done-dot" aria-hidden="true">✓</span>' : (extra || "")) + "</button>";
+      '<span class="lth ic">' + icon(I.lens) + '</span><span class="tx"><b>' + esc(lens.n) + '</b><span class="meta"><span class="mount">' + esc(aside) + "</span>" + badges + "</span></span>" +
+      '<span class="sl2-eq"><b>' + esc(parts.eq) + "</b><span>" + esc(parts.ap) + "</span></span>" + trail + "</button>";
   }
   function nav() {
     var items = [
       ["calcola", "Calcola", I.calc],
       ["esplora", "Esplora", I.compass],
-      ["corredo", "Corredo", I.bag],
+      ["corredo", "Corredo", I.cam],
       ["guida", "Guida", I.book]
     ];
     return '<nav class="sl2-nav" aria-label="Sezioni">' + items.map(function (it) {
@@ -368,29 +412,30 @@
       }).slice(0, 6);
     }
     var resume = kit.lastCalc;
-    return '<header class="sl2-hero">' +
+    var resumeBody = resume && resume.bodyId && ownGet(camById, resume.bodyId);
+    return '<header class="sl2-hero"><img class="bg" alt="" src="hero/hero-768.webp"><div class="shade"></div>' +
       '<div class="sl2-top">' + logo() + '<div class="sl2-brand">SensorLens</div>' +
-      '<button type="button" class="sl2-icon soft" data-act="tab" data-tab="guida" aria-label="Guida">' + icon(I.search) + "</button></div>" +
-      "<h1>Trova il tuo equivalente <span>perfetto</span></h1>" +
-      "<p>Focale e sfocato sul tuo sensore, in 3 tocchi.</p></header>" +
-      '<div class="sl2-main sl2-overlap"><section class="card" data-step="1">' +
-      '<div class="sl2-stepper"><i class="on"></i><i></i><i></i></div>' +
+      '<button type="button" class="sl2-icon" data-act="focus-q" aria-label="Cerca">' + icon(I.search) + "</button></div>" +
+      '<div class="tx"><h1>Trova il tuo<br>equivalente <em>perfetto</em></h1>' +
+      "<p>Focale e sfocato sul tuo sensore, in 3 tocchi.</p></div></header>" +
+      '<div class="sl2-main sl2-overlap"><section class="card start" data-step="1">' +
+      '<div class="sl2-stepper"><i class="half"></i><i></i><i></i></div>' +
       '<div class="sl2-steplab"><span><b>Passo 1 di 3</b> · Obiettivo o focale</span><span>Sensore · Risultato</span></div>' +
       '<form class="sl2-search"><span aria-hidden="true">' + icon(I.search) + '</span>' +
       '<input id="sl2-q" inputmode="search" autocomplete="off" placeholder="Cerca obiettivo o scrivi «85»" value="' + esc(S.q) + '" aria-label="Cerca obiettivo o scrivi una focale">' +
       '<button class="sl2-go" type="button" data-act="search-go" aria-label="Avanti">' + icon(I.fwd) + "</button></form>" +
       (hits.length ? '<div id="sl2-hits">' + hits.map(function (lens) {
-        return '<button type="button" class="sl2-row" data-act="pick-lens" data-u="' + esc(lens.u) + '"><span class="tx"><b>' + esc(lens.n) + "</b><small>" + esc(lens.m) + "</small></span></button>";
+        return '<button type="button" class="sl2-row" data-act="pick-lens" data-u="' + esc(lens.u) + '"><span class="lth ic">' + icon(I.lens) + '</span><span class="tx"><b>' + esc(lens.n) + '</b><span class="meta"><span class="mount">' + esc(lens.m) + "</span></span></span></button>";
       }).join("") + "</div>" : "") +
       "</section>" +
-      '<div class="sl2-hrow"><h2 class="sl2-h">Che foto vuoi fare oggi?</h2></div>' +
-      '<div class="sl2-grid">' + PRESETS.map(function (p, i) {
+      '<div class="sl2-hrow"><h2 class="sl2-h">Che foto vuoi fare oggi?</h2><span class="sl2-linkish">Tutti i preset</span></div>' +
+      '<div class="sl2-presets">' + PRESETS.map(function (p, i) {
         var ic = [I.user, I.city, I.mount, I.tele][i];
-        return '<button type="button" class="sl2-preset" data-act="preset" data-preset="' + p.id + '"><span class="sl2-ico">' + icon(ic) + "</span><b>" + p.name + "</b><span>" + p.sub + "</span></button>";
+        return '<button type="button" class="sl2-preset' + (i === 0 ? " hot" : "") + '" data-act="preset" data-preset="' + p.id + '"><span class="sl2-ico">' + icon(ic) + "</span><span><b>" + p.name + "</b><small>" + p.sub + "</small></span></button>";
       }).join("") + "</div>" +
-      (resume ? '<div class="sl2-resume"><span class="sl2-ico">' + icon(I.bolt) + '</span><p><b>Ripeti l\'ultimo calcolo</b><small>' +
-        esc((resume.bodyId && camById[resume.bodyId] ? camById[resume.bodyId].n + " · " : "") + Math.round(resume.f1) + " mm " + L.formatF(resume.a1)) +
-        '</small></p><button type="button" class="cta slim" data-act="resume">1 tap</button></div>' : "") +
+      (resume ? '<div class="sl2-resume"><span class="bolt">' + icon(I.bolt) + '</span><p><b>Ripeti l\'ultimo calcolo</b><small>' +
+        esc((resumeBody ? shortName(resumeBody) + " · " : "") + Math.round(resume.f1) + " mm " + L.formatF(resume.a1)) +
+        '</small></p><button type="button" class="tap" data-act="resume">1 tap ' + icon(I.fwd) + "</button></div>" : "") +
       "</div>";
   }
   function sensorStep() {
@@ -403,13 +448,30 @@
       '<div class="sl2-steplab"><span><b>Passo 2 di 3</b> · Sensore</span><span>Risultato</span></div>' +
       '<div class="sl2-search"><span>' + icon(I.search) + '</span><input id="sl2-cam" autocomplete="off" placeholder="Cerca fotocamera" value="' + esc(S.camQ) + '" aria-label="Cerca fotocamera"></div>' +
       list.map(function (c) {
-        return '<button type="button" class="sl2-row" data-act="body" data-id="' + esc(c.id) + '"><span class="ph">' +
-          (c.img ? '<img alt="" src="' + esc(c.img) + '">' : icon(I.bag)) + '</span><span class="tx"><b>' + esc(c.n) + "</b><small>" + esc(c.b) + "</small></span></button>";
+        return '<button type="button" class="sl2-row" data-act="body" data-id="' + esc(c.id) + '"><span class="lth">' +
+          (c.img ? '<img alt="" src="' + esc(c.img) + '">' : icon(I.cam)) + '</span><span class="tx"><b>' + esc(c.n) + '</b><span class="meta"><span class="mount">' + esc(c.b) + "</span></span></span></button>";
       }).join("") +
       '<p class="sl2-mini">Oppure un formato, in attesa del corpo</p><div class="sl2-chips">' +
       SENSORS.map(function (s) {
         return '<button type="button" class="chip' + (S.sensor && S.sensor.id === s.id ? " on" : "") + '" data-act="sensor" data-id="' + s.id + '">' + esc(s.name) + "</button>";
       }).join("") + "</div></section></div>";
+  }
+  function cropFrame(n) {
+    var inner = 100;
+    if (n && n.crop && n.crop > 1) inner = Math.max(42, Math.min(96, 100 / n.crop));
+    var img = 10000 / inner;
+    var off = -((img - 100) / 2);
+    var box = "left:" + ((100 - inner) / 2).toFixed(2) + "%;top:" + ((100 - inner) / 2).toFixed(2) + "%;width:" + inner.toFixed(2) + "%;height:" + inner.toFixed(2) + "%";
+    var pic = "width:" + img.toFixed(2) + "%;height:" + img.toFixed(2) + "%;left:" + off.toFixed(2) + "%;top:" + off.toFixed(2) + "%";
+    var tag = n && n.crop > 1.05 ? sensorKind(n.crop) : "FF";
+    return '<div class="pv"><img alt="" src="hero/hero-768.webp"><span class="apsc" style="' + box + '"><img alt="" src="hero/hero-768.webp" style="' + pic + '"></span>' +
+      '<span class="tag t1">FF</span>' + (n && n.crop > 1.05 ? '<span class="tag t2">' + esc(tag) + "</span>" : "") + "</div>";
+  }
+  function resultHead() {
+    return '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Indietro">' + icon(I.back) + '</button><h2>Risultato</h2>' +
+      '<button type="button" class="sl2-icon" aria-label="Salva">' + icon(I.bookmark) + "</button>" +
+      '<button type="button" class="sl2-icon" aria-label="Condividi">' + icon(I.share) + "</button></div>" +
+      '<div class="prog3"><div class="sl2-stepper"><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="ok">' + icon(I.check) + "3 / 3</span></div>";
   }
   function resultStep() {
     var n = resultNumbers();
@@ -422,53 +484,58 @@
     if (v) {
       [["Ottica", v.optical], ["Costruzione", v.build], ["Prezzo/qualità", v.price_performance]].forEach(function (row) {
         if (row[1] == null) return;
-        var max = v.overall_max === 10 ? 10 : 10;
-        bars += '<div class="lab" style="display:flex;justify-content:space-between"><span>' + row[0] + "</span><b>" + esc(String(row[1]).replace(".", ",")) + '</b></div><div class="sl2-meter"><i style="width:' + Math.max(4, Math.min(100, (Number(row[1]) / max) * 100)) + '%"></i></div>';
+        bars += '<div class="bar">' + row[0] + '<span class="tr"><i style="width:' + Math.max(4, Math.min(100, (Number(row[1]) / 10) * 100)) + '%"></i></span><b>' + esc(String(row[1]).replace(".", ",")) + "</b></div>";
       });
     }
-    return bar("Risultato", true) + '<div class="sl2-main" data-step="3" id="sl2-result">' +
-      '<p class="sl2-mini">' + esc(b ? b.n : (S.sensor ? S.sensor.name : "Full frame")) +
-      (b ? " · crop " + L.formatIt(n.crop, 3) + "×" : "") + "</p>" +
-      (lens ? "<p style=\"margin:0 0 8px;font-weight:700\">" + esc(lens.n) + "</p>" : "<p style=\"margin:0 0 8px\">" + esc(Math.round(S.calc.f1) + " mm " + L.formatF(S.calc.a1)) + "</p>") +
-      '<section class="sl2-result"><div><p class="big">' + esc(focal) + '</p><p class="sub">focale equivalente</p>' +
-      '<div class="sl2-fbox"><p class="big" style="font-size:32px">' + esc(L.formatF(n.a)) + '</p><p class="sub" style="margin:0">sfocato equivalente</p></div></div>' +
-      '<div class="sl2-shot"><img alt="" src="hero/hero-768.webp"></div></section>' +
-      (v ? '<section class="card sl2-ol" data-ol-card="1"><div class="sl2-olhead"><div class="sl2-ring" style="--p:' + Math.round(100 * Number(v.overall) / Number(v.overall_max || 100)) + '"><span>' + esc(v.overall) + '</span></div><div style="flex:1"><div style="display:flex;align-items:center;gap:8px">' +
-        (logoSrc ? '<img alt="OpticalLimits" src="' + esc(logoSrc) + '" style="height:18px;width:auto">' : "<b>OpticalLimits</b>") +
-        "<b>Giudizio</b></div>" + bars + "</div></div>" +
-        '<div class="sl2-actions">' + (v.label ? '<span class="chip" style="pointer-events:none">' + esc(v.label) + "</span>" : "<span></span>") +
-        '<button type="button" class="cta ghost slim" data-act="sheet" data-sheet="ol">Approfondisci</button></div></section>' : "") +
-      '<div class="sl2-grid" style="margin-top:12px">' +
-      '<button type="button" class="card sl2-guide" data-act="guide" data-guide="blur"><span class="mark">' + icon(I.tele) + "</span><span><b>Perché cambia lo sfocato?</b></span></button>" +
-      '<button type="button" class="card sl2-guide" data-act="guide" data-guide="crop"><span class="mark">' + icon(I.compass) + "</span><span><b>Cos'è il crop factor?</b></span></button>" +
-      "</div></div>";
+    var who = b ? b.n : (S.sensor ? S.sensor.name : "Full frame");
+    var kind = b ? sensorKind(n.crop) : (S.sensor ? S.sensor.name : "Full frame");
+    var eye = who + " · " + kind + " crop " + L.formatIt(n.crop, 3) + "×";
+    var title = lens ? lens.n : (Math.round(S.calc.f1) + " mm " + L.formatF(S.calc.a1));
+    if (b && b.b && title.toLowerCase().indexOf(String(b.b).split(/\s+/)[0].toLowerCase() + " ") === 0) {
+      title = title.slice(String(b.b).split(/\s+/)[0].length).trim();
+    }
+    return resultHead() + '<section class="sl2-result" data-step="3" id="sl2-result">' + mtn() +
+      '<p class="eyebrow">' + esc(eye) + "</p><h4>" + esc(title) + "</h4>" +
+      '<div class="row"><div class="met"><div class="m"><b class="big">' + esc(focal) + '</b><span>focale equivalente</span></div>' +
+      '<div class="m"><b>' + esc(L.formatF(n.a)) + '</b><span>sfocato equivalente</span></div></div>' + cropFrame(n) + "</div></section>" +
+      (v ? '<section class="card sl2-ol" data-ol-card="1"><div class="ring" style="--p:' + Math.round(100 * Number(v.overall) / Number(v.overall_max || 100)) + '"><i>' + esc(v.overall) + "<small>/" + esc(v.overall_max) + "</small></i></div><div>" +
+        '<div class="hd"><span class="ollogo">' + (logoSrc ? '<img alt="OpticalLimits" src="' + esc(logoSrc) + '">' : "OL") + '</span><span class="olt">Giudizio</span></div><div class="bars">' + bars + "</div></div>" +
+        '<div class="more">' + (v.label ? '<span class="chip">☆ ' + esc(v.label) + "</span>" : "<span></span>") +
+        '<button type="button" class="tapmore" data-act="sheet" data-sheet="ol">Approfondisci ' + icon(I.chev) + "</button></div></section>" : "") +
+      (b ? '<section class="card comp"><span class="t"><small>Attacco ' + esc(mountName()) + '</small><b>' + icon(I.check) + "Compatibile con " + esc(shortName(b)) + '</b></span><span class="brandpill">' + esc(brandWord(b)) + "</span></section>" : "") +
+      '<div class="learn"><button type="button" class="lc" data-act="guide" data-guide="blur"><span class="h">' + icon(I.blur) + icon(I.chev) + "</span><b>Perché cambia lo sfocato?</b></button>" +
+      '<button type="button" class="lc" data-act="guide" data-guide="crop"><span class="h">' + icon(I.frames) + icon(I.chev) + "</span><b>Cos'è il crop factor?</b></button></div>";
   }
   function esplora() {
     var counts = genreCounts();
     var rows = filtered();
     var shown = rows.slice(0, S.limit);
     var b = body();
+    var nFilt = (S.olOnly ? 1 : 0) + (S.prime ? 1 : 0) + (S.genre ? 1 : 0);
+    var total = esc(L.formatInt(lenses.length));
     var genres = [
-      ["ritratto", "Ritratto", counts.ritratto, "fissi"],
-      ["street", "Street", counts.street, "fissi"],
-      ["viaggio", "Viaggio", counts.viaggio, "zoom"],
-      ["tele", "Tele", counts.tele, ""]
+      ["ritratto", "Ritratto", counts.ritratto, "fissi", I.user],
+      ["street", "Street", counts.street, "fissi", I.city],
+      ["viaggio", "Viaggio", counts.viaggio, "zoom", I.mount],
+      ["tele", "Tele", counts.tele, "", I.tele]
     ];
-    return '<div class="sl2-bar"><h2>Esplora</h2>' +
-      (b ? '<button type="button" class="chip" data-act="tab" data-tab="corredo">' + esc(b.n.replace(/^Sony\s+/, "")) + "</button>" : '<button type="button" class="chip" data-act="sheet" data-sheet="body">Scegli il corpo</button>') +
-      "</div><div class=\"sl2-main\">" +
-      '<div class="sl2-search"><span>' + icon(I.search) + '</span><input id="sl2-find" autocomplete="off" placeholder="Cerca tra ' + esc(L.formatInt(lenses.length)) + ' obiettivi" value="' + esc(S.q) + '" aria-label="Cerca nel catalogo"></div>' +
-      '<div class="sl2-chips"><button type="button" class="chip' + (S.mountOn ? " on" : "") + '" data-act="mount-toggle">' + esc(mountName()) + '</button>' +
-      '<button type="button" class="chip' + (S.olOnly ? " on" : "") + '" data-act="ol-toggle">Con giudizio</button>' +
+    var who = b ? shortName(b) : "";
+    return '<div class="sl2-hd"><h1>Esplora</h1>' +
+      (b ? '<button type="button" class="bodytag" data-act="tab" data-tab="corredo">' + icon(I.cam) + esc(who) + "</button>" : '<button type="button" class="bodytag" data-act="sheet" data-sheet="body">Scegli il corpo</button>') +
+      '<button type="button" class="sl2-icon badge" data-n="' + nFilt + '" data-act="sheet" data-sheet="filters" aria-label="Filtri">' + icon(I.sliders) + "</button></div>" +
+      '<div class="sl2-main">' +
+      '<div class="sl2-search flat"><span>' + icon(I.search) + '</span><input id="sl2-find" autocomplete="off" placeholder="Cerca tra ' + total + ' obiettivi" value="' + esc(S.q) + '" aria-label="Cerca nel catalogo"><span class="ph">Cerca tra <b>' + total + "</b> obiettivi</span></div>" +
+      '<div class="sl2-chips"><button type="button" class="chip' + (S.mountOn ? " on" : "") + '" data-act="mount-toggle">' + (S.mountOn ? icon(I.check) : "") + esc(mountName()) + '</button>' +
+      '<button type="button" class="chip' + (S.olOnly ? " on" : "") + '" data-act="ol-toggle"><span class="ol">OL</span> Con giudizio</button>' +
       '<button type="button" class="chip' + (S.prime === "fissi" ? " on" : "") + '" data-act="prime" data-prime="fissi">Fissi</button>' +
-      '<button type="button" class="chip' + (S.prime === "zoom" ? " on" : "") + '" data-act="prime" data-prime="zoom">Zoom</button>' +
-      '<button type="button" class="chip" data-act="sheet" data-sheet="filters">Filtri</button></div>' +
-      '<p class="sl2-mini">Esplora per genere' + (b ? " · su " + esc(b.n.replace(/^Sony\s+/, "")) : "") + "</p>" +
-      '<div class="sl2-chips">' + genres.map(function (g) {
-        return '<button type="button" class="chip' + (S.genre === g[0] ? " on" : "") + '" data-act="genre" data-genre="' + g[0] + '"><b>' + g[1] + "</b><small> " + g[2] + "</small></button>";
+      '<button type="button" class="chip' + (S.prime === "zoom" ? " on" : "") + '" data-act="prime" data-prime="zoom">Zoom</button></div>' +
+      '<p class="sl2-mini">Esplora per genere' + (who ? " · su " + esc(who) : "") + "</p>" +
+      '<div class="sl2-genres">' + genres.map(function (g) {
+        var sub = g[3] ? g[2] + " " + g[3] : String(g[2]);
+        return '<button type="button" class="g4' + (S.genre === g[0] ? " on" : "") + '" data-act="genre" data-genre="' + g[0] + '"><span class="ic">' + icon(g[4]) + "</span><b>" + g[1] + "</b><small>" + sub + "</small></button>";
       }).join("") + "</div>" +
-      (S.genre ? '<p class="sl2-mini">' + esc(S.genre) + " · " + rows.length + "</p>" : "") +
-      '<div id="sl2-list">' + shown.map(function (lens) { return rowHtml(lens, '<span class="sl2-ico" style="width:36px;height:36px">' + icon(I.plus) + "</span>"); }).join("") + "</div>" +
+      (S.genre ? '<p class="sl2-mini">' + esc(S.genre) + (who ? " · resa su " + esc(who) : "") + "</p>" : '<div style="height:12px"></div>') +
+      '<div id="sl2-list">' + shown.map(function (lens) { return rowHtml(lens, "esplora"); }).join("") + "</div>" +
       (rows.length > shown.length ? '<button type="button" class="cta ghost" style="margin-top:12px" data-act="more">Vedi tutti i ' + rows.length + "</button>" : "") +
       '<p class="sl2-foot" data-count="' + rows.length + '">' + countIt(rows.length, "obiettivo", "obiettivi") + "</p></div>";
   }
@@ -476,35 +543,67 @@
     var b = body();
     if (!b || !mountdb) return "Attacco";
     var sys = mountdb.cameras[b.id];
-    return (sys && mountdb.systems[sys] && mountdb.systems[sys].l) || "Attacco";
+    var label = (sys && mountdb.systems[sys] && mountdb.systems[sys].l) || "Attacco";
+    return String(label).replace(/^Attacco\s+/i, "");
+  }
+  function shortName(b) {
+    if (!b || !b.n) return "";
+    return b.n.replace(/^(Sony|Canon|Nikon|Fujifilm|Panasonic|Leica|Pentax|OM System|Hasselblad|Sigma)\s+/i, "");
+  }
+  function brandWord(b) {
+    var raw = (b && (b.b || b.n)) || "";
+    return String(raw).split(/\s+/)[0].toUpperCase() || "CORPO";
+  }
+  function sensorKind(crop) {
+    var n = Number(crop) || 1;
+    if (n < 1.15) return "Full frame";
+    if (n < 1.7) return "APS-C";
+    if (n < 2.2) return "Micro 4/3";
+    return "Crop";
+  }
+  function covMark(r, cls) {
+    var a = L.logPos(r[0]);
+    var b = L.logPos(r[1]);
+    var same = Math.round(r[0]) === Math.round(r[1]);
+    var label = same ? String(Math.round(r[0])) : Math.round(r[0]) + "-" + Math.round(r[1]);
+    if (same || b - a < 12) return '<span class="' + cls + '" style="left:calc(' + a.toFixed(2) + '% - 15px)"><b>' + label + "</b></span>";
+    return '<span class="' + cls + ' z" style="left:' + a.toFixed(2) + "%;width:" + Math.max(18, b - a).toFixed(2) + '%"><b>' + label + "</b></span>";
+  }
+  function covGaps(gaps) {
+    return gaps.map(function (g) {
+      var left = L.logPos(g.from);
+      var right = L.logPos(g.to);
+      return '<span class="cv-gap" style="left:' + left.toFixed(2) + "%;width:" + Math.max(4, right - left).toFixed(2) + '%"></span>';
+    }).join("");
+  }
+  function covTicks() {
+    return [[16, "16"], [24, "24"], [35, "35"], [50, "50"], [85, "85"], [135, "135"], [200, "200+"]].map(function (t) {
+      return '<span class="cv-t" style="left:' + L.logPos(t[0]).toFixed(2) + '%">' + t[1] + "</span>";
+    }).join("");
   }
   function coverageBlock() {
     var owned = ranges(ownedLenses());
     var wish = ranges(wishLenses());
     var fill = L.wishFillsGaps(owned, wish);
-    var holes = fill.gaps.map(function (g) {
-      var left = L.logPos(g.from);
-      var right = L.logPos(g.to);
-      return '<i class="sl2-hole" style="left:' + left + "%;width:" + Math.max(4, right - left) + '%"></i>';
-    }).join("");
-    function bars(list, cls) {
-      return list.map(function (r) {
-        var a = L.logPos(r[0]);
-        var b = L.logPos(r[1]);
-        var w = Math.max(8, b - a);
-        return '<i class="' + cls + '" style="left:' + a + "%;width:" + w + '%"></i>';
-      }).join("");
-    }
     var note = "";
-    if (fill.gaps.length && fill.open.length === 0) note = '<p class="sl2-note">' + (fill.gaps.length === 1 ? "La wishlist colma il buco" : "La wishlist colma i " + fill.gaps.length + " buchi") + "</p>";
-    else if (fill.gaps.length) note = '<p class="sl2-warn">' + countIt(fill.gaps.length, "buco", "buchi") + " nella copertura</p>";
-    return '<section class="card" style="margin-top:12px" data-coverage="1"><div class="sl2-hrow"><b>Copertura focale</b>' +
-      '<button type="button" class="sl2-linkish" data-act="wishbar">' + (kit.showWish ? "Wishlist on" : "Mostra wishlist") + "</button></div>" +
-      '<div class="sl2-track">' + holes + bars(owned, "sl2-own") + (kit.showWish ? bars(wish, "sl2-wishbar") : "") + "</div>" +
-      '<div class="sl2-ticks"><span>16</span><span>24</span><span>35</span><span>50</span><span>85</span><span>135</span><span>200+</span></div>' +
-      note +
+    if (fill.gaps.length && fill.open.length === 0) note = '<div class="ok2">' + icon(I.check) + (fill.gaps.length === 1 ? "La wishlist colma il buco" : "La wishlist colma i " + fill.gaps.length + " buchi") + "</div>";
+    else if (fill.gaps.length) note = '<p class="sl2-warn">' + countIt(fill.open.length || fill.gaps.length, "buco", "buchi") + " nella copertura</p>";
+    return '<section class="card covw" data-coverage="1"><div class="h"><b>Copertura focale</b><small>Mostra wishlist</small>' +
+      '<button type="button" class="sw3' + (kit.showWish ? "" : " off") + '" data-act="wishbar" aria-pressed="' + (kit.showWish ? "true" : "false") + '" aria-label="Mostra wishlist"></button></div>' +
+      '<div class="cv2"><div class="ln"><i>Ho</i><div class="cv-tr">' + covGaps(fill.gaps) + owned.map(function (r) { return covMark(r, "cv-m"); }).join("") + "</div></div>" +
+      (kit.showWish ? '<div class="ln"><i>Wish</i><div class="cv-tr wl">' + wish.map(function (r) { return covMark(r, "wm"); }).join("") + "</div></div>" : "") +
+      '<div class="ln"><i></i><div class="cv-ts">' + covTicks() + "</div></div></div>" + note +
       (fill.open.length ? '<button type="button" class="cta ghost" data-act="sheet" data-sheet="gap">Colma il buco</button>' : "") +
       "</section>";
+  }
+  function corredoHead() {
+    return '<div class="sl2-hd"><h1>Il mio corredo</h1>' +
+      '<button type="button" class="sl2-icon" data-act="open-exif" aria-label="EXIF">' + icon(I.spark) + "</button>" +
+      '<button type="button" class="sl2-icon" data-act="sheet" data-sheet="backup" aria-label="Backup">' + icon(I.share) + "</button></div>";
+  }
+  function segControl(view, owned, wish) {
+    return '<div class="segw"><button type="button" data-act="view" data-view="owned" class="' + (view === "owned" ? "on" : "") + '">' + icon(I.check) + "Possiedo <i>" + owned + '</i></button>' +
+      '<button type="button" data-act="view" data-view="wish" class="' + (view === "wish" ? "on" : "") + '">' + icon(I.heart) + "Wishlist <i>" + wish + "</i></button></div>";
   }
   function corredo() {
     var owned = ownedLenses();
@@ -515,58 +614,62 @@
     var empty = !b && !owned.length && !wish.length;
     var banner = kit.example ? '<div class="sl2-banner" data-example="1"><span>Esempio, non è il tuo corredo</span><button type="button" class="cta ghost slim" data-act="reset">Azzera</button></div>' : "";
     if (empty) {
-      return bar("Il mio corredo", false) + '<div class="sl2-main" data-empty="1">' + banner +
-        '<section class="card sl2-empty"><div class="sl2-ico" style="margin:0 auto">' + icon(I.bag) + "</div>" +
+      return corredoHead() + '<div class="sl2-main" data-empty="1">' + banner +
+        '<section class="card sl2-empty"><div class="sl2-ico">' + icon(I.cam) + "</div>" +
         "<h2>Il tuo corredo parte da qui</h2><p>Due tocchi: scegli il corpo, poi aggiungi un obiettivo.</p>" +
         '<button type="button" class="cta" data-act="sheet" data-sheet="body">Scegli la fotocamera</button>' +
         '<button type="button" class="cta ghost" style="margin-top:8px" data-act="example">Prova con un esempio</button></section></div>';
     }
-    var list = view === "wish" ? wish : owned;
     var impulse = L.impulseNotice(prof, ranges(wish));
-    return '<div class="sl2-bar"><h2>Il mio corredo</h2>' +
-      '<button type="button" class="sl2-icon" data-act="sheet" data-sheet="backup" aria-label="Backup">' + icon(I.share) + "</button></div>" +
-      '<div class="sl2-main">' + banner +
-      '<div class="sl2-pills"><button type="button" data-act="view" data-view="owned" class="' + (view === "owned" ? "on" : "") + '">Possiedo ' + owned.length + '</button>' +
-      '<button type="button" data-act="view" data-view="wish" class="' + (view === "wish" ? "on" : "") + '">Wishlist ' + wish.length + "</button></div>" +
-      (b ? '<div class="sl2-body"><span class="ph" style="background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;overflow:hidden">' +
-        (b.img ? '<img alt="" src="' + esc(b.img) + '" style="width:48px;height:48px;object-fit:cover">' : icon(I.bag)) +
-        '</span><p><b>' + esc(b.n) + "</b><small>Corpo attivo · crop " + L.formatIt(crop(), 3) + '×</small></p><button type="button" data-act="sheet" data-sheet="body">Cambia</button></div>' :
-        '<button type="button" class="cta" data-act="sheet" data-sheet="body">Scegli la fotocamera</button>') +
+    var tools = '<div class="tools"><button type="button" class="cta" data-act="sheet" data-sheet="add">Aggiungi</button>' +
+      '<button type="button" class="cta ghost" data-act="sheet" data-sheet="swap">E se cambio corpo?</button>' +
+      '<button type="button" class="cta ghost" data-act="sheet" data-sheet="bag">Cosa porto oggi?</button></div>';
+    if (view === "wish") {
+      var who = b ? shortName(b) : "";
+      return corredoHead() + '<div class="sl2-main">' + banner + segControl(view, owned.length, wish.length) +
+        '<p class="sl2-mini">' + countIt(wish.length, "desiderio", "desideri") + (who ? " · resa su " + esc(who) : "") + "</p>" +
+        (wish.length ? wish.map(wishCard).join("") : '<p class="sl2-foot">Niente in questa lista.</p>') +
+        '<p class="priv"><span>' + icon(I.lock) + "Wishlist salvata solo sul telefono</span></p>" +
+        (impulse ? '<div class="sl2-warn" data-impulse="1">' + esc(impulse) + "</div>" : "") + "</div>";
+    }
+    return corredoHead() + '<div class="sl2-main">' + banner + segControl(view, owned.length, wish.length) +
+      (b ? '<div class="bodyw"><span class="av">' + icon(I.cam) + '</span><span><b>' + esc(b.n) + "</b><small>Corpo attivo · " + esc(sensorKind(crop())) + " " + L.formatIt(crop(), 3) + '×</small></span><button type="button" class="chg" data-act="sheet" data-sheet="body">Cambia</button></div>' :
+        '<button type="button" class="cta" style="margin-top:12px" data-act="sheet" data-sheet="body">Scegli la fotocamera</button>') +
       coverageBlock() +
-      '<p class="sl2-mini">' + (view === "wish" ? countIt(wish.length, "desiderio", "desideri") : countIt(owned.length, "obiettivo posseduto", "obiettivi posseduti")) + (b ? " · equivalente su " + esc(b.n.replace(/^Sony\s+/, "")) : "") + "</p>" +
-      (list.length ? list.map(function (lens) {
-        if (view === "wish") return wishCard(lens);
-        return rowHtml(lens, "");
-      }).join("") : '<p class="sl2-foot">Niente in questa lista.</p>') +
-      '<div class="sl2-actions"><button type="button" class="cta" data-act="sheet" data-sheet="add">Aggiungi</button>' +
-      '<button type="button" class="cta ghost" data-act="sheet" data-sheet="swap">E se cambio corpo?</button></div>' +
-      '<button type="button" class="cta ghost" style="margin-top:8px" data-act="sheet" data-sheet="bag">Cosa porto oggi?</button>' +
+      (owned.length ? '<p class="sl2-mini">' + (prof ? countIt(owned.length, "obiettivo", "obiettivi") + " · % degli scatti dal tuo EXIF" : countIt(owned.length, "obiettivo posseduto", "obiettivi posseduti") + (b ? " · equivalente su " + esc(shortName(b)) : "")) + "</p>" +
+        '<div class="ownl">' + owned.map(function (lens) { return rowHtml(lens, "owned"); }).join("") + "</div>" : '<p class="sl2-foot">Niente in questa lista.</p>') +
       (impulse ? '<div class="sl2-warn" data-impulse="1">' + esc(impulse) + ' <button type="button" class="sl2-linkish" data-act="view" data-view="wish">Wishlist</button></div>' : "") +
-      exifCard(prof) + "</div>";
+      exifCard(prof) + tools + "</div>";
+  }
+  function gapBadge(lens) {
+    var parts = eqParts(lens);
+    var gaps = L.coverageGaps(ranges(ownedLenses()));
+    var hit = gaps.filter(function (g) { return L.rangeCoversGap(parts.range, g); })[0];
+    return hit ? '<span class="bdx ok">' + icon(I.check) + "Colma il buco " + esc(hit.label) + "</span>" : "";
   }
   function wishCard(lens) {
-    var c = crop();
-    var eq = L.formatMm(L.equivFocal(lens.f1, c));
+    var parts = eqParts(lens);
     var v = verdict(lens);
-    return '<article class="card sl2-wish" data-wish="1" style="margin-top:10px;border:1.5px dashed #C9C2E4">' +
-      "<b>" + esc(lens.n) + "</b><p style=\"margin:4px 0;color:#4A4C68\">" + esc(eq) + " · " + esc(L.formatF(L.equivAperture(lens.a1, c))) +
-      (v ? " · OL " + esc(v.overall) + "/" + esc(v.overall_max) : "") + "</p>" +
-      '<p style="margin:0 0 8px"><b>' + esc(L.priceLabel(lens.p)) + "</b></p>" +
-      '<div class="sl2-actions"><a class="cta ghost" data-rce="1" href="' + esc(L.rceUrl(lens.u)) + '" target="_blank" rel="noopener noreferrer">Cerca su RCE</a>' +
-      '<button type="button" class="cta green" data-act="bought" data-u="' + esc(lens.u) + '">L\'ho comprata!</button></div></article>';
+    var price = L.priceLabel(lens.p);
+    return '<article class="wc" data-wish="1"><div class="r1"><span class="lth ic">' + icon(I.lens) + '</span><span class="t"><b>' + esc(lens.n) + '</b><span class="meta"><span class="bdx acc">' + icon(I.heart) + 'Wishlist</span>' + olPill(v) + '</span></span><span class="eq"><b>' + esc(parts.eq) + "</b><span>" + esc(parts.ap) + "</span></span></div>" +
+      '<div class="r2">' + gapBadge(lens) + (lens.m ? '<span class="bdx acc">' + esc(lens.m) + "</span>" : "") + "</div>" +
+      '<div class="tg"><small>Target usato</small><span><b>Imposta target</b></span>' + (price ? "<i>" + esc(price) + "</i>" : "") + "</div>" +
+      '<div class="bb"><a class="s" data-rce="1" href="' + esc(L.rceUrl(lens.u)) + '" target="_blank" rel="noopener noreferrer">' + icon(I.ext) + 'Cerca su RCE</a>' +
+      '<button type="button" class="p" data-act="bought" data-u="' + esc(lens.u) + '">' + icon(I.check) + "L'ho comprata!</button></div></article>";
   }
   function exifCard(prof) {
     if (!prof) {
-      return '<section class="card" data-exif="entry" style="margin-top:14px"><p class="sl2-mini">Che fotografo sei?</p><h2 style="margin:0 0 8px">Scopri come usi davvero il corredo</h2>' +
+      return '<section class="inv" data-exif="entry"><div class="r1"><span class="av">' + icon(I.spark) + '</span><span><b>Che fotografo sei?</b><span class="mp">' + icon(I.check) + "Solo sul telefono</span></span></div>" +
         "<p>0 foto caricate. 0 permessi sulla galleria. 0 server. Solo un JSON di conteggi, letto sul telefono.</p>" +
         '<button type="button" class="cta" data-act="sheet" data-sheet="exif">Inizia</button></section>';
     }
-    return '<section class="sl2-body" data-exif="ready" style="display:block"><p class="k" style="letter-spacing:.08em;font-size:12px">CHE FOTOGRAFO SEI</p><h2 style="margin:4px 0 10px">' + esc(prof.title) + "</h2>" +
-      '<div class="sl2-grid"><div class="card" style="color:#12142C"><b>' + esc(prof.preferred) + '</b><small>focale eq. preferita</small></div>' +
-      '<div class="card" style="color:#12142C"><b>' + esc(prof.aperture) + "</b><small>apertura più usata</small></div></div>" +
-      '<p style="margin:10px 0">' + esc(L.formatInt(prof.shots)) + " scatti</p>" +
-      '<div class="sl2-actions"><button type="button" class="cta on-card" data-act="sheet" data-sheet="profile">Apri dettagli</button>' +
-      '<button type="button" class="cta glass" data-act="sheet" data-sheet="exif">Aggiorna JSON</button></div></section>';
+    return '<section class="prof" data-exif="ready">' + mtn() +
+      '<div class="r1"><span class="av">' + icon(I.user) + '</span><span><small>Che fotografo sei</small><b>' + esc(prof.title) + "</b></span></div>" +
+      '<div class="k"><span>' + esc(L.formatInt(prof.shots)) + " scatti</span>" +
+      (prof.preferred ? "<span>" + esc(prof.preferred) + "</span>" : "") +
+      (prof.aperture ? "<span>" + esc(prof.aperture) + "</span>" : "") + "</div>" +
+      '<div class="acts2"><button type="button" class="open" data-act="sheet" data-sheet="profile">Apri dettagli ' + icon(I.chev) + '</button>' +
+      '<button type="button" class="upd" data-act="sheet" data-sheet="exif">' + icon(I.up) + "Aggiorna JSON</button></div></section>";
   }
   function detailSheet() {
     var lens = lensByU[S.detailU] || null;
@@ -706,16 +809,20 @@
   function profileSheet() {
     var prof = profile();
     if (!prof) return "<p>Nessun profilo.</p>";
-    var rare = prof.rare || [];
     var impulse = L.impulseNotice(prof, ranges(wishLenses()));
     return '<p class="sl2-mini">Che fotografo sei</p><h2>' + esc(prof.title) + "</h2>" +
-      "<p>" + esc(L.formatInt(prof.shots)) + " scatti · " + esc(prof.preferred) + " · " + esc(prof.aperture) + "</p>" +
+      '<div class="kpis"><span>' + esc(L.formatInt(prof.shots)) + " scatti</span>" +
+      (prof.preferred ? "<span>" + esc(prof.preferred) + "</span>" : "") +
+      (prof.aperture ? "<span>" + esc(prof.aperture) + "</span>" : "") + "</div>" +
+      '<div class="card" style="padding:12px 14px 6px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>Quanto usi davvero il corredo</b></div>' +
       prof.rows.map(function (r) {
-        return '<div class="sl2-usage"><div class="lab"><span>' + esc(r.lensModel) + (r.rare ? " · Quasi mai usata" : "") + "</span><b>" + r.pct + '%</b></div><div class="sl2-meter"><i style="width:' + r.pct + "%;background:" + (r.rare ? "#C2410C" : "#4F3AD6") + '"></i></div></div>';
-      }).join("") +
+        return '<div class="ub' + (r.rare ? " low" : "") + '"><div class="r"><span>' + esc(r.lensModel) +
+          (r.rare ? '<span class="nt">Quasi mai usata</span>' : "") + "</span><i>" + r.pct + '%</i></div><div class="bar"><span style="width:' + Math.max(4, r.pct) + '%"></span></div>' +
+          (r.rare ? '<a class="rce" data-sell="1" href="' + esc(L.SELL_URL) + '" target="_blank" rel="noopener noreferrer">' + icon(I.swap) + "Vendi o permuta su RCE</a>" : "") +
+          "</div>";
+      }).join("") + "</div>" +
       (impulse ? '<div class="sl2-warn" data-impulse="1">' + esc(impulse) + "</div>" : "") +
-      (rare.length ? '<a class="cta" data-sell="1" style="margin-top:12px" href="' + esc(L.SELL_URL) + '" target="_blank" rel="noopener noreferrer">Vendi o permuta su RCE</a>' : "") +
-      '<button type="button" class="cta ghost" style="margin-top:8px" data-act="share-profile">Condividi profilo</button>' +
+      '<button type="button" class="cta" style="margin-top:12px" data-act="share-profile">' + icon(I.share) + "Condividi profilo</button>" +
       '<p class="sl2-foot">Riepilogo testuale: nessun dato sensibile</p>' +
       (S.copied ? '<p data-share="1">' + esc(S.copied) + "</p>" : "");
   }
@@ -727,21 +834,34 @@
       '<label class="cta ghost" style="margin-top:8px">Importa backup<input id="sl2-kit-file" type="file" accept="application/json,.json" hidden></label>' +
       '<button type="button" class="cta ghost" style="margin-top:8px" data-act="reset">Azzera corredo</button>';
   }
+  function guideThumb(id) {
+    var art = {
+      crop: '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="3" fill="none" stroke="#4F3AD6" stroke-width="2" stroke-dasharray="4 3"/><rect x="13" y="16" width="22" height="16" rx="2" fill="#4F3AD6"/></svg>',
+      blur: '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="16" cy="24" r="11" fill="#6D5CFF" opacity=".35"/><circle cx="33" cy="24" r="7" fill="#4F3AD6"/></svg>',
+      formats: '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><rect x="3" y="9" width="42" height="30" rx="3" fill="#EEEAFF" stroke="#4F3AD6" stroke-width="1.6"/><rect x="10" y="14" width="28" height="20" rx="2" fill="#A99EFF"/><rect x="16" y="18" width="16" height="12" rx="1.5" fill="#4F3AD6"/></svg>',
+      ol: '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><rect x="6" y="30" width="8" height="10" rx="2" fill="#A99EFF"/><rect x="20" y="20" width="8" height="20" rx="2" fill="#6D5CFF"/><rect x="34" y="10" width="8" height="30" rx="2" fill="#4F3AD6"/></svg>',
+      mounts: '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#4F3AD6" stroke-width="2.4"/><circle cx="24" cy="24" r="9" fill="#EEEAFF" stroke="#6D5CFF" stroke-width="2"/></svg>'
+    };
+    return art[id] || icon(I.book);
+  }
   function guidePage() {
     if (S.guide) return guideOpen(S.guide);
     var n = kit.guideRead.length;
     var next = GUIDES.filter(function (g) { return kit.guideRead.indexOf(g.id) < 0; })[0];
-    return '<div class="sl2-bar"><h2>Guida</h2></div><div class="sl2-main">' +
-      '<section class="sl2-body" style="display:block"><p class="k" style="letter-spacing:.08em;font-size:12px">IL TUO PERCORSO</p><h2 style="margin:4px 0">' + n + " di 5 schede lette</h2>" +
-      '<div class="sl2-progress"><i style="width:' + (n / 5 * 100) + '%"></i></div></section>' +
-      '<p class="sl2-mini">5 schede · zero muri di testo</p>' +
+    var segs = GUIDES.map(function (g) {
+      return '<i class="' + (kit.guideRead.indexOf(g.id) >= 0 ? "on" : "") + '"></i>';
+    }).join("");
+    return '<div class="sl2-hd"><h1>Guida</h1></div><div class="sl2-main">' +
+      '<section class="prog2">' + mtn() + '<div class="r"><span><small>Il tuo percorso</small><b>' + n + ' di 5 schede lette</b></span><span class="tm">' + icon(I.clock) + "3 min in tutto</span></div><div class=\"seg5\">" + segs + "</div></section>" +
+      '<p class="sl2-mini">5 schede · zero muri di testo</p><div class="gl">' +
       GUIDES.map(function (g) {
         var done = kit.guideRead.indexOf(g.id) >= 0;
-        return '<button type="button" class="card sl2-guide" style="margin-top:10px" data-act="guide" data-guide="' + g.id + '"><span class="mark">' + icon(I.book) + "</span><span style=\"flex:1\"><b>" + esc(g.t) + "</b><small style=\"display:block;color:#4A4C68\">" + g.d + (next && next.id === g.id ? " · Prossima" : "") + "</small></span>" +
-          (done ? '<span class="done-dot">✓</span>' : '<span class="todo-dot"></span>') + "</button>";
+        var isNext = next && next.id === g.id;
+        return '<button type="button" class="gcard' + (isNext ? " next" : "") + '" data-act="guide" data-guide="' + g.id + '"><span class="th">' + guideThumb(g.id) + '</span><span class="t"><b>' + esc(g.t) + '</b><span class="row">' + icon(I.clock) + esc(g.d) + (isNext ? '<span class="nx">Prossima</span>' : "") + "</span></span>" +
+          '<span class="st' + (done ? " ok" : "") + '">' + (done ? icon(I.check) : "") + "</span></button>";
       }).join("") +
-      '<section class="sl2-quiz"><h2 style="margin:0 0 6px">Metti alla prova l\'occhio</h2><p>Mini-quiz · 3 domande</p>' +
-      '<button type="button" class="cta" data-act="quiz-start" style="background:#fff;color:#12142C">Inizia</button></section></div>';
+      '</div><section class="sl2-quiz"><span class="ic">' + icon(I.eye) + '</span><span class="t"><b>Metti alla prova l\'occhio</b><small>Mini-quiz · 3 domande</small></span>' +
+      '<button type="button" class="go" data-act="quiz-start">Inizia</button></section></div>';
   }
   function guideOpen(id) {
     var g = GUIDES.filter(function (x) { return x.id === id; })[0];
@@ -900,6 +1020,12 @@
     if (btn.classList.contains("sl2-sheet") && e.target.closest("[data-stop]")) return;
     var act = btn.getAttribute("data-act");
     if (act === "tab") return goTab(btn.getAttribute("data-tab"));
+    if (act === "open-exif") { openSheet("exif"); return; }
+    if (act === "focus-q") {
+      var query = document.getElementById("sl2-q");
+      if (query) query.focus();
+      return;
+    }
     if (act === "back") {
       if (depth > 0) history.back();
       else { S.step = 1; S.sheet = null; S.sub = null; S.guide = null; render(); }
