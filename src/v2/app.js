@@ -492,7 +492,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function mountChips(active, act) {
     return '<div class="sl2-chips mch">' + MOUNT_CHIPS.map(function (k) {
       var on = active === k;
-      return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="' + act + '" data-sys="' + k + '">' + (on ? icon(I.check) : "") + esc(sysLabel(k) || k) + "</button>";
+      return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="' + act + '" data-sys="' + esc(k) + '">' + (on ? icon(I.check) : "") + esc(sysLabel(k) || k) + "</button>";
     }).join("") + "</div>";
   }
   function sensorStep() {
@@ -1133,7 +1133,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       var s = sysOf(k);
       var cnt = s ? lenses.filter(function (l) { return s.m.indexOf(l.m) >= 0; }).length : 0;
       var on = eff === k;
-      return '<button type="button" class="' + (on ? "on" : "") + '" data-act="fsys" data-sys="' + k + '">' + (on ? icon(I.check) : "") + esc(sysLabel(k) || k) + " <i>" + cnt + "</i></button>";
+      return '<button type="button" class="' + (on ? "on" : "") + '" data-act="fsys" data-sys="' + esc(k) + '">' + (on ? icon(I.check) : "") + esc(sysLabel(k) || k) + " <i>" + cnt + "</i></button>";
     }).join("");
     return '<div class="shh fh"><span class="tt"><b>Filtri</b><small>' + esc(b ? "Resa calcolata su " + b.n : "Resa calcolata su full frame") + '</small></span><button type="button" class="close" data-act="close-x" aria-label="Chiudi">' + icon(I.x) + "</button></div>" +
       '<span class="slab">Attacco</span><div class="mg">' + mg + "</div>" +
@@ -1274,14 +1274,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     } else if (id === "ol") {
       var sample = currentLens() || ownedLenses().filter(verdict)[0] || lenses.filter(verdict)[0];
       var sv = verdict(sample);
-      cols = [["Esempio reale", '<span class="fr big">' + (sv ? esc(sv.overall) + "<small>/" + esc(sv.overall_max) + "</small>" : "-") + "</span>", sample ? esc(shortLens(sample)) : "", sv && sv.label ? esc(sv.label) : "", ""], ["Cosa conta", '<span class="fr big">' + icon(I.star) + "</span>", "ottica, costruzione", "prezzo/qualità", " ap"]];
+      cols = [["Esempio reale", '<span class="fr big">' + (sv ? esc(sv.overall) + "<small>/" + esc(sv.overall_max) + "</small>" : "-") + "</span>", sample ? shortLens(sample) : "", sv && sv.label ? sv.label : "", ""], ["Cosa conta", '<span class="fr big">' + icon(I.star) + "</span>", "ottica, costruzione", "prezzo/qualità", " ap"]];
       foot = ["Voto complessivo", "più 3 sotto-punteggi"];
       steps = [["Il giudizio c'è solo se ", "esiste una recensione"], ["Il voto viene da ", "OpticalLimits"], ["Niente stima ", "al posto del dato"]];
     } else {
       var sys = sysKeyOfBody();
       var s = sysOf(sys);
       var nat = s ? lenses.filter(function (l) { return s.m.indexOf(l.m) >= 0; }).length : 0;
-      cols = [["Attacco nativo", '<span class="fr big">' + L.formatInt(nat) + "</span>", s ? esc(sysLabel(sys)) : "scegli un corpo", "obiettivi nativi", ""], ["Altri attacchi", '<span class="fr big">' + L.formatInt(Math.max(0, lenses.length - nat)) + "</span>", "con adattatore", "non filtrati", " ap"]];
+      cols = [["Attacco nativo", '<span class="fr big">' + L.formatInt(nat) + "</span>", s ? sysLabel(sys) : "scegli un corpo", "obiettivi nativi", ""], ["Altri attacchi", '<span class="fr big">' + L.formatInt(Math.max(0, lenses.length - nat)) + "</span>", "con adattatore", "non filtrati", " ap"]];
       foot = ["Filtro attacco", "solo nativo"];
       steps = [["Il filtro mostra gli ", "obiettivi dell'attacco nativo"], ["Un adattatore ", "non entra nel conto"], ["Se non è in tabella, ", "non filtriamo"]];
     }
@@ -1293,10 +1293,10 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<button type="button" class="sl2-icon' + (marked ? " on" : "") + '" data-act="mark" data-guide="' + id + '" aria-pressed="' + (marked ? "true" : "false") + '" aria-label="Salva scheda">' + icon(I.bookmark) + "</button></div>" +
       '<div class="sl2-main" data-guide-open="' + id + '"><div class="gtop"><div class="seg5">' + segs + "</div><h3>" + esc(g.t) + "</h3></div>" +
       '<div class="dia"><div class="cols">' + cols.map(function (cc) {
-        return '<div class="c' + cc[4] + '"><small>' + cc[0] + "</small>" + cc[1] + "<b>" + cc[2] + '</b><span class="f">' + cc[3] + "</span></div>";
+        return '<div class="c' + cc[4] + '"><small>' + esc(cc[0]) + "</small>" + cc[1] + "<b>" + esc(cc[2]) + '</b><span class="f">' + esc(cc[3]) + "</span></div>";
       }).join("") + '</div><div class="ft"><i>' + foot[0] + "</i>" + icon(I.fwd) + "<i>" + foot[1] + "</i></div></div>" +
       '<div class="pts">' + steps.map(function (st, i) {
-        return '<div class="pt"><span class="n">' + (i + 1) + "</span><span>" + st[0] + (st[1] ? "<em>" + st[1] + "</em>" : "") + "</span></div>";
+        return '<div class="pt"><span class="n">' + (i + 1) + "</span><span>" + esc(st[0]) + (st[1] ? "<em>" + esc(st[1]) + "</em>" : "") + "</span></div>";
       }).join("") + "</div>" +
       (mine ? '<div class="yours"><span class="tapmore">' + mine + " " + icon(I.chev) + "</span></div>" : "") +
       '<div class="sl2-fab"><button type="button" class="cta" data-act="guide-try" data-preset="' + g.p + '">' + icon(I.calc) + "Provalo nel calcolatore</button></div></div>";

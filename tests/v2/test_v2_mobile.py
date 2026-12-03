@@ -765,6 +765,47 @@ with sync_playwright() as p:
     chk("Copia JSON confirms the copy", "Copiato" in sf.locator("[data-act='copy-backup']").inner_text())
     chk("security flows: no JavaScript console errors", not js_errors(bag2), js_errors(bag2)[:4])
     safe.close()
+
+    # A poisoned camera name in the embedded catalogue must stay inert in every guide card.
+    poison_tag = "<img src=x onerror=window.__sl2xss=3>"
+    pois = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    pois.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps({
+        "v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [], "manual": [], "example": False, "showWish": True
+    })))
+
+    def poison_page(route):
+        resp = route.fetch()
+        body = resp.text()
+        route.fulfill(response=resp, body=body.replace('"n":"Sony A6700"', '"n":"Sony ' + poison_tag + '"'), headers={k: v for k, v in resp.headers.items() if k.lower() != "content-length"})
+
+    pois.route("**/index.html*", poison_page)
+    pp = pois.new_page()
+    pbag = []
+    listen(pp, pbag)
+    open_mobile(pp)
+    pp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    pp.wait_for_selector("[data-guide]")
+    shown_in_crop = False
+    for gid in ("crop", "blur", "formats", "ol", "mount"):
+        sel = pp.locator("[data-guide='%s']" % gid)
+        if not sel.count():
+            continue
+        sel.first.click()
+        pp.wait_for_selector("[data-guide-open='%s']" % gid)
+        state = pp.evaluate("""() => ({
+          flag: window.__sl2xss || 0,
+          imgs: document.querySelectorAll('#sl2 img[src="x"]').length,
+          raw: document.querySelector('#sl2').innerHTML.indexOf('<img src=x') >= 0,
+          text: document.querySelector('#sl2').textContent
+        })""")
+        if gid in ("crop", "blur"):
+            shown_in_crop = "<img src=x onerror=window.__sl2xss=3>" in state["text"]
+            chk("poisoned camera name is shown as text in the %s guide card" % gid, shown_in_crop, state["text"][:240])
+        chk("guide %s: poisoned camera name does not run or inject an img" % gid, state["flag"] == 0 and state["imgs"] == 0 and not state["raw"], {k: v for k, v in state.items() if k != "text"})
+        pp.go_back()
+        pp.wait_for_selector("[data-guide]")
+    chk("poisoned catalogue: no JavaScript console errors", not js_errors(pbag), js_errors(pbag)[:3])
+    pois.close()
     browser.close()
 
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
