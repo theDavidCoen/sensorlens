@@ -7,7 +7,7 @@ The phone UI is what a TWA opens. Desktop browsers keep the classic page. See th
 ## 1. Host requirements
 
 - Serve the site on HTTPS at the origin in `site/manifest.webmanifest` (`id`, `start_url`, and `scope` are `/`).
-- `GET /manifest.webmanifest` returns the manifest (`display: standalone`, `orientation: portrait`, maskable icons at 192 and 512).
+- `GET /manifest.webmanifest` returns the manifest (`display: standalone`, `orientation: natural`, maskable icons at 192 and 512).
 - `GET /sw.js` returns 200 with `Cache-Control: no-cache`.
 - `GET /.well-known/assetlinks.json` returns 200 and `Content-Type: application/json`.
 - The nginx vhost has an exact location for that file. The file in this repo is a template.
@@ -44,7 +44,7 @@ When init asks:
 - Name: SensorLens.
 - Launcher name: SensorLens.
 - Theme color `#4F3AD6`, background `#0B1226`.
-- Start URL: `https://www.sensorlens.it/?mobile=1` is optional. The phone UI also turns on for `display-mode: standalone`, which a TWA sets, so the default start URL `/` is enough.
+- Start URL: `https://www.sensorlens.it/?mobile=1` is optional. A phone or tablet TWA sets `display-mode: standalone` and a coarse pointer, so the phone UI turns on at the default start URL `/`. A wide desktop window with a fine pointer stays on the classic page.
 - Signing key: create a new keystore when asked, or pass an existing one. Store it outside the git repo.
 
 Then:

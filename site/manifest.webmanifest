@@ -6,7 +6,7 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "natural",
   "lang": "it",
   "dir": "ltr",
   "categories": ["photo", "utilities", "education"],

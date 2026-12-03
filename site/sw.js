@@ -25,8 +25,7 @@ const PRECACHE = [
   "update-status.json",
   "hero/dof-scene-bg.webp",
   "hero/dof-scene-person.webp",
-  "hero/hero-768.webp",
-  ".well-known/assetlinks.json"
+  "hero/hero-768.webp"
 ];
 const NETWORK_FIRST = /\/(lenses|fotocamere|update-status|resolving-power)\.json$|\/hero\/credits\.json$|\/manifest\.webmanifest$/;
 const MAX_RUNTIME = 300;

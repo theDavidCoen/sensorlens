@@ -20,15 +20,18 @@ V9O_SHA = "2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a"
 BOOT = """(function(){
   try{
     var q=new URLSearchParams(location.search).get("mobile");
-    var dm=false, narrow=false;
+    if(q==="0")return;
+    if(q==="1"){document.documentElement.classList.add("sl2");return;}
+    var narrow=false, coarse=false, dm=false;
+    try{narrow=matchMedia("(max-width: 820px)").matches;}catch(e){}
+    try{coarse=matchMedia("(pointer: coarse)").matches;}catch(e){}
     try{
       dm=matchMedia("(display-mode: standalone)").matches
         ||matchMedia("(display-mode: fullscreen)").matches
         ||matchMedia("(display-mode: minimal-ui)").matches
         ||navigator.standalone===true;
     }catch(e){}
-    try{narrow=matchMedia("(max-width: 820px)").matches;}catch(e){}
-    if(q==="1"||(q!=="0"&&(dm||narrow)))document.documentElement.classList.add("sl2");
+    if(narrow||(dm&&coarse))document.documentElement.classList.add("sl2");
   }catch(e){}
 })();"""
 

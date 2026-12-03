@@ -216,17 +216,36 @@
     return false;
   }
 
-  function walkForbidden(node, errors, seen) {
-    if (!node || typeof node !== "object") return;
-    if (seen.indexOf(node) >= 0) return;
-    seen.push(node);
-    var keys = Object.keys(node);
-    keys.forEach(function (k) {
-      if (FORBIDDEN_KEYS[String(k).toLowerCase()]) errors.push("Campo non ammesso: " + k);
-      var v = node[k];
-      if (typeof v === "string" && looksLikePii(v)) errors.push("Valore non ammesso nel campo " + k);
-      else if (v && typeof v === "object") walkForbidden(v, errors, seen);
-    });
+  var EXIF_MAX_LENSES = 200;
+  var EXIF_MAX_MODEL = 120;
+  var EXIF_MAX_COUNT = 1e7;
+  var EXIF_MAX_DEPTH = 16;
+
+  function walkForbidden(root, errors) {
+    var seen = new Set();
+    var stack = [{ node: root, depth: 0 }];
+    while (stack.length) {
+      var cur = stack.pop();
+      var node = cur.node;
+      if (!node || typeof node !== "object") continue;
+      if (seen.has(node)) continue;
+      seen.add(node);
+      if (cur.depth > EXIF_MAX_DEPTH) {
+        errors.push("JSON troppo profondo.");
+        return;
+      }
+      var keys;
+      try { keys = Object.keys(node); } catch (e) { errors.push("JSON non valido."); return; }
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (FORBIDDEN_KEYS[String(k).toLowerCase()]) errors.push("Campo non ammesso: " + k);
+        var v;
+        try { v = node[k]; } catch (e) { errors.push("JSON non valido."); return; }
+        if (typeof v === "string") {
+          if (v.length > 4000 || looksLikePii(v)) errors.push("Valore non ammesso nel campo " + k);
+        } else if (v && typeof v === "object") stack.push({ node: v, depth: cur.depth + 1 });
+      }
+    }
   }
 
   function validateExif(obj) {
@@ -234,17 +253,20 @@
     if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
       return { ok: false, errors: ["Il file non è un oggetto JSON."], data: null };
     }
-    walkForbidden(obj, errors, []);
+    if (Array.isArray(obj.lenses) && obj.lenses.length > EXIF_MAX_LENSES) {
+      return { ok: false, errors: ["Troppi obiettivi (massimo 200)."], data: null };
+    }
+    walkForbidden(obj, errors);
     var allowed = { version: 1, shots: 1, camera: 1, lenses: 1 };
     Object.keys(obj).forEach(function (k) {
       if (!allowed[k]) errors.push("Campo non previsto: " + k);
     });
     if (obj.version !== 1) errors.push("version deve essere 1.");
-    if (!Number.isInteger(obj.shots) || obj.shots < 0) errors.push("shots deve essere un intero maggiore o uguale a 0.");
+    if (!Number.isInteger(obj.shots) || obj.shots < 0 || obj.shots > EXIF_MAX_COUNT) errors.push("shots deve essere un intero fra 0 e 10000000.");
     if (typeof obj.camera !== "string" || !obj.camera.trim() || obj.camera.length > 80) errors.push("camera deve essere solo il nome del corpo.");
     if (!Array.isArray(obj.lenses) || !obj.lenses.length) errors.push("lenses deve essere un elenco non vuoto.");
     var lensKeys = { lensmodel: 1, focallength: 1, focallength35mm: 1, fnumber: 1, count: 1 };
-    (obj.lenses || []).forEach(function (lens, i) {
+    (Array.isArray(obj.lenses) ? obj.lenses : []).forEach(function (lens, i) {
       if (!lens || typeof lens !== "object" || Array.isArray(lens)) {
         errors.push("Obiettivo " + (i + 1) + " non valido.");
         return;
@@ -252,13 +274,13 @@
       Object.keys(lens).forEach(function (k) {
         if (!lensKeys[k.toLowerCase()]) errors.push("Campo non previsto in lenses[" + i + "]: " + k);
       });
-      if (typeof lens.lensModel !== "string" || !lens.lensModel.trim()) errors.push("lensModel mancante (" + (i + 1) + ").");
+      if (typeof lens.lensModel !== "string" || !lens.lensModel.trim() || lens.lensModel.length > EXIF_MAX_MODEL) errors.push("lensModel mancante o troppo lungo (" + (i + 1) + ").");
       if (typeof lens.focalLength !== "number" || !(lens.focalLength > 0)) errors.push("focalLength non valido (" + (i + 1) + ").");
       if (lens.focalLength35mm != null && (typeof lens.focalLength35mm !== "number" || !(lens.focalLength35mm > 0))) {
         errors.push("focalLength35mm non valido (" + (i + 1) + ").");
       }
       if (typeof lens.fNumber !== "number" || !(lens.fNumber > 0)) errors.push("fNumber non valido (" + (i + 1) + ").");
-      if (!Number.isInteger(lens.count) || lens.count < 1) errors.push("count non valido (" + (i + 1) + ").");
+      if (!Number.isInteger(lens.count) || lens.count < 1 || lens.count > EXIF_MAX_COUNT) errors.push("count non valido (" + (i + 1) + ").");
     });
     if (errors.length) return { ok: false, errors: errors, data: null };
     return {
@@ -369,20 +391,32 @@
   }
 
   function cleanRef(item) {
-    if (!item || typeof item !== "object") return null;
-    if (typeof item.u === "string" && item.u.indexOf("/scheda-prodotto/") === 0 && item.u.length < 180) return { u: item.u };
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    if (typeof item.u === "string" && item.u.indexOf("/scheda-prodotto/") === 0 && item.u.length < 180 && item.u.indexOf("__proto__") < 0) return { u: item.u };
     if (typeof item.id === "string" && /^m-[a-z0-9-]{1,40}$/.test(item.id)) return { id: item.id };
     return null;
   }
 
+  function plainObject(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+    var proto = Object.getPrototypeOf(v);
+    return proto === Object.prototype || proto === null;
+  }
+
+  function cleanBodyId(id) {
+    if (typeof id !== "string" || !/^[a-z0-9-]{1,60}$/.test(id)) return null;
+    if (id === "constructor" || id === "prototype" || id === "tostring" || id === "__proto__") return null;
+    return id;
+  }
+
   function parseKit(raw) {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    if (!plainObject(raw)) return null;
     if (raw.v !== 1) return null;
     var allowed = { v: 1, bodyId: 1, owned: 1, wish: 1, manual: 1, lastCalc: 1, guideRead: 1, exif: 1, example: 1, showWish: 1 };
     var keys = Object.keys(raw);
     for (var i = 0; i < keys.length; i++) if (!allowed[keys[i]]) return null;
     var kit = emptyKit();
-    kit.bodyId = typeof raw.bodyId === "string" && raw.bodyId.length < 80 ? raw.bodyId : null;
+    kit.bodyId = cleanBodyId(raw.bodyId);
     kit.example = raw.example === true;
     kit.showWish = raw.showWish !== false;
     kit.owned = Array.isArray(raw.owned) ? raw.owned.map(cleanRef).filter(Boolean).slice(0, 80) : [];
@@ -415,7 +449,7 @@
           f2: numOrNull(raw.lastCalc.f2) || f1,
           a1: a1,
           lensU: typeof raw.lastCalc.lensU === "string" ? raw.lastCalc.lensU.slice(0, 180) : null,
-          bodyId: typeof raw.lastCalc.bodyId === "string" ? raw.lastCalc.bodyId.slice(0, 80) : null
+          bodyId: cleanBodyId(raw.lastCalc.bodyId)
         };
       }
     }
@@ -424,29 +458,38 @@
         return typeof id === "string" && id.length < 24;
       }).slice(0, 8);
     }
-    if (raw.exif) {
-      var ex = validateExif({
-        version: raw.exif.version,
-        shots: raw.exif.shots,
-        camera: raw.exif.camera,
-        lenses: (raw.exif.lenses || []).map(function (l) {
-          return {
-            lensModel: l.lensModel,
-            focalLength: l.focalLength,
-            focalLength35mm: l.focalLength35mm,
-            fNumber: l.fNumber,
-            count: l.count
-          };
-        })
-      });
-      if (ex.ok) {
-        kit.exif = ex.data;
-        kit.exif.lenses = kit.exif.lenses.map(function (l, idx) {
-          var src = raw.exif.lenses[idx] || {};
-          l.matchU = typeof src.matchU === "string" ? src.matchU.slice(0, 180) : null;
-          l.ignored = src.ignored === true;
-          return l;
+    if (raw.exif != null) {
+      try {
+        if (!plainObject(raw.exif) || !Array.isArray(raw.exif.lenses) || raw.exif.lenses.length > EXIF_MAX_LENSES) return null;
+        var cleanLenses = [];
+        for (var ei = 0; ei < raw.exif.lenses.length; ei++) {
+          var item = raw.exif.lenses[ei];
+          if (!plainObject(item)) return null;
+          cleanLenses.push({
+            lensModel: item.lensModel,
+            focalLength: item.focalLength,
+            focalLength35mm: item.focalLength35mm,
+            fNumber: item.fNumber,
+            count: item.count
+          });
+        }
+        var ex = validateExif({
+          version: raw.exif.version,
+          shots: raw.exif.shots,
+          camera: raw.exif.camera,
+          lenses: cleanLenses
         });
+        if (ex.ok) {
+          kit.exif = ex.data;
+          kit.exif.lenses = kit.exif.lenses.map(function (l, idx) {
+            var src = raw.exif.lenses[idx] || {};
+            l.matchU = typeof src.matchU === "string" && src.matchU.length < 180 ? src.matchU : null;
+            l.ignored = src.ignored === true;
+            return l;
+          });
+        }
+      } catch (e) {
+        return null;
       }
     }
     return kit;
@@ -470,9 +513,9 @@
   }
 
   function mountsFor(camId, db) {
-    if (!db || !camId || !db.cameras) return null;
+    if (!db || typeof camId !== "string" || !db.cameras || !Object.prototype.hasOwnProperty.call(db.cameras, camId)) return null;
     var sys = db.cameras[camId];
-    if (!sys || !db.systems || !db.systems[sys]) return null;
+    if (typeof sys !== "string" || !db.systems || !Object.prototype.hasOwnProperty.call(db.systems, sys)) return null;
     var m = db.systems[sys].m;
     return m && m.length ? m.slice() : null;
   }

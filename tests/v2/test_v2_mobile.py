@@ -36,6 +36,20 @@ def shot(page, name):
         page.screenshot(path=os.path.join(folder, name + ".png"))
 
 
+def dismiss_sheet(page):
+    """Tap the sheet backdrop until history no longer restores it."""
+    for _ in range(8):
+        if page.locator(".sl2-sheet").count() == 0:
+            return
+        page.locator(".sl2-sheet").click(position={"x": 12, "y": 12})
+        try:
+            page.wait_for_selector(".sl2-sheet", state="detached", timeout=800)
+            return
+        except Exception:
+            pass
+    page.wait_for_selector(".sl2-sheet", state="detached", timeout=3000)
+
+
 def listen(page, bag):
     page.on("console", lambda m: bag.append(("console", m.type, m.text)))
     page.on("pageerror", lambda e: bag.append(("pageerror", "error", str(e))))
@@ -235,7 +249,11 @@ with sync_playwright() as p:
     page.locator(".sl2-sheet [data-act='sheet-close']").click()
     page.wait_for_selector(".sl2-sheet", state="detached")
     page.locator("#sl2-find").fill("85mm f/1.4 GM II")
-    page.wait_for_selector("#sl2-list [data-act='detail']")
+    page.wait_for_function("""() => {
+      const input = document.querySelector('#sl2-find');
+      const n = document.querySelector('[data-count]');
+      return input && n && input.value.indexOf('GM II') >= 0 && n.textContent.trim() === (n.getAttribute('data-count') === '1' ? '1 obiettivo' : n.getAttribute('data-count') + ' obiettivi');
+    }""")
     foot_n = int(page.locator("[data-count]").get_attribute("data-count"))
     foot = page.locator("[data-count]").inner_text().strip()
     foot_expect = "1 obiettivo" if foot_n == 1 else f"{foot_n} obiettivi"
@@ -401,28 +419,187 @@ with sync_playwright() as p:
     shot(sp, "sl2-14-wishlist-seed")
     seeded.close()
 
-    # This Chrome build does not honor display-mode emulation. The boot script is
-    # still checked, and matchMedia is stubbed the way a TWA reports standalone.
+    # Phone width without the query flag. Desktop installed PWA (standalone, fine pointer) stays classic.
     boot = browser.new_context(viewport={"width": 1280, "height": 800})
     bp = boot.new_page()
     bp.goto(ORIGIN + "/index.html?mobile=0", wait_until="load", timeout=30000)
-    chk("boot script watches standalone display mode", "display-mode: standalone" in bp.content())
+    chk("boot script watches standalone display mode and pointer", "display-mode: standalone" in bp.content() and "pointer: coarse" in bp.content())
     boot.close()
-    stand = browser.new_context(viewport={"width": 1280, "height": 800})
-    stand.add_init_script("""(() => {
-      const orig = window.matchMedia.bind(window);
-      window.matchMedia = (q) => {
-        if (String(q).indexOf('display-mode: standalone') >= 0) {
-          return { matches: true, media: String(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } };
-        }
-        return orig(q);
-      };
-    })();""")
+
+    narrow = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=False, has_touch=False)
+    npg = narrow.new_page()
+    npg.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
+    npg.wait_for_selector("#sl2[data-ready='1']")
+    narrow_state = npg.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      home: getComputedStyle(document.querySelector('main#home')).display
+    })""")
+    chk("390 without ?mobile=1 opens the phone UI and hides the classic page", narrow_state["sl2"] and narrow_state["home"] == "none", narrow_state)
+    narrow.close()
+
+    def media_stub(standalone, coarse):
+        return """(() => {
+          const orig = window.matchMedia.bind(window);
+          const fake = (matches, q) => ({ matches: matches, media: String(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } });
+          window.matchMedia = (q) => {
+            const s = String(q);
+            if (s.indexOf('display-mode:') >= 0) return fake(%s, s);
+            if (s.indexOf('pointer: coarse') >= 0) return fake(%s, s);
+            return orig(q);
+          };
+        })();""" % ("true" if standalone else "false", "true" if coarse else "false")
+
+    stand = browser.new_context(viewport={"width": 1280, "height": 800}, is_mobile=False, has_touch=False)
+    stand.add_init_script(media_stub(True, False))
     st = stand.new_page()
     st.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
-    st.wait_for_selector("#sl2[data-ready='1']")
-    chk("standalone display mode opens the phone UI on a wide window", st.evaluate("document.documentElement.classList.contains('sl2')"))
+    st.wait_for_selector("main#home")
+    desk_state = st.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      home: getComputedStyle(document.querySelector('main#home')).display,
+      ready: document.querySelector('#sl2').getAttribute('data-ready')
+    })""")
+    chk("desktop standalone with a fine pointer stays on the classic page", (not desk_state["sl2"]) and desk_state["home"] != "none" and desk_state["ready"] != "1", desk_state)
     stand.close()
+
+    tablet = browser.new_context(viewport={"width": 1280, "height": 800}, is_mobile=False, has_touch=False)
+    tablet.add_init_script(media_stub(True, True))
+    tb = tablet.new_page()
+    tb.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
+    tb.wait_for_selector("#sl2[data-ready='1']")
+    chk("standalone with a coarse pointer opens the phone UI on a wide window", tb.evaluate("document.documentElement.classList.contains('sl2')"))
+    tablet.close()
+
+    blocked = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True)
+    blocked.add_init_script("""(() => {
+      const fail = () => { throw new DOMException('The operation is insecure.', 'SecurityError'); };
+      try {
+        Object.defineProperty(window, 'localStorage', { configurable: true, get: fail, set: fail });
+      } catch (e) {
+        window.localStorage.setItem = fail;
+        window.localStorage.getItem = fail;
+        window.localStorage.removeItem = fail;
+      }
+    })();""")
+    bl = blocked.new_page()
+    bl.goto(ORIGIN + "/index.html?mobile=1", wait_until="load", timeout=30000)
+    bl.wait_for_function(
+        """() => {
+          const sl2 = document.querySelector('#sl2');
+          const home = document.querySelector('main#home');
+          const ready = sl2 && sl2.getAttribute('data-ready') === '1';
+          const classic = home && getComputedStyle(home).display !== 'none';
+          return ready || classic;
+        }""",
+        timeout=20000,
+    )
+    blocked_state = bl.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      ready: document.querySelector('#sl2') && document.querySelector('#sl2').getAttribute('data-ready'),
+      text: (document.querySelector('#sl2') && document.querySelector('#sl2').innerText) || '',
+      home: getComputedStyle(document.querySelector('main#home')).display
+    })""")
+    chk(
+        "blocked localStorage still opens the phone UI",
+        blocked_state["sl2"] and blocked_state["ready"] == "1" and "Passo 1 di 3" in blocked_state["text"] and "catalogo non è disponibile" not in blocked_state["text"],
+        blocked_state,
+    )
+    blocked.close()
+
+    def poison(body_id):
+        ctxp = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True)
+        payload = {"v": 1, "bodyId": body_id, "owned": [], "wish": [], "manual": []}
+        ctxp.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps(payload)))
+        pg = ctxp.new_page()
+        open_mobile(pg)
+        pg.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+        pg.wait_for_selector("[data-empty='1']")
+        text = pg.locator("#sl2").inner_text()
+        pg.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+        pg.wait_for_selector("#sl2-find")
+        ctxp.close()
+        return text
+
+    for bad_id in ("__proto__", "constructor", "toString"):
+        shown = poison(bad_id)
+        chk("crafted bodyId %s does not trap Corredo" % bad_id, "Il tuo corredo parte da qui" in shown and "Qualcosa non torna" not in shown, shown[:180])
+
+    safe = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True)
+    safe.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps({
+        "v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [], "manual": [], "example": False, "showWish": True
+    })))
+    sf = safe.new_page()
+    bag2 = []
+    listen(sf, bag2)
+    open_mobile(sf)
+    sf.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    sf.wait_for_selector("[data-sheet='backup']")
+    sf.locator("[data-sheet='backup']").click()
+    sf.wait_for_selector("#sl2-kit-file", state="attached")
+    xss_name = '<img src=x onerror="window.__sl2xss=1">'
+    xss_path = write_json({
+        "v": 1, "bodyId": "sony-a6700", "owned": [{"id": "m-xss"}], "wish": [],
+        "manual": [{"id": "m-xss", "name": xss_name, "f1": 40, "f2": 40, "a1": 2, "mount": "Sony FE"}],
+        "example": False, "showWish": True,
+    })
+    sf.locator("#sl2-kit-file").set_input_files(xss_path)
+    sf.wait_for_selector("[data-id='m-xss']")
+    xss_state = sf.evaluate("""() => ({
+      flag: window.__sl2xss || 0,
+      imgs: document.querySelectorAll('#sl2 img[src="x"]').length,
+      raw: document.querySelector('#sl2').innerHTML.indexOf('<img src=x') >= 0 || document.querySelector('#sl2').innerHTML.indexOf('<img src="x"') >= 0,
+      text: document.querySelector('#sl2').innerText.indexOf('<img') >= 0
+    })""")
+    chk("backup lens name is escaped", xss_state["flag"] == 0 and xss_state["imgs"] == 0 and not xss_state["raw"] and xss_state["text"], xss_state)
+    os.unlink(xss_path)
+
+    sf.locator("[data-sheet='backup']").click()
+    sf.wait_for_selector("#sl2-kit-file", state="attached")
+    for label, lenses in (("object", {}), ("null", [None])):
+        bad_path = write_json({
+            "v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [], "manual": [],
+            "exif": {"version": 1, "shots": 1, "camera": "ILCE-6700", "lenses": lenses},
+        })
+        sf.evaluate("""() => { const n = document.querySelector('[data-backup-error]'); if (n) n.textContent = ''; }""")
+        sf.locator("#sl2-kit-file").set_input_files(bad_path)
+        sf.wait_for_function("() => { const n = document.querySelector('[data-backup-error]'); return n && n.innerText.indexOf('riconosciuto') >= 0; }")
+        err = sf.locator("[data-backup-error='1']").inner_text()
+        chk("malformed exif.lenses %s shows a backup error" % label, "Backup non riconosciuto" in err, err)
+        os.unlink(bad_path)
+
+    dismiss_sheet(sf)
+    sf.locator("[data-sheet='exif']").click()
+    sf.wait_for_selector("#sl2-exif-file", state="attached")
+    deep = {"version": 1, "shots": 1, "camera": "ILCE-6700", "lenses": [
+        {"lensModel": "<svg/onload=window.__sl2xss=2>", "focalLength": 50, "fNumber": 2, "count": 1}
+    ]}
+    node = deep
+    for _ in range(20):
+        node["nest"] = {}
+        node = node["nest"]
+    deep_path = write_json(deep)
+    t0 = __import__("time").monotonic()
+    sf.locator("#sl2-exif-file").set_input_files(deep_path)
+    sf.wait_for_selector("[data-exif-error='1']")
+    deep_dt = __import__("time").monotonic() - t0
+    deep_err = sf.locator("[data-exif-error='1']").inner_text()
+    chk("deep EXIF JSON is rejected quickly and escaped", deep_dt < 2 and ("profondo" in deep_err or "non previsto" in deep_err or "non ammesso" in deep_err) and sf.evaluate("window.__sl2xss || 0") == 0, (deep_dt, deep_err[:180]))
+    os.unlink(deep_path)
+    fat = write_json({"pad": "x" * (300 * 1024)})
+    t1 = __import__("time").monotonic()
+    sf.locator("#sl2-exif-file").set_input_files(fat)
+    sf.wait_for_function("() => { const n = document.querySelector('[data-exif-error]'); return n && n.innerText.indexOf('256') >= 0; }")
+    fat_dt = __import__("time").monotonic() - t1
+    chk("oversized EXIF JSON is rejected before parse", fat_dt < 2 and "256" in sf.locator("[data-exif-error='1']").inner_text(), fat_dt)
+    os.unlink(fat)
+
+    dismiss_sheet(sf)
+    sf.locator("[data-sheet='backup']").click()
+    sf.locator("[data-act='copy-backup']").click()
+    sf.wait_for_function("() => { const b = document.querySelector('[data-act=copy-backup]'); return b && b.textContent.indexOf('Copiato') >= 0; }")
+    chk("Copia JSON confirms the copy", "Copiato" in sf.locator("[data-act='copy-backup']").inner_text())
+    chk("security flows: no JavaScript console errors", not js_errors(bag2), js_errors(bag2)[:4])
+    safe.close()
     browser.close()
 
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")

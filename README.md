@@ -260,7 +260,7 @@ is embedded unchanged in the page and **is not modified**. Limits of the histori
 
 ## Mobile
 
-Version 2.0.0 adds a phone interface on the same page. A desktop window still gets the classic SensorLens page. The phone UI turns on when the viewport is at most 820px wide, when the display mode is standalone (installed PWA or Play Store TWA), or when the URL has `?mobile=1`. `?mobile=0` forces the classic page, including on a phone. The classic test suite uses that flag.
+Version 2.0.0 adds a phone interface on the same page. A desktop window still gets the classic SensorLens page. The phone UI turns on when the viewport is at most 820px wide, when an installed app (standalone, fullscreen, or minimal-ui, including a Play Store TWA) also has a coarse pointer, or when the URL has `?mobile=1`. A desktop PWA at a wide fine-pointer window stays on the classic page. `?mobile=0` forces the classic page, including on a phone. The classic test suite uses that flag.
 
 The phone UI is Italian. It has four tabs (Calcola, Esplora, Corredo, Guida), reads the catalogues already embedded in the page, and stores the kit on the device (`localStorage` key `sensorlens.v2`, mirrored to IndexedDB `sensorlens-v2`). A new kit starts empty. "Prova con un esempio" is labeled as an example. Play Store TWA steps are in [docs/play-store-twa.md](docs/play-store-twa.md).
 

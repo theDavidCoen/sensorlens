@@ -33,9 +33,9 @@
   var lenses = [];
   var cameras = [];
   var mountdb = null;
-  var verdicts = {};
-  var lensByU = {};
-  var camById = {};
+  var verdicts = Object.create(null);
+  var lensByU = Object.create(null);
+  var camById = Object.create(null);
   var kit = L.emptyKit();
   var depth = 0;
   var S = {
@@ -43,7 +43,7 @@
     q: "", camQ: "", genre: "", prime: "", olOnly: false, mountOn: true, limit: 8,
     calc: { f1: null, f2: null, a1: null, lensU: null },
     sensor: null, quiz: false, quizStep: 0, quizScore: 0, quizPick: -1,
-    exifDraft: null, exifErrors: [], copied: "", simId: null, gapId: null,
+    exifDraft: null, exifErrors: [], backupError: "", copied: "", simId: null, gapId: null,
     pickU: null, bagA: {}, bagB: {}, detailU: null
   };
 
@@ -86,9 +86,40 @@
     var i = t.indexOf("{");
     var j = t.lastIndexOf("}");
     if (i < 0 || j < i) return null;
-    return JSON.parse(t.slice(i, j + 1));
+    try { return JSON.parse(t.slice(i, j + 1)); } catch (e) { return null; }
   }
-  function body() { return camById[kit.bodyId] || null; }
+  function storageGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storageSet(key, value) {
+    try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
+  }
+  function ownGet(map, key) {
+    if (typeof key !== "string" || !Object.prototype.hasOwnProperty.call(map, key)) return null;
+    return map[key];
+  }
+  function knownBody(id) {
+    if (typeof id !== "string" || !/^[a-z0-9-]{1,60}$/.test(id)) return null;
+    var b = ownGet(camById, id);
+    if (!b || typeof b !== "object" || typeof b.n !== "string") return null;
+    return b;
+  }
+  function body() { return knownBody(kit && kit.bodyId); }
+  function adoptKit(raw) {
+    var parsed = null;
+    try { parsed = L.parseKit(raw); } catch (e) { parsed = null; }
+    if (!parsed) return null;
+    if (!knownBody(parsed.bodyId)) parsed.bodyId = null;
+    if (parsed.lastCalc && !knownBody(parsed.lastCalc.bodyId)) parsed.lastCalc.bodyId = null;
+    return parsed;
+  }
+  function giveUp() {
+    try { document.documentElement.classList.remove("sl2"); } catch (e) {}
+    if (root) {
+      root.innerHTML = "";
+      root.removeAttribute("data-ready");
+    }
+  }
   function crop() {
     var b = body();
     if (b && b.sw && b.sh) return L.cropFactor(b.sw, b.sh);
@@ -101,12 +132,12 @@
     return L.mountsFor(b.id, mountdb);
   }
   function verdict(lens) {
-    if (!lens || !lens.u) return null;
-    return verdicts[L.slugOf(lens.u)] || null;
+    if (!lens || typeof lens.u !== "string") return null;
+    return ownGet(verdicts, L.slugOf(lens.u));
   }
   function resolve(ref) {
     if (!ref) return null;
-    if (ref.u) return lensByU[ref.u] || null;
+    if (ref.u) return ownGet(lensByU, ref.u);
     if (ref.id) {
       var m = (kit.manual || []).filter(function (x) { return x.id === ref.id; })[0];
       if (!m) return null;
@@ -138,8 +169,8 @@
   }
   function save() {
     var raw = L.serializeKit(kit);
-    kit = L.parseKit(JSON.parse(raw)) || L.emptyKit();
-    try { localStorage.setItem(L.STORAGE_KEY, raw); } catch (e) {}
+    try { kit = adoptKit(JSON.parse(raw)) || L.emptyKit(); } catch (e) { kit = L.emptyKit(); }
+    storageSet(L.STORAGE_KEY, raw);
     try {
       var req = indexedDB.open(L.IDB_NAME, 1);
       req.onupgradeneeded = function () {
@@ -165,7 +196,9 @@
           try {
             var tx = req.result.transaction("kit", "readonly");
             var g = tx.objectStore("kit").get("state");
-            g.onsuccess = function () { resolve(L.parseKit(g.result)); };
+            g.onsuccess = function () {
+              try { resolve(adoptKit(g.result)); } catch (e) { resolve(null); }
+            };
             g.onerror = function () { resolve(null); };
           } catch (e) { resolve(null); }
         };
@@ -683,12 +716,14 @@
       (impulse ? '<div class="sl2-warn" data-impulse="1">' + esc(impulse) + "</div>" : "") +
       (rare.length ? '<a class="cta" data-sell="1" style="margin-top:12px" href="' + esc(L.SELL_URL) + '" target="_blank" rel="noopener noreferrer">Vendi o permuta su RCE</a>' : "") +
       '<button type="button" class="cta ghost" style="margin-top:8px" data-act="share-profile">Condividi profilo</button>' +
-      '<p class="sl2-foot">Card immagine: nessun dato sensibile</p>' +
+      '<p class="sl2-foot">Riepilogo testuale: nessun dato sensibile</p>' +
       (S.copied ? '<p data-share="1">' + esc(S.copied) + "</p>" : "");
   }
   function backupSheet() {
-    return "<h2>Backup sul telefono</h2><textarea class=\"sl2-box\" id=\"sl2-backup\" readonly>" + esc(L.serializeKit(kit)) + "</textarea>" +
-      '<button type="button" class="cta" data-act="copy-backup">Copia JSON</button>' +
+    return "<h2>Backup sul telefono</h2>" +
+      (S.backupError ? '<div class="sl2-warn" data-backup-error="1">' + esc(S.backupError) + "</div>" : "") +
+      "<textarea class=\"sl2-box\" id=\"sl2-backup\" readonly>" + esc(L.serializeKit(kit)) + "</textarea>" +
+      '<button type="button" class="cta" data-act="copy-backup">' + (S.copied === "json" ? "Copiato!" : "Copia JSON") + "</button>" +
       '<label class="cta ghost" style="margin-top:8px">Importa backup<input id="sl2-kit-file" type="file" accept="application/json,.json" hidden></label>' +
       '<button type="button" class="cta ghost" style="margin-top:8px" data-act="reset">Azzera corredo</button>';
   }
@@ -777,7 +812,18 @@
     if (paint) { cancelAnimationFrame(paint); paint = 0; }
     var focusId = document.activeElement && document.activeElement.id;
     var caret = document.activeElement && document.activeElement.selectionStart;
-    root.innerHTML = page() + sheet() + nav();
+    var html;
+    try { html = page() + sheet() + nav(); }
+    catch (e) {
+      root.setAttribute("data-ready", "1");
+      root.setAttribute("data-render-error", "1");
+      var fallbackNav = "";
+      try { fallbackNav = nav(); } catch (e2) { fallbackNav = ""; }
+      root.innerHTML = '<div class="sl2-main"><section class="card"><h2>Qualcosa non torna</h2><p>Il corredo salvato non si può mostrare. Puoi azzerarlo e ricominciare.</p><button type="button" class="cta" data-act="reset">Azzera corredo</button></section></div>' + fallbackNav;
+      return;
+    }
+    root.removeAttribute("data-render-error");
+    root.innerHTML = html;
     root.setAttribute("data-ready", "1");
     root.setAttribute("data-tab", S.tab);
     if (focusId) {
@@ -879,14 +925,16 @@
     }
     if (act === "resume" && kit.lastCalc) {
       S.calc = { f1: kit.lastCalc.f1, f2: kit.lastCalc.f2, a1: kit.lastCalc.a1, lensU: kit.lastCalc.lensU };
-      if (kit.lastCalc.bodyId && camById[kit.lastCalc.bodyId]) kit.bodyId = kit.lastCalc.bodyId;
+      if (knownBody(kit.lastCalc.bodyId)) kit.bodyId = kit.lastCalc.bodyId;
       S.step = 3;
       push();
       render();
       return;
     }
     if (act === "body") {
-      kit.bodyId = btn.getAttribute("data-id");
+      var picked = btn.getAttribute("data-id");
+      if (!knownBody(picked)) return;
+      kit.bodyId = picked;
       S.sensor = null;
       kit.example = false;
       save();
@@ -960,7 +1008,7 @@
       return;
     }
     if (act === "sim-pick") { S.simId = btn.getAttribute("data-id"); render(); return; }
-    if (act === "sim-apply" && S.simId) {
+    if (act === "sim-apply" && knownBody(S.simId)) {
       kit.bodyId = S.simId;
       kit.example = false;
       save();
@@ -1013,7 +1061,14 @@
     }
     if (act === "copy-backup") {
       var raw = L.serializeKit(kit);
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).catch(function () {});
+      S.copied = "json";
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).catch(function () {});
+      } catch (e) {}
+      render();
+      setTimeout(function () {
+        if (S.copied === "json") { S.copied = ""; render(); }
+      }, 1600);
       return;
     }
     if (act === "ignore") {
@@ -1045,6 +1100,12 @@
     if (!el || !root.contains(el)) return;
     if (el.id === "sl2-exif-file") {
       readFile(el.files && el.files[0], function (text) {
+        if (!text || text.length > 256 * 1024) {
+          S.exifErrors = [text ? "Il file è troppo grande (massimo 256 KB)." : "JSON non leggibile."];
+          S.exifDraft = null;
+          render();
+          return;
+        }
         var data = null;
         try { data = JSON.parse(text); } catch (err) { data = null; }
         var checked = data ? L.validateExif(data) : { ok: false, errors: ["JSON non leggibile."] };
@@ -1068,10 +1129,21 @@
     }
     if (el.id === "sl2-kit-file") {
       readFile(el.files && el.files[0], function (text) {
+        if (!text || text.length > 256 * 1024) {
+          S.backupError = text ? "Il backup è troppo grande (massimo 256 KB)." : "Backup non leggibile.";
+          render();
+          return;
+        }
         var data = null;
         try { data = JSON.parse(text); } catch (err) { data = null; }
-        var parsed = L.parseKit(data);
-        if (!parsed) { S.exifErrors = ["Backup non riconosciuto."]; return; }
+        var parsed = null;
+        try { parsed = data ? adoptKit(data) : null; } catch (err) { parsed = null; }
+        if (!parsed) {
+          S.backupError = "Backup non riconosciuto. Controlla il file e riprova.";
+          render();
+          return;
+        }
+        S.backupError = "";
         kit = parsed;
         save();
         S.sheet = null;
@@ -1096,7 +1168,7 @@
     }
     kit = L.emptyKit();
     kit.example = true;
-    kit.bodyId = camById["sony-a6700"] ? "sony-a6700" : null;
+    kit.bodyId = knownBody("sony-a6700") ? "sony-a6700" : null;
     ["sony-fe-24mm-f1-4-gm", "sony-fe-35mm-f1-4-gm", "sony-fe-85mm-f1-4-gm-ii"].forEach(function (slug) {
       var id = u(slug);
       if (id) kit.owned.push({ u: id });
@@ -1114,17 +1186,26 @@
     var dbL = readJson("lensdb");
     var dbC = readJson("camdb");
     mountdb = readJson("mountdb");
-    verdicts = readJson("ol-verdicts") || {};
+    var rawVerdicts = readJson("ol-verdicts") || {};
+    Object.keys(rawVerdicts).forEach(function (k) {
+      if (k && k !== "__proto__" && k !== "constructor" && k !== "prototype") verdicts[k] = rawVerdicts[k];
+    });
     lenses = (dbL && dbL.lenses) || [];
-    cameras = ((dbC && dbC.cameras) || []).filter(function (c) { return c && c.st === "ok" && c.sw && c.sh; });
-    lenses.forEach(function (lens) { if (lens && lens.u) lensByU[lens.u] = lens; });
-    cameras.forEach(function (c) { camById[c.id] = c; });
+    cameras = ((dbC && dbC.cameras) || []).filter(function (c) { return c && c.st === "ok" && c.sw && c.sh && typeof c.id === "string" && typeof c.n === "string"; });
+    lenses.forEach(function (lens) {
+      if (lens && typeof lens.u === "string" && lens.u !== "__proto__") lensByU[lens.u] = lens;
+    });
+    cameras.forEach(function (c) {
+      if (/^[a-z0-9-]{1,60}$/.test(c.id)) camById[c.id] = c;
+    });
     var params = new URLSearchParams(location.search);
     var tab = params.get("tab");
     if (tab === "calcola" || tab === "esplora" || tab === "corredo" || tab === "guida") S.tab = tab;
-    try {
-      kit = L.parseKit(JSON.parse(localStorage.getItem(L.STORAGE_KEY) || "null")) || L.emptyKit();
-    } catch (e) { kit = L.emptyKit(); }
+    var stored = storageGet(L.STORAGE_KEY);
+    if (stored) {
+      try { kit = adoptKit(JSON.parse(stored)) || L.emptyKit(); }
+      catch (e) { kit = L.emptyKit(); }
+    } else kit = L.emptyKit();
     replaceNav();
     root.addEventListener("click", onClick);
     root.addEventListener("input", onInput);
@@ -1150,20 +1231,17 @@
       render();
     });
     render();
-    if (!localStorage.getItem(L.STORAGE_KEY)) {
+    if (!storageGet(L.STORAGE_KEY)) {
       loadIdb().then(function (fromDb) {
-        if (fromDb && !localStorage.getItem(L.STORAGE_KEY)) {
+        if (fromDb && !storageGet(L.STORAGE_KEY)) {
           kit = fromDb;
           save();
           render();
         }
-      });
+      }).catch(function () {});
     }
   }
 
   try { boot(); }
-  catch (e) {
-    root.setAttribute("data-ready", "1");
-    root.innerHTML = '<div class="sl2-main"><section class="card"><h2>SensorLens</h2><p>Il catalogo non è disponibile in questa pagina.</p></section></div>';
-  }
+  catch (e) { giveUp(); }
 })();

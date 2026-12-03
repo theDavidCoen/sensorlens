@@ -110,6 +110,42 @@ out.url = SL2.rceUrl("/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/");
 out.sell = SL2.SELL_URL;
 out.fillers = SL2.gapFillers(SL2.coverageGaps(owned)[0], L, crop, fe, []).length;
 out.prompt = SL2.EXIF_PROMPT.indexOf("LensModel") >= 0 && SL2.EXIF_PROMPT.indexOf("GPS") >= 0;
+const proto = SL2.parseKit({ v: 1, bodyId: "__proto__", owned: [], wish: [], manual: [] });
+out.protoOk = !!proto && proto.bodyId === null;
+out.ctorBody = SL2.parseKit({ v: 1, bodyId: "constructor", owned: [], wish: [], manual: [] }).bodyId;
+out.toStringBody = SL2.parseKit({ v: 1, bodyId: "toString", owned: [], wish: [], manual: [] }).bodyId;
+out.exifObj = SL2.parseKit({ v: 1, bodyId: "sony-a6700", owned: [], wish: [], manual: [], exif: { version: 1, shots: 1, camera: "X", lenses: {} } });
+out.exifNull = SL2.parseKit({ v: 1, bodyId: "sony-a6700", owned: [], wish: [], manual: [], exif: { version: 1, shots: 1, camera: "X", lenses: [null] } });
+const gpsUpper = JSON.parse(JSON.stringify(good));
+gpsUpper.GPS = { latitude: 1 };
+out.gpsUpper = SL2.validateExif(gpsUpper).ok;
+const gpsNest = JSON.parse(JSON.stringify(good));
+gpsNest.lenses[0].Meta = { GPS: "n" };
+out.gpsNest = SL2.validateExif(gpsNest).ok;
+const huge = JSON.parse(JSON.stringify(good));
+huge.lenses = [];
+for (let i = 0; i < 3000; i++) huge.lenses.push({ lensModel: "X".repeat(2048), focalLength: 50, fNumber: 1.4, count: 1 });
+let t0 = Date.now();
+out.hugeOk = SL2.validateExif(huge).ok;
+out.hugeMs = Date.now() - t0;
+let deep = { version: 1, shots: 1, camera: "X", lenses: good.lenses };
+let cursor = deep;
+for (let i = 0; i < 20000; i++) { cursor.nest = {}; cursor = cursor.nest; }
+t0 = Date.now();
+const deepRes = SL2.validateExif(deep);
+out.deepOk = deepRes.ok;
+out.deepMs = Date.now() - t0;
+out.deepMsg = (deepRes.errors || []).join(" ");
+const longName = JSON.parse(JSON.stringify(good));
+longName.lenses[0].lensModel = "A".repeat(121);
+out.longName = SL2.validateExif(longName).ok;
+const bigCount = JSON.parse(JSON.stringify(good));
+bigCount.shots = 10000001;
+out.bigShots = SL2.validateExif(bigCount).ok;
+bigCount.shots = 10;
+bigCount.lenses[0].count = 10000001;
+out.bigCount = SL2.validateExif(bigCount).ok;
+out.mountCtor = SL2.mountsFor("constructor", payload.mounts);
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -161,5 +197,12 @@ chk("slug, price and RCE url", R["slug"] == "sony-fe-85mm-f1-4-gm-ii" and R["pri
 chk("sell url is the RCE trade-in page", R["sell"] == "https://www.rcefoto.com/vendi-o-scambia-il-tuo-usato-fotografico")
 chk("gap fillers come from the real catalogue", R["fillers"] > 0, R["fillers"])
 chk("EXIF prompt names the six fields and refuses GPS", R["prompt"] is True)
+chk("backup bodyId __proto__, constructor and toString are dropped", R["protoOk"] is True and R["ctorBody"] is None and R["toStringBody"] is None, R)
+chk("malformed exif.lenses does not throw and rejects the backup", R["exifObj"] is None and R["exifNull"] is None, R)
+chk("GPS, nested GPS and uppercase GPS are rejected", R["gpsUpper"] is False and R["gpsNest"] is False, R)
+chk("3000 long lens names are rejected quickly", R["hugeOk"] is False and R["hugeMs"] < 500, R)
+chk("deep EXIF JSON is rejected without a stack overflow", R["deepOk"] is False and R["deepMs"] < 1000 and "profondo" in R["deepMsg"], R)
+chk("lensModel length and shot count are capped", R["longName"] is False and R["bigShots"] is False and R["bigCount"] is False, R)
+chk("constructor is not a mount id", R["mountCtor"] is None, R["mountCtor"])
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)
