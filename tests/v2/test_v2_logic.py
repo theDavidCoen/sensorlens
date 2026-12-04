@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2.0.0: crop, coverage, EXIF matching and kit persistence (no browser)."""
+"""2.1.0: crop, coverage, EXIF matching and kit persistence (no browser)."""
 import json
 import math
 import os
@@ -152,8 +152,29 @@ out.v1v = v1 && v1.v;
 out.v1kit = v1 && v1.kits && v1.kits[0] && v1.kits[0].id;
 const dark = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [], wish: [], manual: [], kits: [{ id: "k-a", bodyId: "sony-a6700", sys: "sony-e" }], activeKitId: "k-a", theme: "dark" });
 out.dark = dark && dark.theme;
-out.badTheme = SL2.parseKit({ v: 1, bodyId: "sony-a6700", owned: [], wish: [], manual: [], theme: "system" });
-out.blue = SL2.parseKit({ v: 2, bodyId: null, owned: [], wish: [], manual: [], theme: "blue", kits: [], activeKitId: null });
+const badTheme = SL2.parseKit({ v: 1, bodyId: "sony-a6700", owned: [], wish: [], manual: [], theme: "system" });
+out.badTheme = badTheme && badTheme.theme;
+out.badBody = badTheme && badTheme.bodyId;
+const blue = SL2.parseKit({ v: 2, bodyId: null, owned: [], wish: [], manual: [{ id: "m-abc123", name: "30 mm f/2", f1: 30, f2: 30, a1: 2, mount: "Sony FE" }], theme: "blue", kits: [], activeKitId: null });
+out.blue = blue && blue.theme;
+out.blueManual = blue && blue.manual[0] && blue.manual[0].id;
+const poisonTheme = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [], wish: [], manual: [{ id: "m-keep99", name: "30 mm f/2", f1: 30, f2: 30, a1: 2, mount: "Sony FE" }], theme: "dark;}<style>", kits: [{ id: "k-a", bodyId: "sony-a6700", sys: "sony-e" }], activeKitId: "k-a" });
+out.poisonTheme = poisonTheme && poisonTheme.theme;
+out.poisonManual = poisonTheme && poisonTheme.manual[0] && poisonTheme.manual[0].id;
+out.poisonSer = poisonTheme && JSON.parse(SL2.serializeKit(poisonTheme)).theme;
+out.ctorKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"constructor":1}'));
+out.protoKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"__proto__":{"x":1}}'));
+out.gap30 = SL2.coverageGaps([[30, 30]]).map(g => g.id + ":" + g.label);
+out.gap27 = SL2.coverageGaps([[27, 27]]).map(g => g.id);
+out.gap28 = SL2.coverageGaps([[28, 40]]).map(g => g.id);
+out.gap134 = SL2.coverageGaps([[20, 134]]).map(g => g.id);
+out.gap135 = SL2.coverageGaps([[20, 135]]).map(g => g.id);
+out.cover27 = SL2.rangeCoversGap([27, 27], { id: "wide", from: 16, to: 28 });
+out.cover28 = SL2.rangeCoversGap([28, 40], { id: "wide", from: 16, to: 28 });
+out.cover135 = SL2.rangeCoversGap([100, 135], { id: "tele", from: 135, to: 220 });
+out.cover134 = SL2.rangeCoversGap([100, 134], { id: "tele", from: 135, to: 220 });
+const dup = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [], wish: [], manual: [], kits: [{ id: "k-a", bodyId: "sony-a6700", sys: "sony-e" }, { id: "k-a", bodyId: "sony-a7-iv", sys: "sony-e" }], activeKitId: "k-a", theme: "light" });
+out.dupKits = dup && dup.kits.map(k => k.id);
 const protoKit = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [{ u: "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/", kitId: "k-__proto__" }], wish: [], manual: [], kits: [{ id: "k-__proto__", bodyId: "sony-a6700", sys: "sony-e" }, { id: "k-ok", bodyId: "sony-a6700", sys: "sony-e" }], activeKitId: "k-ok", theme: "light" });
 out.protoKit = protoKit && protoKit.kits.map(k => k.id);
 out.absent = SL2.parseKit({ v: 1, bodyId: null, owned: [], wish: [], manual: [] }).theme;
@@ -217,7 +238,11 @@ chk("deep EXIF JSON is rejected without a stack overflow", R["deepOk"] is False 
 chk("lensModel length and shot count are capped", R["longName"] is False and R["bigShots"] is False and R["bigCount"] is False, R)
 chk("constructor is not a mount id", R["mountCtor"] is None, R["mountCtor"])
 chk("v1 kit migrates to v2 with theme light", R["v1theme"] == "light" and R["v1v"] == 2 and R["v1kit"] == "k-migrated" and R["absent"] == "light", R)
-chk("theme dark survives and an invalid theme rejects the backup", R["dark"] == "dark" and R["serializedTheme"] == "dark" and R["badTheme"] is None and R["blue"] is None, R)
+chk("theme dark survives and an invalid theme is dropped", R["dark"] == "dark" and R["serializedTheme"] == "dark" and R["badTheme"] == "light" and R["badBody"] == "sony-a6700" and R["blue"] == "light" and R["blueManual"] == "m-abc123" and R["poisonTheme"] == "light" and R["poisonManual"] == "m-keep99" and R["poisonSer"] == "light", R)
+chk("backup keys __proto__ and constructor are rejected", R["ctorKey"] is None and R["protoKey"] is None, R)
+chk("wide gap is sotto 28 mm eq. and 30 mm does not close it", R["gap30"] == ["wide:sotto 28 mm eq.", "tele:oltre 135 mm eq."] and R["gap27"] == ["tele"] and "wide" in R["gap28"] and R["cover27"] is True and R["cover28"] is False, R)
+chk("tele gap starts at 135 mm eq.", R["gap134"] == ["tele"] and R["gap135"] == [] and R["cover135"] is True and R["cover134"] is False, R)
+chk("a duplicate kit id is kept once", R["dupKits"] == ["k-a"], R["dupKits"])
 chk("a kit id of k-__proto__ is dropped", R["protoKit"] == ["k-ok"], R["protoKit"])
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

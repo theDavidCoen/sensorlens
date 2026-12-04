@@ -462,18 +462,32 @@
   function parseKit(raw) {
     if (!plainObject(raw)) return null;
     if (raw.v !== 1 && raw.v !== 2) return null;
-    var allowed = { v: 1, bodyId: 1, owned: 1, wish: 1, manual: 1, lastCalc: 1, guideRead: 1, exif: 1, example: 1, showWish: 1, theme: 1 };
+    // A null prototype so __proto__ and constructor are not treated as allowed keys.
+    var allowed = Object.create(null);
+    allowed.v = 1;
+    allowed.bodyId = 1;
+    allowed.owned = 1;
+    allowed.wish = 1;
+    allowed.manual = 1;
+    allowed.lastCalc = 1;
+    allowed.guideRead = 1;
+    allowed.exif = 1;
+    allowed.example = 1;
+    allowed.showWish = 1;
+    allowed.theme = 1;
     if (raw.v === 2) {
       allowed.kits = 1;
       allowed.activeKitId = 1;
     }
     var keys = Object.keys(raw);
-    for (var i = 0; i < keys.length; i++) if (!allowed[keys[i]]) return null;
+    for (var i = 0; i < keys.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(allowed, keys[i])) return null;
+    }
     var kit = emptyKit();
     kit.bodyId = cleanBodyId(raw.bodyId);
     kit.example = raw.example === true;
     kit.showWish = raw.showWish !== false;
-    if (raw.theme != null && raw.theme !== "light" && raw.theme !== "dark") return null;
+    // An invalid theme is dropped. The rest of the kit is kept.
     kit.theme = raw.theme === "dark" ? "dark" : "light";
     kit.owned = Array.isArray(raw.owned) ? raw.owned.map(cleanRef).filter(Boolean).slice(0, 80) : [];
     kit.wish = Array.isArray(raw.wish) ? raw.wish.map(cleanRef).filter(Boolean).slice(0, 80) : [];

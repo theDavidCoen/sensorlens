@@ -333,7 +333,7 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;touch-action:manipulation}
 /* Sheets */
 #sl2 .sl2-sheet{position:fixed;inset:0;z-index:40;background:rgba(11,18,38,.55);display:flex;align-items:flex-end}
 #sl2 .sl2-panel{background:#fff;width:100%;max-height:min(88dvh,760px);overflow:auto;border-radius:28px 28px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(11,18,38,.3)}
-#sl2 .sl2-grip{width:44px;height:5px;border-radius:5px;background:#CFC9E2;margin:0 auto 10px}
+#sl2 .sl2-grip{width:44px;height:5px;border-radius:5px;background:#CFC9E2;margin:0 auto 10px;flex:0 0 auto}
 #sl2 textarea.sl2-box{width:100%;min-height:140px;border-radius:14px;border:1px solid var(--line);padding:10px;font-size:13px}
 #sl2 .kpis{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
 #sl2 .kpis span{height:32px;padding:0 10px;border-radius:999px;background:var(--accSoft);color:var(--acc);font-weight:700;font-size:13px;display:flex;align-items:center}

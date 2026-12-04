@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.1.0] - 2026-12-04
 
-Phone QA on the same page. `site/index.html` sha256 `9030d0b60453e27c7d8c22efe6a450d1c9c809b08e71634ba9ce83052cfeef66`, `site/sw.js` sha256 `6c411777538edf2837bdc34242f64d5cbb84e7d62f4554fec3dfd85c60969d36` (cache `sensorlens-v2-2`). The desktop page, the calculation engine, and the frozen 0.17.0 input are unchanged.
+Phone QA on the same page. `site/index.html` sha256 `b211f9ecb68eb7c6dfb0a2485a57d5703da04cfecdc48167b42b01ae38e14d5a`, `site/sw.js` sha256 `6c411777538edf2837bdc34242f64d5cbb84e7d62f4554fec3dfd85c60969d36` (cache `sensorlens-v2-2`). The desktop page, the calculation engine, and the frozen 0.17.0 input are unchanged.
 
 ### Added
 
@@ -25,13 +25,13 @@ Phone QA on the same page. `site/index.html` sha256 `9030d0b60453e27c7d8c22efe6a
 - Several example kits (Fuji X, Canon RF, Nikon Z, Sony E, Micro 4/3, full frame). The next draw skips the previous one.
 - Saved calculations on the device, opened and deleted from Corredo.
 - Kits grouped by mount. A body on another mount keeps its own lenses. An incompatible lens is marked "Attacco diverso" and is not given a fake equivalent.
-- Light and Dark theme in Impostazioni (Tema: Chiaro / Scuro). Light is the default. The choice is stored in `sensorlens.v2`, applied with `data-theme` on `html` before first paint, and included in backup JSON. Only `light` and `dark` are accepted. The phone UI does not follow `prefers-color-scheme`.
+- Light and Dark theme in Impostazioni (Tema: Chiaro / Scuro). Light is the default. The choice is stored in `sensorlens.v2`, applied with `data-theme` on `html` before first paint, and included in backup JSON. Only `light` and `dark` are stored. An invalid theme is dropped and the rest of the kit is kept. The phone UI does not follow `prefers-color-scheme`.
 
 ### Changed
 
 - Phone pinch-zoom is off (`maximum-scale=1`, `user-scalable=no`, `touch-action: manipulation`). The classic viewport meta is unchanged.
 - The tab bar has one label, Corredo, a fixed height, and `bottom: 0`. The phone viewport uses `interactive-widget=resizes-visual` so the bar stays at the layout bottom when the keyboard opens.
-- Every bottom sheet follows a downward drag from the handle or the header and springs back when the gesture is short.
+- Every bottom sheet follows a downward drag from the handle or the header and springs back when the gesture is short. The handle does not shrink inside the sheet column, so it stays a 5 px grab target.
 - Esplora text search is independent of the genre tiles.
 - Backup has its own icon. Share is only for sharing.
 - The wide-gap label is "sotto 28 mm eq." EXIF lenses that match the catalogue count with their full range.
@@ -43,6 +43,10 @@ Phone QA on the same page. `site/index.html` sha256 `9030d0b60453e27c7d8c22efe6a
 - "Rendi il corpo attivo" applies the body shown in the simulation.
 - Back from a result follows the calculator steps, and tapping the active Calcola tab returns to step 1. The system back button uses the same path.
 - The guide regression opens the mounts card (`mounts`, not `mount`).
+- A stored kit that cannot be parsed is kept. The raw text is copied to `sensorlens.v2.unreadable`, IndexedDB is tried before an empty kit, and a later save does not replace either store. An invalid theme is dropped instead of rejecting the whole kit.
+- Rolling the page back to 2.0.0 does not have that guard. Export a backup first: the 2.0.0 page treats a version 2 kit as unreadable, and the next save on that page replaces `localStorage` and IndexedDB with an empty kit.
+- A lens on another mount shows Attacco diverso in the result, on calculator step 2, and in the two-body sheet, with no equivalent numbers and no compatible card.
+- A saved calculation whose second focal length is not a finite number between the first focal length and 2000 mm keeps the first focal length. That value no longer makes the result page offer Azzera corredo.
 
 ## [2.0.0] - 2026-12-03
 
