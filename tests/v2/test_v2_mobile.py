@@ -1726,6 +1726,7 @@ with sync_playwright() as p:
           window.__shareLog = [];
           window.__copyLog = [];
           window.__execLog = [];
+          window.__focusLog = [];
           const define = (obj, key, value) => {
             try { Object.defineProperty(obj, key, { configurable: true, writable: true, value }); return; }
             catch (e) {}
@@ -1752,6 +1753,14 @@ with sync_playwright() as p:
               window.__execLog.push({ cmd, value: area ? area.value : '' });
               return mode === 'exec' && cmd === 'copy';
             };
+            if (!window.__focusWrapped) {
+              window.__focusWrapped = true;
+              const origFocus = HTMLElement.prototype.focus;
+              HTMLElement.prototype.focus = function () {
+                window.__focusLog.push({ tag: this.tagName, act: this.getAttribute && this.getAttribute('data-act') });
+                return origFocus.apply(this, arguments);
+              };
+            }
           }
         }""", mode)
 
@@ -1797,12 +1806,23 @@ with sync_playwright() as p:
         sh.evaluate("() => window.__copyLog[0]").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.")
         and sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti")
     stub_share(sh, "exec")
+    sh.evaluate("() => { window.__focusLog = []; const btn = document.querySelector('[data-act=quiz-share]'); if (btn) btn.focus(); }")
     sh.locator("[data-act='quiz-share']").click()
     sh.wait_for_function("() => window.__execLog && window.__execLog.length === 1")
     copied = sh.evaluate("() => window.__execLog[0]")
+    focus_log = sh.evaluate("() => window.__focusLog || []")
+    saw_area = False
+    restored_focus = False
+    for item in focus_log:
+        if item.get("tag") == "TEXTAREA":
+            saw_area = True
+        elif saw_area and item.get("act") == "quiz-share":
+            restored_focus = True
+            break
     chk("quiz share uses a hidden field when the clipboard is missing",
         copied.get("cmd") == "copy" and copied.get("value", "").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.")
         and sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti", copied)
+    chk("the hidden copy field gives focus back", saw_area and restored_focus, focus_log)
     stub_share(sh, "fail")
     sh.locator("[data-act='quiz-share']").click()
     sh.wait_for_selector("[data-share-fallback='1']")
@@ -2107,6 +2127,118 @@ with sync_playwright() as p:
     chk("an APS-C body keeps a space before the crop factor",
         "per " in apsc and "per1" not in apsc and "su" in apsc, apsc[:240])
     feat.close()
+
+    fresh = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    fr = fresh.new_page()
+    open_mobile(fr)
+    wish_u = "/scheda-prodotto/viltrox-af-16mm-f1-8/"
+    fr.evaluate("""(u) => {
+      localStorage.setItem('sensorlens.v2', JSON.stringify({
+        v: 2, bodyId: 'sony-a6700', owned: [], wish: [{u: u}], manual: [],
+        theme: 'light', kits: [{id: 'k-a', bodyId: 'sony-a6700', sys: 'sony-e'}], activeKitId: 'k-a'
+      }));
+      localStorage.setItem('sensorlens.v2.extra', JSON.stringify({
+        streak: {last: '2026-12-03', n: 4},
+        targets: {[u]: 350},
+        marks: ['crop'],
+        quizSeen: [],
+        calcs: [{id: 'c-ab12', f1: 50, f2: 75, a1: 1.8, lensU: null, bodyId: 'sony-a6700'}],
+        lastExample: '',
+        exampleOrder: []
+      }));
+    }""", wish_u)
+    fr.reload(wait_until="load")
+    fr.wait_for_selector("#sl2[data-ready='1']")
+    fr.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    fr.locator("[data-sheet='backup']").click()
+    fr.wait_for_selector("#sl2-backup")
+    exported = json.loads(fr.locator("#sl2-backup").input_value())
+    chk("the backup includes price targets, saved calculations and the streak",
+        exported.get("targets", {}).get(wish_u) == 350
+        and exported.get("calcs", [{}])[0].get("id") == "c-ab12"
+        and exported.get("streak") == {"last": "2026-12-03", "n": 4}
+        and exported.get("savedGuides") == ["crop"],
+        {key: exported.get(key) for key in ("targets", "calcs", "streak", "savedGuides")})
+    fr.evaluate("() => localStorage.clear()")
+    fr.reload(wait_until="load")
+    fr.wait_for_selector("#sl2[data-ready='1']")
+    blank = fr.evaluate("""() => {
+      const raw = localStorage.getItem('sensorlens.v2.extra');
+      if (!raw) return null;
+      try { return JSON.parse(raw).targets || {}; } catch (e) { return {}; }
+    }""")
+    chk("cleared storage has no price target", not blank or wish_u not in blank, blank)
+    dirty = json.loads(json.dumps(exported))
+    dirty["savedGuides"] = ["crop", "crop"]
+    dirty["targets"] = {wish_u: 350, "bad": "nope", "huge": 2000000}
+    dirty["calcs"] = [
+        {"id": "c-ab12", "f1": 50, "f2": 75, "a1": 1.8, "lensU": None, "bodyId": "sony-a6700"},
+        {"id": "bad", "f1": 50, "f2": 50, "a1": 1.8},
+    ]
+    fr.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    fr.locator("[data-sheet='backup']").click()
+    fr.wait_for_selector("#sl2-backup")
+    fr.locator("#sl2-kit-file").set_input_files({
+        "name": "fresh-extra.json", "mimeType": "application/json",
+        "buffer": json.dumps(dirty).encode(),
+    })
+    fr.wait_for_selector(".sl2-sheet", state="detached")
+    restored = json.loads(fr.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
+    chk("a backup imported into cleared storage restores targets, calcs and the streak",
+        restored.get("targets") == {wish_u: 350}
+        and [c.get("id") for c in restored.get("calcs", [])] == ["c-ab12"]
+        and restored.get("streak") == {"last": "2026-12-03", "n": 4}
+        and restored.get("marks") == ["crop"]
+        and fr.locator(".tgin, [data-target], [data-price-target]").count() == 0,
+        restored)
+    fr.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    fr.wait_for_selector("[data-saved-guides='1']")
+    chk("duplicate saved guide ids are stored once", fr.locator("[data-saved-guide='crop']").count() == 1)
+    follow = json.loads(json.dumps(exported))
+    for key in ("targets", "calcs", "savedGuides"):
+        follow.pop(key, None)
+    follow["streak"] = {"last": "yesterday", "n": 4}
+    fr.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    fr.locator("[data-sheet='backup']").click()
+    fr.wait_for_selector("#sl2-backup")
+    fr.locator("#sl2-kit-file").set_input_files({
+        "name": "kit-only.json", "mimeType": "application/json",
+        "buffer": json.dumps(follow).encode(),
+    })
+    fr.wait_for_selector(".sl2-sheet", state="detached")
+    kept = json.loads(fr.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
+    chk("a backup that omits extra keys keeps the stored values",
+        kept.get("targets", {}).get(wish_u) == 350
+        and kept.get("marks") == ["crop"]
+        and [c.get("id") for c in kept.get("calcs", [])] == ["c-ab12"]
+        and kept.get("streak") == {"last": "2026-12-03", "n": 4}, kept)
+    fr.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    trigger = fr.locator("[data-act='sheet'][data-sheet='about']")
+    trigger.focus()
+    trigger.click()
+    fr.wait_for_selector(".sl2-sheet[role='dialog']")
+    dialog = fr.evaluate("""() => {
+      const dlg = document.querySelector(".sl2-sheet[role='dialog']");
+      const id = dlg && dlg.getAttribute('aria-labelledby');
+      const label = id && document.getElementById(id);
+      const active = document.activeElement;
+      return {
+        role: dlg && dlg.getAttribute('role'),
+        modal: dlg && dlg.getAttribute('aria-modal'),
+        labelled: !!(label && dlg.contains(label) && label.textContent.trim()),
+        title: label ? label.textContent.trim() : '',
+        inside: !!(active && active.closest('.sl2-sheet'))
+      };
+    }""")
+    chk("a sheet is a dialog and focus moves into it",
+        dialog["role"] == "dialog" and dialog["modal"] == "true" and dialog["labelled"]
+        and dialog["title"] == "SensorLens" and dialog["inside"], dialog)
+    fr.keyboard.press("Escape")
+    fr.wait_for_selector(".sl2-sheet", state="detached")
+    fr.wait_for_function("() => document.activeElement && document.activeElement.getAttribute('data-sheet') === 'about'")
+    returned = fr.evaluate("() => document.activeElement && document.activeElement.getAttribute('data-sheet')")
+    chk("escape closes a sheet and focus returns to the trigger", returned == "about", returned)
+    fresh.close()
 
     browser.close()
 

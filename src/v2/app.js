@@ -234,6 +234,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   var copyFailed = false;
   var pendingImport = null;
   var pendingGuides = null;
+  var pendingExtra = null;
+  var sheetTrigger = "";
+  var focusSheetNext = false;
   var toastTimer = 0;
   var unreadSeq = 0;
   function unreadableKeyOk(key) {
@@ -327,21 +330,33 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function applySavedGuides(list) {
     if (!Array.isArray(list)) return;
     var ex = loadExtra();
-    ex.marks = list.filter(function (m) {
-      return typeof m === "string" && GUIDES.some(function (g) { return g.id === m; });
-    }).slice(0, 5);
+    ex.marks = cleanMarks(list);
+    saveExtra();
+  }
+  function applyPendingExtra(extra) {
+    if (!extra) return;
+    var ex = loadExtra();
+    if (extra.targets !== undefined) ex.targets = cleanTargets(extra.targets);
+    if (extra.calcs !== undefined) ex.calcs = cleanCalcs(extra.calcs);
+    if (extra.streak !== undefined) {
+      var streak = cleanStreak(extra.streak);
+      if (streak) ex.streak = streak;
+    }
     saveExtra();
   }
   function applyImport(parsed) {
     var guides = pendingGuides;
+    var extra = pendingExtra;
     pendingImport = null;
     pendingGuides = null;
+    pendingExtra = null;
     holdStores = false;
     S.holdAsk = "";
     S.backupError = "";
     kit = parsed;
     save();
     if (Array.isArray(guides)) applySavedGuides(guides);
+    applyPendingExtra(extra);
     applyThemeColor(kit.theme === "dark" ? "dark" : "light");
     S.sheet = null;
     render();
@@ -349,6 +364,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function resetKit() {
     pendingImport = null;
     pendingGuides = null;
+    pendingExtra = null;
     holdStores = false;
     S.holdAsk = "";
     var keepTheme = kit.theme === "dark" ? "dark" : "light";
@@ -442,8 +458,25 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     push();
     render();
   }
+  function sheetTriggerSelector(el) {
+    if (!el || !el.getAttribute || !root.contains(el) || el.closest(".sl2-sheet")) return "";
+    if (el.id) return "#" + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id);
+    var act = el.getAttribute("data-act");
+    if (!act) return "";
+    var sel = "[data-act='" + act + "']";
+    ["data-sheet", "data-tab", "data-u", "data-id", "data-guide"].forEach(function (name) {
+      var v = el.getAttribute(name);
+      if (v) sel += "[" + name + "='" + String(v).replace(/'/g, "") + "']";
+    });
+    return sel;
+  }
   function openSheet(name) {
+    if (!S.sheet) {
+      var sel = sheetTriggerSelector(document.activeElement);
+      if (sel) sheetTrigger = sel;
+    }
     S.sheet = name;
+    focusSheetNext = true;
     push();
     render();
   }
@@ -623,7 +656,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function bar(title, back, right) {
     return '<div class="sl2-bar">' +
       (back ? '<button type="button" class="sl2-icon" data-act="' + (back === "close" ? "sheet-close" : "back") + '" aria-label="Indietro">' + icon(I.back) + "</button>" : "") +
-      "<h2>" + esc(title) + "</h2>" + (right || "") + "</div>";
+      "<h2" + (back === "close" ? ' id="sl2-sheet-title"' : "") + ">" + esc(title) + "</h2>" + (right || "") + "</div>";
   }
   function stepBar(n, total, half) {
     var out = "";
@@ -1144,7 +1177,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       (v.label ? '<span class="badge">' + esc(v.label) + "</span>" : "") + '<span class="go">' + icon(I.chev) + "</span></button>";
   }
   function sheetHead(thumb, title, sub) {
-    return '<div class="shh">' + thumb + '<span class="tt"><b>' + esc(title) + "</b><small>" + esc(sub) + '</small></span><button type="button" class="close" data-act="close-x" aria-label="Chiudi">' + icon(I.x) + "</button></div>";
+    return '<div class="shh">' + thumb + '<span class="tt"><b id="sl2-sheet-title">' + esc(title) + "</b><small>" + esc(sub) + '</small></span><button type="button" class="close" data-act="close-x" aria-label="Chiudi">' + icon(I.x) + "</button></div>";
   }
   function ownedDetail(lens) {
     var v = verdict(lens);
@@ -1608,7 +1641,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function backupJson() {
     var doc = {};
     try { doc = JSON.parse(L.serializeKit(kit)); } catch (e) { doc = {}; }
-    doc.savedGuides = loadExtra().marks.slice();
+    var ex = loadExtra();
+    var targets = {};
+    doc.savedGuides = ex.marks.slice();
+    Object.keys(ex.targets).forEach(function (k) { targets[k] = ex.targets[k]; });
+    doc.targets = targets;
+    doc.calcs = ex.calcs.map(function (c) {
+      return { id: c.id, f1: c.f1, f2: c.f2, a1: c.a1, lensU: c.lensU || null, bodyId: c.bodyId || null };
+    });
+    if (ex.streak && ex.streak.last) doc.streak = { last: ex.streak.last, n: ex.streak.n };
     return JSON.stringify(doc);
   }
   function backupSheet() {
@@ -1846,7 +1887,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     else if (n === "about") html = aboutSheet();
     if (!html) return "";
     var full = FULL[n] === 1;
-    return '<div class="sl2-sheet' + (full ? " full" : "") + '" data-act="sheet-close" data-sheet-name="' + esc(n) + '"><div class="sl2-panel" data-stop="1"><div class="sl2-grip" data-drag="1"></div>' + html + "</div></div>";
+    return '<div class="sl2-sheet' + (full ? " full" : "") + '" role="dialog" aria-modal="true" aria-labelledby="sl2-sheet-title" data-act="sheet-close" data-sheet-name="' + esc(n) + '"><div class="sl2-panel" tabindex="-1" data-stop="1"><div class="sl2-grip" data-drag="1"></div>' + html + "</div></div>";
   }
   function page() {
     if (S.quiz) return quizBlock();
@@ -1895,6 +1936,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         el.focus();
         try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {}
       }
+    }
+    if (focusSheetNext && S.sheet) {
+      focusSheetNext = false;
+      var panel = root.querySelector(".sl2-sheet[role='dialog'] .sl2-panel");
+      var nextFocus = panel && panel.querySelector("button, a[href], input, select, textarea");
+      if (nextFocus) nextFocus.focus();
+      else if (panel) panel.focus();
+    } else if (!S.sheet && !S.shareText && sheetTrigger) {
+      var backTo = null;
+      try { backTo = root.querySelector(sheetTrigger); } catch (err) { backTo = null; }
+      sheetTrigger = "";
+      if (backTo) backTo.focus();
     }
     if (keepY != null) {
       var nextScroll = root.querySelector(".sl2-scroll");
@@ -2111,6 +2164,52 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   var EXTRA_KEY = "sensorlens.v2.extra";
   var extraCache = null;
+  function cleanTargets(raw) {
+    var out = Object.create(null);
+    if (raw && typeof raw === "object") {
+      Object.keys(raw).slice(0, 400).forEach(function (k) {
+        var v = raw[k];
+        if (k.length < 200 && k !== "__proto__" && Number.isInteger(v) && v > 0 && v < 1000000) out[k] = v;
+      });
+    }
+    return out;
+  }
+  function cleanStreak(raw) {
+    if (raw && /^\d{4}-\d{2}-\d{2}$/.test(String(raw.last)) && Number.isInteger(raw.n) && raw.n > 0 && raw.n < 100000) return { last: raw.last, n: raw.n };
+    return null;
+  }
+  function cleanMarks(list) {
+    var seen = Object.create(null);
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (m) {
+      if (typeof m !== "string" || seen[m]) return;
+      if (!GUIDES.some(function (g) { return g.id === m; })) return;
+      seen[m] = 1;
+      out.push(m);
+    });
+    return out.slice(0, 5);
+  }
+  function cleanCalcs(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (c) {
+      return c && typeof c === "object" && typeof c.id === "string" && /^c-[a-z0-9]{4,12}$/.test(c.id) &&
+        typeof c.f1 === "number" && isFinite(c.f1) && c.f1 > 0 && c.f1 < 2000 && typeof c.a1 === "number" && isFinite(c.a1) && c.a1 > 0 && c.a1 < 64 &&
+        (c.lensU == null || (typeof c.lensU === "string" && c.lensU.length < 200)) &&
+        (c.bodyId == null || (typeof c.bodyId === "string" && /^[a-z0-9-]{1,60}$/.test(c.bodyId)));
+    }).slice(0, 40).map(function (c) {
+      return { id: c.id, f1: c.f1, f2: safeF2(c.f1, c.f2), a1: c.a1, lensU: c.lensU || null, bodyId: c.bodyId || null };
+    });
+  }
+  function extraFromBackup(data) {
+    if (!data || typeof data !== "object") return null;
+    var out = {};
+    var any = false;
+    if (Object.prototype.hasOwnProperty.call(data, "targets")) { out.targets = data.targets; any = true; }
+    if (Object.prototype.hasOwnProperty.call(data, "calcs")) { out.calcs = data.calcs; any = true; }
+    if (Object.prototype.hasOwnProperty.call(data, "streak")) { out.streak = data.streak; any = true; }
+    return any ? out : null;
+  }
   function todayKey(d) {
     var x = d || new Date();
     var m = x.getMonth() + 1;
@@ -2124,27 +2223,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       var raw = storageGet(EXTRA_KEY);
       var d = raw && raw.length < 20000 ? JSON.parse(raw) : null;
       if (d && typeof d === "object") {
-        if (d.streak && /^\d{4}-\d{2}-\d{2}$/.test(String(d.streak.last)) && Number.isInteger(d.streak.n) && d.streak.n > 0 && d.streak.n < 100000) out.streak = { last: d.streak.last, n: d.streak.n };
-        if (d.targets && typeof d.targets === "object") {
-          Object.keys(d.targets).slice(0, 400).forEach(function (k) {
-            var v = d.targets[k];
-            if (k.length < 200 && k !== "__proto__" && Number.isInteger(v) && v > 0 && v < 1000000) out.targets[k] = v;
-          });
-        }
-        if (Array.isArray(d.marks)) out.marks = d.marks.filter(function (m) { return GUIDES.some(function (g) { return g.id === m; }); }).slice(0, 5);
+        var streak = cleanStreak(d.streak);
+        if (streak) out.streak = streak;
+        out.targets = cleanTargets(d.targets);
+        if (Array.isArray(d.marks)) out.marks = cleanMarks(d.marks);
         if (Array.isArray(d.quizSeen)) out.quizSeen = d.quizSeen.filter(function (id) { return QUIZ.some(function (q) { return q.id === id; }); }).slice(0, QUIZ.length);
         if (typeof d.lastExample === "string" && /^[a-z0-9-]{1,60}$/.test(d.lastExample)) out.lastExample = d.lastExample;
         if (Array.isArray(d.exampleOrder)) out.exampleOrder = d.exampleOrder.filter(function (id) { return typeof id === "string" && /^[a-z0-9-]{1,60}$/.test(id); }).slice(0, 12);
-        if (Array.isArray(d.calcs)) {
-          out.calcs = d.calcs.filter(function (c) {
-            return c && typeof c === "object" && typeof c.id === "string" && /^c-[a-z0-9]{4,12}$/.test(c.id) &&
-              typeof c.f1 === "number" && isFinite(c.f1) && c.f1 > 0 && c.f1 < 2000 && typeof c.a1 === "number" && isFinite(c.a1) && c.a1 > 0 && c.a1 < 64 &&
-              (c.lensU == null || (typeof c.lensU === "string" && c.lensU.length < 200)) &&
-              (c.bodyId == null || (typeof c.bodyId === "string" && /^[a-z0-9-]{1,60}$/.test(c.bodyId)));
-          }).slice(0, 40).map(function (c) {
-            return { id: c.id, f1: c.f1, f2: safeF2(c.f1, c.f2), a1: c.a1, lensU: c.lensU || null, bodyId: c.bodyId || null };
-          });
-        }
+        if (Array.isArray(d.calcs)) out.calcs = cleanCalcs(d.calcs);
       }
     } catch (e) {}
     extraCache = out;
@@ -2275,6 +2361,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<button type="button" class="cta" data-act="share-close">Chiudi</button></div></div>';
   }
   function copyViaTextarea(text) {
+    var prev = document.activeElement;
     var area = document.createElement("textarea");
     area.value = text;
     area.setAttribute("readonly", "");
@@ -2290,6 +2377,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       ok = document.execCommand("copy");
     } catch (e) { ok = false; }
     area.remove();
+    if (prev && prev !== area && typeof prev.focus === "function") {
+      try { prev.focus(); } catch (e2) {}
+    }
     return !!ok;
   }
   function deliverText(text, onSuccess) {
@@ -2843,7 +2933,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (act === "example") { loadExample(); return; }
     if (act === "export-unreadable") { exportUnreadable(); return; }
     if (act === "restart-hold") { pendingImport = null; S.holdAsk = "restart"; render(); return; }
-    if (act === "hold-no") { pendingImport = null; pendingGuides = null; S.holdAsk = ""; render(); return; }
+    if (act === "hold-no") { pendingImport = null; pendingGuides = null; pendingExtra = null; S.holdAsk = ""; render(); return; }
     if (act === "hold-yes") {
       if (S.holdAsk === "import" && pendingImport) { applyImport(pendingImport); return; }
       resetKit();
@@ -3077,6 +3167,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           return;
         }
         pendingGuides = data && Array.isArray(data.savedGuides) ? data.savedGuides.slice() : null;
+        pendingExtra = extraFromBackup(data);
         if (holdStores && !copyIsSafe()) {
           pendingImport = parsed;
           S.backupError = "";
@@ -3187,6 +3278,19 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     replaceNav();
     root.addEventListener("click", onClick);
+    document.addEventListener("keydown", function (ev) {
+      if (!document.documentElement.classList.contains("sl2")) return;
+      if (ev.key !== "Escape") return;
+      if (S.shareText) {
+        ev.preventDefault();
+        S.shareText = "";
+        render();
+        return;
+      }
+      if (!S.sheet) return;
+      ev.preventDefault();
+      closeSheet();
+    });
     root.addEventListener("input", onInput);
     root.addEventListener("change", onChange);
     root.addEventListener("pointerdown", onPointerDown);
