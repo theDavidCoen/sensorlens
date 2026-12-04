@@ -6,6 +6,7 @@ This file derives the origin from that URL and opts in with ?mobile=1.
 """
 import json
 import os
+import re
 import tempfile
 from urllib.parse import urlsplit
 
@@ -1166,6 +1167,151 @@ with sync_playwright() as p:
     dr.wait_for_selector(".sl2-sheet", state="detached")
     chk("a long sheet drag closes the sheet", dr.locator(".sl2-sheet").count() == 0)
     drag.close()
+
+    theme = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    thp = theme.new_page()
+    open_mobile(thp)
+    thp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    thp.wait_for_selector("[data-act='theme'][data-theme='light']")
+    thp.evaluate("""() => {
+      const b = document.querySelector("[data-act='theme'][data-theme='light']");
+      b.setAttribute('data-theme', 'blue');
+      b.click();
+    }""")
+    thp.wait_for_timeout(200)
+    blue_raw = thp.evaluate("() => localStorage.getItem('sensorlens.v2')")
+    chk("a theme button outside light and dark does not store that theme",
+        blue_raw in (None, "") or ('"theme":"blue"' not in blue_raw and '"theme":"light"' in blue_raw), blue_raw)
+    thp.locator("[data-act='theme'][data-theme='dark']").click()
+    thp.wait_for_function("() => { const r = localStorage.getItem('sensorlens.v2'); return !!r && r.indexOf('\"theme\":\"dark\"') >= 0; }")
+    chk("the dark theme button still stores dark", '"theme":"dark"' in thp.evaluate("() => localStorage.getItem('sensorlens.v2')"))
+    theme.close()
+
+    m43 = "/scheda-prodotto/panasonic-lumix-g-25mm-f1-7-asph/"
+    fmt = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    fp = fmt.new_page()
+    open_mobile(fp)
+    fp.locator("#sl2-q").fill("Lumix G 25mm f/1.7")
+    fp.locator("[data-act='pick-lens'][data-u='%s']" % m43).click()
+    fp.wait_for_selector("#sl2-cam")
+    fp.locator("[data-act='sensor'][data-id='ff']").click()
+    fp.locator("[data-act='scelta-go']").click()
+    fp.wait_for_selector("#sl2-result[data-fit='0']")
+    ff_text = fp.locator("#sl2-result").inner_text()
+    chk("M4/3 25mm on full frame shows Attacco diverso and no equivalents",
+        "Attacco diverso" in ff_text and "Compatibile" not in ff_text and "f/1,7" not in ff_text and "focale equivalente" not in ff_text, ff_text[:240])
+    fmt.close()
+
+    sony = "/scheda-prodotto/sony-fe-35mm-f1-4-gm/"
+    ffok = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    sp = ffok.new_page()
+    open_mobile(sp)
+    sp.locator("#sl2-q").fill("35mm F/1.4 GM")
+    sp.locator("[data-act='pick-lens'][data-u='%s']" % sony).click()
+    sp.wait_for_selector("#sl2-cam")
+    sp.locator("[data-act='sensor'][data-id='ff']").click()
+    sp.locator("[data-act='scelta-go']").click()
+    sp.wait_for_selector("#sl2-result")
+    sony_text = sp.locator("#sl2-result").inner_text()
+    chk("a Sony lens on full frame still shows equivalents", "Attacco diverso" not in sony_text and "35 mm" in sony_text, sony_text[:240])
+    ffok.close()
+
+    first, second, third, fourth = (
+        '{"v":99,"note":"first"}', '{"v":99,"note":"second"}', '{"v":99,"note":"third"}', '{"v":99,"note":"fourth"}'
+    )
+    copies = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    copies.add_init_script(
+        "localStorage.setItem('sensorlens.v2', %s);"
+        "localStorage.setItem('sensorlens.v2.unreadable', %s);"
+        "localStorage.setItem('sensorlens.v2.unreadable.1000-1', %s);"
+        "localStorage.setItem('sensorlens.v2.unreadable.1000-2', %s);"
+        % (json.dumps(fourth), json.dumps(first), json.dumps(second), json.dumps(third))
+    )
+    cp = copies.new_page()
+    open_mobile(cp)
+    kept = cp.evaluate("""() => {
+      const rows = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('sensorlens.v2.unreadable') === 0) rows.push([k, localStorage.getItem(k)]);
+      }
+      return {rows, raw: localStorage.getItem('sensorlens.v2')};
+    }""")
+    kept_vals = [row[1] for row in kept["rows"]]
+    chk("a new unreadable document does not overwrite the older copy",
+        kept["raw"] == fourth and first in kept_vals and fourth in kept_vals and second not in kept_vals and len(kept_vals) <= 3, kept)
+    copies.close()
+
+    big = "{" + ("x" * 4500000)
+    huge = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    huge.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(big))
+    hp2 = huge.new_page()
+    open_mobile(hp2)
+    hp2.wait_for_selector("[data-hold='1']")
+    hold_text = hp2.locator("[data-hold='1']").inner_text()
+    chk("a huge unreadable kit shows the hold banner and the copy warning",
+        "Esporta copia" in hold_text and "Ricomincia" in hold_text and "non è entrata" in hold_text, hold_text[:300])
+    hp2.locator("[data-act='restart-hold']").click()
+    hp2.wait_for_selector("[data-hold-ask='1']")
+    hp2.locator("[data-act='hold-no']").click()
+    chk("cancelling Ricomincia keeps the original", hp2.evaluate("() => localStorage.getItem('sensorlens.v2')") == big)
+    hp2.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    hp2.locator("[data-sheet='backup']").click()
+    hp2.wait_for_selector(".sl2-sheet")
+    chk("backup does not export an empty kit while the original is held",
+        "v\":2" not in hp2.locator(".sl2-sheet").inner_text() and hp2.locator("#sl2-backup").count() == 0)
+    hp2.locator(".sl2-sheet [data-act='reset']").click()
+    hp2.wait_for_selector("[data-hold-ask='1']")
+    hp2.locator("[data-act='hold-no']").click()
+    chk("cancelling Azzera keeps the uncopied original", hp2.evaluate("() => localStorage.getItem('sensorlens.v2')") == big)
+    with hp2.expect_download() as download:
+        hp2.locator("[data-act='export-unreadable']").first.click()
+    saved = download.value
+    chk("Esporta copia downloads the raw unreadable file",
+        saved.suggested_filename.endswith(".json") and open(saved.path(), encoding="utf-8").read() == big)
+    hp2.wait_for_timeout(200)
+    after = hp2.locator("[data-hold='1']").inner_text()
+    chk("after export the banner no longer says the copy failed", "non è entrata" not in after, after[:240])
+    huge.close()
+
+    ver = re.search(r'var APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"', open(os.path.join(REPO, "src", "v2", "logic.js"), encoding="utf-8").read()).group(1)
+    about = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    ap = about.new_page()
+    open_mobile(ap)
+    ap.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    ap.locator("[data-act='sheet'][data-sheet='about']").click()
+    ap.wait_for_selector("[data-about='1']")
+    about_text = ap.locator(".sl2-sheet").inner_text()
+    chk("the about sheet shows the name, the claim and the shared version",
+        "SensorLens" in about_text and "3 tocchi" in about_text and ("Versione " + ver) in about_text, about_text[:240])
+    link_info = ap.evaluate("""() => [...document.querySelectorAll('[data-about] a')].map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target')}))""")
+    hrefs = [row["href"] for row in link_info]
+    chk("about links are https and use rel=noopener",
+        hrefs == ["https://github.com/theDavidCoen/sensorlens", "https://www.sensorlens.it/privacy-cookie.html"]
+        and all(row["href"].startswith("https://") and "noopener" in (row["rel"] or "") and row["target"] == "_blank" for row in link_info),
+        link_info)
+    box = ap.locator(".sl2-grip").first.bounding_box()
+    ax, ay = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    ap.mouse.move(ax, ay)
+    ap.mouse.down()
+    ap.mouse.move(ax, ay + 24, steps=12)
+    ap.mouse.up()
+    ap.wait_for_timeout(300)
+    sprung_about = ap.evaluate("() => { const p = document.querySelector('.sl2-panel'); return {open: !!document.querySelector('.sl2-sheet'), transform: p ? getComputedStyle(p).transform : ''}; }")
+    chk("a short about-sheet drag springs back", sprung_about["open"] and sprung_about["transform"] in ("none", "matrix(1, 0, 0, 1, 0, 0)"), sprung_about)
+    ap.mouse.move(ax, ay)
+    ap.mouse.down()
+    ap.mouse.move(ax, ay + 220, steps=12)
+    ap.mouse.up()
+    ap.wait_for_selector(".sl2-sheet", state="detached")
+    chk("a long about-sheet drag closes it", ap.locator(".sl2-sheet").count() == 0)
+    ap.evaluate("() => { SL2.VERSION = '<img src=x onerror=window.__sl2xss=9>'; }")
+    ap.locator("[data-act='sheet'][data-sheet='about']").click()
+    ap.wait_for_selector("[data-about='1']")
+    about_html = ap.locator("[data-about='1']").inner_html()
+    chk("a poisoned version is escaped in the about sheet",
+        "&lt;img" in about_html and ap.locator("[data-about='1'] img").count() == 0 and ap.evaluate("() => window.__sl2xss || 0") == 0, about_html[:240])
+    about.close()
 
     browser.close()
 

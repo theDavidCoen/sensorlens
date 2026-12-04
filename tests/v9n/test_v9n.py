@@ -242,9 +242,12 @@ chk(
         re.I,
     ),
 )
-for extra in ("sitemap.xml", "robots.txt", "manifest.webmanifest", "privacy-cookie.html"):
+for extra in ("sitemap.xml", "robots.txt", "manifest.webmanifest"):
     extra_text = open(os.path.join(SITE, extra), encoding="utf-8").read()
     chk(f"{extra} has no OpticalLimits string", "opticallimits" not in extra_text.lower())
+priv = open(os.path.join(SITE, "privacy-cookie.html"), encoding="utf-8").read()
+chk("privacy-cookie.html names OpticalLimits only as a link you open",
+    "https://www.opticallimits.com/" in priv and "solo se la apri tu" in priv)
 
 import tempfile
 

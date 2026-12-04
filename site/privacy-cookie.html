@@ -88,7 +88,8 @@ footer{max-width:68ch;margin:0 auto;padding:0 22px 48px;color:var(--mut);font-si
     <li><code>equivFF.installa</code>: se scegli «Non ora», oppure se annulli la finestra di installazione del browser, qui viene salvata solo la data di scadenza, circa 30 giorni dopo. Fino a quella data l’invito non ricompare. Il valore resta sul dispositivo e non viene inviato a nessun server. Se il browser non permette la scrittura, la scelta vale solo finché questa pagina resta aperta e non viene salvata.</li>
   </ul>
   <p>Se nel browser c’è già una delle altre chiavi elencate sopra, il sito capisce che non è la prima visita e può mostrare l’invito a installare senza un nuovo calcolo. Non viene salvato nessun contatore di visite.</p>
-  <p>L’interfaccia per telefono (schermi stretti, app installata, oppure <code>?mobile=1</code>) salva il corredo sul dispositivo: chiave <code>sensorlens.v2</code> in <code>localStorage</code> e una copia in IndexedDB (<code>sensorlens-v2</code>, archivio <code>kit</code>). Ci sono il corpo scelto, gli obiettivi, la wishlist, l’ultimo calcolo, le schede guida lette e, se lo importi tu, un riepilogo di conteggi senza nomi di file, percorsi, date o posizione. Il backup JSON resta sul telefono finché non lo copi. Questi dati non vengono inviati a nessun server.</p>
+  <p>Non c’è un account e non c’è un accesso. Nessuno si registra, e SensorLens non ha un profilo sul server.</p>
+  <p>L’interfaccia per telefono (schermi stretti, app installata, oppure <code>?mobile=1</code>) salva il corredo sul dispositivo: chiave <code>sensorlens.v2</code> in <code>localStorage</code>, lo stato extra in <code>sensorlens.v2.extra</code>, e una copia in IndexedDB (<code>sensorlens-v2</code>, archivio <code>kit</code>). Ci sono il corpo scelto, gli obiettivi, la wishlist, l’ultimo calcolo, le schede guida lette, il tema e, se lo importi tu, un riepilogo di conteggi senza nomi di file, percorsi, date o posizione. Se un salvataggio non si legge, il testo originale resta in <code>sensorlens.v2</code> e una copia, quando la memoria del telefono la accetta, va in <code>sensorlens.v2.unreadable</code> (al massimo tre copie). Il backup JSON resta sul telefono finché non lo esporti. Questi dati non vengono inviati a nessun server.</p>
   <p>Non si usa <code>sessionStorage</code>. Questi dati restano sul tuo dispositivo: non vengono inviati
     a SensorLens, a David Coen, né a terzi, e non servono a profilarti o a farti pubblicità.</p>
 
@@ -107,6 +108,10 @@ footer{max-width:68ch;margin:0 auto;padding:0 22px 48px;color:var(--mut);font-si
     <code>update-status.json</code> (data dell’ultimo aggiornamento dei cataloghi e delle foto).</p>
 
   <h2>Risorse e collegamenti verso altri siti</h2>
+  <p>Il sito è pubblicato su <a href="https://www.sensorlens.it/">https://www.sensorlens.it</a>. I file
+    (pagina, cataloghi, foto, service worker) sono serviti da quel server, nginx, sulla stessa origine.
+    Non ci sono cookie di analisi o di tracciamento. Durante la visita il browser non chiama altri
+    domini: gli unici scambi sono con questa origine.</p>
   <p>La pagina non incorpora script, font, immagini o tracciatori da altri siti (la policy di sicurezza
     del documento lo impedisce). Ci sono solo <strong>collegamenti</strong> che apri tu, verso siti
     con le loro informative:</p>
@@ -116,15 +121,18 @@ footer{max-width:68ch;margin:0 auto;padding:0 22px 48px;color:var(--mut);font-si
     <li><a href="https://commons.wikimedia.org/">Wikimedia Commons</a>: crediti delle foto del carosello, delle foto reali delle sezioni «Apertura equivalente» e «Zona nitida» e di alcuni loghi (i file sono ospitati su questo sito, non caricati da Wikimedia durante la visita).</li>
     <li><a href="https://www.flickr.com/">Flickr</a>: pagina dell'autore di una serie di foto reali della sezione «Apertura equivalente», indicata nei crediti.</li>
     <li><a href="https://creativecommons.org/">Creative Commons</a>: testi delle licenze delle foto (CC0, CC BY 2.0, CC BY-SA 4.0), collegati nei crediti.</li>
+    <li><a href="https://www.opticallimits.com/">OpticalLimits</a>: scheda del giudizio, solo se la apri tu.</li>
+    <li><a href="https://github.com/theDavidCoen/sensorlens">GitHub</a>: codice del progetto, dalla scheda Informazioni.</li>
   </ul>
   <p>Cliccando quei collegamenti lasci SensorLens e si applicano le informative di quei titolari.</p>
 
   <h2>Titolare del trattamento</h2>
   <p>David Coen. Per domande su questa informativa puoi scrivere a
     <a href="mailto:info@davidcoen.it">info@davidcoen.it</a>,
-    lo stesso indirizzo già indicato su <a href="https://davidcoen.it/">davidcoen.it</a>.</p>
+    lo stesso indirizzo già indicato su <a href="https://davidcoen.it/">davidcoen.it</a>.
+    Per il codice e le segnalazioni: <a href="https://github.com/theDavidCoen/sensorlens">github.com/theDavidCoen/sensorlens</a>.</p>
 
-  <p class="upd">Ultimo aggiornamento: 25 novembre 2026.</p>
+  <p class="upd">Ultimo aggiornamento: 25 novembre 2026. Integrazione del 4 dicembre 2026: nessun account, corredo sul telefono, copie illeggibili, hosting e collegamento al codice.</p>
 </main>
 <footer>
   <a href="./" id="homeLink2">Torna a SensorLens</a>

@@ -345,4 +345,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-License to be defined.
+SensorLens is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/). The text is in [LICENSE](LICENSE). SPDX identifier: `PolyForm-Noncommercial-1.0.0`.
+
+Required Notice: Copyright (c) 2026 David Coen.
+
+Third-party photos and marks keep their own licences and are not covered by PolyForm:
+
+- Depth-of-field photos: CC BY 2.0 (waiam cia / Flickr), CC BY-SA 4.0 (Alex1ruff), and CC0. Details and files are in [CREDITS.md](CREDITS.md).
+- Hero carousel photos: CC0, from Wikimedia Commons. See `site/hero/credits.json`.
+- The hero image made for this site was upscaled with Real-ESRGAN x4plus. Brand logos belong to their owners (Wikimedia Commons and the producers) and are a visual reference only. The classic page credits them in the footer.
+- Catalogue data and product photos are used to link to RCE Foto. They are not relicensed by this file.

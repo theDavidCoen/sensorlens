@@ -4,6 +4,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   root.SL2 = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  var APP_VERSION = "2.1.0";
   var STORAGE_KEY = "sensorlens.v2";
   var IDB_NAME = "sensorlens-v2";
   var RCE_ORIGIN = "https://www.rcefoto.com";
@@ -479,9 +480,14 @@
       allowed.kits = 1;
       allowed.activeKitId = 1;
     }
+    var blocked = Object.create(null);
+    blocked["__proto__"] = 1;
+    blocked.constructor = 1;
+    blocked.prototype = 1;
     var keys = Object.keys(raw);
     for (var i = 0; i < keys.length; i++) {
-      if (!Object.prototype.hasOwnProperty.call(allowed, keys[i])) return null;
+      if (Object.prototype.hasOwnProperty.call(blocked, keys[i])) return null;
+      if (!Object.prototype.hasOwnProperty.call(allowed, keys[i])) continue;
     }
     var kit = emptyKit();
     kit.bodyId = cleanBodyId(raw.bodyId);
@@ -652,6 +658,7 @@
   ].join("\n");
 
   return {
+    VERSION: APP_VERSION,
     STORAGE_KEY: STORAGE_KEY,
     IDB_NAME: IDB_NAME,
     RCE_ORIGIN: RCE_ORIGIN,

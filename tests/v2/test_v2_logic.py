@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -94,6 +95,8 @@ const kit = SL2.parseKit({
   guideRead: ["crop"], exif: ex, example: false, showWish: true, filename: "nope.jpg"
 });
 out.kitRejected = kit === null;
+out.kitBody = kit && kit.bodyId;
+out.kitFile = !!(kit && Object.prototype.hasOwnProperty.call(JSON.parse(SL2.serializeKit(kit)), "filename"));
 const kit2 = SL2.parseKit({
   v: 1, bodyId: "sony-a6700",
   owned: [{ u: "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/" }, { id: "m-abc123" }],
@@ -162,6 +165,14 @@ const poisonTheme = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [], wish: 
 out.poisonTheme = poisonTheme && poisonTheme.theme;
 out.poisonManual = poisonTheme && poisonTheme.manual[0] && poisonTheme.manual[0].id;
 out.poisonSer = poisonTheme && JSON.parse(SL2.serializeKit(poisonTheme)).theme;
+const v1kits = SL2.parseKit({
+  v: 1, bodyId: "sony-a6700", owned: [], wish: [], manual: [],
+  kits: [{ id: "k-evil", bodyId: "sony-a7-iv", sys: "sony-e" }],
+  activeKitId: "k-evil", extra: 1
+});
+out.v1evil = v1kits ? v1kits.kits.map(k => k.id) : null;
+out.v1evilBody = v1kits ? v1kits.bodyId : null;
+out.version = SL2.VERSION;
 out.ctorKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"constructor":1}'));
 out.protoKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"__proto__":{"x":1}}'));
 out.gap30 = SL2.coverageGaps([[30, 30]]).map(g => g.id + ":" + g.label);
@@ -215,7 +226,7 @@ chk("name normalization", R["norm"] == "sony fe 85 f1.4 gm ii", R["norm"])
 chk("zoom parse", R["spec"]["f1"] == 24 and R["spec"]["f2"] == 70 and R["spec"]["a1"] == 2.8, R["spec"])
 chk("EXIF aggregate accepted", R["exifOk"] is True)
 chk("filename, GPS, path and extra fields rejected", R["pii"] is False and R["gps"] is False and R["path"] is False and R["extra"] is False, R)
-chk("unexpected kit key rejected", R["kitRejected"] is True)
+chk("an unknown kit key is dropped and the kit is kept", R["kitRejected"] is False and R["kitBody"] == "sony-a6700" and R["kitFile"] is False, R)
 chk("kit round trip keeps body, manual lens and exif match",
     R["round"]["bodyId"] == "sony-a6700" and R["round"]["manual"][0]["id"] == "m-abc123" and R["round"]["exif"]["lenses"][2]["matchU"].endswith("gm-ii/") and R["round"]["example"] is True,
     R["round"])
@@ -244,5 +255,20 @@ chk("wide gap is sotto 28 mm eq. and 30 mm does not close it", R["gap30"] == ["w
 chk("tele gap starts at 135 mm eq.", R["gap134"] == ["tele"] and R["gap135"] == [] and R["cover135"] is True and R["cover134"] is False, R)
 chk("a duplicate kit id is kept once", R["dupKits"] == ["k-a"], R["dupKits"])
 chk("a kit id of k-__proto__ is dropped", R["protoKit"] == ["k-ok"], R["protoKit"])
+chk("a v1 document does not keep a kits list", R["v1evil"] == ["k-migrated"] and R["v1evilBody"] == "sony-a6700", R)
+logic_src = open(LOGIC, encoding="utf-8").read()
+sw_src = open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()
+cl_src = open(os.path.join(REPO, "CHANGELOG.md"), encoding="utf-8").read()
+logic_ver = re.search(r'var APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"', logic_src)
+sw_ver = re.search(r'const APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"', sw_src)
+cl_ver = re.search(r"## \[([0-9]+\.[0-9]+\.[0-9]+)\]", cl_src)
+chk("APP_VERSION matches the changelog top and the service worker",
+    logic_ver and sw_ver and cl_ver and logic_ver.group(1) == sw_ver.group(1) == cl_ver.group(1) == R["version"],
+    (None if not logic_ver else logic_ver.group(1), None if not sw_ver else sw_ver.group(1), None if not cl_ver else cl_ver.group(1), R.get("version")))
+priv = open(os.path.join(REPO, "site", "privacy-cookie.html"), encoding="utf-8").read()
+chk("privacy page states no account, on-device stores, hosting and the repo",
+    "Non c’è un account" in priv and "sensorlens.v2.unreadable" in priv and "IndexedDB" in priv
+    and "nginx" in priv and "https://github.com/theDavidCoen/sensorlens" in priv
+    and "Non ci sono cookie di analisi" in priv and "https://www.sensorlens.it/" in priv)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)
