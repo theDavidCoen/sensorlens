@@ -124,7 +124,7 @@ chk("CREDITS.md: authors, licences and links", all(x in cr for x in ("waiam cia"
     "Wilfredor", "CC0", "Promenade_des_Premiers_Ministres", "Alex Neman", "Blond_woman_from_behind", "dof-scene-person.webp")) and "Smiling_woman" not in cr and "rawpixel" not in cr
     and "Brooke Cagle" not in cr and "Man_in_denim" not in cr)
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
-chk("SW: cache sensorlens-v2-2 (0.17.0), deletes the previous sensorlens-* caches (v9m-7 included)", 'const VERSION = "sensorlens-v2-2";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw and "opticallimits-logo.png" not in sw)
+chk("SW: cache sensorlens-v2-3 (0.17.0), deletes the previous sensorlens-* caches (v9m-7 included)", 'const VERSION = "sensorlens-v2-3";' in sw and 'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw and "opticallimits-logo.png" not in sw)
 chk("page: \"Simulazione illustrativa su foto reali\" notice and the declared x3 amplification", "Simulazione illustrativa su foto reali" in H and "amplificato 3 volte per entrambi i sensori" in H)
 chk("page: no vector figure left in the scene (no \"fiori / lampione / alberi\")", not re.search(r"fiori|lampione|alberi a 40", H))
 chk("page: common blur reduction and the 12 m limit declared in the note", "tutte e due vengono ridotte con lo stesso fattore" in H and "fino a 12 m, sempre davanti allo sfondo" in H)

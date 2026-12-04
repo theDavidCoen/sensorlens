@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SensorLens 2.1.0 mobile shell on the frozen 0.17.0 page.
+"""SensorLens 2.2.0 mobile shell on the frozen 0.17.0 page.
 
 Input:  $SENSORLENS_BUILD_DIR/index.v9o.html (sha256 2dcbf483..., output of src/v9o/build_v9o.py).
 Output: $SENSORLENS_BUILD_DIR/index.v2.html (== site/index.html).

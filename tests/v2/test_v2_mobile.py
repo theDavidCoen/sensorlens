@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2.1.0 phone UI at 390x844, plus a desktop regression of the classic page.
+"""2.2.0 phone UI at 390x844, plus a desktop regression of the classic page.
 
 The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
 This file derives the origin from that URL and opts in with ?mobile=1.
@@ -832,17 +832,36 @@ with sync_playwright() as p:
     chk("phone viewport blocks pinch zoom and uses resizes-visual", "maximum-scale=1" in vp and "user-scalable=no" in vp and "interactive-widget=resizes-visual" in vp, vp)
     nav = tp.evaluate("""() => {
       const n = document.querySelector('#sl2 .sl2-nav');
+      const shell = document.querySelector('#sl2');
       const s = getComputedStyle(n);
-      return {bottom: s.bottom, position: s.position, h: n.getBoundingClientRect().height, label: n.innerText};
+      const r = n.getBoundingClientRect();
+      let css = '';
+      for (const sheet of document.styleSheets) {
+        try { css += Array.from(sheet.cssRules).map(rule => rule.cssText).join('\\n'); } catch (e) {}
+      }
+      const navRule = css.split('}').find(part => part.indexOf('.sl2-nav') >= 0) || '';
+      return {
+        bottom: s.bottom, position: s.position, h: r.height, label: n.innerText,
+        shell: getComputedStyle(shell).position, transform: getComputedStyle(shell).transform,
+        gap: Math.abs(window.innerHeight - r.bottom),
+        inScroll: !!n.closest('.sl2-scroll'),
+        scrollers: document.querySelectorAll('#sl2 .sl2-scroll').length,
+        dvh: css.indexOf('100dvh') >= 0,
+        safe: navRule.indexOf('safe-area-inset-bottom') >= 0,
+        pinned: navRule.indexOf('bottom') >= 0
+      };
     }""")
-    chk("tab bar is fixed at the layout bottom", nav["position"] == "fixed" and nav["bottom"] == "0px" and nav["h"] >= 70 and "Corredo" in nav["label"], nav)
+    chk("tab bar is a sibling at the bottom of the dvh shell",
+        nav["shell"] == "fixed" and nav["transform"] == "none" and nav["dvh"] is True
+        and nav["inScroll"] is False and nav["scrollers"] == 1 and nav["safe"] is True and nav["pinned"] is True
+        and nav["bottom"] == "0px" and nav["gap"] <= 1 and nav["h"] >= 70 and "Corredo" in nav["label"], nav)
     tp.locator("[data-preset='ritratto']").click()
     tp.wait_for_selector("[data-act='preset-go']")
     chk("a preset selects a card and does not leave step 1", tp.locator("#sl2-cam").count() == 0 and tp.locator("#sl2-result").count() == 0 and "Avanti" in tp.locator("#sl2").inner_text())
-    tp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
-    tp.wait_for_selector("[data-settings='1']")
-    chk("settings offer Tema: Chiaro / Scuro", "Tema: Chiaro / Scuro" in tp.locator("[data-settings]").inner_text() and "Chiaro" in tp.locator("[data-settings]").inner_text() and "Scuro" in tp.locator("[data-settings]").inner_text())
-    tp.locator("[data-act='theme'][data-theme='dark']").click()
+    tp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    tp.wait_for_selector("[data-theme-toggle='1']")
+    chk("home header offers the dark theme", tp.locator("[data-theme-toggle='1']").get_attribute("aria-label") == "Tema scuro" and tp.locator("[data-settings='1']").count() == 0)
+    tp.locator("[data-theme-toggle='1']").click()
     tp.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'")
     contrast = tp.evaluate("""() => {
       function lum(c) {
@@ -855,7 +874,7 @@ with sync_playwright() as p:
         const hi = Math.max(L1, L2), lo = Math.min(L1, L2);
         return (hi + 0.05) / (lo + 0.05);
       }
-      const card = document.querySelector('#sl2 .themes');
+      const card = document.querySelector('#sl2 .card');
       const nav = document.querySelector('#sl2 .sl2-nav');
       const cs = getComputedStyle(card), ns = getComputedStyle(nav);
       return {card: ratio(cs.color, cs.backgroundColor), nav: ratio(ns.color, ns.backgroundColor), theme: document.documentElement.getAttribute('data-theme')};
@@ -911,7 +930,8 @@ with sync_playwright() as p:
     lp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
     chk("invalid theme keeps the manual lens", "30 mm f/2" in lp.locator("#sl2").inner_text())
     chk("invalid theme does not become the active theme", lp.evaluate("() => document.documentElement.getAttribute('data-theme')") == "light")
-    lp.locator("[data-act='theme'][data-theme='dark']").click()
+    lp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    lp.locator("[data-theme-toggle='1']").click()
     lp.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'")
     kept_raw = lp.evaluate("() => localStorage.getItem('sensorlens.v2')")
     chk("a theme tap keeps the manual lens in storage", "m-abc123" in kept_raw and '"theme":"dark"' in kept_raw and "dark;}<style>" not in kept_raw, kept_raw[:300])
@@ -925,7 +945,8 @@ with sync_playwright() as p:
     open_mobile(hp)
     hp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
     chk("an unreadable kit boots empty", "Il tuo corredo parte da qui" in hp.locator("#sl2").inner_text() and "30 mm f/2" not in hp.locator("#sl2").inner_text())
-    hp.locator("[data-act='theme'][data-theme='dark']").click()
+    hp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    hp.locator("[data-theme-toggle='1']").click()
     hp.wait_for_timeout(250)
     stored = hp.evaluate("""async () => {
       const raw = localStorage.getItem('sensorlens.v2');
@@ -946,6 +967,26 @@ with sync_playwright() as p:
     }""")
     chk("a theme tap does not overwrite an unreadable kit", stored["raw"] == hard_raw and stored["unread"] == hard_raw and not (isinstance(stored["idb"], dict) and stored["idb"].get("v") == 2), stored)
     hard.close()
+
+    same = '{"v":99,"note":"boot-twice"}'
+    twice = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    twice.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(same))
+    tw = twice.new_page()
+    open_mobile(tw)
+    tw.wait_for_selector("[data-hold='1']")
+    open_mobile(tw)
+    tw.wait_for_selector("[data-hold='1']")
+    copy_keys = tw.evaluate("""() => {
+      const rows = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('sensorlens.v2.unreadable') === 0) rows.push([k, localStorage.getItem(k)]);
+      }
+      return rows;
+    }""")
+    chk("booting twice with the same unreadable document keeps a single copy",
+        len(copy_keys) == 1 and copy_keys[0][1] == same, copy_keys)
+    twice.close()
 
     good = {
         "v": 2, "bodyId": "sony-a6700", "owned": [{"id": "m-abc123"}], "wish": [], "manual": [manual], "theme": "light",
@@ -1172,10 +1213,10 @@ with sync_playwright() as p:
     theme = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
     thp = theme.new_page()
     open_mobile(thp)
-    thp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
-    thp.wait_for_selector("[data-act='theme'][data-theme='light']")
+    thp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    thp.wait_for_selector("[data-theme-toggle='1']")
     thp.evaluate("""() => {
-      const b = document.querySelector("[data-act='theme'][data-theme='light']");
+      const b = document.querySelector("[data-theme-toggle='1']");
       b.setAttribute('data-theme', 'blue');
       b.click();
     }""")
@@ -1183,7 +1224,8 @@ with sync_playwright() as p:
     blue_raw = thp.evaluate("() => localStorage.getItem('sensorlens.v2')")
     chk("a theme button outside light and dark does not store that theme",
         blue_raw in (None, "") or ('"theme":"blue"' not in blue_raw and '"theme":"light"' in blue_raw), blue_raw)
-    thp.locator("[data-act='theme'][data-theme='dark']").click()
+    thp.evaluate("""() => document.querySelector("[data-theme-toggle='1']").removeAttribute('data-theme')""")
+    thp.locator("[data-theme-toggle='1']").click()
     thp.wait_for_function("() => { const r = localStorage.getItem('sensorlens.v2'); return !!r && r.indexOf('\"theme\":\"dark\"') >= 0; }")
     chk("the dark theme button still stores dark", '"theme":"dark"' in thp.evaluate("() => localStorage.getItem('sensorlens.v2')"))
     theme.close()
@@ -1196,10 +1238,11 @@ with sync_playwright() as p:
     fp.locator("[data-act='pick-lens'][data-u='%s']" % m43).click()
     fp.wait_for_selector("#sl2-cam")
     fp.locator("[data-act='sensor'][data-id='ff']").click()
-    fp.locator("[data-act='scelta-go']").click()
-    fp.wait_for_timeout(250)
+    fp.wait_for_selector("[data-mount-hint='1']")
     chk("format-only Avanti stays on step 2 when the mount does not fit",
-        fp.locator("#sl2-result").count() == 0 and fp.locator("#sl2-cam").count() == 1)
+        fp.locator("#sl2-result").count() == 0 and fp.locator("#sl2-cam").count() == 1
+        and fp.locator("[data-act='scelta-go']").is_disabled()
+        and "Obiettivo con attacco diverso" in fp.locator("[data-mount-hint='1']").inner_text())
     fmt.close()
 
     sony = "/scheda-prodotto/sony-fe-35mm-f1-4-gm/"
@@ -1400,8 +1443,8 @@ with sync_playwright() as p:
     ap2.locator("[data-act='hold-yes']").click()
     ap2.wait_for_timeout(200)
     chk("the hold banner clears after Ricomincia", ap2.locator("[data-hold='1']").count() == 0)
-    ap2.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
-    ap2.locator("[data-act='theme'][data-theme='dark']").click()
+    ap2.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    ap2.locator("[data-theme-toggle='1']").click()
     ap2.wait_for_function("() => { const r = localStorage.getItem('sensorlens.v2') || ''; return r.indexOf('\"theme\":\"dark\"') >= 0; }")
     saved_after = ap2.evaluate("() => localStorage.getItem('sensorlens.v2')")
     chk("saving works after Ricomincia", '"theme":"dark"' in saved_after and saved_after != small, saved_after[:180])
@@ -1492,10 +1535,710 @@ with sync_playwright() as p:
     ap.evaluate("() => { SL2.VERSION = '<img src=x onerror=window.__sl2xss=9>'; }")
     ap.locator("[data-act='sheet'][data-sheet='about']").click()
     ap.wait_for_selector("[data-about='1']")
-    about_html = ap.locator("[data-about='1']").inner_html()
+    about_html = ap.locator(".sl2-sheet").inner_html()
     chk("a poisoned version is escaped in the about sheet",
-        "&lt;img" in about_html and ap.locator("[data-about='1'] img").count() == 0 and ap.evaluate("() => window.__sl2xss || 0") == 0, about_html[:240])
+        "&lt;img" in about_html and ap.locator(".sl2-sheet img[src='x']").count() == 0 and ap.evaluate("() => window.__sl2xss || 0") == 0, about_html[:240])
     about.close()
+
+    wish_u = "/scheda-prodotto/viltrox-af-16mm-f1-8/"
+    tgt_kit = {
+        "v": 2, "bodyId": "sony-a6700", "owned": [], "wish": [{"u": wish_u}], "manual": [],
+        "theme": "light", "kits": [{"id": "k-a", "bodyId": "sony-a6700", "sys": "sony-e"}], "activeKitId": "k-a",
+    }
+    tgt_extra = {
+        "streak": {"last": "", "n": 0}, "targets": {wish_u: 420},
+        "marks": [], "quizSeen": [], "calcs": [], "lastExample": "", "exampleOrder": [],
+    }
+    prices = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    prices.add_init_script(
+        "localStorage.setItem('sensorlens.v2', %s); localStorage.setItem('sensorlens.v2.extra', %s);"
+        % (json.dumps(json.dumps(tgt_kit)), json.dumps(json.dumps(tgt_extra)))
+    )
+    ppx = prices.new_page()
+    open_mobile(ppx)
+    ppx.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    ppx.locator("[data-view='wish']").click()
+    ppx.wait_for_selector("[data-wish='1']")
+    card = ppx.locator("[data-wish='1']").first
+    card_text = card.inner_text()
+    chk("price target editor is hidden while the flag is off",
+        "Target usato" not in card_text and "Imposta" not in card_text
+        and card.locator(".tgin, [data-target], [data-price-target]").count() == 0
+        and "RCE oggi" in card_text and "490" in card_text
+        and "Cerca su RCE" in card_text and "L'ho comprata" in card_text, card_text[:240])
+    ppx.locator("[data-sheet='backup']").click()
+    ppx.wait_for_selector("#sl2-backup")
+    exported = ppx.locator("#sl2-backup").input_value()
+    ppx.locator("#sl2-kit-file").set_input_files({
+        "name": "targets-roundtrip.json", "mimeType": "application/json", "buffer": exported.encode()
+    })
+    ppx.wait_for_function("() => !document.querySelector('.sl2-sheet') || document.querySelector('[data-wish]')")
+    ppx.wait_for_timeout(200)
+    kept_extra = json.loads(ppx.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
+    chk("a backup round trip keeps the stored price target",
+        kept_extra.get("targets", {}).get(wish_u) == 420
+        and wish_u in (ppx.evaluate("() => localStorage.getItem('sensorlens.v2')") or "")
+        and ppx.locator(".tgin, [data-target], [data-price-target]").count() == 0, kept_extra.get("targets"))
+    prices.close()
+
+    acts = sorted(set(re.findall(r'act === "([^"]+)"', open(os.path.join(REPO, "src", "v2", "app.js"), encoding="utf-8").read())))
+    def control_gaps(page):
+        return page.evaluate("""(known) => {
+          const ok = new Set(known);
+          const bad = [];
+          document.querySelectorAll('#sl2 button, #sl2 [role="button"]').forEach((el) => {
+            if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+            const act = el.getAttribute('data-act');
+            const label = (el.getAttribute('aria-label') || el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 70);
+            if (!act || !ok.has(act)) bad.push((act || 'no-act') + ' | ' + label);
+          });
+          document.querySelectorAll('#sl2 svg').forEach((svg) => {
+            const path = svg.querySelector('path');
+            if (!path || path.getAttribute('d') !== 'm9 6 6 6-6 6') return;
+            if (!svg.closest('button, a[href], [role="button"]')) bad.push('orphan chevron');
+          });
+          return bad;
+        }""", acts)
+
+    def expect_controls(page, where):
+        bad = control_gaps(page)
+        chk("every button and chevron on %s has a handler" % where, bad == [], bad)
+
+    audit = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    ag = audit.new_page()
+    open_mobile(ag)
+    expect_controls(ag, "home")
+    ag.locator("#sl2-q").fill("85mm")
+    ag.wait_for_selector("[data-act='pick-lens']")
+    expect_controls(ag, "home search")
+    ag.locator("[data-act='pick-lens']").first.click()
+    ag.wait_for_selector("#sl2-cam")
+    expect_controls(ag, "sensor step")
+    ag.locator("[data-act='sensor'][data-id='apsc']").click()
+    ag.wait_for_timeout(200)
+    if ag.locator("[data-act='scelta-go']").is_enabled():
+        ag.locator("[data-act='scelta-go']").click()
+        ag.wait_for_selector("#sl2-result")
+        expect_controls(ag, "result")
+    ag.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    ag.wait_for_selector("#sl2-find")
+    expect_controls(ag, "esplora")
+    ag.locator("[data-act='sheet'][data-sheet='filters']").click()
+    ag.wait_for_selector(".sl2-sheet")
+    expect_controls(ag, "filters")
+    ag.locator("[data-act='close-x']").click()
+    ag.wait_for_selector(".sl2-sheet", state="detached")
+    ag.locator("[data-act='catalog'][data-cat='bodies']").click()
+    ag.wait_for_selector("[data-body-card]")
+    expect_controls(ag, "esplora bodies")
+    ag.locator("[data-act='sheet'][data-sheet='filters']").click()
+    ag.wait_for_selector("[data-body-filters='1']")
+    expect_controls(ag, "body filters")
+    ag.locator("[data-act='close-x']").click()
+    ag.wait_for_selector(".sl2-sheet", state="detached")
+    ag.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    ag.locator("[data-act='example']").click()
+    ag.wait_for_selector("[data-example='1']")
+    expect_controls(ag, "corredo")
+    ag.locator("[data-view='wish']").click()
+    ag.wait_for_selector("[data-wish='1']")
+    expect_controls(ag, "wishlist")
+    ag.locator("[data-view='owned']").click()
+    ag.locator("[data-sheet='add']").click()
+    ag.wait_for_selector(".sl2-sheet")
+    expect_controls(ag, "add sheet")
+    ag.locator(".sl2-bar [data-act='sheet-close']").click()
+    ag.wait_for_selector(".sl2-sheet", state="detached")
+    ag.locator("[data-sheet='bag']").first.click()
+    ag.wait_for_selector(".sl2-sheet")
+    expect_controls(ag, "bag")
+    ag.locator(".sl2-bar [data-act='sheet-close']").click()
+    ag.wait_for_selector(".sl2-sheet", state="detached")
+    ag.locator("[data-sheet='backup']").click()
+    ag.wait_for_selector("#sl2-backup")
+    expect_controls(ag, "backup")
+    ag.locator("[data-act='close-x']").click()
+    ag.wait_for_selector(".sl2-sheet", state="detached")
+    ag.locator("[data-act='analisi']").click()
+    ag.wait_for_selector("[data-analisi='1']")
+    expect_controls(ag, "analisi")
+    ag.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    ag.wait_for_selector(".gcard")
+    expect_controls(ag, "guida")
+    ag.locator(".gcard").first.click()
+    ag.wait_for_selector("[data-guide-open]")
+    expect_controls(ag, "guide card")
+    chk("the kit pill on a guide card is a button", ag.locator("[data-act='guide-lens']").count() == 1)
+    ag.locator("[data-act='mark']").click()
+    ag.wait_for_selector("[data-toast='1']")
+    mark = ag.locator("[data-act='mark']")
+    filled = ag.evaluate("""() => {
+      const svg = document.querySelector("[data-act='mark'] svg");
+      return svg ? getComputedStyle(svg).fill : '';
+    }""")
+    chk("the guide bookmark saves the card",
+        ag.locator("[data-toast='1']").inner_text() == "Scheda salvata"
+        and mark.get_attribute("aria-pressed") == "true"
+        and filled not in ("none", ""), filled)
+    guide_id = ag.locator("[data-guide-open]").get_attribute("data-guide-open")
+    ag.locator("[data-act='back']").first.click()
+    ag.wait_for_selector("[data-saved-guides='1']")
+    chk("saved guide cards are listed at the top of Guida",
+        guide_id and ag.locator("[data-saved-guide='%s']" % guide_id).count() == 1)
+    ag.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    ag.locator("[data-sheet='backup']").click()
+    ag.wait_for_selector("#sl2-backup")
+    guide_backup = json.loads(ag.locator("#sl2-backup").input_value())
+    chk("the backup includes saved guide cards", guide_backup.get("savedGuides") == [guide_id], guide_backup.get("savedGuides"))
+    ag.evaluate("""() => {
+      const extra = JSON.parse(localStorage.getItem('sensorlens.v2.extra') || '{}');
+      extra.marks = [];
+      localStorage.setItem('sensorlens.v2.extra', JSON.stringify(extra));
+    }""")
+    ag.locator("#sl2-kit-file").set_input_files({
+        "name": "guides-roundtrip.json", "mimeType": "application/json",
+        "buffer": json.dumps(guide_backup).encode(),
+    })
+    ag.wait_for_timeout(400)
+    restored = json.loads(ag.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
+    chk("saved guide cards survive a backup round trip", restored.get("marks") == [guide_id], restored.get("marks"))
+    ag.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    ag.locator("[data-saved-guide='%s']" % guide_id).click()
+    ag.wait_for_selector("[data-act='mark'][aria-pressed='true']")
+    ag.locator("[data-act='mark']").click()
+    ag.wait_for_function("() => { const t = document.querySelector('[data-toast]'); return t && t.textContent === 'Rimossa dai salvati'; }")
+    chk("the guide bookmark removes a saved card", ag.locator("[data-act='mark']").get_attribute("aria-pressed") == "false")
+    ag.locator("[data-act='guide-lens']").click()
+    ag.wait_for_selector("#sl2-result, #sl2-cam")
+    chk("the kit pill opens the calculator", ag.locator("#sl2-result, #sl2-cam").count() >= 1)
+    ag.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    ag.locator("[data-act='sheet'][data-sheet='about']").click()
+    ag.wait_for_selector("[data-about='1']")
+    expect_controls(ag, "about")
+    ag.locator("[data-act='close-x']").click()
+    ag.locator("[data-act='quiz-start']").click()
+    ag.wait_for_selector("[data-quiz='1']")
+    expect_controls(ag, "quiz question")
+    audit.close()
+
+    def stub_share(page, mode):
+        page.evaluate("""(mode) => {
+          window.__shareLog = [];
+          window.__copyLog = [];
+          window.__execLog = [];
+          window.__focusLog = [];
+          const define = (obj, key, value) => {
+            try { Object.defineProperty(obj, key, { configurable: true, writable: true, value }); return; }
+            catch (e) {}
+            try { obj[key] = value; } catch (e2) {}
+          };
+          const shareValue = mode === 'share'
+            ? (data) => { window.__shareLog.push(data); return Promise.resolve(); }
+            : mode === 'abort'
+              ? () => Promise.reject(new DOMException('The user aborted a request.', 'AbortError'))
+              : mode === 'share-fail'
+                ? () => Promise.reject(new DOMException('not allowed', 'NotAllowedError'))
+                : undefined;
+          define(navigator, 'share', shareValue);
+          try { Object.defineProperty(Navigator.prototype, 'share', { configurable: true, get: () => shareValue }); } catch (e) {}
+          if (mode === 'clipboard' || mode === 'share-fail') {
+            const clip = { writeText: (t) => { window.__copyLog.push(t); return Promise.resolve(); } };
+            define(navigator, 'clipboard', clip);
+          }
+          if (mode === 'exec' || mode === 'fail') {
+            define(navigator, 'clipboard', undefined);
+            try { Object.defineProperty(Navigator.prototype, 'clipboard', { configurable: true, get: () => undefined }); } catch (e) {}
+            document.execCommand = (cmd) => {
+              const area = document.querySelector('textarea');
+              window.__execLog.push({ cmd, value: area ? area.value : '' });
+              return mode === 'exec' && cmd === 'copy';
+            };
+            if (!window.__focusWrapped) {
+              window.__focusWrapped = true;
+              const origFocus = HTMLElement.prototype.focus;
+              HTMLElement.prototype.focus = function () {
+                window.__focusLog.push({ tag: this.tagName, act: this.getAttribute && this.getAttribute('data-act') });
+                return origFocus.apply(this, arguments);
+              };
+            }
+          }
+        }""", mode)
+
+    def finish_quiz(page):
+        page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+        page.locator("[data-act='quiz-start']").click()
+        page.wait_for_selector("[data-quiz='1']")
+        for _ in range(3):
+            idx = page.evaluate("""() => {
+              const q = document.querySelector('[data-quiz] .qq p').textContent;
+              const item = (window.SL2_QUIZ || []).find((x) => x.q === q);
+              return item ? item.a : 0;
+            }""")
+            page.locator("[data-act='quiz-pick'][data-i='%s']" % idx).click()
+            page.locator("[data-act='quiz-next']").click()
+        page.wait_for_selector("[data-quiz-end='1']")
+
+    share = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    sh = share.new_page()
+    open_mobile(sh)
+    finish_quiz(sh)
+    chk("a perfect quiz reads 3 su 3", "3 su 3" in sh.locator("[data-quiz-end='1']").inner_text() and "Occhio fino." in sh.locator("[data-quiz-end='1']").inner_text())
+    stub_share(sh, "share")
+    sh.locator("[data-act='quiz-share']").click()
+    sh.wait_for_function("() => window.__shareLog && window.__shareLog.length === 1")
+    shared = sh.evaluate("() => window.__shareLog[0]")
+    chk("quiz share uses navigator.share with the score and the app url",
+        shared.get("text", "").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.") and "https://www.sensorlens.it/" in shared.get("text", ""), shared)
+    stub_share(sh, "abort")
+    sh.locator("[data-act='quiz-share']").click()
+    sh.wait_for_timeout(350)
+    chk("cancelling share stays quiet", sh.locator("[data-toast='1']").count() == 0 and sh.locator("[data-share-fallback='1']").count() == 0)
+    stub_share(sh, "share-fail")
+    sh.locator("[data-act='quiz-share']").click()
+    sh.wait_for_selector("[data-toast='1']")
+    chk("a rejected share falls back to the clipboard",
+        sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti"
+        and sh.evaluate("() => window.__copyLog[0] || ''").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino."))
+    stub_share(sh, "clipboard")
+    sh.locator("[data-act='quiz-share']").click()
+    sh.wait_for_function("() => window.__copyLog && window.__copyLog.length === 1")
+    chk("quiz share copies when the share sheet is missing",
+        sh.evaluate("() => window.__copyLog[0]").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.")
+        and sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti")
+    stub_share(sh, "exec")
+    sh.evaluate("() => { window.__focusLog = []; const btn = document.querySelector('[data-act=quiz-share]'); if (btn) btn.focus(); }")
+    sh.locator("[data-act='quiz-share']").click()
+    sh.wait_for_function("() => window.__execLog && window.__execLog.length === 1")
+    copied = sh.evaluate("() => window.__execLog[0]")
+    focus_log = sh.evaluate("() => window.__focusLog || []")
+    saw_area = False
+    restored_focus = False
+    for item in focus_log:
+        if item.get("tag") == "TEXTAREA":
+            saw_area = True
+        elif saw_area and item.get("act") == "quiz-share":
+            restored_focus = True
+            break
+    chk("quiz share uses a hidden field when the clipboard is missing",
+        copied.get("cmd") == "copy" and copied.get("value", "").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.")
+        and sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti", copied)
+    chk("the hidden copy field gives focus back", saw_area and restored_focus, focus_log)
+    stub_share(sh, "fail")
+    sh.locator("[data-act='quiz-share']").click()
+    sh.wait_for_selector("[data-share-fallback='1']")
+    fallback = sh.locator("[data-share-fallback='1']").input_value()
+    chk("quiz share shows the text when every copy path fails",
+        fallback.startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.") and "https://www.sensorlens.it/" in fallback, fallback[:180])
+    share.close()
+
+    calc = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    cal = calc.new_page()
+    open_mobile(cal)
+    cal.locator("#sl2-q").fill("85mm f/1.4 GM II")
+    cal.locator("[data-act='pick-lens']").first.click()
+    cal.wait_for_selector("#sl2-cam")
+    cal.locator("[data-act='sensor'][data-id='apsc']").click()
+    cal.locator("[data-act='scelta-go']").click()
+    cal.wait_for_selector("[data-act='share-result']")
+    stub_share(cal, "clipboard")
+    cal.locator("[data-act='share-result']").click()
+    cal.wait_for_selector("[data-toast='1']")
+    result_copy = cal.evaluate("() => window.__copyLog[0] || ''")
+    chk("the result share uses the same copy fallback",
+        result_copy.startswith("Calcolo SensorLens:") and "https://www.sensorlens.it/" in result_copy
+        and cal.locator("[data-toast='1']").inner_text() == "Copiato negli appunti", result_copy[:180])
+    calc.close()
+
+    def pin_bar(page, where):
+        page.evaluate("""() => {
+          const s = document.querySelector('.sl2-scroll');
+          if (s) s.scrollTop = Math.min(480, s.scrollHeight);
+        }""")
+        page.set_viewport_size({"width": 390, "height": 788})
+        page.wait_for_timeout(80)
+        down = page.evaluate("""() => {
+          const n = document.querySelector('#sl2 .sl2-nav');
+          const shell = document.querySelector('#sl2');
+          const r = n.getBoundingClientRect();
+          return {
+            gap: Math.abs(window.innerHeight - r.bottom),
+            top: Math.abs(shell.getBoundingClientRect().top),
+            visible: getComputedStyle(n).display !== 'none' && r.height >= 70,
+            kb: shell.classList.contains('kb'),
+            inScroll: !!n.closest('.sl2-scroll')
+          };
+        }""")
+        page.evaluate("""() => { const s = document.querySelector('.sl2-scroll'); if (s) s.scrollTop = 0; }""")
+        page.wait_for_timeout(40)
+        up = page.evaluate("""() => {
+          const n = document.querySelector('#sl2 .sl2-nav');
+          const r = n.getBoundingClientRect();
+          return Math.abs(window.innerHeight - r.bottom);
+        }""")
+        page.set_viewport_size(MOBILE)
+        page.wait_for_timeout(40)
+        chk("tab bar stays at the viewport bottom on %s when the height changes" % where,
+            down["gap"] <= 1 and up <= 1 and down["top"] <= 1 and down["visible"] and not down["kb"] and not down["inScroll"],
+            {"down": down, "up": up})
+
+    bar = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    bp = bar.new_page()
+    open_mobile(bp)
+    pin_bar(bp, "Home")
+    bp.evaluate("() => document.querySelector('#sl2').classList.add('kb')")
+    hidden = bp.evaluate("() => getComputedStyle(document.querySelector('#sl2 .sl2-nav')).display")
+    bp.evaluate("() => document.querySelector('#sl2').classList.remove('kb')")
+    shown = bp.evaluate("() => getComputedStyle(document.querySelector('#sl2 .sl2-nav')).display")
+    chk("the keyboard class hides the tab bar and a short viewport change does not", hidden == "none" and shown != "none", (hidden, shown))
+    bp.locator("#sl2-q").fill("50mm")
+    bp.locator("[data-act='pick-lens']").first.click()
+    bp.wait_for_selector("#sl2-cam")
+    bp.locator("[data-act='sensor'][data-id='ff']").click()
+    bp.wait_for_timeout(200)
+    if bp.locator("[data-act='scelta-go']").is_enabled():
+        bp.locator("[data-act='scelta-go']").click()
+        bp.wait_for_selector("#sl2-result")
+        pin_bar(bp, "Risultato")
+    bp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    bp.wait_for_selector("#sl2-find")
+    pin_bar(bp, "Esplora")
+    bp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    bp.wait_for_timeout(200)
+    pin_bar(bp, "Corredo")
+    bp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    bp.wait_for_selector(".gcard")
+    pin_bar(bp, "Guida")
+    bar.close()
+
+    A1 = {
+        "v": 2, "bodyId": "sony-a1", "owned": [], "wish": [], "manual": [],
+        "example": False, "theme": "light",
+    }
+    feat = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    feat.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps(A1)))
+    fp = feat.new_page()
+    open_mobile(fp)
+
+    def centers(sel):
+        return fp.evaluate("""(sel) => {
+          const b = document.querySelector(sel);
+          if (!b) return null;
+          const svg = b.querySelector('svg');
+          const lab = b.querySelector('span');
+          if (!svg || !lab) return null;
+          const sr = svg.getBoundingClientRect();
+          const lr = lab.getBoundingClientRect();
+          return Math.abs(((sr.top + sr.bottom) / 2) - ((lr.top + lr.bottom) / 2));
+        }""", sel)
+
+    fp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    fp.wait_for_selector(".today")
+    today_d = centers(".today")
+    bag_d = centers(".bp[data-sheet='bag']")
+    fp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    fp.locator("[data-preset='ritratto']").click()
+    fp.wait_for_selector(".preset-go .cta")
+    avanti_d = centers(".preset-go .cta")
+    chk("icon and label share a vertical center",
+        today_d is not None and bag_d is not None and avanti_d is not None
+        and today_d <= 1 and bag_d <= 1 and avanti_d <= 1,
+        {"today": today_d, "borsa": bag_d, "avanti": avanti_d})
+
+    fp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    fp.wait_for_selector("[data-catalog='lenses']")
+    fp.locator("[data-act='sheet'][data-sheet='filters']").click()
+    fp.wait_for_selector("[data-live-count]")
+    mount_count = int(fp.locator("[data-live-count]").get_attribute("data-live-count"))
+    azzera = fp.locator(".sl2-sheet [data-act='filters-reset']")
+    chk("Azzera is enabled while the body mount is the default filter",
+        azzera.is_enabled() and mount_count < 1823 and fp.locator(".sl2-sheet .mg button.on").count() >= 1, mount_count)
+    azzera.click()
+    fp.wait_for_selector("[data-toast='1']")
+    cleared = int(fp.locator("[data-live-count]").get_attribute("data-live-count"))
+    cta = fp.locator("[data-live-count]").inner_text()
+    chk("Azzera clears the open lens sheet, updates the count and toasts",
+        fp.locator("[data-toast='1']").inner_text() == "Filtri azzerati"
+        and cleared > mount_count and "1.823" in cta and "obiettivi" in cta
+        and fp.locator(".sl2-sheet .mg button.on").count() == 0
+        and fp.locator(".sl2-sheet [data-act='prime'].on").count() == 0
+        and fp.locator(".sl2-sheet").count() == 1
+        and azzera.is_disabled(),
+        {"mount": mount_count, "cleared": cleared, "cta": cta})
+    fp.locator(".sl2-sheet [data-act='prime'][data-prime='fissi']").click()
+    fp.locator(".sl2-sheet [data-act='band']").first.click()
+    fp.locator(".sl2-sheet [data-act='ol-toggle']").click()
+    fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') !== '%s'; }" % cleared)
+    multi = int(fp.locator("[data-live-count]").get_attribute("data-live-count"))
+    chk("Azzera is enabled again after extra filters", fp.locator(".sl2-sheet [data-act='filters-reset']").is_enabled() and multi != cleared, multi)
+    fp.locator(".sl2-sheet [data-act='filters-reset']").click()
+    fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') === '%s'; }" % cleared)
+    chk("Azzera from a multi-filter state restores the full catalogue in place",
+        fp.locator(".sl2-sheet [data-act='prime'].on").count() == 0
+        and fp.locator(".sl2-sheet [data-act='band'].on").count() == 0
+        and fp.locator(".sl2-sheet [data-act='ol-toggle']").get_attribute("aria-pressed") == "false"
+        and fp.locator(".sl2-sheet [data-act='filters-reset']").is_disabled()
+        and fp.locator("[data-toast='1']").inner_text() == "Filtri azzerati")
+    fp.locator(".sl2-sbar [data-act='sheet-close']").click()
+    fp.wait_for_selector(".sl2-sheet", state="detached")
+    chk("a cleared lens filter stays cleared after the sheet closes",
+        fp.locator("[data-count]").get_attribute("data-count") == str(cleared))
+
+    fp.locator("[data-act='catalog'][data-cat='bodies']").click()
+    fp.wait_for_selector("[data-catalog='bodies']")
+    body_ph = fp.locator("#sl2-find").get_attribute("placeholder") or ""
+    body_total = fp.locator("[data-count]").get_attribute("data-count")
+    chk("Esplora switches to camera bodies",
+        "corpi" in body_ph and fp.locator("[data-body-card]").count() >= 1
+        and fp.locator("[data-act='catalog'][data-cat='bodies']").get_attribute("aria-selected") == "true"
+        and fp.locator("[data-act='catalog'][data-cat='lenses']").get_attribute("aria-selected") == "false"
+        and int(body_total) > 100, body_ph)
+    fp.locator("#sl2-find").fill("A7 IV")
+    fp.wait_for_selector("[data-body-card='sony-a7-iv']")
+    chk("body search finds Sony A7 IV", fp.locator("[data-body-card='sony-a7-iv']").inner_text().find("Full frame") >= 0)
+    fp.locator("#sl2-find").fill("")
+    fp.wait_for_function("() => document.querySelector('[data-count]') && document.querySelector('[data-count]').getAttribute('data-count') === '%s'" % body_total)
+    fp.locator("[data-act='sheet'][data-sheet='filters']").click()
+    fp.wait_for_selector("[data-body-filters='1']")
+    body_azzera = fp.locator(".sl2-sheet [data-act='filters-reset']")
+    chk("body Azzera starts disabled when no body filter is set", body_azzera.is_disabled())
+    before_bodies = fp.locator("[data-live-count]").get_attribute("data-live-count")
+    fp.locator(".sl2-sheet [data-act='b-mount'][data-sys='fuji-x']").click()
+    fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') !== '%s'; }" % before_bodies)
+    fp.locator(".sl2-sheet [data-act='b-brand']").first.click()
+    fp.locator(".sl2-sheet [data-act='b-format'][data-fmt='apsc']").click()
+    fp.wait_for_timeout(150)
+    chk("body filters narrow the count and enable Azzera",
+        fp.locator(".sl2-sheet [data-act='filters-reset']").is_enabled()
+        and int(fp.locator("[data-live-count]").get_attribute("data-live-count")) < int(before_bodies))
+    fp.locator(".sl2-sheet [data-act='filters-reset']").click()
+    fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') === '%s'; }" % before_bodies)
+    chk("body Azzera clears chips, restores the count and toasts",
+        fp.locator("[data-toast='1']").inner_text() == "Filtri azzerati"
+        and fp.locator(".sl2-sheet button.on").count() == 0
+        and fp.locator(".sl2-sheet [data-act='filters-reset']").is_disabled()
+        and "corpi" in fp.locator("[data-live-count]").inner_text())
+    fp.locator("[data-act='close-x']").click()
+    fp.wait_for_selector(".sl2-sheet", state="detached")
+    fp.locator("[data-act='catalog'][data-cat='lenses']").click()
+    fp.wait_for_selector("[data-catalog='lenses']")
+    chk("the lens catalogue is unchanged after body search",
+        "1.823" in (fp.locator("#sl2-find").get_attribute("placeholder") or "")
+        and fp.locator("[data-act='genre']").count() == 4)
+
+    def open_guide(gid):
+        if fp.locator("[data-guide-open='%s']" % gid).count():
+            return
+        if fp.locator("[data-guide-open]").count():
+            fp.locator("[data-act='back']").first.click()
+        else:
+            fp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+        fp.wait_for_selector(".gcard[data-guide='%s']" % gid)
+        fp.locator(".gcard[data-guide='%s']" % gid).first.click()
+        fp.wait_for_selector("[data-guide-open='%s']" % gid)
+
+    open_guide("crop")
+    crop_text = fp.locator("[data-guide-open='crop']").inner_text()
+    cols = fp.evaluate("""() => Array.from(document.querySelectorAll('.dia .c small')).map(el => el.textContent)""")
+    gap = fp.evaluate("""() => parseFloat(getComputedStyle(document.querySelector("[data-act='guide-more']")).marginTop)""")
+    light_bg = fp.evaluate("""() => getComputedStyle(document.querySelector('.pt')).backgroundColor""")
+    fp.locator(".pt").first.click()
+    chev = fp.evaluate("""() => getComputedStyle(document.querySelector('.pt.open .chev')).transform""")
+    expanded = fp.locator(".pt").first.get_attribute("aria-expanded")
+    fp.locator(".pt").first.click()
+    collapsed = fp.locator(".pt").first.get_attribute("aria-expanded")
+    chk("a full-frame body compares the crop card with APS-C 1,5×",
+        cols and "full" in cols[0].lower() and "aps-c" in cols[1].lower() and "full" not in cols[1].lower()
+        and "1,5× su APS-C" in crop_text and "resta" in crop_text and "1,00×" in crop_text
+        and "per1" not in crop_text and "Full frame 1,00" not in crop_text, {"cols": cols, "text": crop_text[:240]})
+    chk("guide steps leave a gap, rotate the chevron and set aria-expanded",
+        gap >= 16 and expanded == "true" and collapsed == "false" and chev not in ("none", ""),
+        {"gap": gap, "chev": chev, "light": light_bg})
+    fp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    fp.locator("[data-theme-toggle='1']").click()
+    open_guide("crop")
+    dark_bg = fp.evaluate("""() => getComputedStyle(document.querySelector('.pt')).backgroundColor""")
+    pressed = fp.evaluate("""() => {
+      let active = false;
+      let focus = false;
+      for (const sheet of document.styleSheets) {
+        let rules;
+        try { rules = sheet.cssRules; } catch (e) { continue; }
+        for (const rule of rules) {
+          const t = rule.cssText || '';
+          if (t.indexOf('.pt:active') >= 0) active = true;
+          if (t.indexOf('.pt:focus-visible') >= 0) focus = true;
+        }
+      }
+      return active && focus;
+    }""")
+    chk("guide steps keep a pressed state in light and dark",
+        light_bg != dark_bg and "255, 255, 255" not in dark_bg and pressed is True, {"light": light_bg, "dark": dark_bg})
+
+    def try_card(gid):
+        open_guide(gid)
+        btn = fp.locator("[data-act='guide-try']")
+        spec = {
+            "f": btn.get_attribute("data-f"),
+            "a": btn.get_attribute("data-a"),
+            "back": btn.get_attribute("data-back"),
+        }
+        btn.click()
+        fp.wait_for_selector("#sl2-result")
+        text = fp.locator("#sl2").inner_text()
+        fp.locator("[data-act='back']").first.click()
+        fp.wait_for_selector("[data-guide-open='%s']" % gid)
+        return spec, text
+
+    samples = {}
+    for gid in ("crop", "blur", "formats", "ol", "mounts"):
+        samples[gid] = try_card(gid)
+    crop_spec, crop_result = samples["crop"]
+    blur_spec, blur_result = samples["blur"]
+    fmt_spec, fmt_result = samples["formats"]
+    ol_spec, ol_result = samples["ol"]
+    mount_spec, mount_result = samples["mounts"]
+    chk("Provalo nel calcolatore prefills each guide card and returns to it",
+        crop_spec["f"] == "50" and crop_spec["a"] == "1.8" and "50" in crop_result and "1,8" in crop_result and "A1" in crop_result
+        and blur_spec["a"] == "1.8" and "1,8" in blur_result
+        and fmt_spec["a"] == "2.8" and "2,8" in fmt_result
+        and mount_spec["f"] == "35" and mount_spec["a"] == "1.4" and "35" in mount_result and "1,4" in mount_result
+        and ol_spec["f"] and ol_spec["back"] == "ol" and str(round(float(ol_spec["f"]))) in ol_result
+        and crop_spec["back"] == "crop",
+        {"crop": crop_spec, "ol": ol_spec, "mount": mount_spec})
+
+    fp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    fp.locator("[data-act='catalog'][data-cat='bodies']").click()
+    fp.locator("#sl2-find").fill("A7 IV")
+    fp.wait_for_selector("[data-body-card='sony-a7-iv']")
+    fp.locator("[data-body-card='sony-a7-iv'] [data-act='body-use']").click()
+    fp.wait_for_function("() => { const t = document.querySelector('.bodytag'); return t && t.textContent.indexOf('A7 IV') >= 0; }")
+    chk("a body card can become the current camera", "A7 IV" in fp.locator(".bodytag").inner_text())
+    fp.evaluate("""() => {
+      const k = JSON.parse(localStorage.getItem('sensorlens.v2'));
+      k.bodyId = 'sony-a6700';
+      k.theme = 'light';
+      (k.kits || []).forEach(kit => { kit.bodyId = 'sony-a6700'; });
+      localStorage.setItem('sensorlens.v2', JSON.stringify(k));
+    }""")
+    fp.reload(wait_until="load")
+    fp.wait_for_selector("#sl2[data-ready='1']")
+    open_guide("crop")
+    apsc = fp.locator("[data-guide-open='crop']").inner_text()
+    chk("an APS-C body keeps a space before the crop factor",
+        "per " in apsc and "per1" not in apsc and "su" in apsc, apsc[:240])
+    feat.close()
+
+    fresh = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    fr = fresh.new_page()
+    open_mobile(fr)
+    wish_u = "/scheda-prodotto/viltrox-af-16mm-f1-8/"
+    fr.evaluate("""(u) => {
+      localStorage.setItem('sensorlens.v2', JSON.stringify({
+        v: 2, bodyId: 'sony-a6700', owned: [], wish: [{u: u}], manual: [],
+        theme: 'light', kits: [{id: 'k-a', bodyId: 'sony-a6700', sys: 'sony-e'}], activeKitId: 'k-a'
+      }));
+      localStorage.setItem('sensorlens.v2.extra', JSON.stringify({
+        streak: {last: '2026-12-03', n: 4},
+        targets: {[u]: 350},
+        marks: ['crop'],
+        quizSeen: [],
+        calcs: [{id: 'c-ab12', f1: 50, f2: 75, a1: 1.8, lensU: null, bodyId: 'sony-a6700'}],
+        lastExample: '',
+        exampleOrder: []
+      }));
+    }""", wish_u)
+    fr.reload(wait_until="load")
+    fr.wait_for_selector("#sl2[data-ready='1']")
+    fr.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    fr.locator("[data-sheet='backup']").click()
+    fr.wait_for_selector("#sl2-backup")
+    exported = json.loads(fr.locator("#sl2-backup").input_value())
+    chk("the backup includes price targets, saved calculations and the streak",
+        exported.get("targets", {}).get(wish_u) == 350
+        and exported.get("calcs", [{}])[0].get("id") == "c-ab12"
+        and exported.get("streak") == {"last": "2026-12-03", "n": 4}
+        and exported.get("savedGuides") == ["crop"],
+        {key: exported.get(key) for key in ("targets", "calcs", "streak", "savedGuides")})
+    fr.evaluate("() => localStorage.clear()")
+    fr.reload(wait_until="load")
+    fr.wait_for_selector("#sl2[data-ready='1']")
+    blank = fr.evaluate("""() => {
+      const raw = localStorage.getItem('sensorlens.v2.extra');
+      if (!raw) return null;
+      try { return JSON.parse(raw).targets || {}; } catch (e) { return {}; }
+    }""")
+    chk("cleared storage has no price target", not blank or wish_u not in blank, blank)
+    dirty = json.loads(json.dumps(exported))
+    dirty["savedGuides"] = ["crop", "crop"]
+    dirty["targets"] = {wish_u: 350, "bad": "nope", "huge": 2000000}
+    dirty["calcs"] = [
+        {"id": "c-ab12", "f1": 50, "f2": 75, "a1": 1.8, "lensU": None, "bodyId": "sony-a6700"},
+        {"id": "bad", "f1": 50, "f2": 50, "a1": 1.8},
+    ]
+    fr.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    fr.locator("[data-sheet='backup']").click()
+    fr.wait_for_selector("#sl2-backup")
+    fr.locator("#sl2-kit-file").set_input_files({
+        "name": "fresh-extra.json", "mimeType": "application/json",
+        "buffer": json.dumps(dirty).encode(),
+    })
+    fr.wait_for_selector(".sl2-sheet", state="detached")
+    restored = json.loads(fr.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
+    chk("a backup imported into cleared storage restores targets, calcs and the streak",
+        restored.get("targets") == {wish_u: 350}
+        and [c.get("id") for c in restored.get("calcs", [])] == ["c-ab12"]
+        and restored.get("streak") == {"last": "2026-12-03", "n": 4}
+        and restored.get("marks") == ["crop"]
+        and fr.locator(".tgin, [data-target], [data-price-target]").count() == 0,
+        restored)
+    fr.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    fr.wait_for_selector("[data-saved-guides='1']")
+    chk("duplicate saved guide ids are stored once", fr.locator("[data-saved-guide='crop']").count() == 1)
+    follow = json.loads(json.dumps(exported))
+    for key in ("targets", "calcs", "savedGuides"):
+        follow.pop(key, None)
+    follow["streak"] = {"last": "yesterday", "n": 4}
+    fr.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    fr.locator("[data-sheet='backup']").click()
+    fr.wait_for_selector("#sl2-backup")
+    fr.locator("#sl2-kit-file").set_input_files({
+        "name": "kit-only.json", "mimeType": "application/json",
+        "buffer": json.dumps(follow).encode(),
+    })
+    fr.wait_for_selector(".sl2-sheet", state="detached")
+    kept = json.loads(fr.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
+    chk("a backup that omits extra keys keeps the stored values",
+        kept.get("targets", {}).get(wish_u) == 350
+        and kept.get("marks") == ["crop"]
+        and [c.get("id") for c in kept.get("calcs", [])] == ["c-ab12"]
+        and kept.get("streak") == {"last": "2026-12-03", "n": 4}, kept)
+    fr.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    trigger = fr.locator("[data-act='sheet'][data-sheet='about']")
+    trigger.focus()
+    trigger.click()
+    fr.wait_for_selector(".sl2-sheet[role='dialog']")
+    dialog = fr.evaluate("""() => {
+      const dlg = document.querySelector(".sl2-sheet[role='dialog']");
+      const id = dlg && dlg.getAttribute('aria-labelledby');
+      const label = id && document.getElementById(id);
+      const active = document.activeElement;
+      return {
+        role: dlg && dlg.getAttribute('role'),
+        modal: dlg && dlg.getAttribute('aria-modal'),
+        labelled: !!(label && dlg.contains(label) && label.textContent.trim()),
+        title: label ? label.textContent.trim() : '',
+        inside: !!(active && active.closest('.sl2-sheet'))
+      };
+    }""")
+    chk("a sheet is a dialog and focus moves into it",
+        dialog["role"] == "dialog" and dialog["modal"] == "true" and dialog["labelled"]
+        and dialog["title"] == "SensorLens" and dialog["inside"], dialog)
+    fr.keyboard.press("Escape")
+    fr.wait_for_selector(".sl2-sheet", state="detached")
+    fr.wait_for_function("() => document.activeElement && document.activeElement.getAttribute('data-sheet') === 'about'")
+    returned = fr.evaluate("() => document.activeElement && document.activeElement.getAttribute('data-sheet')")
+    chk("escape closes a sheet and focus returns to the trigger", returned == "about", returned)
+    fresh.close()
 
     browser.close()
 

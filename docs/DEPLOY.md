@@ -259,8 +259,8 @@ curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/.well-known/assetli
 curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/                              # 200
 ```
 
-The service worker cache for 2.1.0 is `sensorlens-v2-2`. Activation deletes older `sensorlens-*` caches.
-No unit, updater, or `daemon-reload` change is required for 2.1.0. 2.0.0 used `sensorlens-v2-1`.
+The service worker cache for 2.2.0 is `sensorlens-v2-3`. Activation deletes older `sensorlens-*` caches, including `sensorlens-v2-2` from 2.1.0.
+No unit, updater, or `daemon-reload` change is required for 2.2.0. 2.0.0 used `sensorlens-v2-1`.
 
 ### 4.4 Rollback to 0.17.0
 
