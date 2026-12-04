@@ -146,6 +146,18 @@ bigCount.shots = 10;
 bigCount.lenses[0].count = 10000001;
 out.bigCount = SL2.validateExif(bigCount).ok;
 out.mountCtor = SL2.mountsFor("constructor", payload.mounts);
+const v1 = SL2.parseKit({ v: 1, bodyId: "sony-a6700", owned: [{ u: "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/" }], wish: [], manual: [] });
+out.v1theme = v1 && v1.theme;
+out.v1v = v1 && v1.v;
+out.v1kit = v1 && v1.kits && v1.kits[0] && v1.kits[0].id;
+const dark = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [], wish: [], manual: [], kits: [{ id: "k-a", bodyId: "sony-a6700", sys: "sony-e" }], activeKitId: "k-a", theme: "dark" });
+out.dark = dark && dark.theme;
+out.badTheme = SL2.parseKit({ v: 1, bodyId: "sony-a6700", owned: [], wish: [], manual: [], theme: "system" });
+out.blue = SL2.parseKit({ v: 2, bodyId: null, owned: [], wish: [], manual: [], theme: "blue", kits: [], activeKitId: null });
+const protoKit = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [{ u: "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/", kitId: "k-__proto__" }], wish: [], manual: [], kits: [{ id: "k-__proto__", bodyId: "sony-a6700", sys: "sony-e" }, { id: "k-ok", bodyId: "sony-a6700", sys: "sony-e" }], activeKitId: "k-ok", theme: "light" });
+out.protoKit = protoKit && protoKit.kits.map(k => k.id);
+out.absent = SL2.parseKit({ v: 1, bodyId: null, owned: [], wish: [], manual: [] }).theme;
+out.serializedTheme = JSON.parse(SL2.serializeKit(dark)).theme;
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -204,5 +216,8 @@ chk("3000 long lens names are rejected quickly", R["hugeOk"] is False and R["hug
 chk("deep EXIF JSON is rejected without a stack overflow", R["deepOk"] is False and R["deepMs"] < 1000 and "profondo" in R["deepMsg"], R)
 chk("lensModel length and shot count are capped", R["longName"] is False and R["bigShots"] is False and R["bigCount"] is False, R)
 chk("constructor is not a mount id", R["mountCtor"] is None, R["mountCtor"])
+chk("v1 kit migrates to v2 with theme light", R["v1theme"] == "light" and R["v1v"] == 2 and R["v1kit"] == "k-migrated" and R["absent"] == "light", R)
+chk("theme dark survives and an invalid theme rejects the backup", R["dark"] == "dark" and R["serializedTheme"] == "dark" and R["badTheme"] is None and R["blue"] is None, R)
+chk("a kit id of k-__proto__ is dropped", R["protoKit"] == ["k-ok"], R["protoKit"])
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

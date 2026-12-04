@@ -272,6 +272,15 @@ with sync_playwright() as p:
     page.locator("[data-sheet='backup']").click()
     page.locator("[data-act='reset']").click()
     page.wait_for_selector("[data-empty='1']")
+    page.evaluate("""() => localStorage.setItem('sensorlens.v2.extra', JSON.stringify({
+      streak: {last: '', n: 0}, targets: {}, marks: [], quizSeen: [], calcs: [],
+      lastExample: 'sony-a7-iv',
+      exampleOrder: ['sony-a6700','fujifilm-x-e5','canon-eos-r6','nikon-z6','olympus-om-5','sony-a7-iv']
+    }))""")
+    page.reload()
+    page.wait_for_selector("#sl2[data-ready='1']")
+    page.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    page.wait_for_selector("[data-empty='1']")
     page.locator("[data-act='example']").click()
     page.wait_for_selector("[data-example='1']")
     page.locator("[data-view='owned']").click()
@@ -305,7 +314,7 @@ with sync_playwright() as p:
     page.locator("[data-act='body'][data-id='sony-a6700']").click()
     page.wait_for_timeout(200)
 
-    page.locator("[data-sheet='bag']").click()
+    page.locator("[data-sheet='bag']").first.click()
     page.wait_for_selector(".sl2-sheet")
     page.wait_for_selector(".sl2-sheet .pk")
     auto_on = page.locator(".sl2-sheet .pk.on").count()
@@ -357,7 +366,7 @@ with sync_playwright() as p:
     profile = page.locator(".sl2-sheet").text_content()
     chk("profile title, rare-lens sell link, no file path", sell == SELL and "Ritrattista a grande apertura" in profile and "DSC" not in profile and "4%" in profile, profile[:300])
     shot(page, "sl2-08-fotografo-rce")
-    chk("profile caption announces an image card, not a text summary", "Card immagine: nessun dato sensibile" in profile and "Riepilogo testuale" not in profile, profile[-200:])
+    chk("profile caption invites a download and drops the sensitive-data line", "Scarica SensorLens" in profile and "nessun dato sensibile" not in profile and "Card immagine" not in profile, profile[-240:])
     page.go_back()
     page.wait_for_selector(".sl2-sheet", state="detached")
     page.wait_for_selector("[data-pct='4']")
@@ -470,7 +479,7 @@ with sync_playwright() as p:
     abag = []
     listen(ap, abag)
     open_mobile(ap)
-    chk("home: streak chip and the exact tab label", ap.locator(".xp").count() == 1 and "Il mio corredo" in ap.locator("#sl2 .sl2-nav").inner_text(), ap.locator("#sl2 .sl2-nav").inner_text())
+    chk("home: wishlist chip and the Corredo tab label", ap.locator(".xp.wish").count() == 1 and ap.locator("[data-streak]").count() == 0 and "Corredo" in ap.locator("#sl2 .sl2-nav").inner_text() and "Il mio corredo" not in ap.locator("#sl2 .sl2-nav").inner_text(), ap.locator("#sl2 .sl2-nav").inner_text())
     chk("home: accent dot on the Esplora tab", ap.evaluate("() => { const b = document.querySelector('#sl2 .sl2-nav [data-tab=esplora]'); return b.classList.contains('dot') && getComputedStyle(b.querySelector('.pill'), '::after').content !== 'none'; }"))
     chk("home: no horizontal overflow", overflow_of(ap)["doc"] == 0, overflow_of(ap))
 
@@ -786,7 +795,7 @@ with sync_playwright() as p:
     pp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
     pp.wait_for_selector("[data-guide]")
     shown_in_crop = False
-    for gid in ("crop", "blur", "formats", "ol", "mount"):
+    for gid in ("crop", "blur", "formats", "ol", "mounts"):
         sel = pp.locator("[data-guide='%s']" % gid)
         if not sel.count():
             continue
@@ -806,6 +815,73 @@ with sync_playwright() as p:
         pp.wait_for_selector("[data-guide]")
     chk("poisoned catalogue: no JavaScript console errors", not js_errors(pbag), js_errors(pbag)[:3])
     pois.close()
+
+    th = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    tp = th.new_page()
+    open_mobile(tp)
+    chk("phone theme defaults to light and does not follow prefers-color-scheme", tp.evaluate("""() => {
+      const boot = Array.from(document.scripts).map(s => s.textContent).find(t => t.indexOf('sensorlens.v2') >= 0) || '';
+      return document.documentElement.getAttribute('data-theme') === 'light'
+        && boot.indexOf('d.theme==="dark"') >= 0
+        && boot.indexOf('prefers-color-scheme') < 0;
+    }"""))
+    vp = tp.locator('meta[name="viewport"]').get_attribute("content")
+    chk("phone viewport blocks pinch zoom and uses resizes-visual", "maximum-scale=1" in vp and "user-scalable=no" in vp and "interactive-widget=resizes-visual" in vp, vp)
+    nav = tp.evaluate("""() => {
+      const n = document.querySelector('#sl2 .sl2-nav');
+      const s = getComputedStyle(n);
+      return {bottom: s.bottom, position: s.position, h: n.getBoundingClientRect().height, label: n.innerText};
+    }""")
+    chk("tab bar is fixed at the layout bottom", nav["position"] == "fixed" and nav["bottom"] == "0px" and nav["h"] >= 70 and "Corredo" in nav["label"], nav)
+    tp.locator("[data-preset='ritratto']").click()
+    tp.wait_for_selector("[data-act='preset-go']")
+    chk("a preset selects a card and does not leave step 1", tp.locator("#sl2-cam").count() == 0 and tp.locator("#sl2-result").count() == 0 and "Avanti" in tp.locator("#sl2").inner_text())
+    tp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    tp.wait_for_selector("[data-settings='1']")
+    chk("settings offer Tema: Chiaro / Scuro", "Tema: Chiaro / Scuro" in tp.locator("[data-settings]").inner_text() and "Chiaro" in tp.locator("[data-settings]").inner_text() and "Scuro" in tp.locator("[data-settings]").inner_text())
+    tp.locator("[data-act='theme'][data-theme='dark']").click()
+    tp.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'")
+    contrast = tp.evaluate("""() => {
+      function lum(c) {
+        const m = c.match(/[\\d.]+/g).map(Number);
+        const ch = m.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+      }
+      function ratio(a, b) {
+        const L1 = lum(a), L2 = lum(b);
+        const hi = Math.max(L1, L2), lo = Math.min(L1, L2);
+        return (hi + 0.05) / (lo + 0.05);
+      }
+      const card = document.querySelector('#sl2 .themes');
+      const nav = document.querySelector('#sl2 .sl2-nav');
+      const cs = getComputedStyle(card), ns = getComputedStyle(nav);
+      return {card: ratio(cs.color, cs.backgroundColor), nav: ratio(ns.color, ns.backgroundColor), theme: document.documentElement.getAttribute('data-theme')};
+    }""")
+    chk("dark theme keeps card and tab text readable", contrast["theme"] == "dark" and contrast["card"] >= 4.5 and contrast["nav"] >= 4.5, contrast)
+    raw = tp.evaluate("() => localStorage.getItem('sensorlens.v2')")
+    chk("dark theme is stored in sensorlens.v2", '"theme":"dark"' in raw, raw[:240])
+    tp.reload()
+    tp.wait_for_selector("#sl2[data-ready='1']")
+    chk("dark theme is restored before the shell is ready", tp.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark")
+    color = tp.locator('meta[name="theme-color"]').get_attribute("content")
+    chk("theme-color follows the dark theme", color == "#12142C", color)
+    tp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    tp.locator("[data-sheet='backup']").click()
+    tp.wait_for_selector("#sl2-backup")
+    chk("backup export includes the theme", '"theme":"dark"' in tp.locator("#sl2-backup").input_value())
+    bad = json.dumps({"v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [], "manual": [], "theme": "blue"})
+    tp.locator("#sl2-kit-file").set_input_files({"name": "bad.json", "mimeType": "application/json", "buffer": bad.encode()})
+    tp.wait_for_selector("[data-backup-error='1']")
+    chk("a theme other than light or dark is rejected", "non riconosciuto" in tp.locator("[data-backup-error]").inner_text().lower() or len(tp.locator("[data-backup-error]").inner_text()) > 0)
+    chk("rejected theme does not replace the saved one", tp.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark")
+    th.close()
+
+    desk = browser.new_context(viewport={"width": 1366, "height": 900}, is_mobile=False, has_touch=False)
+    desk.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps({"v": 2, "bodyId": None, "owned": [], "wish": [], "manual": [], "theme": "dark"})))
+    dp = desk.new_page()
+    dp.goto(ORIGIN + "/index.html?mobile=0", wait_until="domcontentloaded")
+    chk("desktop ignores the phone theme", dp.evaluate("""() => !document.documentElement.classList.contains('sl2') && document.documentElement.getAttribute('data-theme') !== 'dark'"""))
+    desk.close()
     browser.close()
 
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")

@@ -262,7 +262,7 @@ is embedded unchanged in the page and **is not modified**. Limits of the histori
 
 Version 2.0.0 adds a phone interface on the same page. A desktop window still gets the classic SensorLens page. The phone UI turns on when the viewport is at most 820px wide, when an installed app (standalone, fullscreen, or minimal-ui, including a Play Store TWA) also has a coarse pointer, or when the URL has `?mobile=1`. A desktop PWA at a wide fine-pointer window stays on the classic page. `?mobile=0` forces the classic page, including on a phone. The classic test suite uses that flag.
 
-The phone UI is Italian. It has four tabs (Calcola, Esplora, Corredo, Guida), reads the catalogues already embedded in the page, and stores the kit on the device (`localStorage` key `sensorlens.v2`, mirrored to IndexedDB `sensorlens-v2`). A new kit starts empty. "Prova con un esempio" is labeled as an example. Play Store TWA steps are in [docs/play-store-twa.md](docs/play-store-twa.md).
+The phone UI is Italian. It has four tabs (Calcola, Esplora, Corredo, Guida), reads the catalogues already embedded in the page, and stores the kit on the device (`localStorage` key `sensorlens.v2`, mirrored to IndexedDB `sensorlens-v2`). A new kit starts empty. "Prova con un esempio" is labeled as an example. Version 2.1.0 keeps the desktop page as it is and adds the phone QA fixes: a fixed tab bar, sheet drag, a 62-question quiz, mount kits, and a Light / Dark setting (Chiaro / Scuro, Light by default, stored in `sensorlens.v2`, not taken from the system theme). The Play Store link in the share card is the placeholder `PLAY_STORE_URL` in `src/v2/app.js`. Replace it before launch. Play Store TWA steps are in [docs/play-store-twa.md](docs/play-store-twa.md).
 
 ## Tests
 

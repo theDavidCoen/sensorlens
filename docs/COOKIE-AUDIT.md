@@ -53,7 +53,7 @@ A return visit is detected from the presence of any other `equivFF.*` key alread
 
 ### Phone kit, since 2.0.0
 
-`localStorage` key `sensorlens.v2` holds one JSON document for the phone interface: chosen camera id, owned and wishlist lens references, optional manual lenses, the last calculation, guide cards already read, and an optional EXIF count summary. The summary rejects file names, paths, GPS, and dates. The same document is mirrored in IndexedDB database `sensorlens-v2`, object store `kit`, key `state`. Nothing in this record is sent to a server. `?mobile=0` keeps the classic page. The phone key is written only after the phone interface has saved a kit.
+`localStorage` key `sensorlens.v2` holds one JSON document for the phone interface: chosen camera id, owned and wishlist lens references, optional manual lenses, the last calculation, guide cards already read, an optional EXIF count summary, kits grouped by mount, and the theme (`light` or `dark`, default `light` when the field is absent). The summary rejects file names, paths, GPS, and dates. A backup with any other theme value is rejected. The same document is mirrored in IndexedDB database `sensorlens-v2`, object store `kit`, key `state`. `localStorage` key `sensorlens.v2.extra` holds quiz progress, saved calculations (focal length, aperture, catalogue url, body id), and the last example kit id. It has no names, files, or locations. Nothing in these records is sent to a server. `?mobile=0` keeps the classic page. The phone key is written only after the phone interface has saved a kit.
 
 ## 4. `sessionStorage`
 
@@ -61,7 +61,7 @@ No occurrence in the code. Empty at runtime.
 
 ## 5. Service worker cache (since v9i)
 
-`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-6-*` in 0.15.0, `sensorlens-v9m-7-*` in 0.16.0, `sensorlens-v9m-8-*` in 0.17.0, `sensorlens-v2-1-*` in 2.0.0) of the page, its static files and the last JSON data,
+`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-6-*` in 0.15.0, `sensorlens-v9m-7-*` in 0.16.0, `sensorlens-v9m-8-*` in 0.17.0, `sensorlens-v2-1-*` in 2.0.0, `sensorlens-v2-2-*` in 2.1.0) of the page, its static files and the last JSON data,
 only to open the app offline. Same origin, no identifiers, nothing sent anywhere.
 
 ## 6. Third-party resources

@@ -56,17 +56,18 @@
 
   function coverageGaps(ranges) {
     var list = ranges || [];
-    var wide = !list.some(function (r) { return r[0] < 35 && r[1] > 16; });
+    // Wide hole is below 28 mm eq. A 35 mm eq lens (for example XF 23 mm on APS-C) is already wide.
+    var wide = !list.some(function (r) { return r[0] < 28 && r[1] > 16; });
     var tele = !list.some(function (r) { return r[1] >= 135 && r[0] < 320; });
     var out = [];
-    if (wide) out.push({ id: "wide", label: "Grandangolo", from: 16, to: 35 });
-    if (tele) out.push({ id: "tele", label: "Tele", from: 135, to: 220 });
+    if (wide) out.push({ id: "wide", label: "sotto 28 mm eq.", from: 16, to: 28 });
+    if (tele) out.push({ id: "tele", label: "oltre 135 mm eq.", from: 135, to: 220 });
     return out;
   }
 
   function rangeCoversGap(range, gap) {
     if (!range || !gap) return false;
-    if (gap.id === "wide") return range[0] < 35 && range[1] > 16;
+    if (gap.id === "wide") return range[0] < 28 && range[1] > 16;
     if (gap.id === "tele") return range[1] >= 135 && range[0] < 320;
     return range[0] < gap.to && range[1] > gap.from;
   }
@@ -373,7 +374,7 @@
 
   function emptyKit() {
     return {
-      v: 1,
+      v: 2,
       bodyId: null,
       owned: [],
       wish: [],
@@ -382,19 +383,68 @@
       guideRead: [],
       exif: null,
       example: false,
-      showWish: true
+      showWish: true,
+      kits: [],
+      activeKitId: null,
+      theme: "light"
     };
+  }
+
+  function stampKits(kit) {
+    if (!Array.isArray(kit.kits)) kit.kits = [];
+    var seen = {};
+    kit.kits = kit.kits.filter(function (k) {
+      if (!k || !cleanKitId(k.id) || seen[k.id]) return false;
+      seen[k.id] = 1;
+      k.sys = cleanSys(k.sys);
+      k.bodyId = cleanBodyId(k.bodyId);
+      return true;
+    }).slice(0, 12);
+    if (!kit.kits.length) {
+      var id = "k-migrated";
+      kit.kits = [{ id: id, bodyId: kit.bodyId || null, sys: "" }];
+      kit.activeKitId = id;
+      kit.owned.forEach(function (r) { if (!r.kitId) r.kitId = id; });
+      kit.wish.forEach(function (r) { if (!r.kitId) r.kitId = id; });
+    }
+    if (!cleanKitId(kit.activeKitId) || !kit.kits.some(function (k) { return k.id === kit.activeKitId; })) {
+      kit.activeKitId = kit.kits[0].id;
+    }
+    var active = null;
+    kit.kits.forEach(function (k) { if (k.id === kit.activeKitId) active = k; });
+    if (active && active.bodyId) kit.bodyId = active.bodyId;
+    else if (active && kit.bodyId) active.bodyId = kit.bodyId;
+    var allow = {};
+    kit.kits.forEach(function (k) { allow[k.id] = 1; });
+    kit.owned.forEach(function (r) { if (r.kitId && !allow[r.kitId]) delete r.kitId; if (!r.kitId) r.kitId = kit.activeKitId; });
+    kit.wish.forEach(function (r) { if (r.kitId && !allow[r.kitId]) delete r.kitId; if (!r.kitId) r.kitId = kit.activeKitId; });
+    kit.v = 2;
+    return kit;
   }
 
   function numOrNull(v) {
     return typeof v === "number" && isFinite(v) ? v : null;
   }
 
+  function cleanKitId(id) {
+    if (typeof id !== "string" || !/^k-[a-z0-9-]{1,40}$/.test(id)) return null;
+    return id;
+  }
+
+  function cleanSys(sys) {
+    if (typeof sys !== "string" || !/^[a-z0-9-]{0,24}$/.test(sys)) return "";
+    return sys;
+  }
+
   function cleanRef(item) {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
-    if (typeof item.u === "string" && item.u.indexOf("/scheda-prodotto/") === 0 && item.u.length < 180 && item.u.indexOf("__proto__") < 0) return { u: item.u };
-    if (typeof item.id === "string" && /^m-[a-z0-9-]{1,40}$/.test(item.id)) return { id: item.id };
-    return null;
+    var ref = null;
+    if (typeof item.u === "string" && item.u.indexOf("/scheda-prodotto/") === 0 && item.u.length < 180 && item.u.indexOf("__proto__") < 0) ref = { u: item.u };
+    else if (typeof item.id === "string" && /^m-[a-z0-9-]{1,40}$/.test(item.id)) ref = { id: item.id };
+    if (!ref) return null;
+    var kid = cleanKitId(item.kitId);
+    if (kid) ref.kitId = kid;
+    return ref;
   }
 
   function plainObject(v) {
@@ -411,14 +461,20 @@
 
   function parseKit(raw) {
     if (!plainObject(raw)) return null;
-    if (raw.v !== 1) return null;
-    var allowed = { v: 1, bodyId: 1, owned: 1, wish: 1, manual: 1, lastCalc: 1, guideRead: 1, exif: 1, example: 1, showWish: 1 };
+    if (raw.v !== 1 && raw.v !== 2) return null;
+    var allowed = { v: 1, bodyId: 1, owned: 1, wish: 1, manual: 1, lastCalc: 1, guideRead: 1, exif: 1, example: 1, showWish: 1, theme: 1 };
+    if (raw.v === 2) {
+      allowed.kits = 1;
+      allowed.activeKitId = 1;
+    }
     var keys = Object.keys(raw);
     for (var i = 0; i < keys.length; i++) if (!allowed[keys[i]]) return null;
     var kit = emptyKit();
     kit.bodyId = cleanBodyId(raw.bodyId);
     kit.example = raw.example === true;
     kit.showWish = raw.showWish !== false;
+    if (raw.theme != null && raw.theme !== "light" && raw.theme !== "dark") return null;
+    kit.theme = raw.theme === "dark" ? "dark" : "light";
     kit.owned = Array.isArray(raw.owned) ? raw.owned.map(cleanRef).filter(Boolean).slice(0, 80) : [];
     kit.wish = Array.isArray(raw.wish) ? raw.wish.map(cleanRef).filter(Boolean).slice(0, 80) : [];
     kit.manual = [];
@@ -458,6 +514,17 @@
         return typeof id === "string" && id.length < 24;
       }).slice(0, 8);
     }
+    kit.kits = [];
+    kit.activeKitId = null;
+    if (raw.v === 2 && Array.isArray(raw.kits)) {
+      raw.kits.slice(0, 12).forEach(function (k) {
+        if (!plainObject(k)) return;
+        var id = cleanKitId(k.id);
+        if (!id) return;
+        kit.kits.push({ id: id, bodyId: cleanBodyId(k.bodyId), sys: cleanSys(k.sys) });
+      });
+      kit.activeKitId = cleanKitId(raw.activeKitId);
+    }
     if (raw.exif != null) {
       try {
         if (!plainObject(raw.exif) || !Array.isArray(raw.exif.lenses) || raw.exif.lenses.length > EXIF_MAX_LENSES) return null;
@@ -492,7 +559,7 @@
         return null;
       }
     }
-    return kit;
+    return stampKits(kit);
   }
 
   function serializeKit(kit) {

@@ -8,6 +8,42 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
+Phone QA on the same page. `site/index.html` sha256 `9030d0b60453e27c7d8c22efe6a450d1c9c809b08e71634ba9ce83052cfeef66`, `site/sw.js` sha256 `6c411777538edf2837bdc34242f64d5cbb84e7d62f4554fec3dfd85c60969d36` (cache `sensorlens-v2-2`). The desktop page, the calculation engine, and the frozen 0.17.0 input are unchanged.
+
+### Added
+
+- Home header wishlist control (heart, optional count) that opens Corredo on the wishlist. The streak chip is gone.
+- Preset cards stay on step 1 until Avanti. Avanti is the only control that moves on.
+- Home search lists exact focal matches first and can expand with "Vedi tutti".
+- "Cosa porto oggi?" on Corredo. The bag accepts one or more lenses, compares the first two, and "Pronto, si parte" opens a recap with coverage, use, back, and share.
+- Guide cards: Approfondisci, numbered accordions, and "Provalo nel calcolatore" prefilled with 50 mm f/1,8.
+- Quiz bank of 62 Italian questions. Each session draws 3 not yet seen, then reshuffles. The end screen has a score ring, a recap, and actions to retry, return to the guide, or share.
+- Profile rows say how many EXIF lenses are in the kit. A coverage gap names the range in equivalent millimetres and lists catalogue lenses that fill it.
+- Profile share sends an image card plus a download line. The Play Store URL is the placeholder `PLAY_STORE_URL` in `src/v2/app.js` and must be replaced before launch.
+- Several example kits (Fuji X, Canon RF, Nikon Z, Sony E, Micro 4/3, full frame). The next draw skips the previous one.
+- Saved calculations on the device, opened and deleted from Corredo.
+- Kits grouped by mount. A body on another mount keeps its own lenses. An incompatible lens is marked "Attacco diverso" and is not given a fake equivalent.
+- Light and Dark theme in Impostazioni (Tema: Chiaro / Scuro). Light is the default. The choice is stored in `sensorlens.v2`, applied with `data-theme` on `html` before first paint, and included in backup JSON. Only `light` and `dark` are accepted. The phone UI does not follow `prefers-color-scheme`.
+
+### Changed
+
+- Phone pinch-zoom is off (`maximum-scale=1`, `user-scalable=no`, `touch-action: manipulation`). The classic viewport meta is unchanged.
+- The tab bar has one label, Corredo, a fixed height, and `bottom: 0`. The phone viewport uses `interactive-widget=resizes-visual` so the bar stays at the layout bottom when the keyboard opens.
+- Every bottom sheet follows a downward drag from the handle or the header and springs back when the gesture is short.
+- Esplora text search is independent of the genre tiles.
+- Backup has its own icon. Share is only for sharing.
+- The wide-gap label is "sotto 28 mm eq." EXIF lenses that match the catalogue count with their full range.
+- Service worker cache `sensorlens-v2-2`.
+- Kit documents are version 2. A version 1 backup still imports, gains one kit, and defaults the theme to light.
+
+### Fixed
+
+- "Rendi il corpo attivo" applies the body shown in the simulation.
+- Back from a result follows the calculator steps, and tapping the active Calcola tab returns to step 1. The system back button uses the same path.
+- The guide regression opens the mounts card (`mounts`, not `mount`).
+
 ## [2.0.0] - 2026-12-03
 
 Phone interface on the same page. `site/index.html` sha256 `3102f0117bd58418f67ea744a9f3a866a5238efa2b19583ecb48e31abd5ce86d`, `site/sw.js` sha256 `7e862f6f1ff93860ff84e45ffde53ff648c5f0362e4b5191809455856b155f42` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
