@@ -91,7 +91,7 @@ footer{max-width:68ch;margin:0 auto;padding:0 22px 48px;color:var(--mut);font-si
   <p>Non c’è un account e non c’è un accesso. Nessuno si registra, e SensorLens non ha un profilo sul server.</p>
   <p>L’interfaccia per telefono (schermi stretti, app installata, oppure <code>?mobile=1</code>) salva il corredo sul dispositivo: chiave <code>sensorlens.v2</code> in <code>localStorage</code>, lo stato extra in <code>sensorlens.v2.extra</code>, e una copia in IndexedDB (<code>sensorlens-v2</code>, archivio <code>kit</code>). In <code>sensorlens.v2</code> ci sono il corpo scelto, gli obiettivi, la wishlist, l’ultimo calcolo, le schede guida lette e il tema. In <code>sensorlens.v2.extra</code> ci sono la serie di giorni (ultimo giorno e giorni consecutivi), i calcoli salvati, il prezzo che indichi come target per un obiettivo in wishlist, le schede guida segnate, le domande del quiz già viste e quale corredo di esempio è stato mostrato. Se importi un riepilogo EXIF, il corredo conserva il nome del corpo, i nomi dei modelli di obiettivo, le focali, i diaframmi e i conteggi degli scatti. Non conserva nomi di file, percorsi, date o posizione. Se un salvataggio non si legge, il testo originale resta in <code>sensorlens.v2</code> e una copia, quando la memoria del telefono la accetta, va in <code>sensorlens.v2.unreadable</code> (al massimo tre copie, e non oltre 2 MB). Il backup JSON resta sul telefono finché non lo esporti. Questi dati non vengono inviati a nessun server.</p>
   <p>La condivisione parte solo se la tocchi tu. L’immagine del profilo porta il titolo, il numero di scatti, la focale preferita, il diaframma e il link per scaricare l’app. Un calcolo condiviso porta focale, diaframma, il fattore di crop e, se c’è, il nome del corpo. La borsa elenca gli obiettivi scelti con focale e diaframma equivalenti. Il quiz condivide solo il punteggio. La card di analisi elenca i generi coperti. Testo e immagini restano sul dispositivo finché non li invii tu.</p>
-  <p>Il server web (nginx) tiene un registro degli accessi con indirizzo IP, user agent, orario e percorso. Il server di origine, dietro nginx, annota le richieste che riceve (indirizzo del proxy, percorso e orario). Sono i log tecnici del sito.</p>
+  <p>Il server web (nginx) tiene un registro degli accessi nel formato combined predefinito: indirizzo IP, orario, riga di richiesta con il percorso, stato, byte, referer e user agent. Se la richiesta arriva attraverso Cloudflare, quel registro può contenere l’indirizzo del nodo Cloudflare al posto di quello del visitatore. Il server di origine, dietro nginx, annota l’indirizzo del proxy, il percorso, l’orario, lo stato e la dimensione, e non lo user agent. Sono i log tecnici del sito.</p>
   <p>Non si usa <code>sessionStorage</code>. Questi dati restano sul tuo dispositivo: non vengono inviati
     a SensorLens, a David Coen, né a terzi, e non servono a profilarti o a farti pubblicità.</p>
 
@@ -110,8 +110,8 @@ footer{max-width:68ch;margin:0 auto;padding:0 22px 48px;color:var(--mut);font-si
     <code>update-status.json</code> (data dell’ultimo aggiornamento dei cataloghi e delle foto).</p>
 
   <h2>Risorse e collegamenti verso altri siti</h2>
-  <p>Il sito è pubblicato su <a href="https://www.sensorlens.it/">https://www.sensorlens.it</a>. I file
-    (pagina, cataloghi, foto, service worker) sono serviti da quel server, nginx, sulla stessa origine.
+  <p>Il sito è pubblicato su <a href="https://www.sensorlens.it/">https://www.sensorlens.it</a>. Cloudflare è il DNS e il CDN davanti al sito. I file
+    (pagina, cataloghi, foto, service worker) sono serviti da nginx, sulla stessa origine.
     Non ci sono cookie di analisi o di tracciamento. Durante la visita il browser non chiama altri
     domini: gli unici scambi sono con questa origine.</p>
   <p>La pagina non incorpora script, font, immagini o tracciatori da altri siti (la policy di sicurezza

@@ -8,6 +8,23 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-04
+
+Minor release. `site/index.html` sha256 `f59a5da0cf6674a1091792d015423c459ad9e4c647c7ffacb56fb684e840614f`, `site/sw.js` sha256 `204c090a561e50bc791a24eee722c2f1cce6f6703578fcb7b888e4b0174b12be` (cache `sensorlens-v2-3`). The desktop page and the calculation engine are unchanged.
+
+### Changed
+
+- README describes the current app: the classic page and `html.sl2`, the calculator, Corredo and kits by mount, Borsa, Esplora, Guida with Approfondisci, the quiz, the EXIF summary, the wishlist, saved calculations, sharing, backup, the light and dark theme, and the About sheet. It also covers privacy, PWA install, the build, the tests, and versioning. The older build chain stays in `src/README.md`.
+- `site/privacy-cookie.html` describes the nginx combined access log (IP address, time, request line, status, bytes, referer, and user agent). A request through Cloudflare may be logged with the edge address. The origin behind nginx logs the proxy address, path, time, status, and size, not the user agent. Cloudflare is named as the DNS and CDN in front of the site.
+- The used-price target row ("Target usato", the euro field, and target badges or lists) is hidden. `FEATURES.priceTargets` is false. Stored targets stay in `sensorlens.v2.extra`, and importing a backup does not drop them. The RCE price line stays on the wishlist card.
+- Guida cards can be saved from the bookmark in the header. The choice is stored in `sensorlens.v2.extra`, listed under Salvate, and included in the backup as `savedGuides`.
+- Share buttons work without a secure context. They use the system share sheet when it exists, then the clipboard, then a hidden text field. A cancelled share stays quiet. A successful copy shows "Copiato negli appunti". If nothing can copy, a sheet shows the text so it can be selected.
+
+### Fixed
+
+- In format-only mode, Avanti stays disabled when the lens mount does not fit that sensor, and the step shows "Obiettivo con attacco diverso".
+- A second boot of the same unreadable document does not write another copy. IndexedDB recovery still does not overwrite `sensorlens.v2` when that copy failed.
+
 ## [2.1.0] - 2026-12-04
 
 Phone QA on the same page. `site/index.html` sha256 `cd9dcb4ff392580b83e73577fe9eecb3e5c544881659a66e5e55839d4f8785f3`, `site/sw.js` sha256 `4dd3fa66c7785e69c35aceeec9bd4e5323837c3be3fbeea51114bacced39eca8` (cache `sensorlens-v2-2`). The desktop page, the calculation engine, and the frozen 0.17.0 input are unchanged.

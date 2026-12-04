@@ -264,6 +264,8 @@ cl_src = open(os.path.join(REPO, "CHANGELOG.md"), encoding="utf-8").read()
 logic_ver = re.search(r'var APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"', logic_src)
 sw_ver = re.search(r'const APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"', sw_src)
 cl_ver = re.search(r"## \[([0-9]+\.[0-9]+\.[0-9]+)\]", cl_src)
+app_src = open(os.path.join(REPO, "src", "v2", "app.js"), encoding="utf-8").read()
+chk("used-price targets stay behind a single off flag", "var FEATURES = { priceTargets: false };" in app_src and "data-price-target" in app_src)
 chk("APP_VERSION matches the changelog top and the service worker",
     logic_ver and sw_ver and cl_ver and logic_ver.group(1) == sw_ver.group(1) == cl_ver.group(1) == R["version"],
     (None if not logic_ver else logic_ver.group(1), None if not sw_ver else sw_ver.group(1), None if not cl_ver else cl_ver.group(1), R.get("version")))
@@ -276,6 +278,7 @@ chk("privacy page states no account, on-device stores, hosting and the repo",
     and "focali" in priv and "diaframmi" in priv
     and "contatore di visite" in priv and "Non viene salvato nessun contatore di visite" not in priv
     and "La condivisione parte solo se la tocchi tu" in priv
-    and "user agent" in priv and "server di origine" in priv)
+    and "user agent" in priv and "server di origine" in priv
+    and "formato combined" in priv and "Cloudflare" in priv and "non lo user agent" in priv)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)
