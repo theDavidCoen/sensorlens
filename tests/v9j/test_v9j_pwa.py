@@ -80,7 +80,7 @@ with sync_playwright() as p:
     keys=pg.evaluate("caches.keys()")
     chk("cache versionate sensorlens-v2-2-*",set(keys)>={"sensorlens-v2-2-core"} and all(k.startswith("sensorlens-v2-2-") for k in keys),keys)
     pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v2-2-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
-    chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest","/favicon.ico"}<=set(pre),pre)
+    chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest","/favicon.ico","/privacy-cookie.html"}<=set(pre),pre)
     chk("precache: the two photos of the depth-of-field scene (0.12.0)",{"/hero/dof-scene-bg.webp","/hero/dof-scene-person.webp"}<=set(pre),pre)
     chk("precache does not include the OpticalLimits logo file", "/img/opticallimits-logo.png" not in set(pre), pre)
     # pulizia vecchie cache: crea una cache finta 'sensorlens-v9h-0-core', forza update+activate di un SW nuovo non serve: verifichiamo la logica con una cache finta e un nuovo SW registrato con query

@@ -24,7 +24,7 @@
   // TODO: replace with the real Play Store listing before launch.
   var PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=PLACEHOLDER";
   var REPO_URL = "https://github.com/theDavidCoen/sensorlens";
-  var PRIVACY_URL = "https://www.sensorlens.it/privacy-cookie.html";
+  var PRIVACY_URL = "privacy-cookie.html";
   var SHARE_CTA = "Scarica SensorLens: " + PLAY_STORE_URL;
   var SENSORS = [
     { id: "ff", name: "Full frame", sw: 36, sh: 24 },
@@ -226,7 +226,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   var UNREADABLE_COPY_MAX = 2000000;
   var heldRaw = "";
   var copyFailed = false;
-  var exportedRaw = false;
+  var pendingImport = null;
   var unreadSeq = 0;
   function unreadableKeyOk(key) {
     return key === UNREADABLE_KEY || (typeof key === "string" && key.indexOf(UNREADABLE_KEY + ".") === 0);
@@ -257,7 +257,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function copyIsSafe() {
     if (!holdStores) return true;
-    if (exportedRaw) return true;
     if (!heldRaw || copyFailed) return false;
     var keys = listUnreadable();
     for (var i = 0; i < keys.length; i++) {
@@ -268,7 +267,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function keepUnreadable(raw) {
     holdStores = true;
     heldRaw = typeof raw === "string" ? raw : "";
-    exportedRaw = false;
+    pendingImport = null;
     copyFailed = false;
     if (!heldRaw || heldRaw.length > UNREADABLE_COPY_MAX) { copyFailed = true; return; }
     var keys = listUnreadable();
@@ -294,9 +293,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       a.click();
       a.remove();
       setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
-      exportedRaw = true;
     } catch (e) {}
     render();
+  }
+  function holdPrompt() {
+    if (copyIsSafe()) return "Ricominciare con un corredo vuoto? La copia illeggibile resta sul telefono.";
+    return "Hai salvato il file esportato? L'originale verrà cancellato.";
   }
   function holdBanner() {
     if (!holdStores) return "";
@@ -306,9 +308,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       : "Il corredo salvato non si legge e la copia non è entrata nella memoria del telefono. Esportala prima di azzerare: altrimenti l'originale si perde.";
     var ask = "";
     if (S.holdAsk) {
-      ask = '<div class="ask" data-hold-ask="1"><p>' + esc(!safe
-        ? "Questa azione cancella il corredo originale, che non è stato copiato. Continuare?"
-        : "Ricominciare con un corredo vuoto? La copia illeggibile resta sul telefono.") + "</p>" +
+      ask = '<div class="ask" data-hold-ask="1"><p>' + esc(holdPrompt()) + "</p>" +
         '<button type="button" data-act="hold-yes">Sì, continua</button>' +
         '<button type="button" data-act="hold-no">Annulla</button></div>';
     }
@@ -316,7 +316,19 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<button type="button" data-act="export-unreadable">Esporta copia</button>' +
       '<button type="button" data-act="restart-hold">Ricomincia</button></div>' + ask + "</div>";
   }
+  function applyImport(parsed) {
+    pendingImport = null;
+    holdStores = false;
+    S.holdAsk = "";
+    S.backupError = "";
+    kit = parsed;
+    save();
+    applyThemeColor(kit.theme === "dark" ? "dark" : "light");
+    S.sheet = null;
+    render();
+  }
   function resetKit() {
+    pendingImport = null;
     holdStores = false;
     S.holdAsk = "";
     var keepTheme = kit.theme === "dark" ? "dark" : "light";
@@ -2376,6 +2388,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         applyBody(S.pickBody);
         save();
       } else if (!S.sensor) return;
+      else if (currentLens() && !lensFits(currentLens())) return;
       S.pickBody = null;
       S.step = 3;
       rememberCalc();
@@ -2535,11 +2548,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "example") { loadExample(); return; }
     if (act === "export-unreadable") { exportUnreadable(); return; }
-    if (act === "restart-hold") { S.holdAsk = "restart"; render(); return; }
-    if (act === "hold-no") { S.holdAsk = ""; render(); return; }
-    if (act === "hold-yes") { resetKit(); return; }
+    if (act === "restart-hold") { pendingImport = null; S.holdAsk = "restart"; render(); return; }
+    if (act === "hold-no") { pendingImport = null; S.holdAsk = ""; render(); return; }
+    if (act === "hold-yes") {
+      if (S.holdAsk === "import" && pendingImport) { applyImport(pendingImport); return; }
+      resetKit();
+      return;
+    }
     if (act === "reset") {
-      if (holdStores && !copyIsSafe()) { S.holdAsk = "reset"; S.sheet = null; render(); return; }
+      if (holdStores && !copyIsSafe()) { pendingImport = null; S.holdAsk = "reset"; S.sheet = null; render(); return; }
       resetKit();
       return;
     }
@@ -2748,12 +2765,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           render();
           return;
         }
-        S.backupError = "";
-        holdStores = false;
-        kit = parsed;
-        save();
-        S.sheet = null;
-        render();
+        if (holdStores && !copyIsSafe()) {
+          pendingImport = parsed;
+          S.backupError = "";
+          S.holdAsk = "import";
+          S.sheet = null;
+          render();
+          return;
+        }
+        applyImport(parsed);
       });
       return;
     }
@@ -2912,6 +2932,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       loadIdb().then(function (fromDb) {
         if (!fromDb) return;
         if (!stored && storageGet(L.STORAGE_KEY)) return;
+        if (copyFailed) return;
         kit = fromDb;
         holdStores = false;
         save();

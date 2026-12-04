@@ -173,6 +173,7 @@ const v1kits = SL2.parseKit({
 out.v1evil = v1kits ? v1kits.kits.map(k => k.id) : null;
 out.v1evilBody = v1kits ? v1kits.bodyId : null;
 out.version = SL2.VERSION;
+out.protoTop = SL2.parseKit(JSON.parse('{"v":1,"bodyId":"sony-a6700","owned":[],"wish":[],"manual":[],"prototype":1}'));
 out.ctorKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"constructor":1}'));
 out.protoKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"__proto__":{"x":1}}'));
 out.gap30 = SL2.coverageGaps([[30, 30]]).map(g => g.id + ":" + g.label);
@@ -251,6 +252,7 @@ chk("constructor is not a mount id", R["mountCtor"] is None, R["mountCtor"])
 chk("v1 kit migrates to v2 with theme light", R["v1theme"] == "light" and R["v1v"] == 2 and R["v1kit"] == "k-migrated" and R["absent"] == "light", R)
 chk("theme dark survives and an invalid theme is dropped", R["dark"] == "dark" and R["serializedTheme"] == "dark" and R["badTheme"] == "light" and R["badBody"] == "sony-a6700" and R["blue"] == "light" and R["blueManual"] == "m-abc123" and R["poisonTheme"] == "light" and R["poisonManual"] == "m-keep99" and R["poisonSer"] == "light", R)
 chk("backup keys __proto__ and constructor are rejected", R["ctorKey"] is None and R["protoKey"] is None, R)
+chk("a top-level prototype key rejects the document", R["protoTop"] is None, R.get("protoTop"))
 chk("wide gap is sotto 28 mm eq. and 30 mm does not close it", R["gap30"] == ["wide:sotto 28 mm eq.", "tele:oltre 135 mm eq."] and R["gap27"] == ["tele"] and "wide" in R["gap28"] and R["cover27"] is True and R["cover28"] is False, R)
 chk("tele gap starts at 135 mm eq.", R["gap134"] == ["tele"] and R["gap135"] == [] and R["cover135"] is True and R["cover134"] is False, R)
 chk("a duplicate kit id is kept once", R["dupKits"] == ["k-a"], R["dupKits"])
@@ -269,6 +271,11 @@ priv = open(os.path.join(REPO, "site", "privacy-cookie.html"), encoding="utf-8")
 chk("privacy page states no account, on-device stores, hosting and the repo",
     "Non c’è un account" in priv and "sensorlens.v2.unreadable" in priv and "IndexedDB" in priv
     and "nginx" in priv and "https://github.com/theDavidCoen/sensorlens" in priv
-    and "Non ci sono cookie di analisi" in priv and "https://www.sensorlens.it/" in priv)
+    and "Non ci sono cookie di analisi" in priv and "https://www.sensorlens.it/" in priv
+    and "giorni consecutivi" in priv and "nomi dei modelli di obiettivo" in priv
+    and "focali" in priv and "diaframmi" in priv
+    and "contatore di visite" in priv and "Non viene salvato nessun contatore di visite" not in priv
+    and "La condivisione parte solo se la tocchi tu" in priv
+    and "user agent" in priv and "server di origine" in priv)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

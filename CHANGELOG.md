@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.1.0] - 2026-12-04
 
-Phone QA on the same page. `site/index.html` sha256 `49d1834fafb976a2842d7f35f42b6799d1b1b3f799b6453480ae6621c1218023`, `site/sw.js` sha256 `4dd3fa66c7785e69c35aceeec9bd4e5323837c3be3fbeea51114bacced39eca8` (cache `sensorlens-v2-2`). The desktop page, the calculation engine, and the frozen 0.17.0 input are unchanged.
+Phone QA on the same page. `site/index.html` sha256 `cd9dcb4ff392580b83e73577fe9eecb3e5c544881659a66e5e55839d4f8785f3`, `site/sw.js` sha256 `4dd3fa66c7785e69c35aceeec9bd4e5323837c3be3fbeea51114bacced39eca8` (cache `sensorlens-v2-2`). The desktop page, the calculation engine, and the frozen 0.17.0 input are unchanged.
 
 ### Added
 
@@ -38,7 +38,7 @@ Phone QA on the same page. `site/index.html` sha256 `49d1834fafb976a2842d7f35f42
 - Backup has its own icon. Share is only for sharing.
 - The wide-gap label is "sotto 28 mm eq." EXIF lenses that match the catalogue count with their full range.
 - Service worker cache `sensorlens-v2-2`. The worker precaches `privacy-cookie.html`.
-- `site/privacy-cookie.html` states that there is no account, lists `sensorlens.v2.extra` and the unreadable copies, names the nginx host on the same origin, and links the GitHub repository. The classic footer already linked that page.
+- `site/privacy-cookie.html` states that there is no account, lists what `sensorlens.v2.extra` stores (including the day streak), describes the EXIF summary (camera and lens names, focal lengths, f-numbers, counts), says sharing happens only when the user chooses, and notes the nginx access log (IP and user agent) and the origin request log. The classic footer already linked that page. The About sheet links to `privacy-cookie.html` on the same host.
 - Kit documents are version 2. A version 1 backup still imports, gains one kit, and defaults the theme to light.
 
 ### Fixed
@@ -46,7 +46,8 @@ Phone QA on the same page. `site/index.html` sha256 `49d1834fafb976a2842d7f35f42
 - "Rendi il corpo attivo" applies the body shown in the simulation.
 - Back from a result follows the calculator steps, and tapping the active Calcola tab returns to step 1. The system back button uses the same path.
 - The guide regression opens the mounts card (`mounts`, not `mount`).
-- A stored kit that cannot be parsed is kept. While it is held, a banner offers Esporta copia (the raw file) and Ricomincia (after a confirmation). The raw text is copied to `sensorlens.v2.unreadable` only when that key is empty. Later documents use a timestamped key, and at most three copies are kept. A document over 2 MB is not copied into phone storage, and Azzera or Ricomincia asks before deleting an original that was neither copied nor exported. Backup export does not replace that original with an empty kit. IndexedDB is tried before an empty kit, and a later save does not replace either store. An invalid theme is dropped instead of rejecting the whole kit. An unknown top-level key is dropped. `__proto__`, `constructor`, and `prototype` still reject the document.
+- A stored kit that cannot be parsed is kept. While it is held, a banner offers Esporta copia (the raw file) and Ricomincia (after a confirmation). The raw text is copied to `sensorlens.v2.unreadable` only when that key is empty. Later documents use a timestamped key, and at most three copies are kept. Pruning never deletes the copy of the document that is held. A document over 2 MB is not copied into phone storage. Clicking Esporta copia is not treated as proof that the file was saved. When that copy failed, Ricomincia, Azzera, and Importa backup ask "Hai salvato il file esportato?" before replacing the original. The words "resta sul telefono" appear only when a stored copy really exists. IndexedDB is tried before an empty kit, and it does not overwrite `sensorlens.v2` when the copy failed. A later save does not replace either store while the hold is on. An invalid theme is dropped instead of rejecting the whole kit. An unknown top-level key is dropped. `__proto__`, `constructor`, and `prototype` still reject the document.
+- Format-only Avanti stays on step 2 when the lens mount is not used on that sensor. The result still shows Attacco diverso if that step is reached another way.
 - Rolling the page back to 2.0.0 does not have that guard. Export a backup first: the 2.0.0 page treats a version 2 kit as unreadable, and the next save on that page replaces `localStorage` and IndexedDB with an empty kit.
 - A lens on another mount shows Attacco diverso in the result, on calculator step 2, in format-only mode, and in the two-body sheet, with no equivalent numbers and no compatible card.
 - A saved calculation whose second focal length is not a finite number between the first focal length and 2000 mm keeps the first focal length. That value no longer makes the result page offer Azzera corredo.
