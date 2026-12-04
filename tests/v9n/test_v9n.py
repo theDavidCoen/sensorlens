@@ -73,13 +73,26 @@ chk(
 )
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v9m-8 does not precache the logo file",
-    'const VERSION = "sensorlens-v9m-8";' in sw and "opticallimits-logo.png" not in sw,
+    "SW cache sensorlens-v2-1 does not precache the logo file",
+    'const VERSION = "sensorlens-v2-1";' in sw and "opticallimits-logo.png" not in sw,
 )
 nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), "rb").read()
+_anchor = b"    # Explicit denies (defence in depth; already covered by location /).\n"
+_asset = (
+    b"    # Digital Asset Links for the Play Store TWA (template, no secrets).\n"
+    b"    location = /.well-known/assetlinks.json {\n"
+    b"        include /etc/nginx/snippets/sensorlens-proxy-params.conf;\n"
+    b"        include /etc/nginx/snippets/sensorlens-security-headers.conf;\n"
+    b"        add_header Cache-Control \"public, max-age=3600\" always;\n"
+    b"        proxy_hide_header Cache-Control;\n"
+    b"        proxy_pass http://sensorlens_backend/obiettivi/.well-known/assetlinks.json;\n"
+    b"    }\n"
+    b"\n"
+)
+_base = nginx_vhost()
 chk(
-    "deploy/nginx/sensorlens unchanged vs main",
-    nginx == nginx_vhost(),
+    "deploy/nginx/sensorlens is the 0.15.0 vhost plus the assetlinks location",
+    _base.count(_anchor) == 1 and nginx == _base.replace(_anchor, _asset + _anchor, 1),
 )
 
 raw = json.load(open(os.path.join(REPO, "data", "opticallimits_verdicts.json"), encoding="utf-8"))
@@ -193,9 +206,28 @@ def without_v9n(html):
     return out
 
 
-rest = without_v9n(H)
+def without_sl2(html):
+    """The 2.0.0 phone layer is allowed to name OpticalLimits. It is not part of the classic card."""
+    for start, end in (
+        ("<!--sl2-boot-->", "<!--/sl2-boot-->"),
+        ("<!--sl2-css-->", "<!--/sl2-css-->"),
+        ("<!--sl2-mount-->", "<!--/sl2-mount-->"),
+    ):
+        i = html.find(start)
+        if i < 0:
+            continue
+        j = html.find(end, i)
+        assert j > i
+        j += len(end)
+        if html[j:j + 1] == "\n":
+            j += 1
+        html = html[:i] + html[j:]
+    return html
+
+
+rest = without_v9n(without_sl2(H))
 chk(
-    "OpticalLimits strings appear only in the v9n CSS, data and card script",
+    "OpticalLimits strings appear only in the v9n CSS, data and card script, or the 2.0.0 phone layer",
     not re.search(r"opticallimits", rest, re.I),
     re.findall(r".{0,40}opticallimits.{0,40}", rest, re.I)[:4],
 )

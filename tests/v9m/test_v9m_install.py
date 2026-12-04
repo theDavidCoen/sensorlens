@@ -126,7 +126,7 @@ with sync_playwright() as p:
         "<code>equivFF.installa</code>" in P and "data di scadenza" in P and "annulli la finestra di installazione del browser" in P
         and "non è la prima visita" in P
         and "contatore di visite" in P and "non impostano cookie" in P and "25 novembre 2026" in P)
-    chk("SW cache sensorlens-v9m-8", 'const VERSION = "sensorlens-v9m-8";' in sw)
+    chk("SW cache sensorlens-v2-1", 'const VERSION = "sensorlens-v2-1";' in sw)
 
     PLACE = """()=>{
       function hit(a,b){return b.width>0&&b.height>0&&!(a.bottom<=b.top+.5||a.top>=b.bottom-.5||a.right<=b.left+.5||a.left>=b.right-.5);}

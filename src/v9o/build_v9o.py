@@ -8,7 +8,8 @@ map uses the #mountdb and #camdb copies embedded in the page, not the JSON
 files on disk. With no catalogue lens, that row is unchanged.
 
 Input:  $SENSORLENS_BUILD_DIR/index.v9n.html (sha256 a2b64058..., output of src/v9n/build_v9n.py).
-Output: $SENSORLENS_BUILD_DIR/index.v9o.html (== site/index.html)."""
+Output: $SENSORLENS_BUILD_DIR/index.v9o.html (frozen 0.17.0, sha256 2dcbf483...).
+site/index.html is that page plus the 2.0.0 mobile layer from src/v2/build_v2.py."""
 import hashlib
 import os
 

@@ -233,6 +233,15 @@ server {
         proxy_pass http://sensorlens_backend/obiettivi/potere-risolvente/;
     }
 
+    # Digital Asset Links for the Play Store TWA (template, no secrets).
+    location = /.well-known/assetlinks.json {
+        include /etc/nginx/snippets/sensorlens-proxy-params.conf;
+        include /etc/nginx/snippets/sensorlens-security-headers.conf;
+        add_header Cache-Control "public, max-age=3600" always;
+        proxy_hide_header Cache-Control;
+        proxy_pass http://sensorlens_backend/obiettivi/.well-known/assetlinks.json;
+    }
+
     # Explicit denies (defence in depth; already covered by location /).
     location ^~ /obiettivi {
         return 404;

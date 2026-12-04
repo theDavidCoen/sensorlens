@@ -78,8 +78,8 @@ with sync_playwright() as p:
     chk("sw.js MIME JavaScript","javascript" in h.get("content-type",""),h.get("content-type"))
     chk("CSP header con worker-src 'self'","worker-src 'self'" in h.get("content-security-policy",""))
     keys=pg.evaluate("caches.keys()")
-    chk("cache versionate sensorlens-v9m-8-*",set(keys)>={"sensorlens-v9m-8-core"} and all(k.startswith("sensorlens-v9m-8-") for k in keys),keys)
-    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v9m-8-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
+    chk("cache versionate sensorlens-v2-1-*",set(keys)>={"sensorlens-v2-1-core"} and all(k.startswith("sensorlens-v2-1-") for k in keys),keys)
+    pre=pg.evaluate("""async()=>{const c=await caches.open('sensorlens-v2-1-core');return (await c.keys()).map(r=>new URL(r.url).pathname)}""")
     chk("precache pagina e dati",{"/","/lenses.json","/fotocamere.json","/update-status.json","/manifest.webmanifest","/favicon.ico"}<=set(pre),pre)
     chk("precache: the two photos of the depth-of-field scene (0.12.0)",{"/hero/dof-scene-bg.webp","/hero/dof-scene-person.webp"}<=set(pre),pre)
     chk("precache does not include the OpticalLimits logo file", "/img/opticallimits-logo.png" not in set(pre), pre)
@@ -131,13 +131,15 @@ with sync_playwright() as p:
       await caches.open('sensorlens-v9m-6-runtime').then(c=>c.put('/ol6r',new Response('6r')));
       await caches.open('sensorlens-v9m-7-core').then(c=>c.put('/ol7',new Response('7')));
       await caches.open('sensorlens-v9m-7-runtime').then(c=>c.put('/ol7r',new Response('7r')));
+      await caches.open('sensorlens-v9m-8-core').then(c=>c.put('/ol8',new Response('8')));
+      await caches.open('sensorlens-v9m-8-runtime').then(c=>c.put('/ol8r',new Response('8r')));
     }""")
     pg.goto(ORIGIN,wait_until="load")
     pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(800)
     keys=pg.evaluate("caches.keys()")
     chk("activate cancella le cache di versioni precedenti (sensorlens-v9j-1-* ... v9j-5-*, v9l-1-*, v9l-2-*, v9l-3-*, runtime compresa)",
         "sensorlens-v9j-1-core" not in keys and "sensorlens-v9j-2-core" not in keys and "sensorlens-v9j-3-core" not in keys and "sensorlens-v9j-4-core" not in keys
-        and "sensorlens-v9j-5-core" not in keys and "sensorlens-v9j-5-runtime" not in keys and "sensorlens-v9l-1-core" not in keys and "sensorlens-v9l-1-runtime" not in keys and "sensorlens-v9l-2-core" not in keys and "sensorlens-v9l-2-runtime" not in keys and "sensorlens-v9l-3-core" not in keys and "sensorlens-v9l-3-runtime" not in keys and "sensorlens-v9m-1-core" not in keys and "sensorlens-v9m-1-runtime" not in keys and "sensorlens-v9m-3-core" not in keys and "sensorlens-v9m-4-core" not in keys and "sensorlens-v9m-4-runtime" not in keys and "sensorlens-v9m-5-core" not in keys and "sensorlens-v9m-5-runtime" not in keys and "sensorlens-v9m-6-core" not in keys and "sensorlens-v9m-6-runtime" not in keys and "sensorlens-v9m-7-core" not in keys and "sensorlens-v9m-7-runtime" not in keys and any(k.startswith("sensorlens-v9m-8-") for k in keys),keys)
+        and "sensorlens-v9j-5-core" not in keys and "sensorlens-v9j-5-runtime" not in keys and "sensorlens-v9l-1-core" not in keys and "sensorlens-v9l-1-runtime" not in keys and "sensorlens-v9l-2-core" not in keys and "sensorlens-v9l-2-runtime" not in keys and "sensorlens-v9l-3-core" not in keys and "sensorlens-v9l-3-runtime" not in keys and "sensorlens-v9m-1-core" not in keys and "sensorlens-v9m-1-runtime" not in keys and "sensorlens-v9m-3-core" not in keys and "sensorlens-v9m-4-core" not in keys and "sensorlens-v9m-4-runtime" not in keys and "sensorlens-v9m-5-core" not in keys and "sensorlens-v9m-5-runtime" not in keys and "sensorlens-v9m-6-core" not in keys and "sensorlens-v9m-6-runtime" not in keys and "sensorlens-v9m-7-core" not in keys and "sensorlens-v9m-7-runtime" not in keys and "sensorlens-v9m-8-core" not in keys and "sensorlens-v9m-8-runtime" not in keys and any(k.startswith("sensorlens-v2-1-") for k in keys),keys)
     ctx.close(); shutil.rmtree(prof,True); shutil.rmtree(prof2,True)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

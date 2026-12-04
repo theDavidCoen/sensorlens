@@ -7,7 +7,7 @@ Chrome and a fresh profile.
 
 ## Result
 
-Only **technical** storage on the user's device (`localStorage`, and the service worker cache since v9i),
+Only **technical** storage on the user's device (`localStorage`, IndexedDB for the 2.0.0 phone kit, and the service worker cache since v9i),
 no cookies, no profiling, no third-party resources. Under the Italian Data Protection Authority (Garante)
 cookie guidelines of 10 June 2021 **no consent banner is required**. An information page
 (`privacy-cookie.html`) is linked from the footer. **No** banner was added.
@@ -51,13 +51,17 @@ stored `equivFF.formato` value `mf48` (a format id that existed only in the firs
 
 A return visit is detected from the presence of any other `equivFF.*` key already listed above. No visit counter is stored.
 
+### Phone kit, since 2.0.0
+
+`localStorage` key `sensorlens.v2` holds one JSON document for the phone interface: chosen camera id, owned and wishlist lens references, optional manual lenses, the last calculation, guide cards already read, and an optional EXIF count summary. The summary rejects file names, paths, GPS, and dates. The same document is mirrored in IndexedDB database `sensorlens-v2`, object store `kit`, key `state`. Nothing in this record is sent to a server. `?mobile=0` keeps the classic page. The phone key is written only after the phone interface has saved a kit.
+
 ## 4. `sessionStorage`
 
 No occurrence in the code. Empty at runtime.
 
 ## 5. Service worker cache (since v9i)
 
-`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-6-*` in 0.15.0, `sensorlens-v9m-7-*` in 0.16.0, `sensorlens-v9m-8-*` in 0.17.0) of the page, its static files and the last JSON data,
+`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-6-*` in 0.15.0, `sensorlens-v9m-7-*` in 0.16.0, `sensorlens-v9m-8-*` in 0.17.0, `sensorlens-v2-1-*` in 2.0.0) of the page, its static files and the last JSON data,
 only to open the app offline. Same origin, no identifiers, nothing sent anywhere.
 
 ## 6. Third-party resources

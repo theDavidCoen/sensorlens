@@ -8,6 +8,43 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-03
+
+Phone interface on the same page. `site/index.html` sha256 `3102f0117bd58418f67ea744a9f3a866a5238efa2b19583ecb48e31abd5ce86d`, `site/sw.js` sha256 `7e862f6f1ff93860ff84e45ffde53ff648c5f0362e4b5191809455856b155f42` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.
+
+### Added
+
+- Mobile UI for viewports up to 820px, for an installed app (standalone, fullscreen, or minimal-ui, including a Play Store TWA) that also has a coarse pointer, and for `?mobile=1`. `?mobile=0` keeps the classic page. A wide desktop window, including an installed desktop PWA with a fine pointer, stays on the classic page.
+- Four Italian tabs: Calcola (3 steps, presets, compact result, OpticalLimits card and sheet only when a verdict exists), Esplora (real catalogue, mount filter, genre, filters with a live count), Il mio corredo (empty start, coverage gaps, wishlist, body simulation, A/B kit, manual mm and f/), Guida (five short cards and a 3-question quiz).
+- Wishlist with real RCE Foto prices and product links, and "L'ho comprata!" to move a lens into the owned kit.
+- "Che fotografo sei?": a local EXIF count summary. The import rejects unexpected fields and file names, paths, GPS, and dates. LensModel matching has a manual or ignore fallback. Rare lenses (under 10% of shots) link to the RCE trade-in page.
+- On-device kit in `localStorage` (`sensorlens.v2`) and IndexedDB (`sensorlens-v2`), with JSON backup. No sample gear is presented as the user's own.
+- PWA manifest orientation `natural`, shortcuts, and service worker `sensorlens-v2-1` (previous `sensorlens-*` caches are deleted on activate). The worker does not precache `/.well-known/assetlinks.json`.
+- `site/.well-known/assetlinks.json` template and `docs/play-store-twa.md`. No keystore and no real signing fingerprint.
+
+### Changed
+
+- The phone screens follow the reference prototypes: the aperture logo, the horizontal preset cards, the crop-frame result, the four genre tiles, the two-track focal coverage, the wishlist cards, and the guide hub.
+- All 21 phone screens now match the prototypes 1:1 with live data: Scelta corpo, the OpticalLimits sheet, Aggiungi rapido (the manual `f/` field stays inside the viewport), Simula corpo, Cosa porto oggi, the new Analisi e suggerimenti screen, the lens detail with a working Rimuovi, Filtri, the Esplora lens sheet, the guide card, the mini-quiz (feedback, no auto-skip, Prossima domanda), the three-step EXIF import and the profile. Home gets a streak chip, Esplora sorts OpticalLimits verdicts first, and Corredo gets the "Da Esplora" dock.
+- Guide cards escape every interpolated catalogue name (a poisoned camera name stays inert in all five cards), and the Filtri mount keys are escaped as well. A regression test covers it.
+- The profile share is now an image card (`Card immagine: nessun dato sensibile`) instead of a text summary.
+- `scripts/run-tests.sh` opens the classic page with `?mobile=0`, so the existing suite does not enter the phone UI.
+- `deploy/nginx/sensorlens` serves `/.well-known/assetlinks.json`.
+
+### Fixed
+
+- "Aggiorna JSON" on the purple photographer card is a translucent outline with white text, so the label stays readable.
+- The OpticalLimits recommendation pill centers its label on the same row as "Approfondisci".
+- The equivalent focal length on the result card stays on one line.
+- A count of one uses the Italian singular ("1 obiettivo", "1 desiderio", "1 obiettivo posseduto", "1 buco").
+- The bottom tab bar is solid white, so rows scrolling underneath do not show through.
+- A crafted backup cannot use `bodyId` `__proto__`, `constructor`, or `toString` to break the phone UI. Catalogue lookups use null-prototype maps, and a render error still offers "Azzera corredo".
+- `localStorage` failures are ignored. If the phone UI cannot boot, the classic page is shown again.
+- A backup with a broken `exif.lenses` value shows an error in the backup sheet instead of failing silently.
+- EXIF import rejects files over 256 KB, more than 200 lenses, lens names over 120 characters, counts over 10 million, and JSON deeper than 16 levels.
+- An installed desktop PWA (standalone, fine pointer, wide window) stays on the classic page. Standalone plus a coarse pointer, or a viewport up to 820px, still opens the phone UI.
+- "Copia JSON" changes to "Copiato!" after a tap. The profile share line says the share is text, not an image.
+
 ## [0.17.0] - 2026-11-28
 
 Internal name v9o. `site/index.html` sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`, `site/sw.js` sha256 `1dd76083f527c6eaf41ad6c121447aec5d15bbd84fec47d5294c6a1578d9e213`

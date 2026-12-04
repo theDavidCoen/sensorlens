@@ -179,3 +179,92 @@ sudo nginx -t && sudo systemctl reload nginx
 
 If you roll nginx back to a version without `location = /sw.js`, the rollback service worker is no longer
 served. Keep that location until the rollback service worker has taken effect.
+
+## 4. Deploying 2.0.0
+
+2.0.0 adds the phone interface on the same page, `site/.well-known/assetlinks.json` (a template until you
+fill the signing fingerprint), and one nginx location for that file. The calculation engine is unchanged.
+Do this on a checkout of the release, after `sha256sum -c SHA256SUMS`.
+
+### 4.1 Copy the well-known file
+
+The Digital Asset Links file must be reachable at `https://<SERVER_NAME>/.well-known/assetlinks.json`.
+`sudo cp -a site/. <DOCROOT>/obiettivi/` already copies `site/.well-known/` when you copy the whole tree.
+If you copy files one by one, include the directory:
+
+```bash
+sudo install -d -o <SERVICE_USER> -g <SERVICE_USER> <DOCROOT>/obiettivi/.well-known
+sudo install -m 644 -o <SERVICE_USER> -g <SERVICE_USER> \
+  site/.well-known/assetlinks.json <DOCROOT>/obiettivi/.well-known/assetlinks.json
+```
+
+Replace the placeholder fingerprint before the Play review. Do not commit a real keystore. See
+`docs/play-store-twa.md`.
+
+### 4.2 nginx vhost
+
+The 2.0.0 vhost adds `location = /.well-known/assetlinks.json`. Back up the live file, apply the package
+diff, test, then reload. If `nginx -t` fails, restore the backup and stop.
+
+```bash
+STAMP=$(date +%Y%m%d-%H%M%S)
+sudo cp -a /etc/nginx/sites-available/sensorlens /etc/nginx/sites-available/.sensorlens.bak-0.17.0-$STAMP
+sudo patch --dry-run /etc/nginx/sites-available/sensorlens < nginx/sensorlens-vhost.diff
+sudo patch /etc/nginx/sites-available/sensorlens < nginx/sensorlens-vhost.diff
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+If the package has no diff and you are installing the vhost from the repo instead:
+
+```bash
+STAMP=$(date +%Y%m%d-%H%M%S)
+sudo cp -a /etc/nginx/sites-available/sensorlens /etc/nginx/sites-available/.sensorlens.bak-0.17.0-$STAMP
+sed -e 's#<SERVER_NAME>#sensorlens.example.org#g' -e 's#<UPSTREAM_HOST>#127.0.0.1#g' -e 's#<PORT>#8099#g' \
+  deploy/nginx/sensorlens | sudo tee /etc/nginx/sites-available/sensorlens >/dev/null
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 4.3 Site files, service worker first
+
+Back up the page and the service worker outside the allowlist, then copy everything except `index.html`.
+Copy `sw.js` before `index.html`. Move `index.html` into place last, so a reload never pairs a new page
+with the previous service worker.
+
+```bash
+cd <DOCROOT>/obiettivi
+cp -p index.html index.v0.17.0.html
+cp -p sw.js sw.v0.17.0.js
+cp -p manifest.webmanifest manifest.v0.17.0.webmanifest
+# copy the new tree (icons, hero, json, privacy-cookie.html, manifest, .well-known, sw.js)
+# leave index.html as index.html.new until its sha256 matches the package
+sudo -u <SERVICE_USER> install -m 644 <package>/sw.js sw.js
+sudo -u <SERVICE_USER> mv index.html.new index.html
+```
+
+Check from outside:
+
+```bash
+curl -sI https://<SERVER_NAME>/sw.js | grep -i -E '^cache-control|^content-type'
+curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/.well-known/assetlinks.json   # 200
+curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/                              # 200
+```
+
+The new service worker cache is `sensorlens-v2-1`. Activation deletes older `sensorlens-*` caches.
+No unit, updater, or `daemon-reload` change is required for 2.0.0.
+
+### 4.4 Rollback to 0.17.0
+
+Restore the three backups, then the nginx backup from the same `STAMP`. `nginx -t` before the reload.
+Keep `location = /sw.js` in the restored vhost so browsers can fetch the old worker.
+
+```bash
+cd <DOCROOT>/obiettivi
+cp -p sw.v0.17.0.js sw.js
+cp -p manifest.v0.17.0.webmanifest manifest.webmanifest
+cp -p index.v0.17.0.html index.html
+sudo cp -a /etc/nginx/sites-available/.sensorlens.bak-0.17.0-$STAMP /etc/nginx/sites-available/sensorlens
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+The 0.17.0 worker (`sensorlens-v9m-8`) deletes `sensorlens-v2-1-*` on activation. To drop the installed
+worker entirely, use `rollback/sw.js` as in section 3.

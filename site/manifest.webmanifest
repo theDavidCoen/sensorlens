@@ -6,7 +6,7 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "natural",
   "lang": "it",
   "dir": "ltr",
   "categories": ["photo", "utilities", "education"],
@@ -17,6 +17,12 @@
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Calcola", "short_name": "Calcola", "url": "/?mobile=1&tab=calcola", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Esplora", "short_name": "Esplora", "url": "/?mobile=1&tab=esplora", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Il mio corredo", "short_name": "Corredo", "url": "/?mobile=1&tab=corredo", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Guida", "short_name": "Guida", "url": "/?mobile=1&tab=guida", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ],
   "screenshots": [
     { "src": "screenshots/mobile-1.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Calcolatore della focale equivalente su telefono" },

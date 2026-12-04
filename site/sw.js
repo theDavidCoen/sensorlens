@@ -1,4 +1,4 @@
-/* SensorLens service worker (v9o, 0.17.0). Solo stessa origine, nessuna terza parte.
+/* SensorLens service worker (2.0.0). Solo stessa origine, nessuna terza parte.
    - Pagine (navigazioni) e dati JSON: prima la rete, cache solo se offline,
      così il catalogo aggiornato dall'updater non resta mai vecchio.
    - Miniature lens-img/ e cam-img/ (nomi con hash, immutabili): prima la cache.
@@ -9,7 +9,7 @@
      hero/dof-scene-person-1120.webp): come le foto hero, scaricate solo quando si apre la finestra.
    - Cache versionata: all'attivazione le versioni precedenti vengono cancellate. */
 "use strict";
-const VERSION = "sensorlens-v9m-8";
+const VERSION = "sensorlens-v2-1";
 const CORE = VERSION + "-core";
 const RUNTIME = VERSION + "-runtime";
 const PRECACHE = [
@@ -24,7 +24,8 @@ const PRECACHE = [
   "fotocamere.json",
   "update-status.json",
   "hero/dof-scene-bg.webp",
-  "hero/dof-scene-person.webp"
+  "hero/dof-scene-person.webp",
+  "hero/hero-768.webp"
 ];
 const NETWORK_FIRST = /\/(lenses|fotocamere|update-status|resolving-power)\.json$|\/hero\/credits\.json$|\/manifest\.webmanifest$/;
 const MAX_RUNTIME = 300;

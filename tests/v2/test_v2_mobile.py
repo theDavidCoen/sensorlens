@@ -1,0 +1,812 @@
+#!/usr/bin/env python3
+"""2.0.0 phone UI at 390x844, plus a desktop regression of the classic page.
+
+The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
+This file derives the origin from that URL and opts in with ?mobile=1.
+"""
+import json
+import os
+import tempfile
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+RAW = os.environ.get("URL", "http://127.0.0.1:8765/index.html?mobile=0")
+PARTS = urlsplit(RAW)
+ORIGIN = f"{PARTS.scheme}://{PARTS.netloc}"
+OUT = os.environ.get("OUT", os.path.join(REPO, ".test-output"))
+ART = os.environ.get("SL2_ART", "/opt/cursor/artifacts")
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(ART, exist_ok=True)
+OK, FAIL = [], []
+MOBILE = {"width": 390, "height": 844}
+SELL = "https://www.rcefoto.com/vendi-o-scambia-il-tuo-usato-fotografico"
+
+
+def chk(name, cond, info=None):
+    (OK if cond else FAIL).append(name)
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -> {str(info)[:500]}"))
+
+
+def shot(page, name):
+    page.wait_for_timeout(150)
+    for folder in (OUT, ART):
+        page.screenshot(path=os.path.join(folder, name + ".png"))
+
+
+def dismiss_sheet(page):
+    """Tap the sheet backdrop until history no longer restores it."""
+    for _ in range(8):
+        if page.locator(".sl2-sheet").count() == 0:
+            return
+        if page.locator(".sl2-sheet.full").count():
+            page.go_back()
+        else:
+            page.locator(".sl2-sheet").click(position={"x": 12, "y": 12})
+        try:
+            page.wait_for_selector(".sl2-sheet", state="detached", timeout=800)
+            return
+        except Exception:
+            pass
+    page.wait_for_selector(".sl2-sheet", state="detached", timeout=3000)
+
+
+def listen(page, bag):
+    page.on("console", lambda m: bag.append(("console", m.type, m.text)))
+    page.on("pageerror", lambda e: bag.append(("pageerror", "error", str(e))))
+
+
+def js_errors(bag):
+    return [b for b in bag if b[1] == "error"]
+
+
+def open_mobile(page, query="mobile=1"):
+    page.goto(ORIGIN + "/index.html?" + query, wait_until="load", timeout=30000)
+    page.wait_for_selector("#sl2[data-ready='1']", timeout=20000)
+
+
+def back_home(page):
+    for _ in range(6):
+        if page.locator("#sl2-q").count():
+            return
+        page.locator("[data-act='back']").first.click()
+        page.wait_for_timeout(200)
+    page.wait_for_selector("#sl2-q")
+
+
+EXIF_GOOD = {
+    "version": 1,
+    "shots": 4280,
+    "camera": "ILCE-6700",
+    "lenses": [
+        {"lensModel": "Sony FE 24mm f/1.4 GM", "focalLength": 24, "focalLength35mm": 37, "fNumber": 1.4, "count": 171},
+        {"lensModel": "Sony FE 35mm f/1.4 GM", "focalLength": 35, "focalLength35mm": 54, "fNumber": 1.4, "count": 1455},
+        {"lensModel": "Sony FE 85mm f/1.4 GM II", "focalLength": 85, "focalLength35mm": 131, "fNumber": 1.8, "count": 2654},
+        {"lensModel": "Totally Unknown Glass 13mm", "focalLength": 13, "fNumber": 2.8, "count": 10},
+    ],
+}
+EXIF_BAD = dict(EXIF_GOOD)
+EXIF_BAD["filename"] = "DSC0001.JPG"
+EXIF_BAD["gps"] = {"latitude": 45.4, "longitude": 9.2}
+
+SEED = {
+    "v": 1,
+    "bodyId": "sony-a6700",
+    "owned": [
+        {"u": "/scheda-prodotto/sony-fe-24mm-f1-4-gm/"},
+        {"u": "/scheda-prodotto/sony-fe-35mm-f1-4-gm/"},
+        {"u": "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/"},
+    ],
+    "wish": [
+        {"u": "/scheda-prodotto/viltrox-af-16mm-f1-8/"},
+        {"u": "/scheda-prodotto/sony-fe-70-200mm-f4-g-oss/"},
+    ],
+    "manual": [],
+    "lastCalc": {
+        "f1": 85, "f2": 85, "a1": 1.4,
+        "lensU": "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/",
+        "bodyId": "sony-a6700",
+    },
+    "guideRead": ["crop", "blur"],
+    "exif": None,
+    "example": False,
+    "showWish": True,
+}
+
+
+def write_json(data):
+    fd, path = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    return path
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=["--no-sandbox"], executable_path=os.environ.get("CHROME") or None)
+
+    # Desktop, no flag: classic page.
+    desk = browser.new_context(viewport={"width": 1366, "height": 900}, is_mobile=False, has_touch=False)
+    dpage = desk.new_page()
+    dbag = []
+    listen(dpage, dbag)
+    dpage.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
+    dpage.wait_for_selector("main#home")
+    classic = dpage.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      home: document.getElementById('home').getClientRects().length,
+      hidden: getComputedStyle(document.getElementById('sl2')).display,
+      foc: !!document.getElementById('foc')
+    })""")
+    chk("desktop 1366: classic page is visible and the phone shell is not", classic["home"] > 0 and classic["foc"] and not classic["sl2"] and classic["hidden"] == "none", classic)
+    chk("desktop 1366: no console errors", not js_errors(dbag), js_errors(dbag)[:3])
+    desk.close()
+
+    # Phone width, explicit classic flag.
+    flag = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    fpage = flag.new_page()
+    fpage.goto(ORIGIN + "/index.html?mobile=0", wait_until="load", timeout=30000)
+    fpage.wait_for_selector("main#home")
+    forced = fpage.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      home: document.getElementById('home').getClientRects().length,
+      phone: getComputedStyle(document.getElementById('sl2')).display
+    })""")
+    chk("390 ?mobile=0: classic page stays visible", forced["home"] > 0 and not forced["sl2"] and forced["phone"] == "none", forced)
+    flag.close()
+
+    # Phone UI.
+    ctx = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    page = ctx.new_page()
+    page.set_default_timeout(15000)
+    bag = []
+    listen(page, bag)
+    open_mobile(page)
+    chk("phone: title still starts with SensorLens", page.title().startswith("SensorLens"), page.title())
+    home = page.locator("#sl2").inner_text()
+    chk("phone home: Italian step copy and four presets", "Passo 1 di 3" in home and "Ritratto" in home and "Street" in home and "Viaggio" in home and "Tele" in home, home[:240])
+    chk("phone home: no owned-gear pretence", "Possiedo" not in home and "Esempio" not in home)
+    sizes = page.evaluate("""() => ({
+      search: document.querySelector('#sl2 .sl2-search').getBoundingClientRect().height,
+      nav: document.querySelector('#sl2 .sl2-nav button').getBoundingClientRect().height,
+      cta: getComputedStyle(document.querySelector('#sl2 .cta') || document.body).minHeight
+    })""")
+    chk("phone: search and tab targets are at least 48px", sizes["search"] >= 48 and sizes["nav"] >= 48, sizes)
+    shot(page, "sl2-01-home")
+
+    page.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    page.wait_for_selector("[data-empty='1']")
+    chk("corredo starts empty", "Il tuo corredo parte da qui" in page.locator("#sl2").inner_text())
+    shot(page, "sl2-02-corredo-empty")
+    page.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    page.wait_for_selector("#sl2-q")
+
+    page.locator("#sl2-q").fill("85 f/1.4")
+    page.locator("[data-act='search-go']").click()
+    page.wait_for_selector("#sl2-cam")
+    page.locator("#sl2-cam").fill("A6700")
+    page.locator("#sl2 [data-act='scelta-pick'][data-id='sony-a6700']").click()
+    page.locator("[data-act='scelta-go']").click()
+    page.wait_for_selector("#sl2-result")
+    result = page.locator("#sl2-result").inner_text()
+    chk("85 mm f/1.4 on A6700: 131 mm, f/2,2, crop 1,546", "131 mm" in result and "f/2,2" in result and "1,546" in result, result[:300])
+    chk("typed focal has no OpticalLimits card", page.locator("[data-ol-card]").count() == 0)
+    shot(page, "sl2-03-risultato-focale")
+
+    back_home(page)
+    page.locator("#sl2-q").fill("35mm F/1.4 GM")
+    page.wait_for_selector("[data-act='pick-lens']")
+    page.locator("[data-act='pick-lens']", has_text="35mm F/1.4 GM").first.click()
+    page.wait_for_selector("#sl2-result")
+    chk("35mm GM has no OpticalLimits card", page.locator("[data-ol-card]").count() == 0, page.locator("#sl2-result").inner_text()[:200])
+
+    back_home(page)
+    page.locator("#sl2-q").fill("85mm f/1.4 GM II")
+    page.wait_for_selector("[data-act='pick-lens']")
+    page.locator("[data-act='pick-lens']", has_text="GM II").first.click()
+    page.wait_for_selector("[data-ol-card='1']")
+    chk("85mm GM II shows the OpticalLimits card", "95" in page.locator("[data-ol-card]").inner_text())
+    page.locator("[data-sheet='ol']").click()
+    page.wait_for_selector(".sl2-sheet")
+    sheet = page.locator(".sl2-sheet").inner_text()
+    chk("OpticalLimits sheet has the score and a review link", "95/100" in sheet and "opticallimits.com" in page.locator(".sl2-sheet").inner_html(), sheet[:240])
+    page.go_back()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    layout = page.evaluate("""() => {
+      const big = document.querySelector('#sl2-result .big');
+      const cs = getComputedStyle(big);
+      const lh = parseFloat(cs.lineHeight) || big.getBoundingClientRect().height;
+      const chip = document.querySelector('.sl2-ol .chip');
+      const ccs = getComputedStyle(chip);
+      const cr = chip.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(chip);
+      const tr = range.getBoundingClientRect();
+      return {
+        text: big.textContent,
+        lines: big.getBoundingClientRect().height / lh,
+        nowrap: cs.whiteSpace,
+        chipDisplay: ccs.display,
+        chipAlign: ccs.alignItems,
+        padDelta: Math.abs((tr.top - cr.top) - (cr.bottom - tr.bottom))
+      };
+    }""")
+    chk("equivalent focal stays on one line", layout["text"] == "131 mm" and layout["nowrap"] == "nowrap" and layout["lines"] < 1.6, layout)
+    chk("Highly Recommended label is vertically centered", "flex" in layout["chipDisplay"] and layout["chipAlign"] == "center" and layout["padDelta"] < 4, layout)
+    shot(page, "sl2-04-risultato-ol")
+
+    page.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    page.wait_for_selector("#sl2-find")
+    find = page.locator("#sl2-find")
+    chk("esplora searches the real catalogue", "1.823" in (find.get_attribute("placeholder") or ""))
+    before = page.locator("[data-count]").get_attribute("data-count")
+    page.locator("[data-act='genre'][data-genre='ritratto']").click()
+    page.wait_for_function("() => document.querySelector('[data-count]') && document.querySelector('[data-count]').getAttribute('data-count') !== '%s'" % before)
+    page.locator("[data-act='sheet'][data-sheet='filters']").click()
+    page.wait_for_selector("[data-live-count]")
+    live = page.locator("[data-live-count]").get_attribute("data-live-count")
+    page.locator(".sl2-sheet [data-act='ol-toggle']").click()
+    page.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') !== '%s'; }" % live)
+    chk("filters live count changes with the OpticalLimits toggle", True)
+    page.locator(".sl2-sheet [data-act='close-x']").click()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    page.locator("#sl2-find").fill("85mm f/1.4 GM II")
+    page.wait_for_function("""() => {
+      const input = document.querySelector('#sl2-find');
+      const n = document.querySelector('[data-count]');
+      return input && n && input.value.indexOf('GM II') >= 0 && n.textContent.trim() === (n.getAttribute('data-count') === '1' ? '1 obiettivo' : n.getAttribute('data-count') + ' obiettivi');
+    }""")
+    page.wait_for_timeout(400)
+    foot_n, foot = page.evaluate("""() => { const n = document.querySelector('[data-count]'); return [parseInt(n.getAttribute('data-count'), 10), n.textContent.trim()]; }""")
+    foot_expect = "1 obiettivo" if foot_n == 1 else f"{foot_n} obiettivi"
+    chk("esplora count uses the Italian singular", foot == foot_expect, (foot_n, foot))
+    shot(page, "sl2-05-esplora")
+    page.locator("#sl2-list [data-act='detail']", has_text="GM II").first.click()
+    page.wait_for_selector(".sl2-sheet")
+    detail = page.locator(".sl2-sheet").inner_text()
+    chk("lens card shows the active-body equivalent", "131 mm" in detail and "A6700" in detail, detail[:240])
+    page.locator("[data-act='add-wish']").click()
+    page.wait_for_selector("[data-wish='1']")
+    page.locator("[data-sheet='backup']").click()
+    page.locator("[data-act='reset']").click()
+    page.wait_for_selector("[data-empty='1']")
+    page.locator("[data-act='example']").click()
+    page.wait_for_selector("[data-example='1']")
+    page.locator("[data-view='owned']").click()
+    chk("example kit is labeled as not yours", "non è il tuo corredo" in page.locator("#sl2").inner_text())
+    chk("example kit fills both gaps from the wishlist", "La wishlist colma i 2 buchi" in page.locator("#sl2").inner_text())
+    nav_bg = page.evaluate("() => getComputedStyle(document.querySelector('#sl2 .sl2-nav')).backgroundColor")
+    chk("bottom nav is solid white", nav_bg == "rgb(255, 255, 255)", nav_bg)
+    shot(page, "sl2-06-corredo-possiedo")
+    page.locator("[data-view='wish']").click()
+    page.wait_for_selector("[data-wish='1']")
+    wish = page.locator("[data-wish='1']").first
+    href = wish.locator("[data-rce]").get_attribute("href") or ""
+    chk("wishlist card links to the real RCE product and price", href.startswith("https://www.rcefoto.com/scheda-prodotto/viltrox-af-16mm-f1-8") and "RCE oggi" in wish.inner_text() and "490" in wish.inner_text(), (href, wish.inner_text()[:180]))
+    shot(page, "sl2-07-wishlist-rce")
+    page.locator("[data-act='bought']").first.click()
+    page.wait_for_timeout(200)
+    owned_text = page.locator("#sl2").inner_text()
+    chk("L'ho comprata moves the lens to Possiedo", "Viltrox AF 16mm" in owned_text and page.locator("[data-view='owned']").inner_text().startswith("Possiedo"))
+
+    page.locator("[data-sheet='swap']").click()
+    page.wait_for_selector("#sl2-simq")
+    page.locator("#sl2-simq").fill("A7 IV")
+    page.locator("[data-act='sim-pick'][data-id='sony-a7-iv']").click()
+    page.wait_for_selector("[data-act='sim-apply']")
+    chk("body simulation previews the whole kit", "Sony A7 IV" in page.locator(".sl2-sheet").inner_text())
+    page.locator("[data-act='sim-apply']").click()
+    page.wait_for_selector(".sl2-sheet", state="hidden")
+    chk("simulation can become the active body", "Sony A7 IV" in page.locator("#sl2").inner_text())
+    page.locator("[data-sheet='body']").click()
+    page.locator("#sl2-bodyq").fill("A6700")
+    page.locator("[data-act='body'][data-id='sony-a6700']").click()
+    page.wait_for_timeout(200)
+
+    page.locator("[data-sheet='bag']").click()
+    page.wait_for_selector(".sl2-sheet")
+    page.wait_for_selector(".sl2-sheet .pk")
+    auto_on = page.locator(".sl2-sheet .pk.on").count()
+    page.locator(".sl2-sheet .pk.on").first.click()
+    after_off = page.locator(".sl2-sheet .pk.on").count()
+    chk("Borsa: tapping a selected lens deselects it", after_off == auto_on - 1, (auto_on, after_off))
+    while page.locator(".sl2-sheet .pk.on").count() < 2:
+        page.locator(".sl2-sheet .pk:not(.on)").first.click()
+    bag_text = page.locator(".sl2-sheet").text_content()
+    chk("Cosa porto oggi compares A and B with real equivalents", "Borsa del giorno" in bag_text and "2 lenti" in bag_text and "Focale eq." in bag_text and "OpticalLimits" in bag_text, bag_text[-420:])
+    chk("Borsa: no horizontal overflow", page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0)
+    page.go_back()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+
+    page.locator("[data-sheet='add']").click()
+    page.wait_for_selector("#sl2-mm")
+    boxes = page.evaluate("""() => ['sl2-mm', 'sl2-f'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })""")
+    chk("Aggiungi rapido: manual mm and f/ inputs sit inside the 390px viewport", all(l >= 0 and r <= 390 for l, r in boxes) and page.evaluate("document.documentElement.scrollWidth") <= 390, boxes)
+    shot(page, "sl2-add-manual-viewport")
+    before_owned = page.locator("[data-act='quick-add']").count()
+    chk("Aggiungi rapido lists catalogue lenses for the active mount", before_owned >= 3, before_owned)
+    page.locator("[data-act='quick-add']:not(.on)").first.click()
+    page.wait_for_selector(".snack")
+    chk("quick add shows the undo snackbar", "Aggiunta al corredo" in page.locator(".snack").inner_text() and page.locator("[data-act='undo-add']").count() == 1)
+    page.locator("[data-act='undo-add']").click()
+    page.wait_for_selector(".snack", state="detached")
+    page.locator("#sl2-mm").fill("40")
+    page.locator("#sl2-f").fill("2")
+    page.locator("[data-act='add-manual']").click()
+    page.wait_for_timeout(200)
+    page.go_back()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    chk("manual millimetres land in the kit", "40 mm" in page.locator("#sl2").inner_text())
+
+    page.locator("[data-sheet='exif']").click()
+    page.wait_for_selector("#sl2-exif-file", state="attached")
+    bad_path = write_json(EXIF_BAD)
+    page.locator("#sl2-exif-file").set_input_files(bad_path)
+    page.wait_for_selector("[data-exif-error='1']")
+    chk("EXIF import rejects a file name and GPS", "filename" in page.locator("[data-exif-error]").inner_text() or "gps" in page.locator("[data-exif-error]").inner_text().lower() or len(page.locator("[data-exif-error]").inner_text()) > 0)
+    good_path = write_json(EXIF_GOOD)
+    page.locator("#sl2-exif-file").set_input_files(good_path)
+    page.wait_for_selector("[data-unmatched='1']")
+    chk("unknown LensModel asks for a manual match", "Totally Unknown" in page.locator("[data-unmatched]").text_content())
+    page.locator("[data-act='ignore']").click()
+    page.locator("[data-act='exif-save']").click()
+    page.wait_for_selector("[data-sell='1']")
+    sell = page.locator("[data-sell]").get_attribute("href")
+    profile = page.locator(".sl2-sheet").text_content()
+    chk("profile title, rare-lens sell link, no file path", sell == SELL and "Ritrattista a grande apertura" in profile and "DSC" not in profile and "4%" in profile, profile[:300])
+    shot(page, "sl2-08-fotografo-rce")
+    chk("profile caption announces an image card, not a text summary", "Card immagine: nessun dato sensibile" in profile and "Riepilogo testuale" not in profile, profile[-200:])
+    page.go_back()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    page.wait_for_selector("[data-pct='4']")
+    chk("corredo shows the shot share, orange under 10%", page.locator(".sl2-badge.rare").count() >= 1)
+    update_btn = page.evaluate("""() => {
+      const b = document.querySelector("[data-exif='ready'] [data-sheet='exif']");
+      const s = getComputedStyle(b);
+      return {text: (b.textContent || '').trim(), color: s.color, bg: s.backgroundColor};
+    }""")
+    bg_key = update_btn["bg"].replace(" ", "")
+    chk(
+        "Aggiorna JSON stays readable on the purple card",
+        "Aggiorna" in update_btn["text"]
+        and update_btn["color"].replace(" ", "") in ("rgb(255,255,255)", "rgba(255,255,255,1)")
+        and bg_key not in ("rgb(255,255,255)", "rgba(255,255,255,1)"),
+        update_btn,
+    )
+    shot(page, "sl2-09-corredo-percentuali")
+    os.unlink(bad_path)
+    os.unlink(good_path)
+
+    page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    page.wait_for_selector("[data-guide]")
+    chk("guida has five cards and the quiz", page.locator("[data-guide]").count() >= 5 and "Metti alla prova" in page.locator("#sl2").inner_text())
+    shot(page, "sl2-10-guida")
+    page.locator("[data-guide='crop']").click()
+    page.wait_for_selector(".sl2-diagram, .sl2-main svg")
+    chk("opened card is diagram first and offers the calculator", "Provalo nel calcolatore" in page.locator("#sl2").inner_text() and page.locator("#sl2 svg").count() > 0)
+    page.locator("[data-act='guide-try']").click()
+    page.wait_for_selector("#sl2-result, #sl2-cam")
+    page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    page.locator("[data-act='quiz-start']").click()
+    page.wait_for_selector("[data-quiz='1']")
+    page.locator("[data-act='quiz-pick']", has_text="Full frame").click()
+    page.wait_for_selector("[data-quiz-feedback='no']")
+    page.wait_for_timeout(900)
+    q1 = page.locator("#sl2").inner_text()
+    chk("quiz: wrong answer shows feedback and does not auto-advance", "Domanda 1 di 3" in q1 and "Non proprio" in q1 and "Prossima domanda" in q1, q1[:300])
+    shot(page, "sl2-quiz-feedback")
+    page.locator("[data-act='quiz-next']").click()
+    page.locator("[data-act='quiz-pick']", has_text="54 mm f/2,2").click()
+    page.wait_for_selector("[data-quiz-feedback='ok']")
+    chk("quiz: right answer says Esatto", "Esatto" in page.locator("#sl2").inner_text())
+    page.locator("[data-act='quiz-next']").click()
+    page.locator("[data-act='quiz-pick']", has_text="75 mm f/3").click()
+    page.locator("[data-act='quiz-next']").click()
+    page.wait_for_selector("[data-quiz-end='1']")
+    chk("mini-quiz scores two of three after one wrong answer", page.locator("[data-quiz-score]").inner_text().startswith("2 su 3"), page.locator("[data-quiz-score]").inner_text())
+
+    page.reload(wait_until="load")
+    page.wait_for_selector("#sl2[data-ready='1']")
+    page.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    chk("kit survives a reload", "Sony A6700" in page.locator("#sl2").inner_text() or "A6700" in page.locator("#sl2").inner_text())
+    page.locator("[data-sheet='backup']").click()
+    page.wait_for_selector("#sl2-backup")
+    chk("backup JSON is on the device", "sony-a6700" in (page.locator("#sl2-backup").input_value()))
+    page.go_back()
+
+    quiet = js_errors(bag)
+    chk("phone flow: no JavaScript console errors", not quiet, quiet[:4])
+
+    page.evaluate("navigator.serviceWorker.ready")
+    page.reload(wait_until="load")
+    page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=15000)
+    ctx.set_offline(True)
+    page.reload(wait_until="load", timeout=15000)
+    page.wait_for_selector("#sl2[data-ready='1']", timeout=15000)
+    page.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    page.wait_for_selector("#sl2-find")
+    offline_ok = "1.823" in (page.locator("#sl2-find").get_attribute("placeholder") or "")
+    page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    offline_ok = offline_ok and page.locator("[data-guide]").count() >= 5
+    chk("offline: esplora catalogue and guida cards still open", offline_ok)
+    ctx.set_offline(False)
+    ctx.close()
+
+    # Seeded screens that match the reference kit, without the example banner.
+    seeded = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    seeded.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps(SEED)))
+    sp = seeded.new_page()
+    open_mobile(sp)
+    chk("resume card after a saved calculation", "Ripeti l'ultimo calcolo" in sp.locator("#sl2").inner_text())
+    shot(sp, "sl2-11-home-resume")
+    sp.locator("[data-act='resume']").click()
+    sp.wait_for_selector("[data-ol-card='1']")
+    shot(sp, "sl2-12-risultato-resume")
+    sp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    sp.wait_for_selector("[data-coverage='1']")
+    chk("seeded corredo is not marked as an example", sp.locator("[data-example]").count() == 0)
+    shot(sp, "sl2-13-corredo-seed")
+    sp.locator("[data-view='wish']").click()
+    sp.wait_for_selector("[data-rce]")
+    shot(sp, "sl2-14-wishlist-seed")
+    seeded.close()
+
+    # 1:1 alignment pass: the secondary screens, wired to live data.
+    def overflow_of(pg):
+        return pg.evaluate("""() => {
+          const wide = [];
+          document.querySelectorAll('#sl2 *').forEach(e => {
+            const r = e.getBoundingClientRect();
+            if (r.width > 0 && r.right > 391 && getComputedStyle(e).position !== 'fixed' && !e.closest('.alts, .sl2-chips, .outs, pre')) wide.push(e.tagName + '.' + e.className + ':' + Math.round(r.right));
+          });
+          return { doc: document.documentElement.scrollWidth - document.documentElement.clientWidth, wide: wide.slice(0, 4) };
+        }""")
+
+    al = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    al.add_init_script("if (!localStorage.getItem('sensorlens.v2')) localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps(SEED)))
+    ap = al.new_page()
+    abag = []
+    listen(ap, abag)
+    open_mobile(ap)
+    chk("home: streak chip and the exact tab label", ap.locator(".xp").count() == 1 and "Il mio corredo" in ap.locator("#sl2 .sl2-nav").inner_text(), ap.locator("#sl2 .sl2-nav").inner_text())
+    chk("home: accent dot on the Esplora tab", ap.evaluate("() => { const b = document.querySelector('#sl2 .sl2-nav [data-tab=esplora]'); return b.classList.contains('dot') && getComputedStyle(b.querySelector('.pill'), '::after').content !== 'none'; }"))
+    chk("home: no horizontal overflow", overflow_of(ap)["doc"] == 0, overflow_of(ap))
+
+    ap.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    ap.wait_for_selector("#sl2-list .sl2-row")
+    scores = ap.evaluate("""() => Array.from(document.querySelectorAll('#sl2-list .sl2-row')).slice(0, 6).map(r => { const m = (r.querySelector('.olp') || {textContent: ''}).textContent.match(/(\\d+(?:[.,]\\d+)?)\\s*\\/\\s*(\\d+)/); return m ? parseFloat(m[1].replace(',', '.')) / parseFloat(m[2]) : -1; })""")
+    chk("esplora: OpticalLimits verdicts come first, best first", scores[0] > 0 and all(scores[i] >= scores[i + 1] for i in range(len(scores) - 1)), scores)
+    ov = overflow_of(ap)
+    chk("esplora: no horizontal overflow, add buttons stay inside", ov["doc"] == 0 and not ov["wide"], ov)
+    shot(ap, "sl2-21-05-esplora")
+    ap.locator("#sl2-list .sl2-row").first.click()
+    ap.wait_for_selector(".sl2-sheet")
+    chk("scheda lente is a bottom sheet with the OpticalLimits score", "/100" in ap.locator(".sl2-sheet").text_content() and ap.locator(".sl2-sheet.full").count() == 0)
+    shot(ap, "sl2-21-13-scheda-lente")
+    ap.locator("[data-act='close-x']").click()
+    ap.wait_for_selector(".sl2-sheet", state="detached")
+    ap.locator("[data-act='sheet'][data-sheet='filters']").click()
+    ap.wait_for_selector(".sl2-sheet")
+    ftxt = ap.locator(".sl2-sheet").text_content()
+    chk("filtri sheet has attacco, tipo, fascia focale and the OpticalLimits switch", all(k in ftxt for k in ("Attacco", "Tipo", "Fascia focale", "Solo con giudizio OpticalLimits", "Mostra")), ftxt[:200])
+    shot(ap, "sl2-21-12-filtri")
+    ap.locator("[data-act='close-x']").click()
+    ap.wait_for_selector(".sl2-sheet", state="detached")
+
+    ap.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    ap.locator("#sl2-list .sl2-row").nth(4).click()
+    ap.wait_for_selector(".sl2-sheet")
+    ap.locator("[data-act='close-x']").click()
+    ap.wait_for_selector(".sl2-sheet", state="detached")
+    ap.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    ap.wait_for_selector(".pick2")
+    dock = ap.locator(".pick2").inner_text()
+    chk("corredo shows the Da Esplora dock", "Da Esplora" in dock and "Ce l'ho già" in dock and "Metti in Wishlist" in dock, dock)
+    chk("corredo has no extra bottom pills, sheets stay reachable", ap.locator("[data-sheet='add']").count() >= 1 and ap.locator("[data-sheet='swap']").count() >= 1 and ap.locator("[data-sheet='bag']").count() >= 1)
+    shot(ap, "sl2-21-06-corredo")
+    ap.locator("[data-act='dock-wish']").click()
+    ap.wait_for_timeout(200)
+    chk("dock puts the lens in the wishlist", ap.locator(".pick2").count() == 0 and "3" in ap.locator("[data-view='wish']").inner_text(), ap.locator("[data-view='wish']").inner_text())
+
+    ap.locator("[data-view='owned']").click()
+    ap.locator(".ownl .sl2-row").first.click()
+    ap.wait_for_selector(".sl2-sheet")
+    dtxt = ap.locator(".sl2-sheet").text_content()
+    chk("dettaglio lente del corredo: two bodies, OpticalLimits, Rimuovi", "Rimuovi" in dtxt and "Simula su un altro corpo" in dtxt and "In borsa oggi" in dtxt, dtxt[:200])
+    shot(ap, "sl2-21-14-dettaglio-corredo")
+    owned_before = len(json.loads(ap.evaluate("localStorage.getItem('sensorlens.v2')"))["owned"])
+    ap.locator("[data-act='remove-owned']").click()
+    ap.wait_for_selector(".sl2-sheet", state="detached")
+    owned_after = len(json.loads(ap.evaluate("localStorage.getItem('sensorlens.v2')"))["owned"])
+    chk("Rimuovi removes the lens from the corredo", owned_after == owned_before - 1, (owned_before, owned_after))
+
+    ap.locator("[data-act='analisi']").click()
+    ap.wait_for_selector("[data-analisi='1']")
+    atxt = ap.locator("#sl2").text_content()
+    chk("Analisi e suggerimenti is a dedicated screen with genre coverage and gap fillers", "Copertura per genere" in atxt and "Colma il buco" in atxt and "Condividi card" in atxt and "Esporta backup" in atxt, atxt[:240])
+    chk("Analisi: no horizontal overflow", overflow_of(ap)["doc"] == 0, overflow_of(ap))
+    shot(ap, "sl2-21-11-analisi")
+    if ap.locator("[data-act='sim-lens']").count():
+        ap.locator("[data-act='sim-lens']").first.click()
+        chk("Analisi: Simula previews the gap filler on the coverage bar", ap.locator("[data-act='sim-lens'].on").count() == 1 and "Anteprima con" in ap.locator("#sl2").text_content())
+    ap.go_back()
+
+    ap.locator("[data-sheet='swap']").click()
+    ap.wait_for_selector("#sl2-simq")
+    stxt = ap.locator(".sl2-sheet").text_content()
+    chk("Simula corpo: Ora, Simulazione and the recalculated kit", "Ora" in stxt and "Simulazione" in stxt and "Il tuo corredo ricalcolato" in stxt, stxt[:200])
+    chk("Simula corpo: no horizontal overflow", overflow_of(ap)["doc"] == 0, overflow_of(ap))
+    shot(ap, "sl2-21-09-simula")
+    ap.go_back()
+    ap.wait_for_selector(".sl2-sheet", state="detached")
+
+    ap.locator("[data-sheet='add']").click()
+    ap.wait_for_selector("#sl2-mm")
+    ap.locator("#sl2-mm").fill("50")
+    ap.locator("#sl2-f").fill("1.8")
+    ov = overflow_of(ap)
+    fbox = ap.evaluate("() => { const r = document.getElementById('sl2-f').getBoundingClientRect(); return [r.left, r.right]; }")
+    chk("Aggiungi rapido: f/ field fully inside the viewport after typing", ov["doc"] == 0 and fbox[1] <= 390, (ov, fbox))
+    shot(ap, "sl2-21-08-aggiungi")
+    ap.go_back()
+    ap.wait_for_selector(".sl2-sheet", state="detached")
+
+    ap.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    ap.wait_for_selector("[data-guide]")
+    chk("guida hub: no horizontal overflow", overflow_of(ap)["doc"] == 0, overflow_of(ap))
+    shot(ap, "sl2-21-15-guida-hub")
+    ap.locator("[data-guide='blur']").click()
+    ap.wait_for_selector("[data-guide-open='blur']")
+    chk("scheda guida: diagram, numbered points and a real number from the kit", "Provalo nel calcolatore" in ap.locator("#sl2").text_content() and ap.locator("#sl2 .pts").count() >= 1)
+    shot(ap, "sl2-21-16-guida-scheda")
+    ap.go_back()
+
+    ap.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    ap.locator("[data-act='open-exif']").click()
+    ap.wait_for_selector("[data-exif-flow='1']")
+    etxt = ap.locator("#sl2").text_content()
+    chk("EXIF import shows the three steps", "Copia il prompt" in etxt and "Importa il file" in etxt and "Scopri il tuo profilo" in etxt and "Nessuna foto caricata" in etxt, etxt[:240])
+    shot(ap, "sl2-21-19-exif-import")
+    good = write_json({"version": 1, "shots": 4280, "camera": "ILCE-6700", "lenses": EXIF_GOOD["lenses"][:3]})
+    ap.locator("#sl2-exif-file").set_input_files(good)
+    ap.wait_for_selector("[data-profile='1']")
+    os.unlink(good)
+    shot(ap, "sl2-21-20-profilo")
+    ap.go_back()
+    ap.wait_for_selector(".sl2-sheet", state="detached")
+    ap.wait_for_selector("[data-pct]")
+    ov = overflow_of(ap)
+    chk("corredo after import: OL and share badges stay on one line", ap.evaluate("() => Array.from(document.querySelectorAll('#sl2 .ownl .sl2-badge, #sl2 .ownl .olp')).every(b => b.getBoundingClientRect().height < 30)") and ov["doc"] == 0, ov)
+    chk("corredo after import: GAMIFICATION kicker", "Gamification" in ap.locator("#sl2").text_content(), ap.locator("#sl2").text_content()[-200:])
+    shot(ap, "sl2-21-21-corredo-dopo-exif")
+    chk("alignment flows: no JavaScript console errors", not js_errors(abag), js_errors(abag)[:4])
+    al.close()
+
+    # Phone width without the query flag. Desktop installed PWA (standalone, fine pointer) stays classic.
+    boot = browser.new_context(viewport={"width": 1280, "height": 800})
+    bp = boot.new_page()
+    bp.goto(ORIGIN + "/index.html?mobile=0", wait_until="load", timeout=30000)
+    chk("boot script watches standalone display mode and pointer", "display-mode: standalone" in bp.content() and "pointer: coarse" in bp.content())
+    boot.close()
+
+    narrow = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=False, has_touch=False)
+    npg = narrow.new_page()
+    npg.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
+    npg.wait_for_selector("#sl2[data-ready='1']")
+    narrow_state = npg.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      home: getComputedStyle(document.querySelector('main#home')).display
+    })""")
+    chk("390 without ?mobile=1 opens the phone UI and hides the classic page", narrow_state["sl2"] and narrow_state["home"] == "none", narrow_state)
+    narrow.close()
+
+    def media_stub(standalone, coarse):
+        return """(() => {
+          const orig = window.matchMedia.bind(window);
+          const fake = (matches, q) => ({ matches: matches, media: String(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } });
+          window.matchMedia = (q) => {
+            const s = String(q);
+            if (s.indexOf('display-mode:') >= 0) return fake(%s, s);
+            if (s.indexOf('pointer: coarse') >= 0) return fake(%s, s);
+            return orig(q);
+          };
+        })();""" % ("true" if standalone else "false", "true" if coarse else "false")
+
+    stand = browser.new_context(viewport={"width": 1280, "height": 800}, is_mobile=False, has_touch=False)
+    stand.add_init_script(media_stub(True, False))
+    st = stand.new_page()
+    st.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
+    st.wait_for_selector("main#home")
+    desk_state = st.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      home: getComputedStyle(document.querySelector('main#home')).display,
+      ready: document.querySelector('#sl2').getAttribute('data-ready')
+    })""")
+    chk("desktop standalone with a fine pointer stays on the classic page", (not desk_state["sl2"]) and desk_state["home"] != "none" and desk_state["ready"] != "1", desk_state)
+    stand.close()
+
+    tablet = browser.new_context(viewport={"width": 1280, "height": 800}, is_mobile=False, has_touch=False)
+    tablet.add_init_script(media_stub(True, True))
+    tb = tablet.new_page()
+    tb.goto(ORIGIN + "/index.html", wait_until="load", timeout=30000)
+    tb.wait_for_selector("#sl2[data-ready='1']")
+    chk("standalone with a coarse pointer opens the phone UI on a wide window", tb.evaluate("document.documentElement.classList.contains('sl2')"))
+    tablet.close()
+
+    blocked = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True)
+    blocked.add_init_script("""(() => {
+      const fail = () => { throw new DOMException('The operation is insecure.', 'SecurityError'); };
+      try {
+        Object.defineProperty(window, 'localStorage', { configurable: true, get: fail, set: fail });
+      } catch (e) {
+        window.localStorage.setItem = fail;
+        window.localStorage.getItem = fail;
+        window.localStorage.removeItem = fail;
+      }
+    })();""")
+    bl = blocked.new_page()
+    bl.goto(ORIGIN + "/index.html?mobile=1", wait_until="load", timeout=30000)
+    bl.wait_for_function(
+        """() => {
+          const sl2 = document.querySelector('#sl2');
+          const home = document.querySelector('main#home');
+          const ready = sl2 && sl2.getAttribute('data-ready') === '1';
+          const classic = home && getComputedStyle(home).display !== 'none';
+          return ready || classic;
+        }""",
+        timeout=20000,
+    )
+    blocked_state = bl.evaluate("""() => ({
+      sl2: document.documentElement.classList.contains('sl2'),
+      ready: document.querySelector('#sl2') && document.querySelector('#sl2').getAttribute('data-ready'),
+      text: (document.querySelector('#sl2') && document.querySelector('#sl2').innerText) || '',
+      home: getComputedStyle(document.querySelector('main#home')).display
+    })""")
+    chk(
+        "blocked localStorage still opens the phone UI",
+        blocked_state["sl2"] and blocked_state["ready"] == "1" and "Passo 1 di 3" in blocked_state["text"] and "catalogo non è disponibile" not in blocked_state["text"],
+        blocked_state,
+    )
+    blocked.close()
+
+    def poison(body_id):
+        ctxp = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True)
+        payload = {"v": 1, "bodyId": body_id, "owned": [], "wish": [], "manual": []}
+        ctxp.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps(payload)))
+        pg = ctxp.new_page()
+        open_mobile(pg)
+        pg.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+        pg.wait_for_selector("[data-empty='1']")
+        text = pg.locator("#sl2").inner_text()
+        pg.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+        pg.wait_for_selector("#sl2-find")
+        ctxp.close()
+        return text
+
+    for bad_id in ("__proto__", "constructor", "toString"):
+        shown = poison(bad_id)
+        chk("crafted bodyId %s does not trap Corredo" % bad_id, "Il tuo corredo parte da qui" in shown and "Qualcosa non torna" not in shown, shown[:180])
+
+    safe = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True)
+    safe.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps({
+        "v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [], "manual": [], "example": False, "showWish": True
+    })))
+    sf = safe.new_page()
+    bag2 = []
+    listen(sf, bag2)
+    open_mobile(sf)
+    sf.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    sf.wait_for_selector("[data-sheet='backup']")
+    sf.locator("[data-sheet='backup']").click()
+    sf.wait_for_selector("#sl2-kit-file", state="attached")
+    xss_name = '<img src=x onerror="window.__sl2xss=1">'
+    xss_path = write_json({
+        "v": 1, "bodyId": "sony-a6700", "owned": [{"id": "m-xss"}], "wish": [],
+        "manual": [{"id": "m-xss", "name": xss_name, "f1": 40, "f2": 40, "a1": 2, "mount": "Sony FE"}],
+        "example": False, "showWish": True,
+    })
+    sf.locator("#sl2-kit-file").set_input_files(xss_path)
+    sf.wait_for_selector("[data-id='m-xss']")
+    xss_state = sf.evaluate("""() => ({
+      flag: window.__sl2xss || 0,
+      imgs: document.querySelectorAll('#sl2 img[src="x"]').length,
+      raw: document.querySelector('#sl2').innerHTML.indexOf('<img src=x') >= 0 || document.querySelector('#sl2').innerHTML.indexOf('<img src="x"') >= 0,
+      text: document.querySelector('#sl2').innerText.indexOf('<img') >= 0
+    })""")
+    chk("backup lens name is escaped", xss_state["flag"] == 0 and xss_state["imgs"] == 0 and not xss_state["raw"] and xss_state["text"], xss_state)
+    os.unlink(xss_path)
+
+    sf.locator("[data-sheet='backup']").click()
+    sf.wait_for_selector("#sl2-kit-file", state="attached")
+    for label, lenses in (("object", {}), ("null", [None])):
+        bad_path = write_json({
+            "v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [], "manual": [],
+            "exif": {"version": 1, "shots": 1, "camera": "ILCE-6700", "lenses": lenses},
+        })
+        sf.evaluate("""() => { const n = document.querySelector('[data-backup-error]'); if (n) n.textContent = ''; }""")
+        sf.locator("#sl2-kit-file").set_input_files(bad_path)
+        sf.wait_for_function("() => { const n = document.querySelector('[data-backup-error]'); return n && n.innerText.indexOf('riconosciuto') >= 0; }")
+        err = sf.locator("[data-backup-error='1']").inner_text()
+        chk("malformed exif.lenses %s shows a backup error" % label, "Backup non riconosciuto" in err, err)
+        os.unlink(bad_path)
+
+    dismiss_sheet(sf)
+    sf.locator("[data-sheet='exif']").click()
+    sf.wait_for_selector("#sl2-exif-file", state="attached")
+    deep = {"version": 1, "shots": 1, "camera": "ILCE-6700", "lenses": [
+        {"lensModel": "<svg/onload=window.__sl2xss=2>", "focalLength": 50, "fNumber": 2, "count": 1}
+    ]}
+    node = deep
+    for _ in range(20):
+        node["nest"] = {}
+        node = node["nest"]
+    deep_path = write_json(deep)
+    t0 = __import__("time").monotonic()
+    sf.locator("#sl2-exif-file").set_input_files(deep_path)
+    sf.wait_for_selector("[data-exif-error='1']")
+    deep_dt = __import__("time").monotonic() - t0
+    deep_err = sf.locator("[data-exif-error='1']").inner_text()
+    chk("deep EXIF JSON is rejected quickly and escaped", deep_dt < 2 and ("profondo" in deep_err or "non previsto" in deep_err or "non ammesso" in deep_err) and sf.evaluate("window.__sl2xss || 0") == 0, (deep_dt, deep_err[:180]))
+    os.unlink(deep_path)
+    fat = write_json({"pad": "x" * (300 * 1024)})
+    t1 = __import__("time").monotonic()
+    sf.locator("#sl2-exif-file").set_input_files(fat)
+    sf.wait_for_function("() => { const n = document.querySelector('[data-exif-error]'); return n && n.innerText.indexOf('256') >= 0; }")
+    fat_dt = __import__("time").monotonic() - t1
+    chk("oversized EXIF JSON is rejected before parse", fat_dt < 2 and "256" in sf.locator("[data-exif-error='1']").inner_text(), fat_dt)
+    os.unlink(fat)
+
+    dismiss_sheet(sf)
+    sf.locator("[data-sheet='backup']").click()
+    sf.locator("[data-act='copy-backup']").click()
+    sf.wait_for_function("() => { const b = document.querySelector('[data-act=copy-backup]'); return b && b.textContent.indexOf('Copiato') >= 0; }")
+    chk("Copia JSON confirms the copy", "Copiato" in sf.locator("[data-act='copy-backup']").inner_text())
+    chk("security flows: no JavaScript console errors", not js_errors(bag2), js_errors(bag2)[:4])
+    safe.close()
+
+    # A poisoned camera name in the embedded catalogue must stay inert in every guide card.
+    poison_tag = "<img src=x onerror=window.__sl2xss=3>"
+    pois = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    pois.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps({
+        "v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [], "manual": [], "example": False, "showWish": True
+    })))
+
+    def poison_page(route):
+        resp = route.fetch()
+        body = resp.text()
+        route.fulfill(response=resp, body=body.replace('"n":"Sony A6700"', '"n":"Sony ' + poison_tag + '"'), headers={k: v for k, v in resp.headers.items() if k.lower() != "content-length"})
+
+    pois.route("**/index.html*", poison_page)
+    pp = pois.new_page()
+    pbag = []
+    listen(pp, pbag)
+    open_mobile(pp)
+    pp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    pp.wait_for_selector("[data-guide]")
+    shown_in_crop = False
+    for gid in ("crop", "blur", "formats", "ol", "mount"):
+        sel = pp.locator("[data-guide='%s']" % gid)
+        if not sel.count():
+            continue
+        sel.first.click()
+        pp.wait_for_selector("[data-guide-open='%s']" % gid)
+        state = pp.evaluate("""() => ({
+          flag: window.__sl2xss || 0,
+          imgs: document.querySelectorAll('#sl2 img[src="x"]').length,
+          raw: document.querySelector('#sl2').innerHTML.indexOf('<img src=x') >= 0,
+          text: document.querySelector('#sl2').textContent
+        })""")
+        if gid in ("crop", "blur"):
+            shown_in_crop = "<img src=x onerror=window.__sl2xss=3>" in state["text"]
+            chk("poisoned camera name is shown as text in the %s guide card" % gid, shown_in_crop, state["text"][:240])
+        chk("guide %s: poisoned camera name does not run or inject an img" % gid, state["flag"] == 0 and state["imgs"] == 0 and not state["raw"], {k: v for k, v in state.items() if k != "text"})
+        pp.go_back()
+        pp.wait_for_selector("[data-guide]")
+    chk("poisoned catalogue: no JavaScript console errors", not js_errors(pbag), js_errors(pbag)[:3])
+    pois.close()
+    browser.close()
+
+print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
+raise SystemExit(1 if FAIL else 0)
