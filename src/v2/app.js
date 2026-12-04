@@ -13,17 +13,19 @@
     { id: "tele", name: "Tele", sub: "200 mm f/2,8", f1: 200, f2: 200, a1: 2.8 }
   ];
   var GUIDES = [
-    { id: "crop", t: "Cos'è il crop factor", d: "30 sec", p: "ritratto" },
-    { id: "blur", t: "Sfocato e apertura equivalente", d: "1 min", p: "ritratto" },
-    { id: "formats", t: "Full frame vs APS-C vs Micro 4/3", d: "1 min", p: "viaggio" },
-    { id: "ol", t: "Come leggere OpticalLimits", d: "30 sec", p: "street" },
-    { id: "mounts", t: "Attacchi e adattatori", d: "1 min", p: "tele" }
+    { id: "crop", t: "Cos'è il crop factor", d: "30 sec", exF: 50, exA: 1.8 },
+    { id: "blur", t: "Sfocato e apertura equivalente", d: "1 min", exF: 50, exA: 1.8 },
+    { id: "formats", t: "Full frame vs APS-C vs Micro 4/3", d: "1 min", exF: 50, exA: 1.8 },
+    { id: "ol", t: "Come leggere OpticalLimits", d: "30 sec", exF: 50, exA: 1.8 },
+    { id: "mounts", t: "Attacchi e adattatori", d: "1 min", exF: 50, exA: 1.8 }
   ];
-  var QUIZ = [
-    { topic: "Crop e inquadratura", q: "Stessa lente su full frame e su APS-C 1,5×. Quale sensore stringe di più l'inquadratura?", chips: ["Stessa lente", "APS-C 1,5×"], opts: ["Full frame", "APS-C", "Nessuno dei due"], a: 1, trap: 0, exp: "Il sensore più piccolo vede solo il centro dell'immagine: la focale equivale a 1,5 volte quella scritta sull'obiettivo." },
-    { topic: "Crop e sfocato", q: "Un 35 mm f/1,4 su APS-C (1,55×): a cosa equivale su full frame?", chips: ["35 mm f/1,4", "APS-C 1,55×"], opts: ["35 mm f/1,4", "54 mm f/1,4", "54 mm f/2,2"], a: 2, trap: 1, exp: "Focale e f-number si moltiplicano entrambi per 1,55. L'esposizione però resta quella di f/1,4." },
-    { topic: "Sfocato e apertura", q: "50 mm f/2 su APS-C 1,5× equivale a circa", chips: ["50 mm f/2", "APS-C 1,5×"], opts: ["50 mm f/2", "75 mm f/2", "75 mm f/3"], a: 2, trap: 1, exp: "Si moltiplicano focale e diaframma per 1,5: 75 mm e f/3 in equivalenza full frame." }
-  ];
+  var QUIZ = globalThis.SL2_QUIZ || [];
+  var QUIZ_ROUND = 3;
+  // TODO: replace with the real Play Store listing before launch.
+  var PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=PLACEHOLDER";
+  var REPO_URL = "https://github.com/theDavidCoen/sensorlens";
+  var PRIVACY_URL = "privacy-cookie.html";
+  var SHARE_CTA = "Scarica SensorLens: " + PLAY_STORE_URL;
   var SENSORS = [
     { id: "ff", name: "Full frame", sw: 36, sh: 24 },
     { id: "apsc", name: "APS-C", sw: 23.5, sh: 15.6 },
@@ -37,6 +39,7 @@
   var lensByU = Object.create(null);
   var camById = Object.create(null);
   var kit = L.emptyKit();
+  var holdStores = false;
   var depth = 0;
   var S = {
     tab: "calcola", step: 1, sheet: null, sub: null, guide: null,
@@ -44,9 +47,10 @@
     scMount: "", pickBody: null, addMount: "", lastAdded: null, simLens: null, bagSel: [], bagScn: "ritstreet",
     fromEsplora: null, olU: null, copiedFor: "", exifInfo: false, gq: "", gsearch: false,
     calc: { f1: null, f2: null, a1: null, lensU: null },
-    sensor: null, quiz: false, quizStep: 0, quizScore: 0, quizPick: -1,
+    sensor: null, quiz: false, quizStep: 0, quizScore: 0, quizPick: -1, quizIds: [], quizLog: [],
+    presetId: "", homeLimit: 8, guideAcc: -1, guideMore: false, notice: "", toast: "", holdScroll: false,
     exifDraft: null, exifErrors: [], backupError: "", copied: "", simId: null, gapId: null,
-    pickU: null, detailU: null
+    pickU: null, detailU: null, holdAsk: ""
   };
 
   function countIt(n, one, many) {
@@ -79,6 +83,7 @@
     share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
     bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    backup: '<path d="M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6-1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 10v7M9.2 14.2 12 17l2.8-2.8"/>',
     spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     lens: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
     sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
@@ -155,6 +160,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (!parsed) return null;
     if (!knownBody(parsed.bodyId)) parsed.bodyId = null;
     if (parsed.lastCalc && !knownBody(parsed.lastCalc.bodyId)) parsed.lastCalc.bodyId = null;
+    (parsed.kits || []).forEach(function (k) {
+      var cam = knownBody(k.bodyId);
+      if (cam && !k.sys) k.sys = camSys(cam) || "";
+    });
+    if (document.documentElement.classList.contains("sl2")) applyThemeColor(parsed.theme === "dark" ? "dark" : "light");
     return parsed;
   }
   function giveUp() {
@@ -211,10 +221,127 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var row = p.rows.filter(function (r) { return r.matchU === lens.u; })[0];
     return row ? row.pct : null;
   }
-  function save() {
-    var raw = L.serializeKit(kit);
-    try { kit = adoptKit(JSON.parse(raw)) || L.emptyKit(); } catch (e) { kit = L.emptyKit(); }
-    storageSet(L.STORAGE_KEY, raw);
+  var UNREADABLE_KEY = "sensorlens.v2.unreadable";
+  var UNREADABLE_MAX = 3;
+  var UNREADABLE_COPY_MAX = 2000000;
+  var heldRaw = "";
+  var copyFailed = false;
+  var pendingImport = null;
+  var unreadSeq = 0;
+  function unreadableKeyOk(key) {
+    return key === UNREADABLE_KEY || (typeof key === "string" && key.indexOf(UNREADABLE_KEY + ".") === 0);
+  }
+  function listUnreadable() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (unreadableKeyOk(k)) out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function readUnreadable(key) {
+    var v = storageGet(key);
+    return typeof v === "string" ? v : "";
+  }
+  function pruneUnreadable() {
+    var extra = listUnreadable().filter(function (k) { return k !== UNREADABLE_KEY; });
+    extra.sort();
+    var i = 0;
+    while (listUnreadable().length > UNREADABLE_MAX && i < extra.length) {
+      var k = extra[i++];
+      if (readUnreadable(k) === heldRaw) continue;
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
+  }
+  function copyIsSafe() {
+    if (!holdStores) return true;
+    if (!heldRaw || copyFailed) return false;
+    var keys = listUnreadable();
+    for (var i = 0; i < keys.length; i++) {
+      if (readUnreadable(keys[i]) === heldRaw) return true;
+    }
+    return false;
+  }
+  function keepUnreadable(raw) {
+    holdStores = true;
+    heldRaw = typeof raw === "string" ? raw : "";
+    pendingImport = null;
+    copyFailed = false;
+    if (!heldRaw || heldRaw.length > UNREADABLE_COPY_MAX) { copyFailed = true; return; }
+    var keys = listUnreadable();
+    for (var i = 0; i < keys.length; i++) {
+      if (readUnreadable(keys[i]) === heldRaw) return;
+    }
+    var bare = readUnreadable(UNREADABLE_KEY);
+    unreadSeq += 1;
+    var target = bare ? (UNREADABLE_KEY + "." + Date.now() + "-" + unreadSeq) : UNREADABLE_KEY;
+    if (!storageSet(target, heldRaw)) { copyFailed = true; return; }
+    pruneUnreadable();
+  }
+  function exportUnreadable() {
+    if (!heldRaw) return;
+    try {
+      var blob = new Blob([heldRaw], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "sensorlens-corredo-illeggibile.json";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+    } catch (e) {}
+    render();
+  }
+  function holdPrompt() {
+    if (copyIsSafe()) return "Ricominciare con un corredo vuoto? La copia illeggibile resta sul telefono.";
+    return "Hai salvato il file esportato? L'originale verrà cancellato.";
+  }
+  function holdBanner() {
+    if (!holdStores) return "";
+    var safe = copyIsSafe();
+    var msg = safe
+      ? "Il corredo salvato non si legge. Le modifiche non vengono memorizzate."
+      : "Il corredo salvato non si legge e la copia non è entrata nella memoria del telefono. Esportala prima di azzerare: altrimenti l'originale si perde.";
+    var ask = "";
+    if (S.holdAsk) {
+      ask = '<div class="ask" data-hold-ask="1"><p>' + esc(holdPrompt()) + "</p>" +
+        '<button type="button" data-act="hold-yes">Sì, continua</button>' +
+        '<button type="button" data-act="hold-no">Annulla</button></div>';
+    }
+    return '<div class="sl2-banner hold" data-hold="1" role="status"><p>' + esc(msg) + '</p><div class="row">' +
+      '<button type="button" data-act="export-unreadable">Esporta copia</button>' +
+      '<button type="button" data-act="restart-hold">Ricomincia</button></div>' + ask + "</div>";
+  }
+  function applyImport(parsed) {
+    pendingImport = null;
+    holdStores = false;
+    S.holdAsk = "";
+    S.backupError = "";
+    kit = parsed;
+    save();
+    applyThemeColor(kit.theme === "dark" ? "dark" : "light");
+    S.sheet = null;
+    render();
+  }
+  function resetKit() {
+    pendingImport = null;
+    holdStores = false;
+    S.holdAsk = "";
+    var keepTheme = kit.theme === "dark" ? "dark" : "light";
+    kit = L.emptyKit();
+    kit.theme = keepTheme;
+    save();
+    applyThemeColor(keepTheme);
+    S.sheet = null;
+    S.sub = null;
+    S.fromEsplora = null;
+    settle();
+  }
+  function writeIdb(raw) {
     try {
       var req = indexedDB.open(L.IDB_NAME, 1);
       req.onupgradeneeded = function () {
@@ -227,6 +354,17 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         } catch (e) {}
       };
     } catch (e) {}
+  }
+  function save() {
+    // A document that failed to parse stays where it is. Do not replace it with an empty kit.
+    if (holdStores) return;
+    var raw = L.serializeKit(kit);
+    var next = null;
+    try { next = adoptKit(JSON.parse(raw)); } catch (e) { next = null; }
+    if (!next) return;
+    kit = next;
+    storageSet(L.STORAGE_KEY, raw);
+    writeIdb(raw);
   }
   function loadIdb() {
     return new Promise(function (resolve) {
@@ -264,11 +402,23 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     render();
   }
   function goTab(tab) {
+    if (tab === "calcola" && S.tab === "calcola") {
+      if (S.step === 1 && !S.sheet && !S.sub && !S.guide && !S.quiz) return;
+      S.sheet = null;
+      S.sub = null;
+      S.guide = null;
+      S.quiz = false;
+      S.step = 1;
+      push();
+      render();
+      return;
+    }
     if (S.tab === tab && !S.sheet && !S.sub) return;
     S.tab = tab;
     S.sheet = null;
     S.sub = null;
     S.guide = null;
+    if (tab === "calcola") S.step = S.step || 1;
     push();
     render();
   }
@@ -320,12 +470,17 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function currentLens() {
     return S.calc.lensU ? lensByU[S.calc.lensU] : null;
   }
+  function safeF2(f1, f2) {
+    var a = Number(f1);
+    if (typeof f2 === "number" && isFinite(f2) && f2 >= a && f2 < 2000) return f2;
+    return a;
+  }
   function resultNumbers() {
     var c = crop();
-    var f1 = L.equivFocal(S.calc.f1, c);
-    var f2 = L.equivFocal(S.calc.f2 || S.calc.f1, c);
+    var f1 = Number(S.calc.f1);
+    var f2 = safeF2(f1, S.calc.f2);
     var a = L.equivAperture(S.calc.a1, c);
-    return { crop: c, f1: f1, f2: f2, a: a };
+    return { crop: c, f1: L.equivFocal(f1, c), f2: L.equivFocal(f2, c), a: a };
   }
   function hostOk(url) {
     try {
@@ -389,26 +544,55 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var p = b[0].split(" ").map(Number);
     return '<svg class="lg" viewBox="' + b[0] + '" fill="currentColor" role="img" aria-label="' + esc(name) + '" style="height:' + h + "px;width:" + (h * p[2] / p[3]).toFixed(1) + 'px">' + b[1] + "</svg>";
   }
+  function formatAcceptsMount(sensor, mount) {
+    if (!sensor || !mount) return true;
+    var kind = sensorKind(L.cropFactor(sensor.sw, sensor.sh));
+    var seen = false;
+    for (var i = 0; i < cameras.length; i++) {
+      var allow = L.mountsFor(cameras[i].id, mountdb);
+      if (!allow || allow.indexOf(mount) < 0) continue;
+      seen = true;
+      if (sensorKind(camCrop(cameras[i])) === kind) return true;
+    }
+    return !seen;
+  }
+  function lensFits(lens, cam) {
+    if (!lens) return true;
+    var b = cam || body();
+    var m = lens.m || "";
+    if (b) {
+      var allow = L.mountsFor(b.id, mountdb);
+      if (!allow || !m) return true;
+      return allow.indexOf(m) >= 0;
+    }
+    if (S.sensor) return formatAcceptsMount(S.sensor, m);
+    return true;
+  }
   function rowHtml(lens, mode) {
-    var parts = eqParts(lens);
+    var fit = lensFits(lens);
+    var parts = fit ? eqParts(lens) : null;
     var v = verdict(lens);
     var pct = pctFor(lens);
     var badges = olPill(v);
+    if (!fit) badges = '<span class="sl2-badge rare" data-fit="0">Attacco diverso</span>' + badges;
     if (pct != null) badges += '<span class="sl2-badge ' + (pct < 10 ? "rare" : "soft") + '" data-pct="' + pct + '">' + pct + "% scatti</span>";
     var owned = hasRef(kit.owned, lens);
     var trail = mode === "owned"
       ? '<span class="go">' + icon(I.chev) + "</span>"
       : (owned ? '<span class="add in">' + icon(I.check) + "</span>" : '<span class="add">' + icon(I.plus) + "</span>");
     var aside = pct != null ? "" : (mode === "owned" ? nativeSpec(lens) : (lens.m || lens.b || ""));
-    return '<button type="button" class="sl2-row' + (pct != null ? " nw" : "") + '" data-act="detail" data-u="' + esc(lens.u || "") + '" data-id="' + esc(lens.id || "") + '">' +
+    var eq = fit
+      ? '<span class="sl2-eq"><b>' + esc(parts.eq) + "</b><span>" + esc(parts.ap) + "</span></span>"
+      : '<span class="sl2-eq bad"><b>Attacco diverso</b><span>n.d.</span></span>';
+    return '<button type="button" class="sl2-row' + (pct != null ? " nw" : "") + '" data-act="detail" data-u="' + esc(lens.u || "") + '" data-id="' + esc(lens.id || "") + '" data-fit="' + (fit ? "1" : "0") + '">' +
       lensThumb(lens) + '<span class="tx"><b>' + esc(shortLens(lens)) + '</b><span class="meta">' + (aside ? '<span class="mount">' + esc(aside) + "</span>" : "") + badges + "</span></span>" +
-      '<span class="sl2-eq"><b>' + esc(parts.eq) + "</b><span>" + esc(parts.ap) + "</span></span>" + trail + "</button>";
+      eq + trail + "</button>";
   }
   function nav() {
     var items = [
       ["calcola", "Calcola", I.calc],
       ["esplora", "Esplora", I.compass],
-      ["corredo", S.tab === "calcola" ? "Il mio corredo" : "Corredo", I.cam],
+      ["corredo", "Corredo", I.cam],
       ["guida", "Guida", I.book]
     ];
     return '<nav class="sl2-nav" aria-label="Sezioni">' + items.map(function (it) {
@@ -429,44 +613,65 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     return '<div class="sl2-stepper big">' + out + "</div>";
   }
-  function streak() {
-    var x = loadExtra();
-    return x.streak && x.streak.n > 0 ? x.streak.n : 0;
+  function focalQuery(q) {
+    var t = String(q || "").trim().replace(",", ".");
+    var m = t.match(/^(\d+(?:\.\d+)?)$/);
+    return m ? Number(m[1]) : null;
+  }
+  function homeHits() {
+    var raw = String(S.q || "").trim();
+    if (!raw) return [];
+    var q = L.normalizeName(raw);
+    var focal = focalQuery(L.normalizeName(raw).split(" ")[0] === q && /^\d/.test(q) && q.indexOf(" ") < 0 ? raw : "");
+    if (!focal && /^\d+(?:[.,]\d+)?$/.test(raw)) focal = Number(raw.replace(",", "."));
+    var allow = mounts();
+    var ranked = [];
+    lenses.forEach(function (lens, i) {
+      if (allow && allow.indexOf(lens.m) < 0) return;
+      var name = L.normalizeName(lens.n + " " + lens.b + " " + lens.m);
+      var nameHit = q && name.indexOf(q) >= 0;
+      var f1 = Number(lens.f1);
+      var f2 = Number(lens.f2 || lens.f1);
+      var exact = focal && Math.abs(f1 - focal) < 0.2 && Math.abs(f2 - focal) < 0.2;
+      var covers = focal && f1 - 0.2 <= focal && f2 + 0.2 >= focal;
+      if (!nameHit && !exact && !covers) return;
+      var rank = exact ? 0 : (covers ? 1 : 2);
+      ranked.push([rank, i, lens]);
+    });
+    ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return ranked.map(function (x) { return x[2]; });
   }
   function home() {
-    var hits = [];
-    if (S.q) {
-      var q = L.normalizeName(S.q);
-      hits = lenses.filter(function (lens) {
-        var allow = mounts();
-        if (allow && allow.indexOf(lens.m) < 0) return false;
-        return L.normalizeName(lens.n).indexOf(q) >= 0;
-      }).slice(0, 6);
-    }
+    var hits = homeHits();
+    var shown = hits.slice(0, S.homeLimit || 8);
     var resume = kit.lastCalc;
     var resumeBody = resume && resume.bodyId && ownGet(camById, resume.bodyId);
-    var sk = streak();
+    var b = body();
+    var wn = wishLenses().length;
     return '<header class="sl2-hero"><img class="bg" alt="" src="hero/hero-768.webp"><div class="shade"></div>' +
       '<div class="sl2-top">' + logo() + '<div class="sl2-brand">SensorLens</div>' +
-      (sk ? '<span class="xp" data-streak="' + sk + '">' + icon(I.flame) + sk + "</span>" : "") +
+      '<button type="button" class="xp wish" data-act="home-wish" aria-label="Wishlist">' + icon(I.heart) + (wn ? "<b>" + wn + "</b>" : "") + "</button>" +
       '<button type="button" class="sl2-icon" data-act="focus-q" aria-label="Cerca">' + icon(I.search) + "</button></div>" +
       '<div class="tx"><h1>Trova il tuo<br>equivalente <em>perfetto</em></h1>' +
       "<p>Focale e sfocato sul tuo sensore, in 3 tocchi.</p></div></header>" +
       '<div class="sl2-main sl2-overlap"><section class="card start" data-step="1">' +
       '<div class="sl2-stepper"><i class="half"></i><i></i><i></i></div>' +
-      '<div class="sl2-steplab"><span><b>Passo 1 di 3</b> · Obiettivo o focale</span><span>Sensore · Risultato</span></div>' +
+      '<div class="sl2-steplab"><span><b>Passo 1 di 3</b> · Obiettivo o focale</span>' +
+      '<button type="button" class="sl2-linkish" data-act="sheet" data-sheet="body">' + (b ? esc(shortName(b)) : "Scegli il corpo") + "</button></div>" +
       '<form class="sl2-search"><span aria-hidden="true">' + icon(I.search) + '</span>' +
       '<input id="sl2-q" inputmode="search" autocomplete="off" placeholder="Cerca obiettivo o scrivi «85»" value="' + esc(S.q) + '" aria-label="Cerca obiettivo o scrivi una focale">' +
       '<button class="sl2-go" type="button" data-act="search-go" aria-label="Avanti">' + icon(I.fwd) + "</button></form>" +
-      (hits.length ? '<div id="sl2-hits">' + hits.map(function (lens) {
+      (shown.length ? '<div id="sl2-hits">' + shown.map(function (lens) {
         return '<button type="button" class="sl2-row" data-act="pick-lens" data-u="' + esc(lens.u) + '">' + lensThumb(lens) + '<span class="tx"><b>' + esc(shortLens(lens)) + '</b><span class="meta"><span class="mount">' + esc(lens.m) + "</span></span></span></button>";
-      }).join("") + "</div>" : "") +
+      }).join("") + (hits.length > shown.length ? '<button type="button" class="tapmore" data-act="home-more">Vedi tutti i ' + hits.length + " " + icon(I.chev) + "</button>" : "") + "</div>" : "") +
       "</section>" +
       '<div class="sl2-hrow"><h2 class="sl2-h">Che foto vuoi fare oggi?</h2><span class="sl2-linkish">Tutti i preset</span></div>' +
       '<div class="sl2-presets">' + PRESETS.map(function (p, i) {
         var ic = [I.user, I.city, I.mount, I.tele][i];
-        return '<button type="button" class="sl2-preset' + (i === 0 ? " hot" : "") + '" data-act="preset" data-preset="' + p.id + '"><span class="sl2-ico">' + icon(ic) + "</span><span><b>" + p.name + "</b><small>" + p.sub + "</small></span></button>";
+        var on = S.presetId === p.id;
+        return '<button type="button" class="sl2-preset' + (on ? " on" : "") + '" data-act="preset" data-preset="' + p.id + '" aria-pressed="' + (on ? "true" : "false") + '"><span class="sl2-ico">' + icon(ic) + "</span><span><b>" + p.name + "</b><small>" + p.sub + "</small></span></button>";
       }).join("") + "</div>" +
+      (S.presetId ? '<div class="preset-go"><button type="button" class="cta" data-act="preset-go">Avanti ' + icon(I.fwd) + "</button></div>" : "") +
       (resume ? '<div class="sl2-resume"><span class="bolt">' + icon(I.bolt) + '</span><p><b>Ripeti l\'ultimo calcolo</b><small>' +
         esc((resumeBody ? shortName(resumeBody) + " · " : "") + Math.round(resume.f1) + " mm " + L.formatF(resume.a1)) +
         '</small></p><button type="button" class="tap" data-act="resume">1 tap ' + icon(I.fwd) + "</button></div>" : "") +
@@ -498,16 +703,21 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function sensorStep() {
     var q = L.normalizeName(S.camQ);
     var lens = currentLens();
-    var sys = S.scMount || sysOfLens(lens) || "sony-e";
-    var list = cameras.filter(function (c) {
+    var lensSys = lens ? sysOfLens(lens) : "";
+    var sys = lensSys || S.scMount || "sony-e";
+    var hits = cameras.filter(function (c) {
       if (q) return L.normalizeName(c.n + " " + c.b).indexOf(q) >= 0;
       return camSys(c) === sys;
     });
+    var list = hits.filter(function (c) { return !lens || lensFits(lens, c); });
+    var rejected = hits.length > 0 && list.length === 0;
     list.sort(function (a, b) { return (b.id === S.pickBody ? 1 : 0) - (a.id === S.pickBody ? 1 : 0); });
     list = list.slice(0, q ? 8 : 5);
     var pickedCam = S.pickBody ? ownGet(camById, S.pickBody) : null;
+    if (pickedCam && lens && !lensFits(lens, pickedCam)) pickedCam = null;
     var kindId = pickedCam ? { "Full frame": "ff", "APS-C": "apsc", "Micro 4/3": "m43" }[sensorKind(camCrop(pickedCam))] : (S.sensor && S.sensor.id);
-    var title = lens ? lens.n : (Math.round(S.calc.f1) + (S.calc.f2 && S.calc.f2 !== S.calc.f1 ? "-" + Math.round(S.calc.f2) : "") + " mm " + L.formatF(S.calc.a1));
+    var focalHi = safeF2(S.calc.f1, S.calc.f2);
+    var title = lens ? lens.n : (Math.round(Number(S.calc.f1)) + (focalHi !== Number(S.calc.f1) ? "-" + Math.round(focalHi) : "") + " mm " + L.formatF(S.calc.a1));
     var ready = !!(pickedCam || S.sensor);
     var rects = { ff: [54, 36], apsc: [36, 24], m43: [28, 21] };
     return '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Indietro">' + icon(I.back) + "</button><h2>Fotocamera o sensore</h2>" +
@@ -531,7 +741,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         var on = S.pickBody === c.id;
         return '<button type="button" class="cam' + (on ? " on" : "") + '" data-act="scelta-pick" data-id="' + esc(c.id) + '"><span class="ico">' +
           (c.img ? '<img alt="" src="' + esc(c.img) + '">' : icon(I.cam)) + '</span><span class="t"><b>' + esc(c.n) + "</b><small>" + esc(sensorKind(camCrop(c))) + " · " + Math.round(c.mp || 0) + ' MP</small></span><span class="rad">' + (on ? icon(I.check) : "") + "</span></button>";
-      }).join("") : '<p class="sl2-foot">Nessuna fotocamera trovata.</p>') + "</div>" +
+      }).join("") : '<p class="sl2-foot"' + (rejected ? ' data-fit="0"' : "") + ">" + (rejected ? "Attacco diverso" : "Nessuna fotocamera trovata.") + "</p>") + "</div>" +
       '<div class="sl2-fab"><button type="button" class="cta" data-act="scelta-go"' + (ready ? "" : " disabled") + ">Vedi il risultato " + icon(I.fwd) + "</button></div></div>";
   }
   function scene() {
@@ -558,18 +768,25 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<span class="tag t1">FF</span>' + (n && n.crop > 1.05 ? '<span class="tag t2">' + esc(tag) + "</span>" : "") + "</div>";
   }
   function resultHead() {
+    var saved = calcIsSaved();
     return '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Indietro">' + icon(I.back) + '</button><h2>Risultato</h2>' +
-      '<button type="button" class="sl2-icon" aria-label="Salva">' + icon(I.bookmark) + "</button>" +
-      '<button type="button" class="sl2-icon" aria-label="Condividi">' + icon(I.share) + "</button></div>" +
+      '<button type="button" class="sl2-icon' + (saved ? " on" : "") + '" data-act="save-calc" aria-pressed="' + (saved ? "true" : "false") + '" aria-label="Salva">' + icon(I.bookmark) + "</button>" +
+      '<button type="button" class="sl2-icon" data-act="share-result" aria-label="Condividi">' + icon(I.share) + "</button></div>" +
       '<div class="prog3"><div class="sl2-stepper"><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="ok">' + icon(I.check) + "3 / 3</span></div>";
   }
   function olBadge(logoSrc) {
     return '<span class="ollogo">' + (logoSrc ? '<img alt="OpticalLimits" src="' + esc(logoSrc) + '">' : '<span class="olw">Optical<i>Limits</i></span>') + "</span>";
   }
   function resultStep() {
-    var n = resultNumbers();
     var lens = currentLens();
     var b = body();
+    if (lens && (b || S.sensor) && !lensFits(lens, b)) {
+      var who = b ? b.n : S.sensor.name;
+      return resultHead() + '<section class="sl2-result" data-step="3" data-fit="0" id="sl2-result">' + mtn() +
+        '<p class="eyebrow">' + esc(who) + "</p><h4>" + esc(shortLens(lens)) + "</h4>" +
+        '<section class="card comp" data-fit="0"><span class="t"><small>' + esc(lens.m || "Attacco") + '</small><b>' + icon(I.x) + "Attacco diverso</b></span></section></section>";
+    }
+    var n = resultNumbers();
     var focal = Math.round(n.f1) === Math.round(n.f2) ? L.formatMm(n.f1) : Math.round(n.f1) + "-" + Math.round(n.f2) + " mm";
     var v = verdict(lens);
     var logoSrc = v ? olLogo() : "";
@@ -673,7 +890,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       rangesList.map(function (r, i) { return covMark(r, "cv-m" + (i === newIdx ? " new" : "")); }).join("") + '</div><div class="cv-ts">' + covTicks() + "</div></div>";
   }
   function coverageBlock() {
-    var owned = ranges(ownedLenses());
+    var owned = ranges(gapSourceLenses());
     var wish = ranges(wishLenses());
     var fill = L.wishFillsGaps(owned, wish);
     var note = "";
@@ -689,7 +906,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function corredoHead() {
     return '<div class="sl2-hd"><h1>Il mio corredo</h1>' +
       '<button type="button" class="sl2-icon" data-act="open-exif" aria-label="EXIF">' + icon(I.spark) + "</button>" +
-      '<button type="button" class="sl2-icon" data-act="sheet" data-sheet="backup" aria-label="Backup">' + icon(I.share) + "</button></div>";
+      '<button type="button" class="sl2-icon" data-act="sheet" data-sheet="backup" aria-label="Backup">' + icon(I.backup) + "</button></div>";
   }
   function segControl(view, owned, wish) {
     return '<div class="segw"><button type="button" data-act="view" data-view="owned" class="' + (view === "owned" ? "on" : "") + '">' + icon(I.check) + "Possiedo <i>" + owned + '</i></button>' +
@@ -705,10 +922,46 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function bodyCard(b) {
     return '<div class="bodyw"><div class="r1"><span class="av">' + icon(I.cam) + '</span><span class="t"><b>' + esc(b.n) + "</b><small>Corpo attivo · " + esc(sensorKind(crop())) + " " + L.formatIt(crop(), 3) + '×</small></span><button type="button" class="chg" data-act="sheet" data-sheet="body">Cambia</button></div>' +
       '<div class="bp3"><span class="bp on">' + icon(I.check) + esc(shortName(b)) + '</span><button type="button" class="bp" data-act="sheet" data-sheet="swap">' + icon(I.swap) + 'Simula</button>' +
-      '<button type="button" class="bp" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "Borsa</button></div></div>";
+      '<button type="button" class="bp" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "Borsa</button></div>" +
+      '<button type="button" class="today" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "Cosa porto oggi?</button></div>";
+  }
+  function gapSourceLenses() {
+    var list = ownedLenses().slice();
+    var seen = {};
+    list.forEach(function (lens) { if (lens.u) seen[lens.u] = 1; });
+    var prof = profile();
+    if (!prof) return list;
+    prof.rows.forEach(function (r) {
+      if (!r.matchU || seen[r.matchU]) return;
+      var lens = ownGet(lensByU, r.matchU);
+      if (!lens) return;
+      seen[lens.u] = 1;
+      list.push(lens);
+    });
+    return list;
+  }
+  function ownedGroups() {
+    var owned = ownedLenses();
+    var kits = kit.kits && kit.kits.length > 1 ? kit.kits : null;
+    if (!kits) return owned.map(function (lens) { return rowHtml(lens, "owned"); }).join("");
+    return kits.map(function (k) {
+      var rows = owned.filter(function (lens) {
+        var ref = kit.owned.filter(function (r) {
+          return (lens.u && r.u === lens.u) || (lens.id && r.id === lens.id);
+        })[0];
+        return ref && (ref.kitId === k.id || (!ref.kitId && k.id === kit.activeKitId));
+      });
+      if (!rows.length) return "";
+      var cam = knownBody(k.bodyId);
+      var active = k.id === kit.activeKitId;
+      return '<p class="sl2-mini" data-kit="' + esc(k.id) + '">' + (active ? "Corpo attivo · " : "Altro kit · ") + esc(cam ? cam.n : (sysLabel(k.sys) || "Attacco")) + "</p>" +
+        rows.map(function (lens) { return rowHtml(lens, "owned"); }).join("");
+    }).join("");
   }
   function corredo() {
     if (S.sub === "analisi") return analisiPage();
+    if (S.sub === "bagok") return bagReadyPage();
+    if (S.sub === "saved") return savedPage();
     var owned = ownedLenses();
     var wish = wishLenses();
     var view = S.sub === "wish" ? "wish" : "owned";
@@ -716,12 +969,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var prof = profile();
     var empty = !b && !owned.length && !wish.length;
     var banner = kit.example ? '<div class="sl2-banner" data-example="1"><span>Esempio, non è il tuo corredo</span><button type="button" class="cta ghost slim" data-act="reset">Azzera</button></div>' : "";
+    if (S.notice) banner += '<div class="sl2-banner ok" data-confirm="1"><span>' + esc(S.notice) + "</span></div>";
     if (empty) {
       return corredoHead() + '<div class="sl2-main" data-empty="1">' + banner +
         '<section class="card sl2-empty"><div class="sl2-ico">' + icon(I.cam) + "</div>" +
         "<h2>Il tuo corredo parte da qui</h2><p>Due tocchi: scegli il corpo, poi aggiungi un obiettivo.</p>" +
         '<button type="button" class="cta" data-act="sheet" data-sheet="body">Scegli la fotocamera</button>' +
-        '<button type="button" class="cta ghost" style="margin-top:8px" data-act="example">Prova con un esempio</button></section></div>';
+        '<button type="button" class="cta ghost" style="margin-top:8px" data-act="example">Prova con un esempio</button></section>' + themeBox() + "</div>";
     }
     var d = dock();
     if (view === "wish") {
@@ -736,9 +990,10 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       coverageBlock() +
       '<div class="lrow"><p class="sl2-mini">' + (prof ? countIt(owned.length, "obiettivo", "obiettivi") + " · % degli scatti dal tuo EXIF" : countIt(owned.length, "obiettivo posseduto", "obiettivi posseduti") + (b ? " · equivalente su " + esc(shortName(b)) : "")) + "</p>" +
       '<button type="button" class="tapmore" data-act="sheet" data-sheet="add">' + icon(I.plus) + "Aggiungi</button></div>" +
-      (owned.length ? '<div class="ownl">' + owned.map(function (lens) { return rowHtml(lens, "owned"); }).join("") + "</div>" : '<p class="sl2-foot">Niente in questa lista.</p>') +
+      (owned.length ? '<div class="ownl">' + ownedGroups() + "</div>" : '<p class="sl2-foot">Niente in questa lista.</p>') +
+      '<button type="button" class="tip" data-act="saved-open"><span class="ic">' + icon(I.bookmark) + '</span><span class="t"><b>Calcoli salvati</b><small>' + countIt(savedCalcs().length, "calcolo sul telefono", "calcoli sul telefono") + '</small></span><span class="tapmore">Apri ' + icon(I.chev) + "</span></button>" +
       (owned.length ? '<button type="button" class="tip" data-act="analisi"><span class="ic">' + icon(I.spark) + '</span><span class="t"><b>Analisi e suggerimenti</b><small>Genere per genere, con i buchi da colmare</small></span><span class="tapmore">Vedi ' + icon(I.chev) + "</span></button>" : "") +
-      exifCard(prof) + d + "</div>";
+      exifCard(prof) + themeBox() + d + "</div>";
   }
   function gapBadge(lens) {
     var parts = eqParts(lens);
@@ -821,13 +1076,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var b = body();
     var alt = simBody();
     var c1 = crop();
-    var p1 = eqWith(lens, c1);
     var l1 = b ? "Su " + shortName(b) : (S.sensor ? "Su " + S.sensor.name : "Su full frame");
-    var c2, l2;
-    if (alt) { c2 = camCrop(alt); l2 = "Su " + shortName(alt); }
-    else { c2 = c1 > 1.2 ? 1 : 1.5; l2 = c2 === 1 ? "Su full frame" : "Su APS-C 1,5×"; }
-    var p2 = eqWith(lens, c2);
-    return '<div class="two"><div class="a"><small>' + esc(l1) + "</small><b>" + esc(p1.eq) + "</b><span>sfocato " + esc(p1.ap) + '</span></div><div class="b"><small>' + esc(l2) + "</small><b>" + esc(p2.eq) + "</b><span>sfocato " + esc(p2.ap) + "</span></div></div>";
+    var c2, l2, cam2;
+    if (alt) { c2 = camCrop(alt); l2 = "Su " + shortName(alt); cam2 = alt; }
+    else { c2 = c1 > 1.2 ? 1 : 1.5; l2 = c2 === 1 ? "Su full frame" : "Su APS-C 1,5×"; cam2 = null; }
+    function col(cls, label, cam, c) {
+      if (cam && !lensFits(lens, cam)) {
+        return '<div class="' + cls + '" data-fit="0"><small>' + esc(label) + "</small><b>Attacco diverso</b><span>n.d.</span></div>";
+      }
+      var p = eqWith(lens, c);
+      return '<div class="' + cls + '"><small>' + esc(label) + "</small><b>" + esc(p.eq) + "</b><span>sfocato " + esc(p.ap) + "</span></div>";
+    }
+    return '<div class="two">' + col("a", l1, b, c1) + col("b", l2, cam2, c2) + "</div>";
   }
   function quoteBlock(v, link) {
     if (!v || !v.quote) return "";
@@ -913,7 +1173,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<div class="sl2-search"><span>' + icon(I.search) + '</span><input id="sl2-bodyq" autocomplete="off" placeholder="Cerca tra ' + cameras.length + ' corpi" value="' + esc(S.camQ) + '" aria-label="Cerca fotocamera"></div>' +
       '<div class="bodylist">' + list.map(function (c) {
         return '<button type="button" class="sl2-row" data-act="body" data-id="' + esc(c.id) + '"><span class="lth">' + (c.img ? '<img alt="" src="' + esc(c.img) + '">' : icon(I.cam)) + '</span><span class="tx"><b>' + esc(c.n) + "</b><span class=\"meta\"><span class=\"mount\">" + esc(sensorKind(camCrop(c))) + " · " + Math.round(c.mp || 0) + " MP</span></span></span></button>";
-      }).join("") + "</div>";
+      }).join("") + '</div><button type="button" class="cta ghost" data-act="body-clear">Azzera corpo</button>';
   }
   function addCandidates() {
     var q = L.normalizeName(S.q);
@@ -974,12 +1234,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var rows = list.map(function (lens) {
       var ok = !allow || allow.indexOf(lens.m) >= 0;
       if (!ok) bad += 1;
-      var old = eqWith(lens, cNow);
-      var nw = eqWith(lens, cSim);
-      var st = stopsLabel(cNow, cSim);
+      var old = lensFits(lens) ? eqWith(lens, cNow) : null;
+      var nw = ok ? eqWith(lens, cSim) : null;
+      var st = ok ? stopsLabel(cNow, cSim) : "";
+      var oldHtml = old ? esc(old.eq) + " " + esc(old.ap) : "n.d.";
+      var newHtml = nw ? esc(nw.eq) + " " + esc(nw.ap) : "n.d.";
       return '<div class="dc' + (ok ? "" : " bad") + '"><div><div class="h"><b>' + esc(shortLens(lens)) + "</b>" +
         (ok ? '<span class="bdx ok">' + icon(I.check) + "Nativo " + esc(nativeLabel(lens)) + "</span>" : '<span class="bdx no">' + icon(I.x) + "Attacco diverso</span>") +
-        '</div><div class="v"><span class="old">' + esc(old.eq) + " " + esc(old.ap) + "</span>" + icon(I.fwd) + '<span class="new">' + esc(nw.eq) + " " + esc(nw.ap) + "</span>" + (st ? '<span class="bdx acc">' + icon(I.blur) + st + "</span>" : "") + "</div></div></div>";
+        '</div><div class="v"><span class="old">' + oldHtml + "</span>" + icon(I.fwd) + '<span class="new">' + newHtml + "</span>" + (st ? '<span class="bdx acc">' + icon(I.blur) + st + "</span>" : "") + "</div></div></div>";
     }).join("");
     var wider = cSim < cNow - 0.02;
     var narrower = cSim > cNow + 0.02;
@@ -1032,13 +1294,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var sel = S.bagSel.filter(function (k) { return owned.some(function (l) { return (l.u || l.id) === k; }); });
     var A = owned.filter(function (l) { return (l.u || l.id) === sel[0]; })[0];
     var B = owned.filter(function (l) { return (l.u || l.id) === sel[1]; })[0];
-    var chosen = [A, B].filter(Boolean);
+    var chosen = sel.map(function (k) { return owned.filter(function (l) { return (l.u || l.id) === k; })[0]; }).filter(Boolean);
     var rng = ranges(chosen);
     var gaps = L.coverageGaps(rng);
     function cell(lens, fn, empty) { return lens ? fn(lens) : '<span class="na">' + (empty || "-") + "</span>"; }
     var table = '<div class="vs card"><div class="hh"><small>' + esc(b ? "Su " + shortName(b) : "Su full frame") + '</small><span class="col"><i>A</i>' + (A ? esc(bagLabel(A)) : "-") + '</span><span class="col b"><i>B</i>' + (B ? esc(bagLabel(B)) : "-") + "</span></div>" +
-      '<div class="r">Focale eq.' + cell(A, function (l) { return "<b>" + esc(eqParts(l).eq) + "</b>"; }) + cell(B, function (l) { return "<b>" + esc(eqParts(l).eq) + "</b>"; }) + "</div>" +
-      '<div class="r">Sfocato eq.' + cell(A, function (l) { return "<b>" + esc(eqParts(l).ap) + "</b>"; }) + cell(B, function (l) { return "<b>" + esc(eqParts(l).ap) + "</b>"; }) + "</div>" +
+      '<div class="r">Focale eq.' + cell(A, function (l) { return "<b>" + esc(lensFits(l) ? eqParts(l).eq : "n.d.") + "</b>"; }) + cell(B, function (l) { return "<b>" + esc(lensFits(l) ? eqParts(l).eq : "n.d.") + "</b>"; }) + "</div>" +
+      '<div class="r">Sfocato eq.' + cell(A, function (l) { return "<b>" + esc(lensFits(l) ? eqParts(l).ap : "n.d.") + "</b>"; }) + cell(B, function (l) { return "<b>" + esc(lensFits(l) ? eqParts(l).ap : "n.d.") + "</b>"; }) + "</div>" +
       '<div class="r">OpticalLimits' + cell(A, function (l) { return verdict(l) ? "<span>" + olPill(verdict(l)) + "</span>" : '<span class="na">-</span>'; }) + cell(B, function (l) { return verdict(l) ? "<span>" + olPill(verdict(l)) + "</span>" : '<span class="na">-</span>'; }) + "</div>" +
       '<div class="r">Uso ideale' + cell(A, function (l) { return '<b class="sm">' + esc(useOf(eqParts(l).mid).tab) + "</b>"; }) + cell(B, function (l) { return '<b class="sm">' + esc(useOf(eqParts(l).mid).tab) + "</b>"; }) + "</div></div>";
     return bar("Cosa porto oggi?", "close", '<button type="button" class="sl2-icon" data-act="bag-share" aria-label="Condividi la borsa">' + icon(I.share) + "</button>") +
@@ -1046,22 +1308,47 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         var on = S.bagScn === s.id;
         return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="bag-scn" data-scn="' + s.id + '">' + (on ? icon(I.check) : "") + esc(s.t) + "</button>";
       }).join("") + "</div>" +
-      '<p class="sl2-mini">Dal tuo corredo · scegline 2</p><div class="pick">' + (owned.length ? owned.map(function (lens) {
+      '<p class="sl2-mini">Scegli 1 o più obiettivi · confronta fino a 2</p><div class="pick">' + (owned.length ? owned.map(function (lens) {
         var key = lens.u || lens.id;
         var i = sel.indexOf(key);
         var parts = eqParts(lens);
         return '<button type="button" class="pk' + (i >= 0 ? " on" : "") + '" data-act="bag" data-key="' + esc(key) + '"><span class="bx">' + (i >= 0 ? icon(I.check) : "") + "</span><b>" + esc(shortLens(lens)) + "</b>" +
-          (i >= 0 ? '<span class="ab' + (i === 1 ? " b" : "") + '">' + (i === 0 ? "A" : "B") + "</span>" : '<span class="eq">' + esc(parts.eq) + "</span>") + "</button>";
+          (i === 0 || i === 1 ? '<span class="ab' + (i === 1 ? " b" : "") + '">' + (i === 0 ? "A" : "B") + "</span>" : (i >= 0 ? '<span class="eq">in borsa</span>' : '<span class="eq">' + esc(lensFits(lens) ? parts.eq : "n.d.") + "</span>")) + "</button>";
       }).join("") : '<p class="sl2-foot">Aggiungi obiettivi al corredo per preparare la borsa.</p>') + "</div>" +
       table +
       '<section class="card bag"><div class="h">' + icon(I.backpack) + "Borsa del giorno<span>" + countIt(chosen.length, "lente", "lenti") + "</span></div>" + miniCov(rng, [], -1, false) +
-      '<p class="bgn">' + (chosen.length ? (gaps.length ? "Buchi: " + gaps.map(function (g) { return esc(g.label); }).join(", ") : "Nessun buco nella copertura") : "Scegli due lenti per vedere la copertura") + "</p></section>" +
-      '<div class="sl2-fab"><button type="button" class="cta" data-act="sheet-close">Pronto, si parte ' + icon(I.fwd) + "</button></div></div>";
+      '<p class="bgn">' + (chosen.length ? (gaps.length ? "Buchi: " + gaps.map(function (g) { return esc(g.label); }).join(", ") : "Nessun buco nella copertura") : "Scegli almeno un obiettivo") + "</p></section>" +
+      '<div class="sl2-fab"><button type="button" class="cta" data-act="bag-go"' + (chosen.length ? "" : " disabled") + ">Pronto, si parte " + icon(I.fwd) + "</button></div></div>";
+  }
+  function bagReadyPage() {
+    var owned = ownedLenses();
+    var sel = S.bagSel.filter(function (k) { return owned.some(function (l) { return (l.u || l.id) === k; }); });
+    var chosen = sel.map(function (k) { return owned.filter(function (l) { return (l.u || l.id) === k; })[0]; }).filter(Boolean);
+    var b = body();
+    var rng = ranges(chosen.filter(lensFits));
+    var gaps = L.coverageGaps(rng.length ? rng : [[40, 40]]);
+    if (!chosen.length) gaps = [];
+    var lines = chosen.map(function (lens) {
+      var fit = lensFits(lens);
+      var parts = fit ? eqParts(lens) : null;
+      var use = fit ? useOf(parts.mid).tab : "Attacco diverso";
+      return '<article class="card bagline" data-bag-line="1"><b>' + esc(shortLens(lens)) + "</b><span>" +
+        (fit ? esc(parts.eq) + " · " + esc(parts.ap) : "n.d. · attacco diverso") + "</span><small>" + esc(use) + "</small></article>";
+    }).join("");
+    return bar("Si parte", "back") +
+      '<div class="sl2-main" data-bag-ready="1"><section class="lvl">' + mtn() +
+      '<div class="top"><span class="av">' + icon(I.backpack) + '</span><span class="t"><small>' + esc(b ? "Su " + b.n : "Sul formato scelto") + '</small><b>Borsa pronta</b></span></div></section>' +
+      lines +
+      '<section class="card bag"><div class="h">' + icon(I.backpack) + "Copertura<span>" + countIt(chosen.length, "lente", "lenti") + "</span></div>" +
+      miniCov(rng, gaps, -1, false) +
+      '<p class="bgn">' + (chosen.length ? (gaps.length ? "Buchi: " + gaps.map(function (g) { return esc(g.label); }).join(", ") : "Nessun buco nella copertura") : "Nessuna lente in borsa") + "</p></section>" +
+      '<div class="sl2-actions"><button type="button" class="cta ghost" data-act="bag-home">Torna al corredo</button>' +
+      '<button type="button" class="cta" data-act="bag-share">Condividi ' + icon(I.share) + "</button></div></div>";
   }
   function genreCover() {
     var rng = ranges(ownedLenses());
     var items = [
-      { id: "wide", t: "Grandangolo", ic: I.wide, has: function (r) { return r[0] < 35 && r[1] > 16; } },
+      { id: "wide", t: "Grandangolo", ic: I.wide, has: function (r) { return r[0] <= 36 && r[1] > 16; } },
       { id: "street", t: "Street", ic: I.city, has: function (r) { return r[0] < 50 && r[1] >= 28; } },
       { id: "ritratto", t: "Ritratto", ic: I.user, has: function (r) { return r[0] < 150 && r[1] >= 70; } },
       { id: "tele", t: "Tele", ic: I.tele, has: function (r) { return r[1] >= 135 && r[0] < 320; } }
@@ -1084,7 +1371,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function analisiPage() {
     var gc = genreCover();
     var owned = ownedLenses();
-    var rng = ranges(owned);
+    var rng = ranges(gapSourceLenses());
     var gaps = L.coverageGaps(rng);
     var gap = gaps[0] || null;
     var skip = kit.owned.map(function (r) { return r.u; }).concat(kit.wish.map(function (r) { return r.u; }));
@@ -1185,25 +1472,37 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var shareBtn = '<button type="button" class="sl2-icon" data-act="share-profile" aria-label="Condividi card">' + icon(I.share) + "</button>";
     if (!prof) return bar("Il tuo profilo", "close") + '<div class="sl2-main"><p>Nessun profilo.</p></div>';
     var impulse = L.impulseNotice(prof, ranges(wishLenses()));
-    var gaps = L.coverageGaps(ranges(ownedLenses()));
-    var gapText = impulse || (gaps.length ? "Nel corredo c'è un buco: " + gaps[0].label.toLowerCase() : "");
+    var gaps = L.coverageGaps(ranges(gapSourceLenses()));
+    var gapText = impulse || (gaps.length ? "Nel corredo c'è un buco: " + gaps[0].label : "");
     var gt = gapText.split(/:\s+/);
     var shown = prof.rows.slice().sort(function (a, b) { return b.pct - a.pct; });
+    var inKit = shown.filter(function (r) { return r.matchU && hasRef(kit.owned, { u: r.matchU }); }).length;
     return bar("Il tuo profilo", "close", shareBtn) +
       '<div class="sl2-main"><section class="pf" data-profile="1">' + mtn() + (kit.example ? '<span class="ex">Esempio</span>' : "") + '<div class="r1"><span class="av">' + icon(I.user) + '</span><span><small>Che fotografo sei</small><b>' + esc(prof.title) + '</b></span></div><div class="k3">' +
       (prof.preferred ? "<span><b>" + esc(prof.preferred) + "</b>focale eq. preferita</span>" : "") + (prof.aperture ? "<span><b>" + esc(prof.aperture) + "</b>apertura più usata</span>" : "") +
       "<span><b>" + esc(L.formatInt(prof.shots)) + "</b>scatti analizzati</span></div></section>" +
-      '<div class="card ubw"><div class="uh"><b>Quanto usi davvero il corredo</b><small>Possiedo · ' + kit.owned.length + "</small></div>" +
+      '<div class="card ubw"><div class="uh"><b>Quanto usi davvero il corredo</b><small>' + inKit + " di " + shown.length + " nel tuo corredo</small></div>" +
       shown.map(function (r) {
-        return '<div class="ub' + (r.rare ? " low" : "") + '"><div class="r"><span>' + esc(r.lensModel) +
+        var inRow = r.matchU && hasRef(kit.owned, { u: r.matchU });
+        return '<div class="ub' + (r.rare ? " low" : "") + '" data-in-kit="' + (inRow ? "1" : "0") + '"><div class="r"><span>' + esc(r.lensModel) +
+          (inRow ? '<span class="nt kit">Nel corredo</span>' : '<span class="nt">Fuori dal corredo</span>') +
           (r.rare ? '<span class="nt">Quasi mai usata</span>' : "") + "</span><i>" + r.pct + '%</i></div><div class="bar"><span style="width:' + Math.max(4, r.pct) + '%"></span></div>' +
           (r.rare ? '<a class="rce" data-sell="1" href="' + esc(L.SELL_URL) + '" target="_blank" rel="noopener noreferrer">' + icon(I.swap) + "Vendi o permuta su RCE" + icon(I.ext) + "</a>" : "") + "</div>";
       }).join("") + "</div>" +
-      (gapText ? '<div class="ins" data-impulse="1"><span class="ic">' + icon(I.info) + "</span><span class=\"it\"><b>" + esc(gt[0]) + "</b>" + (gt[1] ? "<small>" + esc(gt[1]) + "</small>" : "") + '</span><button type="button" class="wl" data-act="to-wish">Wishlist ' + icon(I.chev) + "</button></div>" : "") +
-      '<button type="button" class="cta" data-act="share-profile">' + icon(I.share) + "Condividi profilo</button><p class=\"cap\">Card immagine: nessun dato sensibile</p>" +
+      (gapText ? '<div class="ins" data-impulse="1"><span class="ic">' + icon(I.info) + "</span><span class=\"it\"><b>" + esc(gt[0]) + "</b>" + (gt[1] ? "<small>" + esc(gt[1]) + "</small>" : "") + '</span>' +
+        (gaps.length ? '<button type="button" class="wl" data-act="gap-open">Obiettivi per il buco ' + icon(I.chev) + "</button>" : "") + "</div>" : "") +
+      '<button type="button" class="cta" data-act="share-profile">' + icon(I.share) + "Condividi profilo</button><p class=\"cap\">Scarica SensorLens</p>" +
       (S.copied && S.copiedFor === "profile" ? '<p class="cap" data-share="1">' + esc(S.copied) + "</p>" : "") + "</div>";
   }
   function backupSheet() {
+    if (holdStores) {
+      return sheetHead('<span class="lth ic">' + icon(I.down) + "</span>", "Backup sul telefono", "Il corredo resta sul dispositivo") +
+        (copyIsSafe() ? "" : '<div class="sl2-warn" data-backup-error="1">La copia non è sul telefono. Esporta copia prima di azzerare.</div>') +
+        '<p class="sl2-note">Il file salvato non si legge. Esporta copia scarica l\'originale, non un corredo vuoto.</p>' +
+        '<div class="sl2-sbar"><button type="button" class="cta" data-act="export-unreadable">Esporta copia</button>' +
+        '<div class="row2"><label>' + icon(I.up) + 'Importa backup<input id="sl2-kit-file" type="file" accept="application/json,.json" hidden></label>' +
+        '<button type="button" data-act="reset">' + icon(I.x) + "Azzera corredo</button></div></div>";
+    }
     return sheetHead('<span class="lth ic">' + icon(I.down) + "</span>", "Backup sul telefono", "Il corredo resta sul dispositivo") +
       (S.backupError ? '<div class="sl2-warn" data-backup-error="1">' + esc(S.backupError) + "</div>" : "") +
       "<textarea class=\"sl2-box\" id=\"sl2-backup\" readonly>" + esc(L.serializeKit(kit)) + "</textarea>" +
@@ -1230,7 +1529,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }).join("");
     var gq = L.normalizeName(S.gq);
     var list = GUIDES.filter(function (g) { return !gq || L.normalizeName(g.t).indexOf(gq) >= 0; });
-    return '<div class="sl2-hd"><h1>Guida</h1><button type="button" class="sl2-icon" data-act="guide-search" aria-label="Cerca nella guida" aria-expanded="' + (S.gsearch ? "true" : "false") + '">' + icon(I.search) + "</button></div><div class=\"sl2-main\">" +
+    return '<div class="sl2-hd"><h1>Guida</h1><button type="button" class="sl2-icon" data-act="guide-search" aria-label="Cerca nella guida" aria-expanded="' + (S.gsearch ? "true" : "false") + '">' + icon(I.search) + '</button><button type="button" class="sl2-icon" data-act="sheet" data-sheet="about" aria-label="Informazioni">' + icon(I.info) + "</button></div><div class=\"sl2-main\">" +
       (S.gsearch ? '<div class="sl2-search wh slim"><span>' + icon(I.search) + '</span><input id="sl2-gq" autocomplete="off" placeholder="Cerca nelle 5 schede" value="' + esc(S.gq) + '" aria-label="Cerca nella guida"></div>' : "") +
       '<section class="prog2">' + mtn() + '<div class="r"><span><small>Il tuo percorso</small><b>' + n + ' di 5 schede lette</b></span><span class="tm">' + icon(I.clock) + "3 min in tutto</span></div><div class=\"seg5\">" + segs + "</div></section>" +
       '<p class="sl2-mini">5 schede · zero muri di testo</p><div class="gl">' +
@@ -1292,26 +1591,55 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     return '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Indietro">' + icon(I.back) + "</button><h2>Scheda " + (idx + 1) + " di 5</h2>" +
       '<button type="button" class="sl2-icon' + (marked ? " on" : "") + '" data-act="mark" data-guide="' + id + '" aria-pressed="' + (marked ? "true" : "false") + '" aria-label="Salva scheda">' + icon(I.bookmark) + "</button></div>" +
       '<div class="sl2-main" data-guide-open="' + id + '"><div class="gtop"><div class="seg5">' + segs + "</div><h3>" + esc(g.t) + "</h3></div>" +
-      '<div class="dia"><div class="cols">' + cols.map(function (cc) {
+      '<div class="dia sl2-diagram"><div class="cols">' + cols.map(function (cc) {
         return '<div class="c' + cc[4] + '"><small>' + esc(cc[0]) + "</small>" + cc[1] + "<b>" + esc(cc[2]) + '</b><span class="f">' + esc(cc[3]) + "</span></div>";
       }).join("") + '</div><div class="ft"><i>' + foot[0] + "</i>" + icon(I.fwd) + "<i>" + foot[1] + "</i></div></div>" +
       '<div class="pts">' + steps.map(function (st, i) {
-        return '<div class="pt"><span class="n">' + (i + 1) + "</span><span>" + esc(st[0]) + (st[1] ? "<em>" + esc(st[1]) + "</em>" : "") + "</span></div>";
+        var open = S.guideAcc === i;
+        var more = (GUIDE_POINT[id] || [])[i] || "";
+        return '<button type="button" class="pt' + (open ? " open" : "") + '" data-act="guide-acc" data-i="' + i + '" aria-expanded="' + (open ? "true" : "false") + '"><span class="n">' + (i + 1) + "</span><span>" + esc(st[0]) + (st[1] ? "<em>" + esc(st[1]) + "</em>" : "") + "</span></button>" +
+          (open ? '<div class="pt-more" data-acc="' + i + '">' + esc(more) + "</div>" : "");
       }).join("") + "</div>" +
+      '<button type="button" class="tapmore" data-act="guide-more" aria-expanded="' + (S.guideMore ? "true" : "false") + '">Approfondisci ' + icon(I.chev) + "</button>" +
+      (S.guideMore ? '<div class="guide-long" data-approfondisci="1"><p>' + esc(GUIDE_DEEP[id] || "") + "</p><p class=\"src\">" + esc(GUIDE_SRC[id] || "") + "</p></div>" : "") +
       (mine ? '<div class="yours"><span class="tapmore">' + mine + " " + icon(I.chev) + "</span></div>" : "") +
-      '<div class="sl2-fab"><button type="button" class="cta" data-act="guide-try" data-preset="' + g.p + '">' + icon(I.calc) + "Provalo nel calcolatore</button></div></div>";
+      '<div class="sl2-fab"><button type="button" class="cta" data-act="guide-try" data-f="' + ex.f + '" data-a="' + ex.a + '">' + icon(I.calc) + "Provalo nel calcolatore</button></div></div>";
+  }
+  function quizRound() {
+    if (S.quizIds && S.quizIds.length) {
+      return S.quizIds.map(function (id) {
+        for (var i = 0; i < QUIZ.length; i++) if (QUIZ[i].id === id) return QUIZ[i];
+        return null;
+      }).filter(Boolean);
+    }
+    return QUIZ.slice(0, QUIZ_ROUND);
   }
   function quizBlock() {
+    var round = quizRound();
     var head = '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Chiudi il quiz">' + icon(I.x) + "</button><h2>Mini-quiz</h2></div>";
-    if (S.quizStep >= QUIZ.length) {
-      return head + '<div class="sl2-main"><section class="qq" data-quiz-end="1"><small>Quiz finito</small><p data-quiz-score="' + S.quizScore + '">' + S.quizScore + " su " + QUIZ.length + " giuste</p></section>" +
-        '<div class="sl2-fab"><button type="button" class="cta" data-act="quiz-start">Rifai il quiz</button></div></div>';
+    if (!round.length || S.quizStep >= round.length) {
+      var seenN = (loadExtra().quizSeen || []).length;
+      var msg = S.quizScore >= round.length ? "Occhio fino." : (S.quizScore >= Math.ceil(round.length / 2) ? "Ci sei quasi." : "Da ripassare con calma.");
+      var pct = round.length ? Math.round(100 * S.quizScore / round.length) : 0;
+      var recap = (S.quizLog || []).map(function (row) {
+        var q = null;
+        for (var i = 0; i < QUIZ.length; i++) if (QUIZ[i].id === row.id) q = QUIZ[i];
+        if (!q) return "";
+        var right = q.opts[q.a] || "";
+        return '<article class="card qrec" data-quiz-row="' + (row.ok ? "ok" : "no") + '"><b>' + (row.ok ? "Giusta" : "Sbagliata") + "</b><p>" + esc(q.q) + "</p><small>Risposta: " + esc(right) + "</small>" +
+          (row.ok ? "" : '<button type="button" class="tapmore" data-act="guide" data-guide="' + esc(q.guide || "crop") + '">Apri la scheda ' + icon(I.chev) + "</button>") + "</article>";
+      }).join("");
+      return head + '<div class="sl2-main" data-quiz-end="1"><section class="qq end"><div class="ring" style="--p:' + pct + '"><i data-quiz-score="' + S.quizScore + '">' + S.quizScore + " su " + round.length + "</i></div><b>" + esc(msg) + '</b><p class="bank">' + seenN + "/" + QUIZ.length + " domande viste</p></section>" +
+        recap +
+        '<div class="sl2-actions"><button type="button" class="cta" data-act="quiz-start">Rifai il quiz</button>' +
+        '<button type="button" class="cta ghost" data-act="quiz-guide">Torna alla Guida</button>' +
+        '<button type="button" class="cta ghost" data-act="quiz-share">Condividi</button></div></div>';
     }
-    var item = QUIZ[S.quizStep];
+    var item = round[S.quizStep];
     var picked = S.quizPick;
     var answered = picked >= 0;
     var right = answered && picked === item.a;
-    var segs = QUIZ.map(function (x, i) { return '<div class="s' + (i < S.quizStep || (i === S.quizStep && answered) ? " done" : "") + '"></div>'; }).join("");
+    var segs = round.map(function (x, i) { return '<div class="s' + (i < S.quizStep || (i === S.quizStep && answered) ? " done" : "") + '"></div>'; }).join("");
     var letters = ["A", "B", "C"];
     var answers = item.opts.map(function (op, i) {
       var cls = "an";
@@ -1326,12 +1654,22 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return '<button type="button" class="' + cls + '" data-act="quiz-pick" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="l">' + lab + "</span><b>" + esc(op) + "</b>" + tag + "</button>";
     }).join("");
     var asked = S.quizStep + (answered ? 1 : 0);
-    return head + '<div class="sl2-main" data-quiz="1"><div class="qtop"><div class="stepper">' + segs + "</div><b>Domanda " + (S.quizStep + 1) + " di " + QUIZ.length + "</b></div>" +
+    return head + '<div class="sl2-main" data-quiz="1"><div class="qtop"><div class="stepper">' + segs + "</div><b>Domanda " + (S.quizStep + 1) + " di " + round.length + "</b></div>" +
       '<section class="qq">' + icon(I.eye) + "<small>" + esc(item.topic) + "</small><p>" + esc(item.q) + '</p><div class="chips">' + item.chips.map(function (ch) { return "<span>" + esc(ch) + "</span>"; }).join("") + "</div></section>" +
       '<div class="ans">' + answers + "</div>" +
       (answered ? '<div class="exp' + (right ? "" : " no") + '" data-quiz-feedback="' + (right ? "ok" : "no") + '"><b>' + (right ? "Esatto!" : "Non proprio.") + "</b><span>" + esc(item.exp) + "</span></div>" +
         '<div class="qscore" data-quiz-score="' + S.quizScore + '"><span>' + icon(I.check) + S.quizScore + " su " + asked + " giuste</span></div>" : "") +
-      '<div class="sl2-fab">' + (answered ? '<button type="button" class="cta" data-act="quiz-next">' + (S.quizStep + 1 >= QUIZ.length ? "Vedi il risultato" : "Prossima domanda") + " " + icon(I.fwd) + "</button>" : '<button type="button" class="cta" disabled>Scegli una risposta</button>') + "</div></div>";
+      '<div class="sl2-fab">' + (answered ? '<button type="button" class="cta" data-act="quiz-next">' + (S.quizStep + 1 >= round.length ? "Vedi il risultato" : "Prossima domanda") + " " + icon(I.fwd) + "</button>" : '<button type="button" class="cta" disabled>Scegli una risposta</button>') + "</div></div>";
+  }
+  function aboutSheet() {
+    var ver = L.VERSION || "";
+    return sheetHead(logo(), "SensorLens", "Versione " + ver) +
+      '<div class="sl2-pbody" data-about="1">' +
+      '<p>Focale e sfocato sul tuo sensore, in 3 tocchi. Nessun account: il corredo resta sul telefono.</p>' +
+      '<p class="sl2-note" data-about-version="1">Versione ' + esc(ver) + '</p>' +
+      '<p class="about-links"><a href="' + esc(REPO_URL) + '" target="_blank" rel="noopener noreferrer">Codice su GitHub</a></p>' +
+      '<p class="about-links"><a href="' + esc(PRIVACY_URL) + '" target="_blank" rel="noopener noreferrer">Privacy e cookie</a></p>' +
+      '</div>';
   }
   var FULL = { add: 1, swap: 1, bag: 1, exif: 1, profile: 1 };
   function sheet() {
@@ -1348,9 +1686,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     else if (n === "profile") html = profileSheet();
     else if (n === "backup") html = backupSheet();
     else if (n === "detail") html = detailSheet();
+    else if (n === "gap") html = gapSheet();
+    else if (n === "about") html = aboutSheet();
     if (!html) return "";
     var full = FULL[n] === 1;
-    return '<div class="sl2-sheet' + (full ? " full" : "") + '" data-act="sheet-close" data-sheet-name="' + esc(n) + '"><div class="sl2-panel" data-stop="1">' + (full ? "" : '<div class="sl2-grip"></div>') + html + "</div></div>";
+    return '<div class="sl2-sheet' + (full ? " full" : "") + '" data-act="sheet-close" data-sheet-name="' + esc(n) + '"><div class="sl2-panel" data-stop="1"><div class="sl2-grip" data-drag="1"></div>' + html + "</div></div>";
   }
   function page() {
     if (S.quiz) return quizBlock();
@@ -1373,14 +1713,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (paint) { cancelAnimationFrame(paint); paint = 0; }
     var focusId = document.activeElement && document.activeElement.id;
     var caret = document.activeElement && document.activeElement.selectionStart;
+    var keepY = S.holdScroll ? window.scrollY : null;
+    S.holdScroll = false;
     var html;
-    try { html = page() + sheet() + (S.quiz ? "" : nav()); }
+    try { html = holdBanner() + page() + sheet() + (S.quiz ? "" : nav()) + (S.toast ? '<div class="toast" data-toast="1">' + esc(S.toast) + "</div>" : ""); }
     catch (e) {
       root.setAttribute("data-ready", "1");
       root.setAttribute("data-render-error", "1");
       var fallbackNav = "";
+      var hold = "";
       try { fallbackNav = nav(); } catch (e2) { fallbackNav = ""; }
-      root.innerHTML = '<div class="sl2-main"><section class="card"><h2>Qualcosa non torna</h2><p>Il corredo salvato non si può mostrare. Puoi azzerarlo e ricominciare.</p><button type="button" class="cta" data-act="reset">Azzera corredo</button></section></div>' + fallbackNav;
+      try { hold = holdBanner(); } catch (e3) { hold = ""; }
+      root.innerHTML = hold + '<div class="sl2-main"><section class="card"><h2>Qualcosa non torna</h2><p>Il corredo salvato non si può mostrare. Puoi azzerarlo e ricominciare.</p><button type="button" class="cta" data-act="reset">Azzera corredo</button></section></div>' + fallbackNav;
       return;
     }
     root.removeAttribute("data-render-error");
@@ -1395,6 +1739,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {}
       }
     }
+    if (keepY != null) window.scrollTo(0, keepY);
   }
   function refFrom(el) {
     var u = el.getAttribute("data-u");
@@ -1408,14 +1753,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var lens = resolve(ref);
     if (!lens || hasRef(kit.owned, lens)) return;
     kit.wish = kit.wish.filter(function (r) { return !((ref.u && r.u === ref.u) || (ref.id && r.id === ref.id)); });
-    kit.owned.push(ref.u ? { u: ref.u } : { id: ref.id });
+    var row = ref.u ? { u: ref.u } : { id: ref.id };
+    if (activeKitId()) row.kitId = activeKitId();
+    kit.owned.push(row);
     kit.example = false;
     save();
   }
   function addWish(u) {
     if (!u || !lensByU[u]) return;
     if (hasRef(kit.wish, lensByU[u]) || hasRef(kit.owned, lensByU[u])) return;
-    kit.wish.push({ u: u });
+    var wishRow = { u: u };
+    if (activeKitId()) wishRow.kitId = activeKitId();
+    kit.wish.push(wishRow);
     kit.example = false;
     save();
   }
@@ -1456,6 +1805,156 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     render();
   }
+  var GUIDE_POINT = {
+    crop: [
+      "Il crop è il rapporto fra la diagonale del 36×24 mm e quella del tuo sensore. Non dipende dai megapixel.",
+      "La focale equivalente è la focale reale moltiplicata per quel fattore. Un 50 mm con crop 1,5× inquadra come un 75 mm.",
+      "Più il fattore è alto, più vedi solo il centro dell'immagine: il campo si stringe."
+    ],
+    blur: [
+      "Si moltiplicano sia la focale sia l'f-number. Il risultato descrive campo e sfocato, non la luce.",
+      "L'f-number equivalente dice quanto è staccato il fondo rispetto al full frame, a parità di inquadratura.",
+      "L'esposizione resta quella dell'f-number scritto sull'obiettivo: stessi tempi e stessi ISO con la stessa luce."
+    ],
+    formats: [
+      "Full frame, APS-C e Micro 4/3 sono tre misure di sensore, non tre marche e non tre attacchi.",
+      "Quando scegli un corpo, SensorLens usa i millimetri veri del catalogo, non un fattore unico per tutti gli APS-C.",
+      "Lo sfocato cambia con il formato: a parità di inquadratura un sensore più piccolo equivale a un diaframma più chiuso."
+    ],
+    ol: [
+      "Il voto c'è solo se OpticalLimits ha pubblicato una recensione con Verdict per quel modello e quell'attacco.",
+      "Il numero è il giudizio della recensione, su 100 o su 10. Non è un calcolo di SensorLens.",
+      "Se il dato manca non viene stimato: niente media e niente voto di un obiettivo simile."
+    ],
+    mounts: [
+      "Il filtro attacco elenca solo le ottiche native di quella baionetta, come nella tabella del sito.",
+      "Un adattatore fa arrivare un'altra ottica al corpo, ma non la conta come nativa e non cambia il crop.",
+      "Se l'attacco non è in tabella, SensorLens non filtra e non inventa una compatibilità."
+    ]
+  };
+  var GUIDE_DEEP = {
+    crop: "Il fattore di crop è il rapporto tra la diagonale del 36×24 mm e quella del sensore. La focale equivalente è la focale reale per quel fattore: l'angolo di campo sul tuo sensore corrisponde a una focale diversa sul full frame. Su Fujifilm APS-C è circa 1,53×; su Micro 4/3 è 2×. Un XF 23 mm su Fujifilm APS-C sta vicino ai 35 mm equivalenti, ed è già un grandangolo moderato.",
+    blur: "L'apertura equivalente riguarda lo sfocato e la profondità di campo, non l'esposizione: sul sensore la luce per unità di superficie resta quella dell'f-number reale. Equivalente full frame = focale reale × crop e f-number × crop. Esempio della pagina: 23 mm f/1,8 su Fujifilm APS-C è circa 35 mm f/2,8. Chiudere il diaframma, allontanarsi o passare a un sensore più piccolo aumenta la zona nitida. Gli ISO e il tempo non cambiano lo sfocato.",
+    formats: "Full frame (circa 36×24), APS-C (circa 23,5×15,6, con piccole differenze fra Fuji, Sony, Nikon e Canon) e Micro 4/3 (circa 17,3×13) sono rettangoli diversi. Il crop si calcola sulla diagonale. Due APS-C con millimetri diversi non hanno lo stesso fattore, per questo il corpo del catalogo conta più dell'etichetta.",
+    ol: "OpticalLimits pubblica un voto complessivo e, quando ci sono, i sotto-punteggi di qualità ottica, costruzione e prezzo/qualità, più una citazione in inglese e il link alla recensione. SensorLens mostra il voto solo per le corrispondenze sicure e solo se l'indirizzo è https su opticallimits.com. Il prezzo RCE, quando c'è, è un altro dato e non entra nel voto.",
+    mounts: "Ogni corpo ha un attacco nativo: Fujifilm X non è Fujifilm G, Nikon Z non è Nikon F, Canon RF non è Canon EF, Sony E non è L-Mount. Il filtro mostra le ottiche di quell'attacco. Un adattatore non entra nel conto. Una lente di un altro attacco non va ricalcolata come se fosse montata: in quel caso l'app segna Attacco diverso e non mostra un equivalente finto."
+  };
+  var GUIDE_SRC = {
+    crop: "Fonte: guida «Fattore di crop» della pagina e piè di pagina (diagonale del 36×24; 23 mm f/1,8 su Fujifilm APS-C ≈ 35 mm f/2,8).",
+    blur: "Fonte: guida «Apertura equivalente» della pagina. L'equivalente non cambia l'esposizione.",
+    formats: "Fonte: guida «Fattore di crop» e le misure dei corpi nel catalogo SensorLens.",
+    ol: "Fonte: recensioni OpticalLimits (Verdict). Citazione in inglese, link solo su opticallimits.com.",
+    mounts: "Fonte: tabella attacchi di SensorLens. Nessun adattatore nel filtro nativo."
+  };
+  function themeBox() {
+    var t = kit.theme === "dark" ? "dark" : "light";
+    return '<section class="card themes" data-settings="1"><b>Impostazioni</b><p>Tema: Chiaro / Scuro</p><div class="theme-seg">' +
+      '<button type="button" data-act="theme" data-theme="light" class="' + (t === "light" ? "on" : "") + '" aria-pressed="' + (t === "light" ? "true" : "false") + '">Chiaro</button>' +
+      '<button type="button" data-act="theme" data-theme="dark" class="' + (t === "dark" ? "on" : "") + '" aria-pressed="' + (t === "dark" ? "true" : "false") + '">Scuro</button></div></section>';
+  }
+  function applyThemeColor(theme) {
+    var color = theme === "dark" ? "#12142C" : "#F4F1FA";
+    document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+    var nodes = document.querySelectorAll('meta[name="theme-color"]');
+    if (!nodes.length) return;
+    nodes[0].setAttribute("content", color);
+    nodes[0].removeAttribute("media");
+  }
+  function gapSheet() {
+    var gaps = L.coverageGaps(ranges(gapSourceLenses()));
+    var gap = gaps[0];
+    if (!gap) return sheetHead('<span class="lth ic">' + icon(I.check) + "</span>", "Nessun buco", "La copertura è continua") + '<div class="sl2-pbody"><p>Nessuna lente manca sotto 28 mm eq. o oltre 135 mm eq.</p></div>';
+    var skip = kit.owned.map(function (r) { return r.u; }).concat(kit.wish.map(function (r) { return r.u; }));
+    var list = L.gapFillers(gap, lenses, crop(), mounts(), skip).slice(0, 8);
+    var rows = list.map(function (lens) {
+      var parts = eqParts(lens);
+      var href = L.rceUrl(lens.u);
+      return '<article class="wc" data-gap-lens="1"><div class="r1">' + lensThumb(lens) + '<span class="t"><b>' + esc(shortLens(lens)) + '</b><span class="meta">' + esc(parts.eq) + " " + esc(parts.ap) + "</span></span></div>" +
+        '<div class="bb"><a class="s" data-rce="1" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + icon(I.ext) + "RCE Foto</a>" +
+        '<button type="button" class="p" data-act="add-wish" data-u="' + esc(lens.u) + '">' + icon(I.heart) + "Wishlist</button></div></article>";
+    }).join("");
+    return sheetHead('<span class="lth ic">' + icon(I.wide) + "</span>", "Per il buco", esc(gap.label)) +
+      '<p class="sl2-note">Obiettivi del catalogo compatibili con l\'attacco del corpo attivo. Il buco è ' + esc(gap.label) + " Contano le lenti del corredo e, se importate, quelle viste negli EXIF.</p>" +
+      (rows || '<p class="sl2-foot">Nessun obiettivo del catalogo per questo attacco.</p>');
+  }
+  function savedCalcs() {
+    return loadExtra().calcs || [];
+  }
+  function calcKey(c) {
+    try {
+      if (!c || typeof c !== "object") return "";
+      var f2 = safeF2(c.f1, c.f2);
+      return [c.f1, f2, c.a1, c.lensU || "", c.bodyId || ""].join("|");
+    } catch (e) { return ""; }
+  }
+  function calcIsSaved() {
+    var cur = { f1: S.calc.f1, f2: S.calc.f2 || S.calc.f1, a1: S.calc.a1, lensU: S.calc.lensU || "", bodyId: (body() && body().id) || "" };
+    if (!(cur.f1 > 0) || !(cur.a1 > 0)) return false;
+    return savedCalcs().some(function (c) { return calcKey(c) === calcKey(cur); });
+  }
+  function savedPage() {
+    var rows = savedCalcs();
+    var list = rows.map(function (c) {
+      var lens = c.lensU ? ownGet(lensByU, c.lensU) : null;
+      var cam = c.bodyId ? knownBody(c.bodyId) : null;
+      var title = lens ? shortLens(lens) : (Math.round(c.f1) + " mm " + L.formatF(c.a1));
+      return '<div class="sl2-row" data-saved="' + esc(c.id) + '"><button type="button" class="tx" data-act="saved-open-one" data-id="' + esc(c.id) + '"><b>' + esc(title) + "</b><span class=\"meta\">" + esc(cam ? cam.n : "Senza corpo") + "</span></button>" +
+        '<button type="button" data-act="saved-del" data-id="' + esc(c.id) + '" aria-label="Elimina">' + icon(I.x) + "</button></div>";
+    }).join("");
+    return bar("Calcoli salvati", "back") + '<div class="sl2-main" data-saved="1">' + (list || '<p class="sl2-foot">Nessun calcolo salvato.</p>') + "</div>";
+  }
+  function syncKitSys() {
+    (kit.kits || []).forEach(function (k) {
+      if (!k.sys && k.bodyId && knownBody(k.bodyId)) k.sys = camSys(knownBody(k.bodyId)) || "";
+    });
+  }
+  function applyBody(id) {
+    var b = knownBody(id);
+    if (!b) return;
+    syncKitSys();
+    var sys = camSys(b) || "";
+    kit.kits = kit.kits || [];
+    var found = kit.kits.filter(function (k) { return k.sys && k.sys === sys; })[0];
+    if (!found) {
+      var base = "k-" + String(sys || "body").replace(/[^a-z0-9]/g, "").slice(0, 18);
+      if (!/^k-[a-z0-9-]{1,40}$/.test(base)) base = "k-body";
+      var kid = base;
+      var n = 2;
+      while (kit.kits.some(function (k) { return k.id === kid; })) { kid = (base + "-" + n).slice(0, 42); n += 1; }
+      found = { id: kid, bodyId: id, sys: sys };
+      kit.kits.push(found);
+    } else found.bodyId = id;
+    kit.activeKitId = found.id;
+    kit.bodyId = id;
+    S.sensor = null;
+    S.mountSys = "";
+    kit.example = false;
+  }
+  function activeKitId() {
+    syncKitSys();
+    if (kit.activeKitId) return kit.activeKitId;
+    return kit.kits && kit.kits[0] ? kit.kits[0].id : "";
+  }
+  function drawQuiz() {
+    var ex = loadExtra();
+    var seen = ex.quizSeen || [];
+    var unseen = QUIZ.filter(function (q) { return seen.indexOf(q.id) < 0; });
+    if (!unseen.length) {
+      unseen = QUIZ.slice();
+      for (var i = unseen.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = unseen[i];
+        unseen[i] = unseen[j];
+        unseen[j] = tmp;
+      }
+      seen = [];
+    }
+    var pick = unseen.slice(0, QUIZ_ROUND);
+    pick.forEach(function (q) { if (seen.indexOf(q.id) < 0) seen.push(q.id); });
+    ex.quizSeen = seen.slice(0, QUIZ.length);
+    saveExtra();
+    return pick.map(function (q) { return q.id; });
+  }
   var EXTRA_KEY = "sensorlens.v2.extra";
   var extraCache = null;
   function todayKey(d) {
@@ -1466,7 +1965,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function loadExtra() {
     if (extraCache) return extraCache;
-    var out = { streak: { last: "", n: 0 }, targets: Object.create(null), marks: [] };
+    var out = { streak: { last: "", n: 0 }, targets: Object.create(null), marks: [], quizSeen: [], calcs: [], lastExample: "", exampleOrder: [] };
     try {
       var raw = storageGet(EXTRA_KEY);
       var d = raw && raw.length < 20000 ? JSON.parse(raw) : null;
@@ -1479,6 +1978,19 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           });
         }
         if (Array.isArray(d.marks)) out.marks = d.marks.filter(function (m) { return GUIDES.some(function (g) { return g.id === m; }); }).slice(0, 5);
+        if (Array.isArray(d.quizSeen)) out.quizSeen = d.quizSeen.filter(function (id) { return QUIZ.some(function (q) { return q.id === id; }); }).slice(0, QUIZ.length);
+        if (typeof d.lastExample === "string" && /^[a-z0-9-]{1,60}$/.test(d.lastExample)) out.lastExample = d.lastExample;
+        if (Array.isArray(d.exampleOrder)) out.exampleOrder = d.exampleOrder.filter(function (id) { return typeof id === "string" && /^[a-z0-9-]{1,60}$/.test(id); }).slice(0, 12);
+        if (Array.isArray(d.calcs)) {
+          out.calcs = d.calcs.filter(function (c) {
+            return c && typeof c === "object" && typeof c.id === "string" && /^c-[a-z0-9]{4,12}$/.test(c.id) &&
+              typeof c.f1 === "number" && isFinite(c.f1) && c.f1 > 0 && c.f1 < 2000 && typeof c.a1 === "number" && isFinite(c.a1) && c.a1 > 0 && c.a1 < 64 &&
+              (c.lensU == null || (typeof c.lensU === "string" && c.lensU.length < 200)) &&
+              (c.bodyId == null || (typeof c.bodyId === "string" && /^[a-z0-9-]{1,60}$/.test(c.bodyId)));
+          }).slice(0, 40).map(function (c) {
+            return { id: c.id, f1: c.f1, f2: safeF2(c.f1, c.f2), a1: c.a1, lensU: c.lensU || null, bodyId: c.bodyId || null };
+          });
+        }
       }
     } catch (e) {}
     extraCache = out;
@@ -1488,7 +2000,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var x = loadExtra();
     var t = {};
     Object.keys(x.targets).forEach(function (k) { t[k] = x.targets[k]; });
-    storageSet(EXTRA_KEY, JSON.stringify({ streak: x.streak, targets: t, marks: x.marks }));
+    storageSet(EXTRA_KEY, JSON.stringify({ streak: x.streak, targets: t, marks: x.marks, quizSeen: x.quizSeen, calcs: x.calcs, lastExample: x.lastExample, exampleOrder: x.exampleOrder }));
   }
   function touchStreak() {
     var x = loadExtra();
@@ -1545,7 +2057,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (S.prime === "fissi" && zoom) return;
       if (S.prime === "zoom" && !zoom) return;
       if (S.olOnly && !verdict(lens)) return;
-      if (S.genre && L.genreOf(lens, c) !== S.genre) return;
+      if (!q && S.genre && L.genreOf(lens, c) !== S.genre) return;
       if (band) {
         var e1 = L.equivFocal(lens.f1, c);
         var e2 = L.equivFocal(lens.f2 || lens.f1, c);
@@ -1591,8 +2103,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var g = cv.getContext("2d");
     if (!g) return null;
     var grad = g.createLinearGradient(0, 0, 1080, 1350);
-    grad.addColorStop(0, "#4C38D4");
-    grad.addColorStop(1, "#6D3AED");
+    if (kit.theme === "dark") {
+      grad.addColorStop(0, "#12142C");
+      grad.addColorStop(1, "#241B4E");
+    } else {
+      grad.addColorStop(0, "#4C38D4");
+      grad.addColorStop(1, "#6D3AED");
+    }
     g.fillStyle = grad;
     g.fillRect(0, 0, 1080, 1350);
     g.fillStyle = "#ffffff";
@@ -1619,8 +2136,10 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (prof.aperture) facts.push("Diaframma " + prof.aperture);
     facts.forEach(function (f, i) { g.fillText(f, 80, y + 110 + i * 64); });
     g.font = "500 32px sans-serif";
-    g.fillStyle = "#C7BBFF";
-    g.fillText("Card generata sul telefono, nessun dato sensibile", 80, 1260);
+    g.fillStyle = kit.theme === "dark" ? "#D9D4FF" : "#C7BBFF";
+    g.fillText("Scarica SensorLens", 80, 1200);
+    g.font = "500 28px sans-serif";
+    g.fillText(PLAY_STORE_URL, 80, 1260);
     return cv;
   }
   function shareProfile() {
@@ -1633,8 +2152,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (!blob) { S.copied = "Card non disponibile su questo dispositivo."; render(); return; }
       var file = null;
       try { file = new File([blob], "sensorlens-profilo.png", { type: "image/png" }); } catch (e) { file = null; }
+      var sharePayload = { files: file ? [file] : [], title: "SensorLens", text: SHARE_CTA };
       if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-        navigator.share({ files: [file], title: "SensorLens" }).catch(function () {});
+        navigator.share(sharePayload).catch(function () {});
         S.copied = "Card pronta da condividere.";
       } else {
         try {
@@ -1646,7 +2166,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           a.click();
           a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-          S.copied = "Card salvata come immagine.";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SHARE_CTA).catch(function () {});
+          S.copied = "Immagine scaricata. Testo copiato: " + SHARE_CTA;
         } catch (e) { S.copied = "Card non disponibile su questo dispositivo."; }
       }
       render();
@@ -1722,8 +2243,96 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return;
     }
     if (act === "preset") {
-      var p = PRESETS.filter(function (x) { return x.id === btn.getAttribute("data-preset"); })[0];
-      if (p) usePreset(p);
+      S.presetId = btn.getAttribute("data-preset") || "";
+      S.holdScroll = true;
+      render();
+      return;
+    }
+    if (act === "preset-go") {
+      var go = PRESETS.filter(function (x) { return x.id === S.presetId; })[0];
+      if (go) usePreset(go);
+      return;
+    }
+    if (act === "home-more") { S.homeLimit = 80; S.holdScroll = true; render(); return; }
+    if (act === "home-wish") { S.tab = "corredo"; S.sub = "wish"; S.sheet = null; push(); render(); return; }
+    if (act === "theme") {
+      var th = btn.getAttribute("data-theme");
+      if (th !== "light" && th !== "dark") return;
+      kit.theme = th;
+      applyThemeColor(th);
+      save();
+      render();
+      return;
+    }
+    if (act === "saved-open") { S.tab = "corredo"; S.sub = "saved"; S.sheet = null; push(); render(); return; }
+    if (act === "save-calc") {
+      var exs = loadExtra();
+      var cur = { f1: S.calc.f1, f2: S.calc.f2 || S.calc.f1, a1: S.calc.a1, lensU: S.calc.lensU || null, bodyId: (body() && body().id) || null };
+      if (!(cur.f1 > 0) || !(cur.a1 > 0)) return;
+      var hit = exs.calcs.filter(function (c) { return calcKey(c) === calcKey(cur); })[0];
+      if (hit) exs.calcs = exs.calcs.filter(function (c) { return c.id !== hit.id; });
+      else exs.calcs.unshift({ id: "c-" + Math.random().toString(36).slice(2, 10), f1: cur.f1, f2: cur.f2, a1: cur.a1, lensU: cur.lensU, bodyId: cur.bodyId });
+      saveExtra();
+      S.toast = hit ? "Calcolo tolto" : "Calcolo salvato";
+      render();
+      return;
+    }
+    if (act === "saved-open-one") {
+      var one = savedCalcs().filter(function (c) { return c.id === btn.getAttribute("data-id"); })[0];
+      if (!one) return;
+      S.calc = { f1: one.f1, f2: safeF2(one.f1, one.f2), a1: one.a1, lensU: one.lensU || null };
+      if (knownBody(one.bodyId)) applyBody(one.bodyId);
+      S.tab = "calcola";
+      S.sub = null;
+      S.step = (body() || S.sensor) ? 3 : 2;
+      push();
+      render();
+      return;
+    }
+    if (act === "saved-del") {
+      var exd = loadExtra();
+      exd.calcs = exd.calcs.filter(function (c) { return c.id !== btn.getAttribute("data-id"); });
+      saveExtra();
+      render();
+      return;
+    }
+    if (act === "share-result") { shareResult(); return; }
+    if (act === "body-clear") {
+      kit.bodyId = null;
+      var ak = (kit.kits || []).filter(function (k) { return k.id === kit.activeKitId; })[0];
+      if (ak) ak.bodyId = null;
+      S.sensor = null;
+      save();
+      S.sheet = null;
+      render();
+      return;
+    }
+    if (act === "gap-open") { openSheet("gap"); return; }
+    if (act === "guide-acc") {
+      var ai = Number(btn.getAttribute("data-i"));
+      S.guideAcc = S.guideAcc === ai ? -1 : ai;
+      S.holdScroll = true;
+      render();
+      return;
+    }
+    if (act === "guide-more") { S.guideMore = !S.guideMore; S.holdScroll = true; render(); return; }
+    if (act === "bag-go") {
+      if (!S.bagSel.length) return;
+      S.sheet = null;
+      S.tab = "corredo";
+      S.sub = "bagok";
+      push();
+      render();
+      return;
+    }
+    if (act === "bag-home") { S.sub = null; S.sheet = null; render(); return; }
+    if (act === "quiz-guide") { S.quiz = false; S.tab = "guida"; S.guide = null; render(); return; }
+    if (act === "quiz-share") {
+      var qt = "Mini-quiz SensorLens: " + S.quizScore + " su " + QUIZ_ROUND + ". " + SHARE_CTA;
+      try {
+        if (navigator.share) navigator.share({ title: "SensorLens", text: qt }).catch(function () {});
+        else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(qt).catch(function () {});
+      } catch (err) {}
       return;
     }
     if (act === "search-go") {
@@ -1750,17 +2359,20 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (act === "body") {
       var picked = btn.getAttribute("data-id");
       if (!knownBody(picked)) return;
-      kit.bodyId = picked;
-      S.sensor = null;
-      S.mountSys = "";
-      kit.example = false;
+      applyBody(picked);
       save();
       S.sheet = null;
       if (S.tab === "calcola" && S.calc.f1 && S.calc.a1) { S.step = 3; rememberCalc(); }
       settle();
       return;
     }
-    if (act === "sc-mount") { S.scMount = btn.getAttribute("data-sys"); S.camQ = ""; render(); return; }
+    if (act === "sc-mount") {
+      if (sysOfLens(currentLens())) return;
+      S.scMount = btn.getAttribute("data-sys");
+      S.camQ = "";
+      render();
+      return;
+    }
     if (act === "scelta-pick") {
       var cid = btn.getAttribute("data-id");
       if (!knownBody(cid)) return;
@@ -1771,12 +2383,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "scelta-go") {
       if (S.pickBody && knownBody(S.pickBody)) {
-        kit.bodyId = S.pickBody;
-        S.sensor = null;
-        S.mountSys = "";
-        kit.example = false;
+        var goCam = knownBody(S.pickBody);
+        if (currentLens() && !lensFits(currentLens(), goCam)) return;
+        applyBody(S.pickBody);
         save();
       } else if (!S.sensor) return;
+      else if (currentLens() && !lensFits(currentLens())) return;
       S.pickBody = null;
       S.step = 3;
       rememberCalc();
@@ -1842,6 +2454,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (act === "sim-lens") { var sl = btn.getAttribute("data-u"); S.simLens = S.simLens === sl ? null : sl; render(); return; }
     if (act === "analisi-share") { shareAnalisi(); return; }
     if (act === "genre") {
+      if (S.q) return;
       var g = btn.getAttribute("data-genre");
       S.genre = S.genre === g ? "" : g;
       S.limit = 8;
@@ -1893,12 +2506,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return;
     }
     if (act === "sim-pick") { S.simId = btn.getAttribute("data-id"); render(); return; }
-    if (act === "sim-apply" && knownBody(S.simId)) {
-      kit.bodyId = S.simId;
-      S.mountSys = "";
-      kit.example = false;
+    if (act === "sim-apply") {
+      var simNow = knownBody(S.simId) || simBody();
+      if (!simNow) return;
+      applyBody(simNow.id);
+      S.notice = simNow.n + " è il corpo attivo";
       save();
       S.sheet = null;
+      S.tab = "corredo";
+      S.sub = null;
       settle();
       return;
     }
@@ -1906,7 +2522,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       var key = btn.getAttribute("data-key");
       var at = S.bagSel.indexOf(key);
       if (at >= 0) S.bagSel.splice(at, 1);
-      else { S.bagSel.push(key); if (S.bagSel.length > 2) S.bagSel.shift(); }
+      else S.bagSel.push(key);
       render();
       return;
     }
@@ -1931,7 +2547,19 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return;
     }
     if (act === "example") { loadExample(); return; }
-    if (act === "reset") { kit = L.emptyKit(); save(); S.sheet = null; S.sub = null; S.fromEsplora = null; settle(); return; }
+    if (act === "export-unreadable") { exportUnreadable(); return; }
+    if (act === "restart-hold") { pendingImport = null; S.holdAsk = "restart"; render(); return; }
+    if (act === "hold-no") { pendingImport = null; S.holdAsk = ""; render(); return; }
+    if (act === "hold-yes") {
+      if (S.holdAsk === "import" && pendingImport) { applyImport(pendingImport); return; }
+      resetKit();
+      return;
+    }
+    if (act === "reset") {
+      if (holdStores && !copyIsSafe()) { pendingImport = null; S.holdAsk = "reset"; S.sheet = null; render(); return; }
+      resetKit();
+      return;
+    }
     if (act === "guide") {
       var gid = btn.getAttribute("data-guide");
       if (kit.guideRead.indexOf(gid) < 0) { kit.guideRead.push(gid); save(); }
@@ -1954,20 +2582,41 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "guide-search") { S.gsearch = !S.gsearch; if (!S.gsearch) S.gq = ""; render(); var gi = document.getElementById("sl2-gq"); if (gi) gi.focus(); return; }
     if (act === "guide-try") {
-      var preset = PRESETS.filter(function (x) { return x.id === btn.getAttribute("data-preset"); })[0] || PRESETS[0];
+      var gf = parseFloat(btn.getAttribute("data-f"));
+      var ga = parseFloat(btn.getAttribute("data-a"));
+      if (!(gf > 0) || !(ga > 0)) return;
       S.quiz = false;
       S.guide = null;
       S.tab = "calcola";
-      usePreset(preset);
+      S.sheet = null;
+      S.calc = { f1: gf, f2: gf, a1: ga, lensU: null };
+      S.step = body() ? 3 : 2;
+      if (S.step === 3) rememberCalc();
+      push();
+      render();
       return;
     }
-    if (act === "quiz-start") { S.quiz = true; S.quizStep = 0; S.quizScore = 0; S.quizPick = -1; S.tab = "guida"; push(); render(); return; }
+    if (act === "quiz-start") {
+      S.quizIds = drawQuiz();
+      S.quizLog = [];
+      S.quiz = true;
+      S.quizStep = 0;
+      S.quizScore = 0;
+      S.quizPick = -1;
+      S.tab = "guida";
+      push();
+      render();
+      return;
+    }
     if (act === "quiz-pick") {
       if (S.quizPick >= 0) return;
-      var item = QUIZ[S.quizStep];
+      var item = quizRound()[S.quizStep];
+      if (!item) return;
       var pick = Number(btn.getAttribute("data-i"));
       S.quizPick = pick;
-      if (pick === item.a) S.quizScore += 1;
+      var ok = pick === item.a;
+      if (ok) S.quizScore += 1;
+      S.quizLog.push({ id: item.id, pick: pick, ok: ok });
       render();
       return;
     }
@@ -1988,7 +2637,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return;
     }
     if (act === "copy-backup") {
-      var raw = L.serializeKit(kit);
+      var raw = holdStores && heldRaw ? heldRaw : L.serializeKit(kit);
       S.copied = "json";
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).catch(function () {});
@@ -2009,22 +2658,47 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (act === "share-profile") { shareProfile(); }
   }
   var drag = null;
-  function onTouchStart(e) {
-    var t = e.target.closest && e.target.closest(".sl2-sheet:not(.full) .sl2-grip, .sl2-sheet:not(.full) .shh");
-    if (!t || !e.touches || !e.touches[0]) { drag = null; return; }
-    drag = { y: e.touches[0].clientY, dy: 0, panel: t.closest(".sl2-panel") };
+  function pointY(e) {
+    if (e.clientY != null && e.pointerType !== undefined) return e.clientY;
+    if (e.touches && e.touches[0]) return e.touches[0].clientY;
+    if (e.clientY != null) return e.clientY;
+    return null;
   }
-  function onTouchMove(e) {
-    if (!drag || !e.touches || !e.touches[0]) return;
-    drag.dy = Math.max(0, e.touches[0].clientY - drag.y);
-    if (drag.panel) drag.panel.style.transform = "translateY(" + drag.dy + "px)";
+  function onPointerDown(e) {
+    if (e.button != null && e.button !== 0) return;
+    var t = e.target.closest && e.target.closest(".sl2-grip, .sl2-bar, .shh, .fh");
+    if (!t || !t.closest(".sl2-sheet")) { return; }
+    var y = pointY(e);
+    if (y == null) return;
+    drag = { y: y, dy: 0, on: false, panel: t.closest(".sl2-panel"), lastY: y, lastT: Date.now(), vy: 0, id: e.pointerId };
   }
-  function onTouchEnd() {
-    if (!drag) return;
+  function onPointerMove(e) {
+    if (!drag || (e.pointerId != null && drag.id != null && e.pointerId !== drag.id)) return;
+    var y = pointY(e);
+    if (y == null) return;
+    var now = Date.now();
+    drag.vy = (y - drag.lastY) / Math.max(1, now - drag.lastT);
+    drag.lastY = y;
+    drag.lastT = now;
+    drag.dy = Math.max(0, y - drag.y);
+    if (!drag.on && drag.dy < 8) return;
+    drag.on = true;
+    if (e.cancelable) e.preventDefault();
+    if (drag.panel) {
+      drag.panel.style.transition = "none";
+      drag.panel.style.transform = "translateY(" + drag.dy + "px)";
+    }
+  }
+  function onPointerUp(e) {
+    if (!drag || (e && e.pointerId != null && drag.id != null && e.pointerId !== drag.id)) return;
     var d = drag;
     drag = null;
-    if (d.dy > 90) closeSheet();
-    else if (d.panel) d.panel.style.transform = "";
+    if (!d.on || !d.panel) return;
+    if (d.dy > 120 || (d.vy > 0.6 && d.dy > 40)) closeSheet();
+    else {
+      d.panel.style.transition = "transform .22s ease";
+      d.panel.style.transform = "";
+    }
   }
   function onInput(e) {
     var el = e.target;
@@ -2091,11 +2765,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           render();
           return;
         }
-        S.backupError = "";
-        kit = parsed;
-        save();
-        S.sheet = null;
-        render();
+        if (holdStores && !copyIsSafe()) {
+          pendingImport = parsed;
+          S.backupError = "";
+          S.holdAsk = "import";
+          S.sheet = null;
+          render();
+          return;
+        }
+        applyImport(parsed);
       });
       return;
     }
@@ -2109,22 +2787,54 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       render();
     }
   }
+  function shareResult() {
+    var b = body();
+    var text = "Calcolo SensorLens: " + Math.round(S.calc.f1) + " mm " + L.formatF(S.calc.a1);
+    if (b) text += " su " + b.n + " (" + L.formatIt(crop(), 3) + "×)";
+    text += "\n" + SHARE_CTA;
+    try {
+      if (navigator.share) navigator.share({ title: "SensorLens", text: text }).catch(function () {});
+      else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+    } catch (err) {}
+  }
   function loadExample() {
-    function u(slug) {
-      var lens = lenses.filter(function (l) { return L.slugOf(l.u) === slug && l.m === "Sony FE"; })[0];
+    var examples = [
+      { id: "sony-a6700", mount: "Sony FE", owned: ["sony-fe-24mm-f1-4-gm", "sony-fe-35mm-f1-4-gm", "sony-fe-85mm-f1-4-gm-ii"], wish: ["viltrox-af-16mm-f1-8", "sony-fe-70-200mm-f4-g-oss"] },
+      { id: "fujifilm-x-e5", mount: "Fujifilm X", owned: ["fujifilm-xf-23mm-f2-r-wr", "fujifilm-xf-35mm-f1-4-r", "fujifilm-xf-56mm-f1-2-r"], wish: ["fujifilm-xf-16mm-f1-4-r-wr", "fujifilm-xf-50-140mm-f2-8-r-lm-ois-wr"] },
+      { id: "canon-eos-r6", mount: "Canon RF", owned: ["canon-rf-35mm-f1-8-macro-is-stm", "canon-rf-50mm-f1-8-stm", "canon-rf-85mm-f2-macro-is-stm"], wish: ["canon-rf-16mm-f2-8-stm", "canon-rf-70-200mm-f4-l-is-usm"] },
+      { id: "nikon-z6", mount: "Nikon Z", owned: ["nikon-z-40mm-f2", "nikon-z-50mm-f1-8-s", "nikon-z-85mm-f1-8-s"], wish: ["nikon-z-20mm-f1-8-s", "nikon-z-70-200mm-f2-8-vr-s"] },
+      { id: "olympus-om-5", mount: "Micro 4/3", owned: ["olympus-m-zuiko-digital-17mm-f1-8", "olympus-m-zuiko-digital-25mm-f1-8"], wish: ["olympus-m-zuiko-digital-ed-12mm-f2", "om-system-m-zuiko-ed-40-150mm-f2-8-pro"] },
+      { id: "sony-a7-iv", mount: "Sony FE", owned: ["sony-fe-35mm-f1-4-gm", "sony-fe-85mm-f1-4-gm-ii"], wish: ["sony-fe-20mm-f1-8-g", "sony-fe-70-200mm-f4-g-oss"] }
+    ];
+    var known = examples.filter(function (ex) { return knownBody(ex.id); });
+    var extra = loadExtra();
+    var ids = known.map(function (ex) { return ex.id; });
+    var order = (extra.exampleOrder || []).filter(function (id) { return ids.indexOf(id) >= 0; });
+    if (order.length !== ids.length) {
+      order = ids.slice();
+      for (var i = order.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+      }
+    }
+    var at = order.indexOf(extra.lastExample);
+    var pick = known.filter(function (ex) { return ex.id === order[(at + 1) % order.length]; })[0] || known[0];
+    extra.exampleOrder = order;
+    extra.lastExample = pick.id;
+    function u(slug, mount) {
+      var lens = lenses.filter(function (l) { return L.slugOf(l.u) === slug && l.m === mount; })[0];
       return lens ? lens.u : "";
     }
+    var theme = kit.theme === "dark" ? "dark" : "light";
     kit = L.emptyKit();
+    kit.theme = theme;
     kit.example = true;
-    kit.bodyId = knownBody("sony-a6700") ? "sony-a6700" : null;
-    ["sony-fe-24mm-f1-4-gm", "sony-fe-35mm-f1-4-gm", "sony-fe-85mm-f1-4-gm-ii"].forEach(function (slug) {
-      var id = u(slug);
-      if (id) kit.owned.push({ u: id });
-    });
-    ["viltrox-af-16mm-f1-8", "sony-fe-70-200mm-f4-g-oss"].forEach(function (slug) {
-      var id = u(slug);
-      if (id) kit.wish.push({ u: id });
-    });
+    kit.bodyId = knownBody(pick.id) ? pick.id : null;
+    pick.owned.forEach(function (slug) { var id = u(slug, pick.mount); if (id) kit.owned.push({ u: id }); });
+    pick.wish.forEach(function (slug) { var id = u(slug, pick.mount); if (id) kit.wish.push({ u: id }); });
+    saveExtra();
     save();
     S.tab = "corredo";
     S.sheet = null;
@@ -2150,24 +2860,47 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var tab = params.get("tab");
     if (tab === "calcola" || tab === "esplora" || tab === "corredo" || tab === "guida") S.tab = tab;
     var stored = storageGet(L.STORAGE_KEY);
+    var parsedOk = false;
     if (stored) {
-      try { kit = adoptKit(JSON.parse(stored)) || L.emptyKit(); }
-      catch (e) { kit = L.emptyKit(); }
-    } else kit = L.emptyKit();
+      var adopted = null;
+      try { adopted = adoptKit(JSON.parse(stored)); } catch (e) { adopted = null; }
+      if (adopted) {
+        kit = adopted;
+        parsedOk = true;
+        holdStores = false;
+      } else {
+        keepUnreadable(stored);
+        kit = L.emptyKit();
+      }
+    } else {
+      kit = L.emptyKit();
+      holdStores = false;
+    }
     replaceNav();
     root.addEventListener("click", onClick);
     root.addEventListener("input", onInput);
     root.addEventListener("change", onChange);
-    root.addEventListener("touchstart", onTouchStart, { passive: true });
-    root.addEventListener("touchmove", onTouchMove, { passive: true });
-    root.addEventListener("touchend", onTouchEnd);
-    touchStreak();
+    root.addEventListener("pointerdown", onPointerDown);
+    root.addEventListener("pointermove", onPointerMove);
+    root.addEventListener("pointerup", onPointerUp);
+    root.addEventListener("pointercancel", onPointerUp);
+    document.addEventListener("touchmove", function (ev) {
+      if (!document.documentElement.classList.contains("sl2")) return;
+      if (ev.touches && ev.touches.length > 1 && ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+    document.addEventListener("gesturestart", function (ev) { if (ev.cancelable) ev.preventDefault(); });
+    root.addEventListener("focusin", function (ev) {
+      if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) root.classList.add("kb");
+    });
+    root.addEventListener("focusout", function () { root.classList.remove("kb"); });
+    applyThemeColor(kit.theme === "dark" ? "dark" : "light");
     root.addEventListener("submit", function (e) {
       e.preventDefault();
       if (e.target && e.target.classList && e.target.classList.contains("sl2-search")) goSearch();
     });
     window.addEventListener("popstate", function () {
       if (!document.documentElement.classList.contains("sl2")) return;
+      var leaving = { tab: S.tab, step: S.step, sheet: S.sheet, quiz: S.quiz };
       var st = history.state && history.state.sl2boot ? history.state : null;
       depth = st && st.depth ? st.depth : 0;
       if (!st) {
@@ -2180,16 +2913,30 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         S.guide = st.guide || null;
         S.quiz = st.quiz === true;
       }
+      if (leaving.tab === "calcola" && !leaving.sheet && !leaving.quiz && leaving.step > 1) {
+        var want = leaving.step - 1;
+        if (S.tab !== "calcola" || S.step !== want || S.sheet) {
+          S.tab = "calcola";
+          S.step = want;
+          S.sheet = null;
+          S.sub = null;
+          S.guide = null;
+          S.quiz = false;
+          replaceNav();
+        }
+      }
       render();
     });
     render();
-    if (!storageGet(L.STORAGE_KEY)) {
+    if (!parsedOk) {
       loadIdb().then(function (fromDb) {
-        if (fromDb && !storageGet(L.STORAGE_KEY)) {
-          kit = fromDb;
-          save();
-          render();
-        }
+        if (!fromDb) return;
+        if (!stored && storageGet(L.STORAGE_KEY)) return;
+        if (copyFailed) return;
+        kit = fromDb;
+        holdStores = false;
+        save();
+        render();
       }).catch(function () {});
     }
   }

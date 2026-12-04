@@ -73,8 +73,8 @@ chk(
 )
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v2-1 does not precache the logo file",
-    'const VERSION = "sensorlens-v2-1";' in sw and "opticallimits-logo.png" not in sw,
+    "SW cache sensorlens-v2-2 does not precache the logo file",
+    'const VERSION = "sensorlens-v2-2";' in sw and "opticallimits-logo.png" not in sw,
 )
 nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), "rb").read()
 _anchor = b"    # Explicit denies (defence in depth; already covered by location /).\n"
@@ -242,9 +242,12 @@ chk(
         re.I,
     ),
 )
-for extra in ("sitemap.xml", "robots.txt", "manifest.webmanifest", "privacy-cookie.html"):
+for extra in ("sitemap.xml", "robots.txt", "manifest.webmanifest"):
     extra_text = open(os.path.join(SITE, extra), encoding="utf-8").read()
     chk(f"{extra} has no OpticalLimits string", "opticallimits" not in extra_text.lower())
+priv = open(os.path.join(SITE, "privacy-cookie.html"), encoding="utf-8").read()
+chk("privacy-cookie.html names OpticalLimits only as a link you open",
+    "https://www.opticallimits.com/" in priv and "solo se la apri tu" in priv)
 
 import tempfile
 

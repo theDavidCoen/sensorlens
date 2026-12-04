@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""2.0.0: crop, coverage, EXIF matching and kit persistence (no browser)."""
+"""2.1.0: crop, coverage, EXIF matching and kit persistence (no browser)."""
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -94,6 +95,8 @@ const kit = SL2.parseKit({
   guideRead: ["crop"], exif: ex, example: false, showWish: true, filename: "nope.jpg"
 });
 out.kitRejected = kit === null;
+out.kitBody = kit && kit.bodyId;
+out.kitFile = !!(kit && Object.prototype.hasOwnProperty.call(JSON.parse(SL2.serializeKit(kit)), "filename"));
 const kit2 = SL2.parseKit({
   v: 1, bodyId: "sony-a6700",
   owned: [{ u: "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/" }, { id: "m-abc123" }],
@@ -146,6 +149,48 @@ bigCount.shots = 10;
 bigCount.lenses[0].count = 10000001;
 out.bigCount = SL2.validateExif(bigCount).ok;
 out.mountCtor = SL2.mountsFor("constructor", payload.mounts);
+const v1 = SL2.parseKit({ v: 1, bodyId: "sony-a6700", owned: [{ u: "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/" }], wish: [], manual: [] });
+out.v1theme = v1 && v1.theme;
+out.v1v = v1 && v1.v;
+out.v1kit = v1 && v1.kits && v1.kits[0] && v1.kits[0].id;
+const dark = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [], wish: [], manual: [], kits: [{ id: "k-a", bodyId: "sony-a6700", sys: "sony-e" }], activeKitId: "k-a", theme: "dark" });
+out.dark = dark && dark.theme;
+const badTheme = SL2.parseKit({ v: 1, bodyId: "sony-a6700", owned: [], wish: [], manual: [], theme: "system" });
+out.badTheme = badTheme && badTheme.theme;
+out.badBody = badTheme && badTheme.bodyId;
+const blue = SL2.parseKit({ v: 2, bodyId: null, owned: [], wish: [], manual: [{ id: "m-abc123", name: "30 mm f/2", f1: 30, f2: 30, a1: 2, mount: "Sony FE" }], theme: "blue", kits: [], activeKitId: null });
+out.blue = blue && blue.theme;
+out.blueManual = blue && blue.manual[0] && blue.manual[0].id;
+const poisonTheme = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [], wish: [], manual: [{ id: "m-keep99", name: "30 mm f/2", f1: 30, f2: 30, a1: 2, mount: "Sony FE" }], theme: "dark;}<style>", kits: [{ id: "k-a", bodyId: "sony-a6700", sys: "sony-e" }], activeKitId: "k-a" });
+out.poisonTheme = poisonTheme && poisonTheme.theme;
+out.poisonManual = poisonTheme && poisonTheme.manual[0] && poisonTheme.manual[0].id;
+out.poisonSer = poisonTheme && JSON.parse(SL2.serializeKit(poisonTheme)).theme;
+const v1kits = SL2.parseKit({
+  v: 1, bodyId: "sony-a6700", owned: [], wish: [], manual: [],
+  kits: [{ id: "k-evil", bodyId: "sony-a7-iv", sys: "sony-e" }],
+  activeKitId: "k-evil", extra: 1
+});
+out.v1evil = v1kits ? v1kits.kits.map(k => k.id) : null;
+out.v1evilBody = v1kits ? v1kits.bodyId : null;
+out.version = SL2.VERSION;
+out.protoTop = SL2.parseKit(JSON.parse('{"v":1,"bodyId":"sony-a6700","owned":[],"wish":[],"manual":[],"prototype":1}'));
+out.ctorKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"constructor":1}'));
+out.protoKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"__proto__":{"x":1}}'));
+out.gap30 = SL2.coverageGaps([[30, 30]]).map(g => g.id + ":" + g.label);
+out.gap27 = SL2.coverageGaps([[27, 27]]).map(g => g.id);
+out.gap28 = SL2.coverageGaps([[28, 40]]).map(g => g.id);
+out.gap134 = SL2.coverageGaps([[20, 134]]).map(g => g.id);
+out.gap135 = SL2.coverageGaps([[20, 135]]).map(g => g.id);
+out.cover27 = SL2.rangeCoversGap([27, 27], { id: "wide", from: 16, to: 28 });
+out.cover28 = SL2.rangeCoversGap([28, 40], { id: "wide", from: 16, to: 28 });
+out.cover135 = SL2.rangeCoversGap([100, 135], { id: "tele", from: 135, to: 220 });
+out.cover134 = SL2.rangeCoversGap([100, 134], { id: "tele", from: 135, to: 220 });
+const dup = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [], wish: [], manual: [], kits: [{ id: "k-a", bodyId: "sony-a6700", sys: "sony-e" }, { id: "k-a", bodyId: "sony-a7-iv", sys: "sony-e" }], activeKitId: "k-a", theme: "light" });
+out.dupKits = dup && dup.kits.map(k => k.id);
+const protoKit = SL2.parseKit({ v: 2, bodyId: "sony-a6700", owned: [{ u: "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/", kitId: "k-__proto__" }], wish: [], manual: [], kits: [{ id: "k-__proto__", bodyId: "sony-a6700", sys: "sony-e" }, { id: "k-ok", bodyId: "sony-a6700", sys: "sony-e" }], activeKitId: "k-ok", theme: "light" });
+out.protoKit = protoKit && protoKit.kits.map(k => k.id);
+out.absent = SL2.parseKit({ v: 1, bodyId: null, owned: [], wish: [], manual: [] }).theme;
+out.serializedTheme = JSON.parse(SL2.serializeKit(dark)).theme;
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -182,7 +227,7 @@ chk("name normalization", R["norm"] == "sony fe 85 f1.4 gm ii", R["norm"])
 chk("zoom parse", R["spec"]["f1"] == 24 and R["spec"]["f2"] == 70 and R["spec"]["a1"] == 2.8, R["spec"])
 chk("EXIF aggregate accepted", R["exifOk"] is True)
 chk("filename, GPS, path and extra fields rejected", R["pii"] is False and R["gps"] is False and R["path"] is False and R["extra"] is False, R)
-chk("unexpected kit key rejected", R["kitRejected"] is True)
+chk("an unknown kit key is dropped and the kit is kept", R["kitRejected"] is False and R["kitBody"] == "sony-a6700" and R["kitFile"] is False, R)
 chk("kit round trip keeps body, manual lens and exif match",
     R["round"]["bodyId"] == "sony-a6700" and R["round"]["manual"][0]["id"] == "m-abc123" and R["round"]["exif"]["lenses"][2]["matchU"].endswith("gm-ii/") and R["round"]["example"] is True,
     R["round"])
@@ -204,5 +249,33 @@ chk("3000 long lens names are rejected quickly", R["hugeOk"] is False and R["hug
 chk("deep EXIF JSON is rejected without a stack overflow", R["deepOk"] is False and R["deepMs"] < 1000 and "profondo" in R["deepMsg"], R)
 chk("lensModel length and shot count are capped", R["longName"] is False and R["bigShots"] is False and R["bigCount"] is False, R)
 chk("constructor is not a mount id", R["mountCtor"] is None, R["mountCtor"])
+chk("v1 kit migrates to v2 with theme light", R["v1theme"] == "light" and R["v1v"] == 2 and R["v1kit"] == "k-migrated" and R["absent"] == "light", R)
+chk("theme dark survives and an invalid theme is dropped", R["dark"] == "dark" and R["serializedTheme"] == "dark" and R["badTheme"] == "light" and R["badBody"] == "sony-a6700" and R["blue"] == "light" and R["blueManual"] == "m-abc123" and R["poisonTheme"] == "light" and R["poisonManual"] == "m-keep99" and R["poisonSer"] == "light", R)
+chk("backup keys __proto__ and constructor are rejected", R["ctorKey"] is None and R["protoKey"] is None, R)
+chk("a top-level prototype key rejects the document", R["protoTop"] is None, R.get("protoTop"))
+chk("wide gap is sotto 28 mm eq. and 30 mm does not close it", R["gap30"] == ["wide:sotto 28 mm eq.", "tele:oltre 135 mm eq."] and R["gap27"] == ["tele"] and "wide" in R["gap28"] and R["cover27"] is True and R["cover28"] is False, R)
+chk("tele gap starts at 135 mm eq.", R["gap134"] == ["tele"] and R["gap135"] == [] and R["cover135"] is True and R["cover134"] is False, R)
+chk("a duplicate kit id is kept once", R["dupKits"] == ["k-a"], R["dupKits"])
+chk("a kit id of k-__proto__ is dropped", R["protoKit"] == ["k-ok"], R["protoKit"])
+chk("a v1 document does not keep a kits list", R["v1evil"] == ["k-migrated"] and R["v1evilBody"] == "sony-a6700", R)
+logic_src = open(LOGIC, encoding="utf-8").read()
+sw_src = open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()
+cl_src = open(os.path.join(REPO, "CHANGELOG.md"), encoding="utf-8").read()
+logic_ver = re.search(r'var APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"', logic_src)
+sw_ver = re.search(r'const APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"', sw_src)
+cl_ver = re.search(r"## \[([0-9]+\.[0-9]+\.[0-9]+)\]", cl_src)
+chk("APP_VERSION matches the changelog top and the service worker",
+    logic_ver and sw_ver and cl_ver and logic_ver.group(1) == sw_ver.group(1) == cl_ver.group(1) == R["version"],
+    (None if not logic_ver else logic_ver.group(1), None if not sw_ver else sw_ver.group(1), None if not cl_ver else cl_ver.group(1), R.get("version")))
+priv = open(os.path.join(REPO, "site", "privacy-cookie.html"), encoding="utf-8").read()
+chk("privacy page states no account, on-device stores, hosting and the repo",
+    "Non c’è un account" in priv and "sensorlens.v2.unreadable" in priv and "IndexedDB" in priv
+    and "nginx" in priv and "https://github.com/theDavidCoen/sensorlens" in priv
+    and "Non ci sono cookie di analisi" in priv and "https://www.sensorlens.it/" in priv
+    and "giorni consecutivi" in priv and "nomi dei modelli di obiettivo" in priv
+    and "focali" in priv and "diaframmi" in priv
+    and "contatore di visite" in priv and "Non viene salvato nessun contatore di visite" not in priv
+    and "La condivisione parte solo se la tocchi tu" in priv
+    and "user agent" in priv and "server di origine" in priv)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

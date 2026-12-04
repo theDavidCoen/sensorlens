@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SensorLens 2.0.0 mobile shell on the frozen 0.17.0 page.
+"""SensorLens 2.1.0 mobile shell on the frozen 0.17.0 page.
 
 Input:  $SENSORLENS_BUILD_DIR/index.v9o.html (sha256 2dcbf483..., output of src/v9o/build_v9o.py).
 Output: $SENSORLENS_BUILD_DIR/index.v2.html (== site/index.html).
@@ -21,17 +21,39 @@ BOOT = """(function(){
   try{
     var q=new URLSearchParams(location.search).get("mobile");
     if(q==="0")return;
-    if(q==="1"){document.documentElement.classList.add("sl2");return;}
-    var narrow=false, coarse=false, dm=false;
-    try{narrow=matchMedia("(max-width: 820px)").matches;}catch(e){}
-    try{coarse=matchMedia("(pointer: coarse)").matches;}catch(e){}
+    var on=q==="1";
+    if(!on){
+      var narrow=false, coarse=false, dm=false;
+      try{narrow=matchMedia("(max-width: 820px)").matches;}catch(e){}
+      try{coarse=matchMedia("(pointer: coarse)").matches;}catch(e){}
+      try{
+        dm=matchMedia("(display-mode: standalone)").matches
+          ||matchMedia("(display-mode: fullscreen)").matches
+          ||matchMedia("(display-mode: minimal-ui)").matches
+          ||navigator.standalone===true;
+      }catch(e){}
+      on=narrow||(dm&&coarse);
+    }
+    if(!on)return;
+    document.documentElement.classList.add("sl2");
+    var theme="light";
     try{
-      dm=matchMedia("(display-mode: standalone)").matches
-        ||matchMedia("(display-mode: fullscreen)").matches
-        ||matchMedia("(display-mode: minimal-ui)").matches
-        ||navigator.standalone===true;
+      var raw=localStorage.getItem("sensorlens.v2");
+      if(raw&&raw.length<262144){
+        var d=JSON.parse(raw);
+        if(d&&d.theme==="dark")theme="dark";
+      }
     }catch(e){}
-    if(narrow||(dm&&coarse))document.documentElement.classList.add("sl2");
+    document.documentElement.setAttribute("data-theme",theme);
+    var color=theme==="dark"?"#12142C":"#F4F1FA";
+    var nodes=document.querySelectorAll('meta[name="theme-color"]');
+    if(nodes.length){
+      nodes[0].setAttribute("content",color);
+      nodes[0].removeAttribute("media");
+      for(var ti=nodes.length-1;ti>=1;ti--)nodes[ti].parentNode.removeChild(nodes[ti]);
+    }
+    var vp=document.querySelector('meta[name="viewport"]');
+    if(vp)vp.setAttribute("content","width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual");
   }catch(e){}
 })();"""
 
@@ -51,8 +73,9 @@ def main():
     before = engine(src)
     css = open(os.path.join(HERE, "v2.css"), encoding="utf-8").read().strip("\n")
     logic = open(os.path.join(HERE, "logic.js"), encoding="utf-8").read().strip("\n")
+    quiz = open(os.path.join(HERE, "quiz.js"), encoding="utf-8").read().strip("\n")
     app = open(os.path.join(HERE, "app.js"), encoding="utf-8").read().strip("\n")
-    for name, text in (("css", css), ("logic", logic), ("app", app), ("boot", BOOT)):
+    for name, text in (("css", css), ("logic", logic), ("quiz", quiz), ("app", app), ("boot", BOOT)):
         assert "</script>" not in text and "</style>" not in text, name
         assert "<!--sl2-" not in text, name
     assert src.count(THEME) == 1
@@ -60,7 +83,7 @@ def main():
     style = "<!--sl2-css-->\n<style>\n" + css + "\n</style>\n<!--/sl2-css-->\n"
     mount = (
         "<!--sl2-mount-->\n<div id=\"sl2\"></div>\n<script>\n" + logic +
-        "\n</script>\n<script>\n" + app + "\n</script>\n<!--/sl2-mount-->\n"
+        "\n</script>\n<script>\n" + quiz + "\n</script>\n<script>\n" + app + "\n</script>\n<!--/sl2-mount-->\n"
     )
     out = src.replace(THEME, THEME + boot, 1)
     assert out.count("</head>") == 1

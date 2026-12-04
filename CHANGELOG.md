@@ -8,6 +8,50 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
+Phone QA on the same page. `site/index.html` sha256 `cd9dcb4ff392580b83e73577fe9eecb3e5c544881659a66e5e55839d4f8785f3`, `site/sw.js` sha256 `4dd3fa66c7785e69c35aceeec9bd4e5323837c3be3fbeea51114bacced39eca8` (cache `sensorlens-v2-2`). The desktop page, the calculation engine, and the frozen 0.17.0 input are unchanged.
+
+### Added
+
+- Home header wishlist control (heart, optional count) that opens Corredo on the wishlist. The streak chip is gone.
+- Preset cards stay on step 1 until Avanti. Avanti is the only control that moves on.
+- Home search lists exact focal matches first and can expand with "Vedi tutti".
+- "Cosa porto oggi?" on Corredo. The bag accepts one or more lenses, compares the first two, and "Pronto, si parte" opens a recap with coverage, use, back, and share.
+- Guide cards: Approfondisci, numbered accordions, and "Provalo nel calcolatore" prefilled with 50 mm f/1,8.
+- Quiz bank of 62 Italian questions. Each session draws 3 not yet seen, then reshuffles. The end screen has a score ring, a recap, and actions to retry, return to the guide, or share.
+- Profile rows say how many EXIF lenses are in the kit. A coverage gap names the range in equivalent millimetres and lists catalogue lenses that fill it.
+- Profile share sends an image card plus a download line. The Play Store URL is the placeholder `PLAY_STORE_URL` in `src/v2/app.js` and must be replaced before launch.
+- Several example kits (Fuji X, Canon RF, Nikon Z, Sony E, Micro 4/3, full frame). The next draw skips the previous one.
+- Saved calculations on the device, opened and deleted from Corredo.
+- Kits grouped by mount. A body on another mount keeps its own lenses. An incompatible lens is marked "Attacco diverso" and is not given a fake equivalent.
+- Light and Dark theme in Impostazioni (Tema: Chiaro / Scuro). Light is the default. The choice is stored in `sensorlens.v2`, applied with `data-theme` on `html` before first paint, and included in backup JSON. Only `light` and `dark` are stored. An invalid theme is dropped and the rest of the kit is kept. The phone UI does not follow `prefers-color-scheme`.
+- Guida has an information button that opens an About sheet: the existing logo, the name, a short description, the version, the GitHub repository, and the privacy page. The version is `APP_VERSION` in `src/v2/logic.js`, also written in `site/sw.js`. The cache name stays `sensorlens-v2-2`.
+- The project is licensed under the PolyForm Noncommercial License 1.0.0 (`LICENSE`). Required Notice: Copyright (c) 2026 David Coen. Third-party photos and marks keep their own licences (see README).
+
+### Changed
+
+- Phone pinch-zoom is off (`maximum-scale=1`, `user-scalable=no`, `touch-action: manipulation`). The classic viewport meta is unchanged.
+- The tab bar has one label, Corredo, a fixed height, and `bottom: 0`. The phone viewport uses `interactive-widget=resizes-visual` so the bar stays at the layout bottom when the keyboard opens.
+- Every bottom sheet follows a downward drag from the handle or the header and springs back when the gesture is short. The handle does not shrink inside the sheet column, so it stays a 5 px grab target.
+- Esplora text search is independent of the genre tiles.
+- Backup has its own icon. Share is only for sharing.
+- The wide-gap label is "sotto 28 mm eq." EXIF lenses that match the catalogue count with their full range.
+- Service worker cache `sensorlens-v2-2`. The worker precaches `privacy-cookie.html`.
+- `site/privacy-cookie.html` states that there is no account, lists what `sensorlens.v2.extra` stores (including the day streak), describes the EXIF summary (camera and lens names, focal lengths, f-numbers, counts), says sharing happens only when the user chooses, and notes the nginx access log (IP and user agent) and the origin request log. The classic footer already linked that page. The About sheet links to `privacy-cookie.html` on the same host.
+- Kit documents are version 2. A version 1 backup still imports, gains one kit, and defaults the theme to light.
+
+### Fixed
+
+- "Rendi il corpo attivo" applies the body shown in the simulation.
+- Back from a result follows the calculator steps, and tapping the active Calcola tab returns to step 1. The system back button uses the same path.
+- The guide regression opens the mounts card (`mounts`, not `mount`).
+- A stored kit that cannot be parsed is kept. While it is held, a banner offers Esporta copia (the raw file) and Ricomincia (after a confirmation). The raw text is copied to `sensorlens.v2.unreadable` only when that key is empty. Later documents use a timestamped key, and at most three copies are kept. Pruning never deletes the copy of the document that is held. A document over 2 MB is not copied into phone storage. Clicking Esporta copia is not treated as proof that the file was saved. When that copy failed, Ricomincia, Azzera, and Importa backup ask "Hai salvato il file esportato?" before replacing the original. The words "resta sul telefono" appear only when a stored copy really exists. IndexedDB is tried before an empty kit, and it does not overwrite `sensorlens.v2` when the copy failed. A later save does not replace either store while the hold is on. An invalid theme is dropped instead of rejecting the whole kit. An unknown top-level key is dropped. `__proto__`, `constructor`, and `prototype` still reject the document.
+- Format-only Avanti stays on step 2 when the lens mount is not used on that sensor. The result still shows Attacco diverso if that step is reached another way.
+- Rolling the page back to 2.0.0 does not have that guard. Export a backup first: the 2.0.0 page treats a version 2 kit as unreadable, and the next save on that page replaces `localStorage` and IndexedDB with an empty kit.
+- A lens on another mount shows Attacco diverso in the result, on calculator step 2, in format-only mode, and in the two-body sheet, with no equivalent numbers and no compatible card.
+- A saved calculation whose second focal length is not a finite number between the first focal length and 2000 mm keeps the first focal length. That value no longer makes the result page offer Azzera corredo.
+
 ## [2.0.0] - 2026-12-03
 
 Phone interface on the same page. `site/index.html` sha256 `3102f0117bd58418f67ea744a9f3a866a5238efa2b19583ecb48e31abd5ce86d`, `site/sw.js` sha256 `7e862f6f1ff93860ff84e45ffde53ff648c5f0362e4b5191809455856b155f42` (cache `sensorlens-v2-1`). The 0.17.0 page stays the frozen input of `src/v2/build_v2.py` (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`). The calculation engine is unchanged.

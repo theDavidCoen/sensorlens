@@ -192,7 +192,7 @@ differs from the reference value below; that is expected.
 
 ## Build
 
-`site/index.html` is the reference file of version 2.0.0. The 0.17.0 page
+`site/index.html` is the reference file of version 2.1.0. The 0.17.0 page
 (sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`)
 is the input of `src/v2/build_v2.py`, which adds the phone interface.
 
@@ -218,7 +218,7 @@ python3 src/v9m/build_v9m2.py     # -> .build/index.v9m2.html (sha256 efe4d0b9..
 python3 src/v9m/build_v9m3.py     # -> .build/index.v9m3.html (sha256 3e79e7c9..., 0.15.0)
 python3 src/v9n/build_v9n.py     # -> .build/index.v9n.html  (sha256 a2b64058..., 0.16.0)
 python3 src/v9o/build_v9o.py     # -> .build/index.v9o.html  (sha256 2dcbf483..., frozen 0.17.0 page)
-python3 src/v2/build_v2.py       # -> .build/index.v2.html   (same as site/index.html, 2.0.0)
+python3 src/v2/build_v2.py       # -> .build/index.v2.html   (same as site/index.html, 2.1.0)
 python3 src/v9m/build_seo.py     # manifest, robots, sitemap, privacy-cookie (canonical host)
 ```
 
@@ -233,7 +233,7 @@ canonical public URL to `https://www.sensorlens.it/`; `src/v9m/build_seo.py` upd
 `src/v9n/build_v9n.py` (0.16.0) adds the OpticalLimits judgement (`src/v9n/v9n.js`, `src/v9n/v9n.css`) from
 `data/opticallimits_verdicts.json` and inlines `site/img/opticallimits-logo.png` as a data URI. The engine copy is not touched.
 `src/v9o/build_v9o.py` (0.17.0) copies that judgement into the quick result and filters the brand logos by the chosen lens mount (`src/v9o/v9o.js`, `src/v9o/v9o.css`). The engine copy is not touched.
-`src/v2/build_v2.py` (2.0.0) adds the phone interface (`src/v2/logic.js`, `src/v2/app.js`, `src/v2/v2.css`) on that frozen page. Desktop viewports stay on the classic UI. The engine copy is not touched.
+`src/v2/build_v2.py` (2.1.0) adds the phone interface (`src/v2/logic.js`, `src/v2/quiz.js`, `src/v2/app.js`, `src/v2/v2.css`) on that frozen page. Desktop viewports stay on the classic UI. The engine copy is not touched.
 What may be shown, and the logo status, are recorded in [CREDITS.md](CREDITS.md).
 It embeds `src/v9l/mountdb.json` (rebuilt from `site/fotocamere.json` by `src/v9l/mounts/build_mounts.py`) and
 checks the photos in `site/hero/` against the evidence in `docs/credits/commons/` (fetched by the scripts in
@@ -262,7 +262,7 @@ is embedded unchanged in the page and **is not modified**. Limits of the histori
 
 Version 2.0.0 adds a phone interface on the same page. A desktop window still gets the classic SensorLens page. The phone UI turns on when the viewport is at most 820px wide, when an installed app (standalone, fullscreen, or minimal-ui, including a Play Store TWA) also has a coarse pointer, or when the URL has `?mobile=1`. A desktop PWA at a wide fine-pointer window stays on the classic page. `?mobile=0` forces the classic page, including on a phone. The classic test suite uses that flag.
 
-The phone UI is Italian. It has four tabs (Calcola, Esplora, Corredo, Guida), reads the catalogues already embedded in the page, and stores the kit on the device (`localStorage` key `sensorlens.v2`, mirrored to IndexedDB `sensorlens-v2`). A new kit starts empty. "Prova con un esempio" is labeled as an example. Play Store TWA steps are in [docs/play-store-twa.md](docs/play-store-twa.md).
+The phone UI is Italian. It has four tabs (Calcola, Esplora, Corredo, Guida), reads the catalogues already embedded in the page, and stores the kit on the device (`localStorage` key `sensorlens.v2`, mirrored to IndexedDB `sensorlens-v2`). A new kit starts empty. "Prova con un esempio" is labeled as an example. Version 2.1.0 keeps the desktop page as it is and adds the phone QA fixes: a fixed tab bar, sheet drag, a 62-question quiz, mount kits, and a Light / Dark setting (Chiaro / Scuro, Light by default, stored in `sensorlens.v2`, not taken from the system theme). The Play Store link in the share card is the placeholder `PLAY_STORE_URL` in `src/v2/app.js`. Replace it before launch. Play Store TWA steps are in [docs/play-store-twa.md](docs/play-store-twa.md).
 
 ## Tests
 
@@ -345,4 +345,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-License to be defined.
+SensorLens is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/). The text is in [LICENSE](LICENSE). SPDX identifier: `PolyForm-Noncommercial-1.0.0`.
+
+Required Notice: Copyright (c) 2026 David Coen.
+
+Third-party photos and marks keep their own licences and are not covered by PolyForm:
+
+- Depth-of-field photos: CC BY 2.0 (waiam cia / Flickr), CC BY-SA 4.0 (Alex1ruff), and CC0. Details and files are in [CREDITS.md](CREDITS.md).
+- Hero carousel photos: CC0, from Wikimedia Commons. See `site/hero/credits.json`.
+- The hero image made for this site was upscaled with Real-ESRGAN x4plus. Brand logos belong to their owners (Wikimedia Commons and the producers) and are a visual reference only. The classic page credits them in the footer.
+- Catalogue data and product photos are used to link to RCE Foto. They are not relicensed by this file.

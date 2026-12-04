@@ -180,6 +180,16 @@ sudo nginx -t && sudo systemctl reload nginx
 If you roll nginx back to a version without `location = /sw.js`, the rollback service worker is no longer
 served. Keep that location until the rollback service worker has taken effect.
 
+Rolling the page back from 2.1.0 to 2.0.0 can wipe the phone kit. Export a backup first. A 2.1.0 kit is
+version 2 and includes `kits`, `activeKitId`, and `theme`. The 2.0.0 page cannot read that document. On
+that page the next save replaces the `localStorage` key `sensorlens.v2` and the IndexedDB database
+`sensorlens-v2` with an empty kit.
+
+2.1.0 keeps a document it cannot read. The raw text stays in `sensorlens.v2` and is copied to
+`sensorlens.v2.unreadable`. IndexedDB is tried before an empty kit, and a save does not replace either
+store until a readable kit is loaded. An invalid `theme` is ignored and the rest of the kit is kept.
+The 2.0.0 page has none of this.
+
 ## 4. Deploying 2.0.0
 
 2.0.0 adds the phone interface on the same page, `site/.well-known/assetlinks.json` (a template until you
@@ -249,8 +259,8 @@ curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/.well-known/assetli
 curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/                              # 200
 ```
 
-The new service worker cache is `sensorlens-v2-1`. Activation deletes older `sensorlens-*` caches.
-No unit, updater, or `daemon-reload` change is required for 2.0.0.
+The service worker cache for 2.1.0 is `sensorlens-v2-2`. Activation deletes older `sensorlens-*` caches.
+No unit, updater, or `daemon-reload` change is required for 2.1.0. 2.0.0 used `sensorlens-v2-1`.
 
 ### 4.4 Rollback to 0.17.0
 
