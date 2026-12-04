@@ -10,10 +10,19 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.2.0] - 2026-12-04
 
-Minor release. `site/index.html` sha256 `f59a5da0cf6674a1091792d015423c459ad9e4c647c7ffacb56fb684e840614f`, `site/sw.js` sha256 `204c090a561e50bc791a24eee722c2f1cce6f6703578fcb7b888e4b0174b12be` (cache `sensorlens-v2-3`). The desktop page and the calculation engine are unchanged.
+Minor release. `site/index.html` sha256 `dcc6605d786f3485aaee1b6b64c52c09c35099c05c285929e636756c87cd091f`, `site/sw.js` sha256 `204c090a561e50bc791a24eee722c2f1cce6f6703578fcb7b888e4b0174b12be` (cache `sensorlens-v2-3`). The desktop page and the calculation engine are unchanged.
+
+### Added
+
+- Esplora can search camera bodies. An Obiettivi / Corpi switch, filters for mount, brand, and sensor format, and a body card that sets that camera as the current one.
 
 ### Changed
 
+- The phone shell is a fixed `100dvh` column with one scroller. The tab bar is a sibling at the bottom, with safe-area padding in the bar, so it stays at the viewport bottom when the browser chrome changes height.
+- Filtri Azzera, for lenses and for bodies, clears the open sheet in place. Chips turn off, the count updates, a toast says "Filtri azzerati", and the button is disabled when there is nothing to clear. Clearing lenses also drops the mount that follows the body.
+- "Provalo nel calcolatore" opens Calcola prefilled for that card, and back returns to the card. On a full-frame body the crop and blur cards compare full frame with APS-C 1,5×, and the crop step keeps a space before the factor.
+- Guide steps have about 16 px above Approfondisci, a chevron that rotates, a pressed state, and `aria-expanded`.
+- "Cosa porto oggi?" and the other icon-and-label buttons center the icon with the label.
 - README describes the current app: the classic page and `html.sl2`, the calculator, Corredo and kits by mount, Borsa, Esplora, Guida with Approfondisci, the quiz, the EXIF summary, the wishlist, saved calculations, sharing, backup, the light and dark theme, and the About sheet. It also covers privacy, PWA install, the build, the tests, and versioning. The older build chain stays in `src/README.md`.
 - `site/privacy-cookie.html` describes the nginx combined access log (IP address, time, request line, status, bytes, referer, and user agent). A request through Cloudflare may be logged with the edge address. The origin behind nginx logs the proxy address, path, time, status, and size, not the user agent. Cloudflare is named as the DNS and CDN in front of the site.
 - The used-price target row ("Target usato", the euro field, and target badges or lists) is hidden. `FEATURES.priceTargets` is false. Stored targets stay in `sensorlens.v2.extra`, and importing a backup does not drop them. The RCE price line stays on the wishlist card.
@@ -22,6 +31,8 @@ Minor release. `site/index.html` sha256 `f59a5da0cf6674a1091792d015423c459ad9e4c
 
 ### Fixed
 
+- The tab bar no longer moves or leaves a white strip when the browser chrome changes height while scrolling.
+- The crop step no longer glues "per" to the factor (`per1,00×`).
 - In format-only mode, Avanti stays disabled when the lens mount does not fit that sensor, and the step shows "Obiettivo con attacco diverso".
 - A second boot of the same unreadable document does not write another copy. IndexedDB recovery still does not overwrite `sensorlens.v2` when that copy failed.
 

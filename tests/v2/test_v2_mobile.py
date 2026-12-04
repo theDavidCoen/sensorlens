@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2.1.0 phone UI at 390x844, plus a desktop regression of the classic page.
+"""2.2.0 phone UI at 390x844, plus a desktop regression of the classic page.
 
 The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
 This file derives the origin from that URL and opts in with ?mobile=1.
@@ -832,10 +832,29 @@ with sync_playwright() as p:
     chk("phone viewport blocks pinch zoom and uses resizes-visual", "maximum-scale=1" in vp and "user-scalable=no" in vp and "interactive-widget=resizes-visual" in vp, vp)
     nav = tp.evaluate("""() => {
       const n = document.querySelector('#sl2 .sl2-nav');
+      const shell = document.querySelector('#sl2');
       const s = getComputedStyle(n);
-      return {bottom: s.bottom, position: s.position, h: n.getBoundingClientRect().height, label: n.innerText};
+      const r = n.getBoundingClientRect();
+      let css = '';
+      for (const sheet of document.styleSheets) {
+        try { css += Array.from(sheet.cssRules).map(rule => rule.cssText).join('\\n'); } catch (e) {}
+      }
+      const navRule = css.split('}').find(part => part.indexOf('.sl2-nav') >= 0) || '';
+      return {
+        bottom: s.bottom, position: s.position, h: r.height, label: n.innerText,
+        shell: getComputedStyle(shell).position, transform: getComputedStyle(shell).transform,
+        gap: Math.abs(window.innerHeight - r.bottom),
+        inScroll: !!n.closest('.sl2-scroll'),
+        scrollers: document.querySelectorAll('#sl2 .sl2-scroll').length,
+        dvh: css.indexOf('100dvh') >= 0,
+        safe: navRule.indexOf('safe-area-inset-bottom') >= 0,
+        pinned: navRule.indexOf('bottom') >= 0
+      };
     }""")
-    chk("tab bar is fixed at the layout bottom", nav["position"] == "fixed" and nav["bottom"] == "0px" and nav["h"] >= 70 and "Corredo" in nav["label"], nav)
+    chk("tab bar is a sibling at the bottom of the dvh shell",
+        nav["shell"] == "fixed" and nav["transform"] == "none" and nav["dvh"] is True
+        and nav["inScroll"] is False and nav["scrollers"] == 1 and nav["safe"] is True and nav["pinned"] is True
+        and nav["bottom"] == "0px" and nav["gap"] <= 1 and nav["h"] >= 70 and "Corredo" in nav["label"], nav)
     tp.locator("[data-preset='ritratto']").click()
     tp.wait_for_selector("[data-act='preset-go']")
     chk("a preset selects a card and does not leave step 1", tp.locator("#sl2-cam").count() == 0 and tp.locator("#sl2-result").count() == 0 and "Avanti" in tp.locator("#sl2").inner_text())
@@ -1609,6 +1628,14 @@ with sync_playwright() as p:
     expect_controls(ag, "filters")
     ag.locator("[data-act='close-x']").click()
     ag.wait_for_selector(".sl2-sheet", state="detached")
+    ag.locator("[data-act='catalog'][data-cat='bodies']").click()
+    ag.wait_for_selector("[data-body-card]")
+    expect_controls(ag, "esplora bodies")
+    ag.locator("[data-act='sheet'][data-sheet='filters']").click()
+    ag.wait_for_selector("[data-body-filters='1']")
+    expect_controls(ag, "body filters")
+    ag.locator("[data-act='close-x']").click()
+    ag.wait_for_selector(".sl2-sheet", state="detached")
     ag.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
     ag.locator("[data-act='example']").click()
     ag.wait_for_selector("[data-example='1']")
@@ -1801,6 +1828,285 @@ with sync_playwright() as p:
         result_copy.startswith("Calcolo SensorLens:") and "https://www.sensorlens.it/" in result_copy
         and cal.locator("[data-toast='1']").inner_text() == "Copiato negli appunti", result_copy[:180])
     calc.close()
+
+    def pin_bar(page, where):
+        page.evaluate("""() => {
+          const s = document.querySelector('.sl2-scroll');
+          if (s) s.scrollTop = Math.min(480, s.scrollHeight);
+        }""")
+        page.set_viewport_size({"width": 390, "height": 788})
+        page.wait_for_timeout(80)
+        down = page.evaluate("""() => {
+          const n = document.querySelector('#sl2 .sl2-nav');
+          const shell = document.querySelector('#sl2');
+          const r = n.getBoundingClientRect();
+          return {
+            gap: Math.abs(window.innerHeight - r.bottom),
+            top: Math.abs(shell.getBoundingClientRect().top),
+            visible: getComputedStyle(n).display !== 'none' && r.height >= 70,
+            kb: shell.classList.contains('kb'),
+            inScroll: !!n.closest('.sl2-scroll')
+          };
+        }""")
+        page.evaluate("""() => { const s = document.querySelector('.sl2-scroll'); if (s) s.scrollTop = 0; }""")
+        page.wait_for_timeout(40)
+        up = page.evaluate("""() => {
+          const n = document.querySelector('#sl2 .sl2-nav');
+          const r = n.getBoundingClientRect();
+          return Math.abs(window.innerHeight - r.bottom);
+        }""")
+        page.set_viewport_size(MOBILE)
+        page.wait_for_timeout(40)
+        chk("tab bar stays at the viewport bottom on %s when the height changes" % where,
+            down["gap"] <= 1 and up <= 1 and down["top"] <= 1 and down["visible"] and not down["kb"] and not down["inScroll"],
+            {"down": down, "up": up})
+
+    bar = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    bp = bar.new_page()
+    open_mobile(bp)
+    pin_bar(bp, "Home")
+    bp.evaluate("() => document.querySelector('#sl2').classList.add('kb')")
+    hidden = bp.evaluate("() => getComputedStyle(document.querySelector('#sl2 .sl2-nav')).display")
+    bp.evaluate("() => document.querySelector('#sl2').classList.remove('kb')")
+    shown = bp.evaluate("() => getComputedStyle(document.querySelector('#sl2 .sl2-nav')).display")
+    chk("the keyboard class hides the tab bar and a short viewport change does not", hidden == "none" and shown != "none", (hidden, shown))
+    bp.locator("#sl2-q").fill("50mm")
+    bp.locator("[data-act='pick-lens']").first.click()
+    bp.wait_for_selector("#sl2-cam")
+    bp.locator("[data-act='sensor'][data-id='ff']").click()
+    bp.wait_for_timeout(200)
+    if bp.locator("[data-act='scelta-go']").is_enabled():
+        bp.locator("[data-act='scelta-go']").click()
+        bp.wait_for_selector("#sl2-result")
+        pin_bar(bp, "Risultato")
+    bp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    bp.wait_for_selector("#sl2-find")
+    pin_bar(bp, "Esplora")
+    bp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    bp.wait_for_timeout(200)
+    pin_bar(bp, "Corredo")
+    bp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    bp.wait_for_selector(".gcard")
+    pin_bar(bp, "Guida")
+    bar.close()
+
+    A1 = {
+        "v": 2, "bodyId": "sony-a1", "owned": [], "wish": [], "manual": [],
+        "example": False, "theme": "light",
+    }
+    feat = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    feat.add_init_script("localStorage.setItem('sensorlens.v2', %s);" % json.dumps(json.dumps(A1)))
+    fp = feat.new_page()
+    open_mobile(fp)
+
+    def centers(sel):
+        return fp.evaluate("""(sel) => {
+          const b = document.querySelector(sel);
+          if (!b) return null;
+          const svg = b.querySelector('svg');
+          const lab = b.querySelector('span');
+          if (!svg || !lab) return null;
+          const sr = svg.getBoundingClientRect();
+          const lr = lab.getBoundingClientRect();
+          return Math.abs(((sr.top + sr.bottom) / 2) - ((lr.top + lr.bottom) / 2));
+        }""", sel)
+
+    fp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    fp.wait_for_selector(".today")
+    today_d = centers(".today")
+    bag_d = centers(".bp[data-sheet='bag']")
+    fp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    fp.locator("[data-preset='ritratto']").click()
+    fp.wait_for_selector(".preset-go .cta")
+    avanti_d = centers(".preset-go .cta")
+    chk("icon and label share a vertical center",
+        today_d is not None and bag_d is not None and avanti_d is not None
+        and today_d <= 1 and bag_d <= 1 and avanti_d <= 1,
+        {"today": today_d, "borsa": bag_d, "avanti": avanti_d})
+
+    fp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    fp.wait_for_selector("[data-catalog='lenses']")
+    fp.locator("[data-act='sheet'][data-sheet='filters']").click()
+    fp.wait_for_selector("[data-live-count]")
+    mount_count = int(fp.locator("[data-live-count]").get_attribute("data-live-count"))
+    azzera = fp.locator(".sl2-sheet [data-act='filters-reset']")
+    chk("Azzera is enabled while the body mount is the default filter",
+        azzera.is_enabled() and mount_count < 1823 and fp.locator(".sl2-sheet .mg button.on").count() >= 1, mount_count)
+    azzera.click()
+    fp.wait_for_selector("[data-toast='1']")
+    cleared = int(fp.locator("[data-live-count]").get_attribute("data-live-count"))
+    cta = fp.locator("[data-live-count]").inner_text()
+    chk("Azzera clears the open lens sheet, updates the count and toasts",
+        fp.locator("[data-toast='1']").inner_text() == "Filtri azzerati"
+        and cleared > mount_count and "1.823" in cta and "obiettivi" in cta
+        and fp.locator(".sl2-sheet .mg button.on").count() == 0
+        and fp.locator(".sl2-sheet [data-act='prime'].on").count() == 0
+        and fp.locator(".sl2-sheet").count() == 1
+        and azzera.is_disabled(),
+        {"mount": mount_count, "cleared": cleared, "cta": cta})
+    fp.locator(".sl2-sheet [data-act='prime'][data-prime='fissi']").click()
+    fp.locator(".sl2-sheet [data-act='band']").first.click()
+    fp.locator(".sl2-sheet [data-act='ol-toggle']").click()
+    fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') !== '%s'; }" % cleared)
+    multi = int(fp.locator("[data-live-count]").get_attribute("data-live-count"))
+    chk("Azzera is enabled again after extra filters", fp.locator(".sl2-sheet [data-act='filters-reset']").is_enabled() and multi != cleared, multi)
+    fp.locator(".sl2-sheet [data-act='filters-reset']").click()
+    fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') === '%s'; }" % cleared)
+    chk("Azzera from a multi-filter state restores the full catalogue in place",
+        fp.locator(".sl2-sheet [data-act='prime'].on").count() == 0
+        and fp.locator(".sl2-sheet [data-act='band'].on").count() == 0
+        and fp.locator(".sl2-sheet [data-act='ol-toggle']").get_attribute("aria-pressed") == "false"
+        and fp.locator(".sl2-sheet [data-act='filters-reset']").is_disabled()
+        and fp.locator("[data-toast='1']").inner_text() == "Filtri azzerati")
+    fp.locator(".sl2-sbar [data-act='sheet-close']").click()
+    fp.wait_for_selector(".sl2-sheet", state="detached")
+    chk("a cleared lens filter stays cleared after the sheet closes",
+        fp.locator("[data-count]").get_attribute("data-count") == str(cleared))
+
+    fp.locator("[data-act='catalog'][data-cat='bodies']").click()
+    fp.wait_for_selector("[data-catalog='bodies']")
+    body_ph = fp.locator("#sl2-find").get_attribute("placeholder") or ""
+    body_total = fp.locator("[data-count]").get_attribute("data-count")
+    chk("Esplora switches to camera bodies",
+        "corpi" in body_ph and fp.locator("[data-body-card]").count() >= 1
+        and fp.locator("[data-act='catalog'][data-cat='bodies']").get_attribute("aria-selected") == "true"
+        and fp.locator("[data-act='catalog'][data-cat='lenses']").get_attribute("aria-selected") == "false"
+        and int(body_total) > 100, body_ph)
+    fp.locator("#sl2-find").fill("A7 IV")
+    fp.wait_for_selector("[data-body-card='sony-a7-iv']")
+    chk("body search finds Sony A7 IV", fp.locator("[data-body-card='sony-a7-iv']").inner_text().find("Full frame") >= 0)
+    fp.locator("#sl2-find").fill("")
+    fp.wait_for_function("() => document.querySelector('[data-count]') && document.querySelector('[data-count]').getAttribute('data-count') === '%s'" % body_total)
+    fp.locator("[data-act='sheet'][data-sheet='filters']").click()
+    fp.wait_for_selector("[data-body-filters='1']")
+    body_azzera = fp.locator(".sl2-sheet [data-act='filters-reset']")
+    chk("body Azzera starts disabled when no body filter is set", body_azzera.is_disabled())
+    before_bodies = fp.locator("[data-live-count]").get_attribute("data-live-count")
+    fp.locator(".sl2-sheet [data-act='b-mount'][data-sys='fuji-x']").click()
+    fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') !== '%s'; }" % before_bodies)
+    fp.locator(".sl2-sheet [data-act='b-brand']").first.click()
+    fp.locator(".sl2-sheet [data-act='b-format'][data-fmt='apsc']").click()
+    fp.wait_for_timeout(150)
+    chk("body filters narrow the count and enable Azzera",
+        fp.locator(".sl2-sheet [data-act='filters-reset']").is_enabled()
+        and int(fp.locator("[data-live-count]").get_attribute("data-live-count")) < int(before_bodies))
+    fp.locator(".sl2-sheet [data-act='filters-reset']").click()
+    fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') === '%s'; }" % before_bodies)
+    chk("body Azzera clears chips, restores the count and toasts",
+        fp.locator("[data-toast='1']").inner_text() == "Filtri azzerati"
+        and fp.locator(".sl2-sheet button.on").count() == 0
+        and fp.locator(".sl2-sheet [data-act='filters-reset']").is_disabled()
+        and "corpi" in fp.locator("[data-live-count]").inner_text())
+    fp.locator("[data-act='close-x']").click()
+    fp.wait_for_selector(".sl2-sheet", state="detached")
+    fp.locator("[data-act='catalog'][data-cat='lenses']").click()
+    fp.wait_for_selector("[data-catalog='lenses']")
+    chk("the lens catalogue is unchanged after body search",
+        "1.823" in (fp.locator("#sl2-find").get_attribute("placeholder") or "")
+        and fp.locator("[data-act='genre']").count() == 4)
+
+    def open_guide(gid):
+        if fp.locator("[data-guide-open='%s']" % gid).count():
+            return
+        if fp.locator("[data-guide-open]").count():
+            fp.locator("[data-act='back']").first.click()
+        else:
+            fp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+        fp.wait_for_selector(".gcard[data-guide='%s']" % gid)
+        fp.locator(".gcard[data-guide='%s']" % gid).first.click()
+        fp.wait_for_selector("[data-guide-open='%s']" % gid)
+
+    open_guide("crop")
+    crop_text = fp.locator("[data-guide-open='crop']").inner_text()
+    cols = fp.evaluate("""() => Array.from(document.querySelectorAll('.dia .c small')).map(el => el.textContent)""")
+    gap = fp.evaluate("""() => parseFloat(getComputedStyle(document.querySelector("[data-act='guide-more']")).marginTop)""")
+    light_bg = fp.evaluate("""() => getComputedStyle(document.querySelector('.pt')).backgroundColor""")
+    fp.locator(".pt").first.click()
+    chev = fp.evaluate("""() => getComputedStyle(document.querySelector('.pt.open .chev')).transform""")
+    expanded = fp.locator(".pt").first.get_attribute("aria-expanded")
+    fp.locator(".pt").first.click()
+    collapsed = fp.locator(".pt").first.get_attribute("aria-expanded")
+    chk("a full-frame body compares the crop card with APS-C 1,5×",
+        cols and "full" in cols[0].lower() and "aps-c" in cols[1].lower() and "full" not in cols[1].lower()
+        and "1,5× su APS-C" in crop_text and "resta" in crop_text and "1,00×" in crop_text
+        and "per1" not in crop_text and "Full frame 1,00" not in crop_text, {"cols": cols, "text": crop_text[:240]})
+    chk("guide steps leave a gap, rotate the chevron and set aria-expanded",
+        gap >= 16 and expanded == "true" and collapsed == "false" and chev not in ("none", ""),
+        {"gap": gap, "chev": chev, "light": light_bg})
+    fp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    fp.locator("[data-theme-toggle='1']").click()
+    open_guide("crop")
+    dark_bg = fp.evaluate("""() => getComputedStyle(document.querySelector('.pt')).backgroundColor""")
+    pressed = fp.evaluate("""() => {
+      let active = false;
+      let focus = false;
+      for (const sheet of document.styleSheets) {
+        let rules;
+        try { rules = sheet.cssRules; } catch (e) { continue; }
+        for (const rule of rules) {
+          const t = rule.cssText || '';
+          if (t.indexOf('.pt:active') >= 0) active = true;
+          if (t.indexOf('.pt:focus-visible') >= 0) focus = true;
+        }
+      }
+      return active && focus;
+    }""")
+    chk("guide steps keep a pressed state in light and dark",
+        light_bg != dark_bg and "255, 255, 255" not in dark_bg and pressed is True, {"light": light_bg, "dark": dark_bg})
+
+    def try_card(gid):
+        open_guide(gid)
+        btn = fp.locator("[data-act='guide-try']")
+        spec = {
+            "f": btn.get_attribute("data-f"),
+            "a": btn.get_attribute("data-a"),
+            "back": btn.get_attribute("data-back"),
+        }
+        btn.click()
+        fp.wait_for_selector("#sl2-result")
+        text = fp.locator("#sl2").inner_text()
+        fp.locator("[data-act='back']").first.click()
+        fp.wait_for_selector("[data-guide-open='%s']" % gid)
+        return spec, text
+
+    samples = {}
+    for gid in ("crop", "blur", "formats", "ol", "mounts"):
+        samples[gid] = try_card(gid)
+    crop_spec, crop_result = samples["crop"]
+    blur_spec, blur_result = samples["blur"]
+    fmt_spec, fmt_result = samples["formats"]
+    ol_spec, ol_result = samples["ol"]
+    mount_spec, mount_result = samples["mounts"]
+    chk("Provalo nel calcolatore prefills each guide card and returns to it",
+        crop_spec["f"] == "50" and crop_spec["a"] == "1.8" and "50" in crop_result and "1,8" in crop_result and "A1" in crop_result
+        and blur_spec["a"] == "1.8" and "1,8" in blur_result
+        and fmt_spec["a"] == "2.8" and "2,8" in fmt_result
+        and mount_spec["f"] == "35" and mount_spec["a"] == "1.4" and "35" in mount_result and "1,4" in mount_result
+        and ol_spec["f"] and ol_spec["back"] == "ol" and str(round(float(ol_spec["f"]))) in ol_result
+        and crop_spec["back"] == "crop",
+        {"crop": crop_spec, "ol": ol_spec, "mount": mount_spec})
+
+    fp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    fp.locator("[data-act='catalog'][data-cat='bodies']").click()
+    fp.locator("#sl2-find").fill("A7 IV")
+    fp.wait_for_selector("[data-body-card='sony-a7-iv']")
+    fp.locator("[data-body-card='sony-a7-iv'] [data-act='body-use']").click()
+    fp.wait_for_function("() => { const t = document.querySelector('.bodytag'); return t && t.textContent.indexOf('A7 IV') >= 0; }")
+    chk("a body card can become the current camera", "A7 IV" in fp.locator(".bodytag").inner_text())
+    fp.evaluate("""() => {
+      const k = JSON.parse(localStorage.getItem('sensorlens.v2'));
+      k.bodyId = 'sony-a6700';
+      k.theme = 'light';
+      (k.kits || []).forEach(kit => { kit.bodyId = 'sony-a6700'; });
+      localStorage.setItem('sensorlens.v2', JSON.stringify(k));
+    }""")
+    fp.reload(wait_until="load")
+    fp.wait_for_selector("#sl2[data-ready='1']")
+    open_guide("crop")
+    apsc = fp.locator("[data-guide-open='crop']").inner_text()
+    chk("an APS-C body keeps a space before the crop factor",
+        "per " in apsc and "per1" not in apsc and "su" in apsc, apsc[:240])
+    feat.close()
 
     browser.close()
 
