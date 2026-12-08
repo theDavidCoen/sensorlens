@@ -15,6 +15,21 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 ### Added
 
 - A temporary readout for the device gate. Open it with `?debug=insets`, or with a long-press on the version line in the About sheet. It measures the screen, the safe area and the tab bar, and it is removed before the release.
+- A share sheet for Si parte and the end of the mini quiz. It can copy text, copy the recap image, or hand the image to other apps. The image has no link.
+
+### Changed
+
+- The calculator asks for the camera or the format at step 2, then commits that subject only when you open the result. The remembered camera and a format-only replay stay independent.
+- Back moves one visible step at a time. Opening Calcola from another tab starts at step 1. A guide card opens step 2, and back returns to that card.
+- The tab bar uses `--sl2-nav-row: 73px` plus the safe-area inset. The inset candidate for a real device is not chosen yet. Step 2, the result, the quiz and the success screen hide the bar.
+- Cosa porto oggi shows the equivalent focal length and blur on a different mount, with one Attacco diverso badge, and it will not start while a mismatched lens is selected.
+- A camera in Esplora opens a sheet with Imposta come corpo and, when the catalogue has a link, Cerca su RCE.
+- L'ho comprato, adding a lens to the kit, and Ce l'ho già open a full-screen note, then return to Corredo.
+- Share text uses Scarica SensorLens and https://www.sensorlens.it/. No Play Store placeholder remains.
+
+### Removed
+
+- Saved calculations, saved guide cards, and the Provalo nel calcolatore button. Values already stored on the device are left in place and are not shown. New backups omit them.
 
 ## [2.2.0] - 2026-12-04
 

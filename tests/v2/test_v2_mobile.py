@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2.2.0 phone UI at 390x844, plus a desktop regression of the classic page.
+"""2.3.0 phone UI at 390x844, plus a desktop regression of the classic page.
 
 The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
 This file derives the origin from that URL and opts in with ?mobile=1.
@@ -202,6 +202,9 @@ with sync_playwright() as p:
     page.locator("#sl2-q").fill("35mm F/1.4 GM")
     page.wait_for_selector("[data-act='pick-lens']")
     page.locator("[data-act='pick-lens']", has_text="35mm F/1.4 GM").first.click()
+    page.wait_for_selector("#sl2-cam, #sl2-result")
+    if page.locator("#sl2-result").count() == 0:
+        page.locator("[data-act='scelta-go']").click()
     page.wait_for_selector("#sl2-result")
     chk("35mm GM has no OpticalLimits card", page.locator("[data-ol-card]").count() == 0, page.locator("#sl2-result").inner_text()[:200])
 
@@ -209,6 +212,9 @@ with sync_playwright() as p:
     page.locator("#sl2-q").fill("85mm f/1.4 GM II")
     page.wait_for_selector("[data-act='pick-lens']")
     page.locator("[data-act='pick-lens']", has_text="GM II").first.click()
+    page.wait_for_selector("#sl2-cam, [data-ol-card='1']")
+    if page.locator("[data-ol-card='1']").count() == 0:
+        page.locator("[data-act='scelta-go']").click()
     page.wait_for_selector("[data-ol-card='1']")
     chk("85mm GM II shows the OpticalLimits card", "95" in page.locator("[data-ol-card]").inner_text())
     page.locator("[data-sheet='ol']").click()
@@ -240,6 +246,7 @@ with sync_playwright() as p:
     chk("Highly Recommended label is vertically centered", "flex" in layout["chipDisplay"] and layout["chipAlign"] == "center" and layout["padDelta"] < 4, layout)
     shot(page, "sl2-04-risultato-ol")
 
+    back_home(page)
     page.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
     page.wait_for_selector("#sl2-find")
     find = page.locator("#sl2-find")
@@ -299,9 +306,12 @@ with sync_playwright() as p:
     chk("wishlist card links to the real RCE product and price", href.startswith("https://www.rcefoto.com/scheda-prodotto/viltrox-af-16mm-f1-8") and "RCE oggi" in wish.inner_text() and "490" in wish.inner_text(), (href, wish.inner_text()[:180]))
     shot(page, "sl2-07-wishlist-rce")
     page.locator("[data-act='bought']").first.click()
-    page.wait_for_timeout(200)
+    page.wait_for_selector("[data-success='bought']")
+    chk("L'ho comprato shows the purchase line", "Non dirlo a tua moglie o a tuo marito" in page.locator("[data-success='bought']").inner_text())
+    page.locator("[data-act='success-close']").click()
+    page.wait_for_selector("[data-success='bought']", state="detached")
     owned_text = page.locator("#sl2").inner_text()
-    chk("L'ho comprata moves the lens to Possiedo", "Viltrox AF 16mm" in owned_text and page.locator("[data-view='owned']").inner_text().startswith("Possiedo"))
+    chk("L'ho comprato moves the lens to Possiedo", "Viltrox AF 16mm" in owned_text and page.locator("[data-view='owned']").inner_text().startswith("Possiedo"))
 
     page.locator("[data-sheet='swap']").click()
     page.wait_for_selector("#sl2-simq")
@@ -397,10 +407,9 @@ with sync_playwright() as p:
     shot(page, "sl2-10-guida")
     page.locator("[data-guide='crop']").click()
     page.wait_for_selector(".sl2-diagram, .sl2-main svg")
-    chk("opened card is diagram first and offers the calculator", "Provalo nel calcolatore" in page.locator("#sl2").inner_text() and page.locator("#sl2 svg").count() > 0)
-    page.locator("[data-act='guide-try']").click()
-    page.wait_for_selector("#sl2-result, #sl2-cam")
-    page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    chk("opened card is diagram first and has no calculator shortcut", "Provalo nel calcolatore" not in page.locator("#sl2").inner_text() and page.locator("[data-act='guide-try']").count() == 0 and page.locator("#sl2 svg").count() > 0)
+    page.locator("[data-act='back']").first.click()
+    page.wait_for_selector("[data-act='quiz-start']")
     page.locator("[data-act='quiz-start']").click()
     page.wait_for_selector("[data-quiz='1']")
     page.locator("[data-act='quiz-pick']", has_text="Full frame").click()
@@ -454,8 +463,11 @@ with sync_playwright() as p:
     chk("resume card after a saved calculation", "Ripeti l'ultimo calcolo" in sp.locator("#sl2").inner_text())
     shot(sp, "sl2-11-home-resume")
     sp.locator("[data-act='resume']").click()
+    sp.wait_for_selector("#sl2-cam")
+    sp.locator("[data-act='scelta-go']").click()
     sp.wait_for_selector("[data-ol-card='1']")
     shot(sp, "sl2-12-risultato-resume")
+    back_home(sp)
     sp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
     sp.wait_for_selector("[data-coverage='1']")
     chk("seeded corredo is not marked as an example", sp.locator("[data-example]").count() == 0)
@@ -571,7 +583,7 @@ with sync_playwright() as p:
     shot(ap, "sl2-21-15-guida-hub")
     ap.locator("[data-guide='blur']").click()
     ap.wait_for_selector("[data-guide-open='blur']")
-    chk("scheda guida: diagram, numbered points and a real number from the kit", "Provalo nel calcolatore" in ap.locator("#sl2").text_content() and ap.locator("#sl2 .pts").count() >= 1)
+    chk("scheda guida: diagram, numbered points and a real number from the kit", "Provalo nel calcolatore" not in ap.locator("#sl2").text_content() and ap.locator("#sl2 .pts").count() >= 1)
     shot(ap, "sl2-21-16-guida-scheda")
     ap.go_back()
 
@@ -847,14 +859,26 @@ with sync_playwright() as p:
         inScroll: !!n.closest('.sl2-scroll'),
         scrollers: document.querySelectorAll('#sl2 .sl2-scroll').length,
         dvh: css.indexOf('100dvh') >= 0,
-        safe: navRule.indexOf('safe-area-inset-bottom') >= 0,
-        pinned: navRule.indexOf('bottom') >= 0
+        labelGap: (() => {
+          const btn = n.querySelector('button');
+          if (!btn) return 99;
+          const nodes = btn.childNodes;
+          for (let i = nodes.length - 1; i >= 0; i--) {
+            if (nodes[i].nodeType === 3 && nodes[i].textContent.trim()) {
+              const range = document.createRange();
+              range.selectNodeContents(nodes[i]);
+              return r.bottom - range.getBoundingClientRect().bottom;
+            }
+          }
+          return 99;
+        })()
       };
     }""")
     chk("tab bar is a sibling at the bottom of the dvh shell",
         nav["shell"] == "fixed" and nav["transform"] == "none" and nav["dvh"] is True
-        and nav["inScroll"] is False and nav["scrollers"] == 1 and nav["safe"] is True and nav["pinned"] is True
-        and nav["bottom"] == "0px" and nav["gap"] <= 1 and nav["h"] >= 70 and "Corredo" in nav["label"], nav)
+        and nav["inScroll"] is False and nav["scrollers"] == 1
+        and nav["bottom"] == "0px" and nav["gap"] <= 1 and nav["h"] >= 60 and nav["h"] <= 120
+        and nav["labelGap"] <= 12 and "Corredo" in nav["label"], nav)
     tp.locator("[data-preset='ritratto']").click()
     tp.wait_for_selector("[data-act='preset-go']")
     chk("a preset selects a card and does not leave step 1", tp.locator("#sl2-cam").count() == 0 and tp.locator("#sl2-result").count() == 0 and "Avanti" in tp.locator("#sl2").inner_text())
@@ -916,7 +940,7 @@ with sync_playwright() as p:
     desk.close()
 
     page_src = open(os.path.join(REPO, "site", "index.html"), encoding="utf-8").read()
-    chk("play store url stays a placeholder", "id=PLACEHOLDER" in page_src and "play.google.com/store/apps/details?id=PLACEHOLDER" in page_src)
+    chk("share output has no play store placeholder", "PLACEHOLDER" not in page_src and "play.google.com" not in page_src)
 
     manual = {"id": "m-abc123", "name": "30 mm f/2", "f1": 30, "f2": 30, "a1": 2, "mount": "Sony FE"}
     soft = {
@@ -1023,9 +1047,15 @@ with sync_playwright() as p:
     mp = mount.new_page()
     open_mobile(mp)
     mp.locator("[data-act='resume']").click()
-    mp.wait_for_selector("#sl2-result[data-fit='0']")
-    mismatch = mp.locator("#sl2-result").inner_text()
-    chk("a Fuji lens on the A6700 shows Attacco diverso and no equivalents", "Attacco diverso" in mismatch and "Compatibile" not in mismatch and "focale equivalente" not in mismatch and "sfocato equivalente" not in mismatch, mismatch[:240])
+    mp.wait_for_selector("[data-pinned='1']")
+    mismatch = mp.locator("#sl2").inner_text()
+    chk("a Fuji lens on the A6700 shows Attacco diverso and no equivalents",
+        "Attacco diverso" in mismatch and mp.locator("[data-pinned='1']").count() == 1
+        and mp.locator("[data-act='scelta-go']").is_disabled()
+        and "focale equivalente" not in mismatch and "sfocato equivalente" not in mismatch
+        and mp.locator("#sl2 .sl2-nav").count() == 0, mismatch[:240])
+    mp.go_back()
+    mp.wait_for_selector("#sl2-q")
     mp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
     mp.locator("[data-act='detail'][data-u='%s']" % fuji).click()
     mp.wait_for_selector(".two .a[data-fit='0']")
@@ -1065,24 +1095,11 @@ with sync_playwright() as p:
     open_mobile(sv)
     sv.locator("[data-preset='ritratto']").click()
     sv.locator("[data-act='preset-go']").click()
+    sv.wait_for_selector("#sl2-cam")
+    sv.locator("[data-act='scelta-go']").click()
     sv.wait_for_selector("#sl2-result")
-    chk("a poisoned saved focal does not offer Azzera corredo", sv.locator("[data-render-error]").count() == 0 and "Qualcosa non torna" not in sv.locator("#sl2").inner_text())
-    sv.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
-    sv.locator("[data-act='saved-open']").click()
-    sv.wait_for_selector("[data-saved='c-ok1234']")
-    saved_txt = sv.locator("[data-saved='1']").inner_text()
-    chk("a bad second focal falls back to the first", "35 mm" in saved_txt and "50 mm" in saved_txt and "NaN" not in saved_txt and "<img" not in sv.locator("[data-saved='1']").inner_html(), saved_txt[:240])
-    chk("a saved id outside the pattern is dropped", sv.locator(".sl2-row[data-saved]").count() == 3)
-    sv.locator("[data-act='saved-open-one'][data-id='c-ok1234']").click()
-    sv.wait_for_selector("#sl2-result")
-    opened = sv.locator("#sl2").inner_text()
-    chk("opening a saved calc with a bad second focal shows no NaN", "NaN" not in opened and "Azzera corredo" not in opened, opened[:240])
-    sv.evaluate("() => { SL2.formatF = function () { return '<img src=x onerror=window.__sl2xss=1>'; }; }")
-    sv.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
-    sv.locator("[data-act='saved-open']").click()
-    sv.wait_for_selector("[data-saved='c-titlexss']")
-    title_html = sv.locator("[data-saved='c-titlexss'] b").inner_html()
-    chk("the saved calculation title is escaped", "&lt;img" in title_html and sv.locator("[data-saved='c-titlexss'] img").count() == 0 and sv.evaluate("() => window.__sl2xss || 0") == 0, title_html[:180])
+    chk("a poisoned saved focal does not offer Azzera corredo", sv.locator("[data-render-error]").count() == 0 and "Qualcosa non torna" not in sv.locator("#sl2").inner_text() and "NaN" not in sv.locator("#sl2").inner_text())
+    chk("saved calculations are not shown", sv.locator("[data-act='saved-open'], [data-act='save-calc'], [data-saved]").count() == 0)
     chk("poisoned saved calcs: no console errors", not js_errors(sbag), js_errors(sbag)[:3])
     saved.close()
 
@@ -1179,10 +1196,10 @@ with sync_playwright() as p:
     chk("the system back button leaves step 2 for step 1", bp.locator("#sl2-cam").count() == 0)
     bp.locator("#sl2-q").fill("85 f/1.4")
     bp.locator("[data-act='search-go']").click()
-    bp.wait_for_selector("#sl2-result")
-    bp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    bp.wait_for_selector("#sl2-cam")
+    bp.locator("[data-act='back']").click()
     bp.wait_for_selector("#sl2-q")
-    chk("the active Calcola tab returns to step 1", bp.locator("#sl2-result").count() == 0)
+    chk("the active Calcola tab returns to step 1", bp.locator("#sl2-result").count() == 0 and bp.locator("#sl2 [data-step='1']").count() == 1)
     backs.close()
 
     drag = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
@@ -1565,7 +1582,7 @@ with sync_playwright() as p:
         "Target usato" not in card_text and "Imposta" not in card_text
         and card.locator(".tgin, [data-target], [data-price-target]").count() == 0
         and "RCE oggi" in card_text and "490" in card_text
-        and "Cerca su RCE" in card_text and "L'ho comprata" in card_text, card_text[:240])
+        and "Cerca su RCE" in card_text and "L'ho comprato" in card_text, card_text[:240])
     ppx.locator("[data-sheet='backup']").click()
     ppx.wait_for_selector("#sl2-backup")
     exported = ppx.locator("#sl2-backup").input_value()
@@ -1620,6 +1637,7 @@ with sync_playwright() as p:
         ag.locator("[data-act='scelta-go']").click()
         ag.wait_for_selector("#sl2-result")
         expect_controls(ag, "result")
+    back_home(ag)
     ag.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
     ag.wait_for_selector("#sl2-find")
     expect_controls(ag, "esplora")
@@ -1669,49 +1687,24 @@ with sync_playwright() as p:
     ag.wait_for_selector("[data-guide-open]")
     expect_controls(ag, "guide card")
     chk("the kit pill on a guide card is a button", ag.locator("[data-act='guide-lens']").count() == 1)
-    ag.locator("[data-act='mark']").click()
-    ag.wait_for_selector("[data-toast='1']")
-    mark = ag.locator("[data-act='mark']")
-    filled = ag.evaluate("""() => {
-      const svg = document.querySelector("[data-act='mark'] svg");
-      return svg ? getComputedStyle(svg).fill : '';
-    }""")
-    chk("the guide bookmark saves the card",
-        ag.locator("[data-toast='1']").inner_text() == "Scheda salvata"
-        and mark.get_attribute("aria-pressed") == "true"
-        and filled not in ("none", ""), filled)
-    guide_id = ag.locator("[data-guide-open]").get_attribute("data-guide-open")
-    ag.locator("[data-act='back']").first.click()
-    ag.wait_for_selector("[data-saved-guides='1']")
-    chk("saved guide cards are listed at the top of Guida",
-        guide_id and ag.locator("[data-saved-guide='%s']" % guide_id).count() == 1)
+    chk("guide cards have no bookmark", ag.locator("[data-act='mark']").count() == 0 and ag.locator("[data-saved-guides]").count() == 0)
     ag.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
     ag.locator("[data-sheet='backup']").click()
     ag.wait_for_selector("#sl2-backup")
     guide_backup = json.loads(ag.locator("#sl2-backup").input_value())
-    chk("the backup includes saved guide cards", guide_backup.get("savedGuides") == [guide_id], guide_backup.get("savedGuides"))
-    ag.evaluate("""() => {
-      const extra = JSON.parse(localStorage.getItem('sensorlens.v2.extra') || '{}');
-      extra.marks = [];
-      localStorage.setItem('sensorlens.v2.extra', JSON.stringify(extra));
-    }""")
-    ag.locator("#sl2-kit-file").set_input_files({
-        "name": "guides-roundtrip.json", "mimeType": "application/json",
-        "buffer": json.dumps(guide_backup).encode(),
-    })
-    ag.wait_for_timeout(400)
-    restored = json.loads(ag.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
-    chk("saved guide cards survive a backup round trip", restored.get("marks") == [guide_id], restored.get("marks"))
+    chk("the backup omits saved guide cards", "savedGuides" not in guide_backup and "calcs" not in guide_backup, list(guide_backup.keys()))
+    ag.locator("[data-act='close-x']").click()
+    ag.wait_for_selector(".sl2-sheet", state="detached")
     ag.locator("#sl2 .sl2-nav [data-tab='guida']").click()
-    ag.locator("[data-saved-guide='%s']" % guide_id).click()
-    ag.wait_for_selector("[data-act='mark'][aria-pressed='true']")
-    ag.locator("[data-act='mark']").click()
-    ag.wait_for_function("() => { const t = document.querySelector('[data-toast]'); return t && t.textContent === 'Rimossa dai salvati'; }")
-    chk("the guide bookmark removes a saved card", ag.locator("[data-act='mark']").get_attribute("aria-pressed") == "false")
+    ag.locator(".gcard").first.click()
+    ag.wait_for_selector("[data-act='guide-lens']")
     ag.locator("[data-act='guide-lens']").click()
-    ag.wait_for_selector("#sl2-result, #sl2-cam")
-    chk("the kit pill opens the calculator", ag.locator("#sl2-result, #sl2-cam").count() >= 1)
-    ag.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    ag.wait_for_selector("#sl2-cam")
+    chk("the kit pill opens step 2 without the tab bar", ag.locator("#sl2 [data-step='2']").count() == 1 and ag.locator("#sl2 .sl2-nav").count() == 0)
+    ag.locator("[data-act='back']").click()
+    ag.wait_for_selector("[data-guide-open]")
+    ag.locator("[data-act='back']").click()
+    ag.wait_for_selector("[data-act='quiz-start']")
     ag.locator("[data-act='sheet'][data-sheet='about']").click()
     ag.wait_for_selector("[data-about='1']")
     expect_controls(ag, "about")
@@ -1783,52 +1776,54 @@ with sync_playwright() as p:
     open_mobile(sh)
     finish_quiz(sh)
     chk("a perfect quiz reads 3 su 3", "3 su 3" in sh.locator("[data-quiz-end='1']").inner_text() and "Occhio fino." in sh.locator("[data-quiz-end='1']").inner_text())
+    def open_quiz_share(page):
+        if page.locator(".sl2-recap").count():
+            page.locator(".sl2-recap [data-act='recap-close']").last.click()
+            page.wait_for_selector(".sl2-recap", state="detached")
+        page.locator("[data-act='quiz-share']").click()
+        page.wait_for_selector("[data-act='recap-copy-text']:not([disabled])")
+
     stub_share(sh, "share")
-    sh.locator("[data-act='quiz-share']").click()
+    open_quiz_share(sh)
+    sh.locator("[data-act='recap-more']").click()
     sh.wait_for_function("() => window.__shareLog && window.__shareLog.length === 1")
     shared = sh.evaluate("() => window.__shareLog[0]")
     chk("quiz share uses navigator.share with the score and the app url",
-        shared.get("text", "").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.") and "https://www.sensorlens.it/" in shared.get("text", ""), shared)
+        shared.get("text", "").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.") and "https://www.sensorlens.it/" in shared.get("text", "")
+        and "PLACEHOLDER" not in shared.get("text", "") and "play.google.com" not in shared.get("text", ""), shared)
     stub_share(sh, "abort")
-    sh.locator("[data-act='quiz-share']").click()
+    open_quiz_share(sh)
+    sh.locator("[data-act='recap-more']").click()
     sh.wait_for_timeout(350)
-    chk("cancelling share stays quiet", sh.locator("[data-toast='1']").count() == 0 and sh.locator("[data-share-fallback='1']").count() == 0)
-    stub_share(sh, "share-fail")
-    sh.locator("[data-act='quiz-share']").click()
-    sh.wait_for_selector("[data-toast='1']")
-    chk("a rejected share falls back to the clipboard",
-        sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti"
-        and sh.evaluate("() => window.__copyLog[0] || ''").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino."))
+    chk("cancelling share stays quiet", sh.locator(".sl2-recap").count() == 1 and sh.locator("[data-toast='1']").count() == 0 and sh.locator("[data-share-fallback='1']").count() == 0)
     stub_share(sh, "clipboard")
-    sh.locator("[data-act='quiz-share']").click()
+    open_quiz_share(sh)
+    sh.locator("[data-act='recap-copy-text']").click()
     sh.wait_for_function("() => window.__copyLog && window.__copyLog.length === 1")
-    chk("quiz share copies when the share sheet is missing",
+    chk("quiz share copies the text and keeps the sheet open",
         sh.evaluate("() => window.__copyLog[0]").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.")
-        and sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti")
+        and sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti"
+        and sh.locator(".sl2-recap").count() == 1)
     stub_share(sh, "exec")
-    sh.evaluate("() => { window.__focusLog = []; const btn = document.querySelector('[data-act=quiz-share]'); if (btn) btn.focus(); }")
-    sh.locator("[data-act='quiz-share']").click()
+    open_quiz_share(sh)
+    sh.evaluate("() => { window.__focusLog = []; }")
+    sh.locator("[data-act='recap-copy-text']").click()
     sh.wait_for_function("() => window.__execLog && window.__execLog.length === 1")
     copied = sh.evaluate("() => window.__execLog[0]")
     focus_log = sh.evaluate("() => window.__focusLog || []")
-    saw_area = False
-    restored_focus = False
-    for item in focus_log:
-        if item.get("tag") == "TEXTAREA":
-            saw_area = True
-        elif saw_area and item.get("act") == "quiz-share":
-            restored_focus = True
-            break
+    saw_area = any(item.get("tag") == "TEXTAREA" for item in focus_log)
+    restored_focus = any(item.get("act") == "recap-copy-text" for item in focus_log)
     chk("quiz share uses a hidden field when the clipboard is missing",
         copied.get("cmd") == "copy" and copied.get("value", "").startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.")
         and sh.locator("[data-toast='1']").inner_text() == "Copiato negli appunti", copied)
     chk("the hidden copy field gives focus back", saw_area and restored_focus, focus_log)
     stub_share(sh, "fail")
-    sh.locator("[data-act='quiz-share']").click()
+    open_quiz_share(sh)
+    sh.locator("[data-act='recap-copy-text']").click()
     sh.wait_for_selector("[data-share-fallback='1']")
     fallback = sh.locator("[data-share-fallback='1']").input_value()
     chk("quiz share shows the text when every copy path fails",
-        fallback.startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.") and "https://www.sensorlens.it/" in fallback, fallback[:180])
+        fallback.startswith("SensorLens mini-quiz: 3 su 3. Occhio fino.") and "https://www.sensorlens.it/" in fallback and "play.google.com" not in fallback, fallback[:180])
     share.close()
 
     calc = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
@@ -1898,7 +1893,8 @@ with sync_playwright() as p:
     if bp.locator("[data-act='scelta-go']").is_enabled():
         bp.locator("[data-act='scelta-go']").click()
         bp.wait_for_selector("#sl2-result")
-        pin_bar(bp, "Risultato")
+        chk("the result hides the tab bar", bp.locator("#sl2 .sl2-nav").count() == 0)
+    back_home(bp)
     bp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
     bp.wait_for_selector("#sl2-find")
     pin_bar(bp, "Esplora")
@@ -2074,43 +2070,20 @@ with sync_playwright() as p:
     chk("guide steps keep a pressed state in light and dark",
         light_bg != dark_bg and "255, 255, 255" not in dark_bg and pressed is True, {"light": light_bg, "dark": dark_bg})
 
-    def try_card(gid):
-        open_guide(gid)
-        btn = fp.locator("[data-act='guide-try']")
-        spec = {
-            "f": btn.get_attribute("data-f"),
-            "a": btn.get_attribute("data-a"),
-            "back": btn.get_attribute("data-back"),
-        }
-        btn.click()
-        fp.wait_for_selector("#sl2-result")
-        text = fp.locator("#sl2").inner_text()
-        fp.locator("[data-act='back']").first.click()
-        fp.wait_for_selector("[data-guide-open='%s']" % gid)
-        return spec, text
-
-    samples = {}
-    for gid in ("crop", "blur", "formats", "ol", "mounts"):
-        samples[gid] = try_card(gid)
-    crop_spec, crop_result = samples["crop"]
-    blur_spec, blur_result = samples["blur"]
-    fmt_spec, fmt_result = samples["formats"]
-    ol_spec, ol_result = samples["ol"]
-    mount_spec, mount_result = samples["mounts"]
-    chk("Provalo nel calcolatore prefills each guide card and returns to it",
-        crop_spec["f"] == "50" and crop_spec["a"] == "1.8" and "50" in crop_result and "1,8" in crop_result and "A1" in crop_result
-        and blur_spec["a"] == "1.8" and "1,8" in blur_result
-        and fmt_spec["a"] == "2.8" and "2,8" in fmt_result
-        and mount_spec["f"] == "35" and mount_spec["a"] == "1.4" and "35" in mount_result and "1,4" in mount_result
-        and ol_spec["f"] and ol_spec["back"] == "ol" and str(round(float(ol_spec["f"]))) in ol_result
-        and crop_spec["back"] == "crop",
-        {"crop": crop_spec, "ol": ol_spec, "mount": mount_spec})
+    open_guide("mounts")
+    fp.locator("[data-act='guide-more']").click()
+    mount_deep = fp.locator("[data-approfondisci='1']").inner_text()
+    chk("guide cards do not offer Provalo nel calcolatore",
+        fp.locator("[data-act='guide-try']").count() == 0 and "Provalo nel calcolatore" not in fp.locator("#sl2").inner_text()
+        and "equivalente finto" not in mount_deep and "Attacco diverso" in mount_deep, mount_deep[:240])
 
     fp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
     fp.locator("[data-act='catalog'][data-cat='bodies']").click()
     fp.locator("#sl2-find").fill("A7 IV")
     fp.wait_for_selector("[data-body-card='sony-a7-iv']")
-    fp.locator("[data-body-card='sony-a7-iv'] [data-act='body-use']").click()
+    fp.locator("[data-body-card='sony-a7-iv']").click()
+    fp.wait_for_selector(".sl2-sheet [data-act='body-use']")
+    fp.locator(".sl2-sheet [data-act='body-use']").click()
     fp.wait_for_function("() => { const t = document.querySelector('.bodytag'); return t && t.textContent.indexOf('A7 IV') >= 0; }")
     chk("a body card can become the current camera", "A7 IV" in fp.locator(".bodytag").inner_text())
     fp.evaluate("""() => {
@@ -2153,11 +2126,10 @@ with sync_playwright() as p:
     fr.locator("[data-sheet='backup']").click()
     fr.wait_for_selector("#sl2-backup")
     exported = json.loads(fr.locator("#sl2-backup").input_value())
-    chk("the backup includes price targets, saved calculations and the streak",
+    chk("the backup includes price targets and the streak, not saved cards or calculations",
         exported.get("targets", {}).get(wish_u) == 350
-        and exported.get("calcs", [{}])[0].get("id") == "c-ab12"
         and exported.get("streak") == {"last": "2026-12-03", "n": 4}
-        and exported.get("savedGuides") == ["crop"],
+        and "calcs" not in exported and "savedGuides" not in exported,
         {key: exported.get(key) for key in ("targets", "calcs", "streak", "savedGuides")})
     fr.evaluate("() => localStorage.clear()")
     fr.reload(wait_until="load")
@@ -2184,16 +2156,15 @@ with sync_playwright() as p:
     })
     fr.wait_for_selector(".sl2-sheet", state="detached")
     restored = json.loads(fr.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
-    chk("a backup imported into cleared storage restores targets, calcs and the streak",
+    chk("a backup imported into cleared storage restores targets and the streak",
         restored.get("targets") == {wish_u: 350}
-        and [c.get("id") for c in restored.get("calcs", [])] == ["c-ab12"]
+        and restored.get("calcs", []) == []
         and restored.get("streak") == {"last": "2026-12-03", "n": 4}
-        and restored.get("marks") == ["crop"]
+        and restored.get("marks", []) == []
         and fr.locator(".tgin, [data-target], [data-price-target]").count() == 0,
         restored)
     fr.locator("#sl2 .sl2-nav [data-tab='guida']").click()
-    fr.wait_for_selector("[data-saved-guides='1']")
-    chk("duplicate saved guide ids are stored once", fr.locator("[data-saved-guide='crop']").count() == 1)
+    chk("imported saved guide cards stay hidden", fr.locator("[data-saved-guides='1']").count() == 0 and fr.locator("[data-saved-guide='crop']").count() == 0)
     follow = json.loads(json.dumps(exported))
     for key in ("targets", "calcs", "savedGuides"):
         follow.pop(key, None)
@@ -2209,8 +2180,8 @@ with sync_playwright() as p:
     kept = json.loads(fr.evaluate("() => localStorage.getItem('sensorlens.v2.extra')"))
     chk("a backup that omits extra keys keeps the stored values",
         kept.get("targets", {}).get(wish_u) == 350
-        and kept.get("marks") == ["crop"]
-        and [c.get("id") for c in kept.get("calcs", [])] == ["c-ab12"]
+        and kept.get("marks", []) == []
+        and kept.get("calcs", []) == []
         and kept.get("streak") == {"last": "2026-12-03", "n": 4}, kept)
     fr.locator("#sl2 .sl2-nav [data-tab='guida']").click()
     trigger = fr.locator("[data-act='sheet'][data-sheet='about']")

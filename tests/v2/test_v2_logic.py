@@ -173,6 +173,16 @@ const v1kits = SL2.parseKit({
 out.v1evil = v1kits ? v1kits.kits.map(k => k.id) : null;
 out.v1evilBody = v1kits ? v1kits.bodyId : null;
 out.version = SL2.VERSION;
+function lastOf(sensorId, bodyId) {
+  const k = SL2.parseKit({ v: 2, bodyId: null, owned: [], wish: [], manual: [], lastCalc: { f1: 85, f2: 85, a1: 1.4, lensU: null, bodyId: bodyId, sensorId: sensorId } });
+  return k && k.lastCalc;
+}
+out.sensorOk = lastOf("apsc", null) && lastOf("apsc", null).sensorId;
+out.sensorBad = lastOf("mf", null) && lastOf("mf", null).sensorId;
+out.sensorMissing = lastOf(undefined, null) && lastOf(undefined, null).sensorId;
+const both = lastOf("apsc", "sony-a6700");
+out.sensorBodyWins = both && both.sensorId;
+out.sensorBodyId = both && both.bodyId;
 out.protoTop = SL2.parseKit(JSON.parse('{"v":1,"bodyId":"sony-a6700","owned":[],"wish":[],"manual":[],"prototype":1}'));
 out.ctorKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"constructor":1}'));
 out.protoKey = SL2.parseKit(JSON.parse('{"v":1,"bodyId":null,"owned":[],"wish":[],"manual":[],"__proto__":{"x":1}}'));
@@ -268,6 +278,9 @@ app_src = open(os.path.join(REPO, "src", "v2", "app.js"), encoding="utf-8").read
 readme = open(os.path.join(REPO, "README.md"), encoding="utf-8").read()
 chk("used-price targets stay behind a single off flag", "var FEATURES = { priceTargets: false };" in app_src and "data-price-target" in app_src)
 ver = None if not logic_ver else logic_ver.group(1)
+chk("lastCalc keeps a format id and drops it when a body is set",
+    R["sensorOk"] == "apsc" and R["sensorBad"] is None and R["sensorMissing"] is None
+    and R["sensorBodyWins"] is None and R["sensorBodyId"] == "sony-a6700", R)
 chk("APP_VERSION matches the changelog top, the service worker and the readme",
     logic_ver and sw_ver and cl_ver and ver == sw_ver.group(1) == cl_ver.group(1) == R["version"]
     and ("Current version: **%s**" % ver) in readme,

@@ -21,13 +21,11 @@
   ];
   var QUIZ = globalThis.SL2_QUIZ || [];
   var QUIZ_ROUND = 3;
-  // TODO: replace with the real Play Store listing before launch.
-  var PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=PLACEHOLDER";
   // Used-price targets stay in storage. The editor stays hidden until price monitoring exists.
   var FEATURES = { priceTargets: false };
   var REPO_URL = "https://github.com/theDavidCoen/sensorlens";
   var PRIVACY_URL = "privacy-cookie.html";
-  var SHARE_CTA = "Scarica SensorLens: " + PLAY_STORE_URL;
+  var SHARE_CTA = "Scarica SensorLens";
   var APP_URL = "https://www.sensorlens.it/";
   var SENSORS = [
     { id: "ff", name: "Full frame", sw: 36, sh: 24 },
@@ -47,8 +45,9 @@
   var S = {
     tab: "calcola", step: 1, sheet: null, sub: null, guide: null,
     q: "", camQ: "", genre: "", prime: "", band: "", mountSys: "", olOnly: false, mountOn: true, limit: 8,
-    catalog: "lenses", bodyMount: "", bodyBrand: "", bodyFormat: "", returnGuide: "",
+    catalog: "lenses", bodyMount: "", bodyBrand: "", bodyFormat: "",
     scMount: "", pickBody: null, addMount: "", lastAdded: null, simLens: null, bagSel: [], bagScn: "ritstreet",
+    calcBodyId: null, calcSensorId: null, pinBody: null, step2From: "", success: null, recap: null, bodyInfo: "",
     fromEsplora: null, olU: null, copiedFor: "", exifInfo: false, gq: "", gsearch: false,
     calc: { f1: null, f2: null, a1: null, lensU: null },
     sensor: null, quiz: false, quizStep: 0, quizScore: 0, quizPick: -1, quizIds: [], quizLog: [],
@@ -233,11 +232,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   var heldRaw = "";
   var copyFailed = false;
   var pendingImport = null;
-  var pendingGuides = null;
   var pendingExtra = null;
   var sheetTrigger = "";
   var focusSheetNext = false;
   var toastTimer = 0;
+  var successTimer = 0;
+  var recapUrl = "";
+  var focusAfter = "";
   var unreadSeq = 0;
   function unreadableKeyOk(key) {
     return key === UNREADABLE_KEY || (typeof key === "string" && key.indexOf(UNREADABLE_KEY + ".") === 0);
@@ -327,17 +328,10 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<button type="button" data-act="export-unreadable">Esporta copia</button>' +
       '<button type="button" data-act="restart-hold">Ricomincia</button></div>' + ask + "</div>";
   }
-  function applySavedGuides(list) {
-    if (!Array.isArray(list)) return;
-    var ex = loadExtra();
-    ex.marks = cleanMarks(list);
-    saveExtra();
-  }
   function applyPendingExtra(extra) {
     if (!extra) return;
     var ex = loadExtra();
     if (extra.targets !== undefined) ex.targets = cleanTargets(extra.targets);
-    if (extra.calcs !== undefined) ex.calcs = cleanCalcs(extra.calcs);
     if (extra.streak !== undefined) {
       var streak = cleanStreak(extra.streak);
       if (streak) ex.streak = streak;
@@ -345,17 +339,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     saveExtra();
   }
   function applyImport(parsed) {
-    var guides = pendingGuides;
     var extra = pendingExtra;
     pendingImport = null;
-    pendingGuides = null;
     pendingExtra = null;
     holdStores = false;
     S.holdAsk = "";
     S.backupError = "";
     kit = parsed;
     save();
-    if (Array.isArray(guides)) applySavedGuides(guides);
     applyPendingExtra(extra);
     applyThemeColor(kit.theme === "dark" ? "dark" : "light");
     S.sheet = null;
@@ -363,7 +354,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function resetKit() {
     pendingImport = null;
-    pendingGuides = null;
     pendingExtra = null;
     holdStores = false;
     S.holdAsk = "";
@@ -424,7 +414,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     });
   }
   function snap() {
-    return { sl2boot: 1, tab: S.tab, step: S.step, sheet: S.sheet, sub: S.sub, guide: S.guide, quiz: S.quiz, depth: depth };
+    return { sl2boot: 1, tab: S.tab, step: S.step, sheet: S.sheet, sub: S.sub, guide: S.guide, quiz: S.quiz, depth: depth, step2From: S.step2From || "" };
   }
   function push() {
     depth += 1;
@@ -454,7 +444,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.sheet = null;
     S.sub = null;
     S.guide = null;
-    if (tab === "calcola") S.step = S.step || 1;
+    if (tab === "calcola") S.step = 1;
     push();
     render();
   }
@@ -480,26 +470,19 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     push();
     render();
   }
-  function setStep(n) {
-    S.step = n;
-    S.sheet = null;
-    push();
-    render();
-  }
   function rememberCalc() {
     if (!(S.calc.f1 > 0) || !(S.calc.a1 > 0)) return;
+    var bodyId = S.calcBodyId || null;
     kit.lastCalc = {
       f1: S.calc.f1, f2: S.calc.f2 || S.calc.f1, a1: S.calc.a1,
-      lensU: S.calc.lensU || null, bodyId: kit.bodyId || null
+      lensU: S.calc.lensU || null, bodyId: bodyId,
+      sensorId: bodyId ? null : (S.calcSensorId || null)
     };
     save();
   }
   function usePreset(p) {
     S.calc = { f1: p.f1, f2: p.f2, a1: p.a1, lensU: null };
-    S.step = (body() || S.sensor) ? 3 : 2;
-    if (S.step === 3) rememberCalc();
-    push();
-    render();
+    openStep2(kit.bodyId, null);
   }
   function parseTyped(q) {
     var t = String(q || "").trim().replace(",", ".");
@@ -529,7 +512,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     return a;
   }
   function resultNumbers() {
-    var c = crop();
+    var c = calcCrop();
     var f1 = Number(S.calc.f1);
     var f2 = safeF2(f1, S.calc.f2);
     var a = L.equivAperture(S.calc.a1, c);
@@ -554,6 +537,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     return { eq: eq, ap: L.formatF(ap), range: [eq1, eq2], mid: (eq1 + eq2) / 2 };
   }
   function eqParts(lens) { return eqWith(lens, crop()); }
+  function eqPartsCalc(lens) { return eqWith(lens, calcCrop()); }
   function nativeSpec(lens) {
     var hi = lens.f2 || lens.f1;
     var focal = Math.round(lens.f1) === Math.round(hi) ? Math.round(lens.f1) + " mm" : Math.round(lens.f1) + "-" + Math.round(hi) + " mm";
@@ -620,6 +604,71 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (S.sensor) return formatAcceptsMount(S.sensor, m);
     return true;
+  }
+  function sensorById(id) {
+    if (id !== "ff" && id !== "apsc" && id !== "m43") return null;
+    for (var i = 0; i < SENSORS.length; i++) if (SENSORS[i].id === id) return SENSORS[i];
+    return null;
+  }
+  function calcCam() { return S.calcBodyId ? knownBody(S.calcBodyId) : null; }
+  function calcFormat() { return S.calcSensorId ? sensorById(S.calcSensorId) : null; }
+  function calcCrop() {
+    var b = calcCam();
+    if (b && b.sw && b.sh) return L.cropFactor(b.sw, b.sh);
+    var f = calcFormat();
+    if (f) return L.cropFactor(f.sw, f.sh);
+    return 1;
+  }
+  function calcFits(lens) {
+    var cam = calcCam();
+    if (cam) return lensFits(lens, cam);
+    var fmt = calcFormat();
+    if (fmt) return formatAcceptsMount(fmt, lens && lens.m);
+    return true;
+  }
+  function openStep2(preselectBodyId, preselectSensorId, from) {
+    S.calcBodyId = null;
+    S.calcSensorId = null;
+    S.camQ = "";
+    S.pinBody = null;
+    S.pickBody = null;
+    S.sensor = null;
+    S.scMount = "";
+    S.sheet = null;
+    S.sub = null;
+    S.guide = null;
+    S.quiz = false;
+    S.tab = "calcola";
+    S.step = 2;
+    S.step2From = from || "";
+    var lens = currentLens();
+    var cam = preselectBodyId ? knownBody(preselectBodyId) : null;
+    if (!cam && preselectSensorId) {
+      var fmt = sensorById(preselectSensorId);
+      if (fmt) S.sensor = fmt;
+    } else if (cam) {
+      var fits = !lens || lensFits(lens, cam);
+      if (fits) {
+        S.pickBody = cam.id;
+        var lensSys = lens ? sysOfLens(lens) : "";
+        if (!lensSys) {
+          var sys = camSys(cam);
+          S.scMount = MOUNT_CHIPS.indexOf(sys) >= 0 ? sys : "";
+        }
+      } else S.pinBody = cam.id;
+    }
+    push();
+    render();
+  }
+  function restoreStep2Selection() {
+    if (S.calcBodyId && knownBody(S.calcBodyId)) {
+      S.pickBody = S.calcBodyId;
+      S.sensor = null;
+      S.pinBody = null;
+    } else if (S.calcSensorId && sensorById(S.calcSensorId)) {
+      S.sensor = sensorById(S.calcSensorId);
+      S.pickBody = null;
+    }
   }
   function rowHtml(lens, mode) {
     var fit = lensFits(lens);
@@ -699,6 +748,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var shown = hits.slice(0, S.homeLimit || 8);
     var resume = kit.lastCalc;
     var resumeBody = resume && resume.bodyId && ownGet(camById, resume.bodyId);
+    var resumeFmt = resume && !resume.bodyId && resume.sensorId ? sensorById(resume.sensorId) : null;
     var b = body();
     var wn = wishLenses().length;
     return '<header class="sl2-hero"><img class="bg" alt="" src="hero/hero-768.webp"><div class="shade"></div>' +
@@ -727,7 +777,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       }).join("") + "</div>" +
       (S.presetId ? '<div class="preset-go"><button type="button" class="cta" data-act="preset-go"><span>Avanti</span> ' + icon(I.fwd) + "</button></div>" : "") +
       (resume ? '<div class="sl2-resume"><span class="bolt">' + icon(I.bolt) + '</span><p><b>Ripeti l\'ultimo calcolo</b><small>' +
-        esc((resumeBody ? shortName(resumeBody) + " · " : "") + Math.round(resume.f1) + " mm " + L.formatF(resume.a1)) +
+        esc((resumeBody ? shortName(resumeBody) + " · " : (resumeFmt ? resumeFmt.name + " · " : "")) + Math.round(resume.f1) + " mm " + L.formatF(resume.a1)) +
         '</small></p><button type="button" class="tap" data-act="resume">1 tap ' + icon(I.fwd) + "</button></div>" : "") +
       "</div>";
   }
@@ -765,21 +815,28 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     });
     var list = hits.filter(function (c) { return !lens || lensFits(lens, c); });
     var rejected = hits.length > 0 && list.length === 0;
-    list.sort(function (a, b) { return (b.id === S.pickBody ? 1 : 0) - (a.id === S.pickBody ? 1 : 0); });
-    list = list.slice(0, q ? 8 : 5);
     var pickedCam = S.pickBody ? ownGet(camById, S.pickBody) : null;
     if (pickedCam && lens && !lensFits(lens, pickedCam)) pickedCam = null;
+    if (pickedCam && list.every(function (c) { return c.id !== pickedCam.id; })) {
+      var matchesQ = !q || L.normalizeName(pickedCam.n + " " + pickedCam.b).indexOf(q) >= 0;
+      if (matchesQ) list.unshift(pickedCam);
+    }
+    list.sort(function (a, b) { return (b.id === S.pickBody ? 1 : 0) - (a.id === S.pickBody ? 1 : 0); });
+    list = list.slice(0, q ? 8 : 5);
+    var pin = S.pinBody ? knownBody(S.pinBody) : null;
+    if (pin && (!lens || lensFits(lens, pin))) pin = null;
+    if (pin && q && L.normalizeName(pin.n + " " + pin.b).indexOf(q) < 0) pin = null;
     var kindId = pickedCam ? { "Full frame": "ff", "APS-C": "apsc", "Micro 4/3": "m43" }[sensorKind(camCrop(pickedCam))] : (S.sensor && S.sensor.id);
     var focalHi = safeF2(S.calc.f1, S.calc.f2);
     var title = lens ? lens.n : (Math.round(Number(S.calc.f1)) + (focalHi !== Number(S.calc.f1) ? "-" + Math.round(focalHi) : "") + " mm " + L.formatF(S.calc.a1));
-    var formatBlocked = !pickedCam && !!S.sensor && !!lens && !lensFits(lens);
+    var formatBlocked = !pickedCam && !!S.sensor && !!lens && !formatAcceptsMount(S.sensor, lens.m);
     var ready = !!(pickedCam || S.sensor) && !formatBlocked;
     var rects = { ff: [54, 36], apsc: [36, 24], m43: [28, 21] };
     return '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Indietro">' + icon(I.back) + "</button><h2>Fotocamera o sensore</h2>" +
       '<span class="sl2-cnt">2 / 3</span></div>' +
       '<div class="sl2-main" data-step="2"><div class="sl2-prog">' + stepBar(2, 3, true) + "</div>" +
       '<section class="donecard card">' + (lens ? lensThumb(lens) : '<span class="lth sil">' + icon(I.calc) + "</span>") +
-      '<span class="t"><small>' + icon(I.check) + " Obiettivo</small><b>" + esc(title) + '</b></span><button type="button" class="ed" data-act="back">Cambia</button></section>' +
+      '<span class="t"><small>' + icon(I.check) + " Obiettivo</small><b>" + esc(title) + '</b></span><button type="button" class="ed" data-act="step2-cambia">Cambia</button></section>' +
       '<h3 class="sl2-q">Su quale macchina lo monti?</h3>' +
       '<div class="sl2-search wh"><span>' + icon(I.search) + '</span><input id="sl2-cam" autocomplete="off" placeholder="Cerca fotocamera (es. A6700)" value="' + esc(S.camQ) + '" aria-label="Cerca fotocamera"></div>' +
       mountChips(q ? "" : sys, "sc-mount") +
@@ -793,6 +850,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       }).join("") + "</div>" +
       '<p class="sl2-mini">' + (q ? "Risultati" : esc(sysLabel(sys)) + " · consigliate") + '</p><div class="cams">' +
       (formatBlocked ? '<p class="mount-hint" data-mount-hint="1">Obiettivo con attacco diverso</p>' : "") +
+      (rejected ? '<p class="mount-hint" data-mount-hint="1">Attacco diverso</p>' : "") +
+      (pin ? '<div class="cam pin" aria-disabled="true" data-pinned="1" data-id="' + esc(pin.id) + '"><span class="ico">' +
+        (pin.img ? '<img alt="" src="' + esc(pin.img) + '">' : icon(I.cam)) + '</span><span class="t"><b>' + esc(pin.n) + '</b><small>' + esc(sensorKind(camCrop(pin))) + ' · Attacco diverso</small></span></div>' : "") +
       (list.length ? list.map(function (c) {
         var on = S.pickBody === c.id;
         return '<button type="button" class="cam' + (on ? " on" : "") + '" data-act="scelta-pick" data-id="' + esc(c.id) + '"><span class="ico">' +
@@ -824,9 +884,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<span class="tag t1">FF</span>' + (n && n.crop > 1.05 ? '<span class="tag t2">' + esc(tag) + "</span>" : "") + "</div>";
   }
   function resultHead() {
-    var saved = calcIsSaved();
     return '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Indietro">' + icon(I.back) + '</button><h2>Risultato</h2>' +
-      '<button type="button" class="sl2-icon' + (saved ? " on" : "") + '" data-act="save-calc" aria-pressed="' + (saved ? "true" : "false") + '" aria-label="Salva">' + icon(I.bookmark) + "</button>" +
       '<button type="button" class="sl2-icon" data-act="share-result" aria-label="Condividi">' + icon(I.share) + "</button></div>" +
       '<div class="prog3"><div class="sl2-stepper"><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="ok">' + icon(I.check) + "3 / 3</span></div>";
   }
@@ -835,11 +893,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function resultStep() {
     var lens = currentLens();
-    var b = body();
-    if (lens && (b || S.sensor) && !lensFits(lens, b)) {
-      var who = b ? b.n : S.sensor.name;
+    var b = calcCam();
+    var fmt = calcFormat();
+    if (lens && (b || fmt) && !calcFits(lens)) {
+      var whoBad = b ? b.n : fmt.name;
       return resultHead() + '<section class="sl2-result" data-step="3" data-fit="0" id="sl2-result">' + mtn() +
-        '<p class="eyebrow">' + esc(who) + "</p><h4>" + esc(shortLens(lens)) + "</h4>" +
+        '<p class="eyebrow">' + esc(whoBad) + "</p><h4>" + esc(shortLens(lens)) + "</h4>" +
         '<section class="card comp" data-fit="0"><span class="t"><small>' + esc(lens.m || "Attacco") + '</small><b>' + icon(I.x) + "Attacco diverso</b></span></section></section>";
     }
     var n = resultNumbers();
@@ -853,8 +912,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         bars += '<div class="bar">' + row[0] + '<span class="tr"><i style="width:' + Math.max(4, Math.min(100, (Number(row[1]) / 10) * 100)) + '%"></i></span><b>' + esc(String(row[1]).replace(".", ",")) + "</b></div>";
       });
     }
-    var who = b ? b.n : (S.sensor ? S.sensor.name : "Full frame");
-    var kind = b ? sensorKind(n.crop) : (S.sensor ? S.sensor.name : "Full frame");
+    var who = b ? b.n : (fmt ? fmt.name : "Full frame");
+    var kind = b ? sensorKind(n.crop) : (fmt ? fmt.name : "Full frame");
     var eye = who + " · " + kind + " crop " + L.formatIt(n.crop, 3) + "×";
     var title = lens ? shortLens(lens) : (Math.round(S.calc.f1) + " mm " + L.formatF(S.calc.a1));
     return resultHead() + '<section class="sl2-result" data-step="3" id="sl2-result">' + mtn() +
@@ -865,7 +924,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         '<div class="hd">' + olBadge(logoSrc) + '<span class="olt">Giudizio</span></div><div class="bars">' + bars + "</div></div>" +
         '<div class="more">' + (v.label ? '<span class="chip">' + icon(I.star) + esc(v.label) + "</span>" : "<span></span>") +
         '<button type="button" class="tapmore" data-act="sheet" data-sheet="ol">Approfondisci ' + icon(I.chev) + "</button></div></section>" : "") +
-      (b ? '<section class="card comp"><span class="t"><small>Attacco ' + esc(mountName()) + '</small><b>' + icon(I.check) + "Compatibile con " + esc(shortName(b)) + '</b></span><span class="brandpill">' + brandMark(b.b, 13) + "</span></section>" : "") +
+      (b ? '<section class="card comp"><span class="t"><small>Attacco ' + esc(mountName()) + '</small><b>' + icon(I.check) + "Compatibile con " + esc(shortName(b)) + '</b></span><span class="brandpill">' + brandMark(b.b, 13) + "</span></section>" : (fmt ? '<section class="card comp"><span class="t"><small>Formato</small><b>' + icon(I.check) + "Formato " + esc(fmt.name) + "</b></span></section>" : "")) +
       '<div class="learn"><button type="button" class="lc" data-act="guide" data-guide="blur"><span class="h">' + icon(I.blur) + icon(I.chev) + "</span><b>Perché cambia lo sfocato?</b></button>" +
       '<button type="button" class="lc" data-act="guide" data-guide="crop"><span class="h">' + icon(I.frames) + icon(I.chev) + "</span><b>Cos'è il crop factor?</b></button></div>";
   }
@@ -1035,7 +1094,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function corredo() {
     if (S.sub === "analisi") return analisiPage();
     if (S.sub === "bagok") return bagReadyPage();
-    if (S.sub === "saved") return savedPage();
+    if (S.sub === "saved") S.sub = null;
     var owned = ownedLenses();
     var wish = wishLenses();
     var view = S.sub === "wish" ? "wish" : "owned";
@@ -1065,7 +1124,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<div class="lrow"><p class="sl2-mini">' + (prof ? countIt(owned.length, "obiettivo", "obiettivi") + " · % degli scatti dal tuo EXIF" : countIt(owned.length, "obiettivo posseduto", "obiettivi posseduti") + (b ? " · equivalente su " + esc(shortName(b)) : "")) + "</p>" +
       '<button type="button" class="tapmore" data-act="sheet" data-sheet="add">' + icon(I.plus) + "Aggiungi</button></div>" +
       (owned.length ? '<div class="ownl">' + ownedGroups() + "</div>" : '<p class="sl2-foot">Niente in questa lista.</p>') +
-      '<button type="button" class="tip" data-act="saved-open"><span class="ic">' + icon(I.bookmark) + '</span><span class="t"><b>Calcoli salvati</b><small>' + countIt(savedCalcs().length, "calcolo sul telefono", "calcoli sul telefono") + '</small></span><span class="tapmore">Apri ' + icon(I.chev) + "</span></button>" +
       (owned.length ? '<button type="button" class="tip" data-act="analisi"><span class="ic">' + icon(I.spark) + '</span><span class="t"><b>Analisi e suggerimenti</b><small>Genere per genere, con i buchi da colmare</small></span><span class="tapmore">Vedi ' + icon(I.chev) + "</span></button>" : "") +
       exifCard(prof) + d + "</div>";
   }
@@ -1087,7 +1145,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<div class="r2">' + gapBadge(lens) + (lens.m ? '<span class="bdx acc">' + esc(lens.m) + "</span>" : "") + "</div>" +
       targetRow +
       '<div class="bb"><a class="s" data-rce="1" href="' + esc(L.rceUrl(lens.u)) + '" target="_blank" rel="noopener noreferrer">' + icon(I.ext) + 'Cerca su RCE</a>' +
-      '<button type="button" class="p" data-act="bought" data-u="' + esc(lens.u) + '">' + icon(I.check) + "L'ho comprata!</button></div></article>";
+      '<button type="button" class="p" data-act="bought" data-u="' + esc(lens.u) + '">' + icon(I.check) + "L'ho comprato</button></div></article>";
   }
   function exifCard(prof) {
     if (!prof) {
@@ -1229,8 +1287,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (!v) return sheetHead(olBadge(olLogo()), "Giudizio", "Nessun giudizio per questo obiettivo") + '<div class="sl2-pbody"><p>Niente stima al posto del dato: se non c\'è una recensione, non c\'è un voto.</p></div>';
     var link = hostOk(v.review_url) ? '<a class="cta ghost" href="' + esc(v.review_url) + '" target="_blank" rel="noopener noreferrer">Leggi la recensione completa ' + icon(I.ext) + "</a>" : "";
     var rows = [["Qualità ottica", v.optical], ["Costruzione", v.build], ["Prezzo / prestazioni", v.price_performance]].filter(function (r) { return r[1] != null; });
-    var who = body() ? "Sulla tua " + shortName(body()) : (S.sensor ? "Su " + S.sensor.name : "Su full frame");
-    var p = eqParts(lens);
+    var onCalc = S.tab === "calcola" && S.step === 3 && !S.olU;
+    var camNow = onCalc ? calcCam() : body();
+    var fmtNow = onCalc ? calcFormat() : S.sensor;
+    var who = camNow ? "Sulla tua " + shortName(camNow) : (fmtNow ? "Su " + fmtNow.name : "Su full frame");
+    var p = onCalc ? eqPartsCalc(lens) : eqParts(lens);
     var use = useOf(p.mid);
     return sheetHead(olBadge(olLogo()), "Giudizio", lens.n) +
       '<div class="score"><span class="n">' + esc(v.overall) + "<small>/" + esc(v.overall_max) + '</small></span><span class="r">' + (v.label ? '<span class="badge">' + icon(I.star) + esc(v.label) + "</span>" : "") + "<p>Punteggio complessivo OpticalLimits</p></span></div>" +
@@ -1355,6 +1416,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       var best = null;
       var score = 1e9;
       owned.forEach(function (lens) {
+        if (!lensFits(lens)) return;
         var key = lens.u || lens.id;
         if (picked.indexOf(key) >= 0) return;
         var mid = eqParts(lens).mid;
@@ -1372,12 +1434,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var A = owned.filter(function (l) { return (l.u || l.id) === sel[0]; })[0];
     var B = owned.filter(function (l) { return (l.u || l.id) === sel[1]; })[0];
     var chosen = sel.map(function (k) { return owned.filter(function (l) { return (l.u || l.id) === k; })[0]; }).filter(Boolean);
-    var rng = ranges(chosen);
+    var fitting = chosen.filter(lensFits);
+    var blocked = chosen.length > fitting.length;
+    var rng = ranges(fitting);
     var gaps = L.coverageGaps(rng);
     function cell(lens, fn, empty) { return lens ? fn(lens) : '<span class="na">' + (empty || "-") + "</span>"; }
     var table = '<div class="vs card"><div class="hh"><small>' + esc(b ? "Su " + shortName(b) : "Su full frame") + '</small><span class="col"><i>A</i>' + (A ? esc(bagLabel(A)) : "-") + '</span><span class="col b"><i>B</i>' + (B ? esc(bagLabel(B)) : "-") + "</span></div>" +
-      '<div class="r">Focale eq.' + cell(A, function (l) { return "<b>" + esc(lensFits(l) ? eqParts(l).eq : "n.d.") + "</b>"; }) + cell(B, function (l) { return "<b>" + esc(lensFits(l) ? eqParts(l).eq : "n.d.") + "</b>"; }) + "</div>" +
-      '<div class="r">Sfocato eq.' + cell(A, function (l) { return "<b>" + esc(lensFits(l) ? eqParts(l).ap : "n.d.") + "</b>"; }) + cell(B, function (l) { return "<b>" + esc(lensFits(l) ? eqParts(l).ap : "n.d.") + "</b>"; }) + "</div>" +
+      '<div class="r">Focale eq.' + cell(A, function (l) { return "<b>" + esc(eqParts(l).eq) + "</b>"; }) + cell(B, function (l) { return "<b>" + esc(eqParts(l).eq) + "</b>"; }) + "</div>" +
+      '<div class="r">Sfocato eq.' + cell(A, function (l) { return "<b>" + esc(eqParts(l).ap) + "</b>"; }) + cell(B, function (l) { return "<b>" + esc(eqParts(l).ap) + "</b>"; }) + "</div>" +
       '<div class="r">OpticalLimits' + cell(A, function (l) { return verdict(l) ? "<span>" + olPill(verdict(l)) + "</span>" : '<span class="na">-</span>'; }) + cell(B, function (l) { return verdict(l) ? "<span>" + olPill(verdict(l)) + "</span>" : '<span class="na">-</span>'; }) + "</div>" +
       '<div class="r">Uso ideale' + cell(A, function (l) { return '<b class="sm">' + esc(useOf(eqParts(l).mid).tab) + "</b>"; }) + cell(B, function (l) { return '<b class="sm">' + esc(useOf(eqParts(l).mid).tab) + "</b>"; }) + "</div></div>";
     return bar("Cosa porto oggi?", "close", '<button type="button" class="sl2-icon" data-act="bag-share" aria-label="Condividi la borsa">' + icon(I.share) + "</button>") +
@@ -1390,37 +1454,42 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         var i = sel.indexOf(key);
         var parts = eqParts(lens);
         return '<button type="button" class="pk' + (i >= 0 ? " on" : "") + '" data-act="bag" data-key="' + esc(key) + '"><span class="bx">' + (i >= 0 ? icon(I.check) : "") + "</span><b>" + esc(shortLens(lens)) + "</b>" +
-          (i === 0 || i === 1 ? '<span class="ab' + (i === 1 ? " b" : "") + '">' + (i === 0 ? "A" : "B") + "</span>" : (i >= 0 ? '<span class="eq">in borsa</span>' : '<span class="eq">' + esc(lensFits(lens) ? parts.eq : "n.d.") + "</span>")) + "</button>";
+          (i === 0 || i === 1 ? '<span class="ab' + (i === 1 ? " b" : "") + '">' + (i === 0 ? "A" : "B") + "</span>" : (i >= 0 ? '<span class="eq">in borsa</span>' : '<span class="eq">' + esc(parts.eq) + "</span>")) + "</button>";
       }).join("") : '<p class="sl2-foot">Aggiungi obiettivi al corredo per preparare la borsa.</p>') + "</div>" +
       table +
-      '<section class="card bag"><div class="h">' + icon(I.backpack) + "Borsa del giorno<span>" + countIt(chosen.length, "lente", "lenti") + "</span></div>" + miniCov(rng, [], -1, false) +
-      '<p class="bgn">' + (chosen.length ? (gaps.length ? "Buchi: " + gaps.map(function (g) { return esc(g.label); }).join(", ") : "Nessun buco nella copertura") : "Scegli almeno un obiettivo") + "</p></section>" +
-      '<div class="sl2-fab"><button type="button" class="cta" data-act="bag-go"' + (chosen.length ? "" : " disabled") + ">Pronto, si parte " + icon(I.fwd) + "</button></div></div>";
+      '<section class="card bag"><div class="h">' + icon(I.backpack) + "Borsa del giorno<span>" + countIt(fitting.length, "lente", "lenti") + "</span></div>" + miniCov(rng, [], -1, false) +
+      '<p class="bgn">' + (fitting.length ? (gaps.length ? "Buchi: " + gaps.map(function (g) { return esc(g.label); }).join(", ") : "Nessun buco nella copertura") : "Scegli almeno un obiettivo") + "</p>" +
+      (blocked ? '<p class="bgn" data-bag-note="1">La copertura conta solo gli obiettivi che montano su questo corpo.</p>' : "") + "</section>" +
+      '<div class="sl2-fab"><button type="button" class="cta" data-act="bag-go"' + (chosen.length && !blocked ? "" : " disabled") + ">" + (blocked ? "Togli gli obiettivi con attacco diverso" : "Pronto, si parte " + icon(I.fwd)) + "</button></div></div>";
   }
   function bagReadyPage() {
     var owned = ownedLenses();
     var sel = S.bagSel.filter(function (k) { return owned.some(function (l) { return (l.u || l.id) === k; }); });
     var chosen = sel.map(function (k) { return owned.filter(function (l) { return (l.u || l.id) === k; })[0]; }).filter(Boolean);
     var b = body();
-    var rng = ranges(chosen.filter(lensFits));
+    var fitting = chosen.filter(lensFits);
+    var blocked = chosen.length > fitting.length;
+    var rng = ranges(fitting);
     var gaps = L.coverageGaps(rng.length ? rng : [[40, 40]]);
-    if (!chosen.length) gaps = [];
+    if (!fitting.length) gaps = [];
     var lines = chosen.map(function (lens) {
       var fit = lensFits(lens);
-      var parts = fit ? eqParts(lens) : null;
-      var use = fit ? useOf(parts.mid).tab : "Attacco diverso";
+      var parts = eqParts(lens);
+      var use = useOf(parts.mid).tab;
       return '<article class="card bagline" data-bag-line="1"><b>' + esc(shortLens(lens)) + "</b><span>" +
-        (fit ? esc(parts.eq) + " · " + esc(parts.ap) : "n.d. · attacco diverso") + "</span><small>" + esc(use) + "</small></article>";
+        esc(parts.eq) + " · " + esc(parts.ap) + "</span><small>" +
+        (fit ? esc(use) : '<span class="badge" data-bag-badge="1">Attacco diverso</span>') + "</small></article>";
     }).join("");
     return bar("Si parte", "back") +
       '<div class="sl2-main" data-bag-ready="1"><section class="lvl">' + mtn() +
       '<div class="top"><span class="av">' + icon(I.backpack) + '</span><span class="t"><small>' + esc(b ? "Su " + b.n : "Sul formato scelto") + '</small><b>Borsa pronta</b></span></div></section>' +
       lines +
-      '<section class="card bag"><div class="h">' + icon(I.backpack) + "Copertura<span>" + countIt(chosen.length, "lente", "lenti") + "</span></div>" +
+      '<section class="card bag"><div class="h">' + icon(I.backpack) + "Copertura<span>" + countIt(fitting.length, "lente", "lenti") + "</span></div>" +
       miniCov(rng, gaps, -1, false) +
-      '<p class="bgn">' + (chosen.length ? (gaps.length ? "Buchi: " + gaps.map(function (g) { return esc(g.label); }).join(", ") : "Nessun buco nella copertura") : "Nessuna lente in borsa") + "</p></section>" +
+      '<p class="bgn">' + (fitting.length ? (gaps.length ? "Buchi: " + gaps.map(function (g) { return esc(g.label); }).join(", ") : "Nessun buco nella copertura") : "Nessuna lente in borsa") + "</p>" +
+      (blocked ? '<p class="bgn" data-bag-note="1">La copertura conta solo gli obiettivi che montano su questo corpo.</p>' : "") + "</section>" +
       '<div class="sl2-actions"><button type="button" class="cta ghost" data-act="bag-home">Torna al corredo</button>' +
-      '<button type="button" class="cta" data-act="bag-share">Condividi ' + icon(I.share) + "</button></div></div>";
+      '<button type="button" class="cta" data-act="bag-recap">Condividi ' + icon(I.share) + "</button></div></div>";
   }
   function genreCover() {
     var rng = ranges(ownedLenses());
@@ -1512,14 +1581,24 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function catalogBodyCard(c) {
     var kind = sensorKind(camCrop(c));
     var mount = sysLabel(camSys(c)) || "";
-    var active = body() && body().id === c.id;
     var mp = c.mp ? String(c.mp).replace(".", ",") + " MP" : "";
     var bits = [c.b, kind, mp, mount].filter(Boolean);
-    return '<article class="sl2-row bodycard" data-body-card="' + esc(c.id) + '">' +
-      (c.img ? '<img alt="" src="' + esc(c.img) + '">' : "") +
-      '<span class="tx"><b>' + esc(c.n) + '</b><span class="meta">' + esc(bits.join(" · ")) + "</span></span>" +
-      '<button type="button" data-act="body-use" data-id="' + esc(c.id) + '"' + (active ? " disabled" : "") + ">" +
-      (active ? "Corpo attivo" : "Imposta come corpo") + "</button></article>";
+    return '<button type="button" class="sl2-row bodycard" data-body-card="' + esc(c.id) + '" data-act="body-open" data-id="' + esc(c.id) + '">' +
+      (c.img ? '<img alt="" src="' + esc(c.img) + '">' : '<span class="lth">' + icon(I.cam) + "</span>") +
+      '<span class="tx"><b>' + esc(c.n) + '</b><span class="meta">' + esc(bits.join(" · ")) + '</span></span><span class="go">' + icon(I.chev) + "</span></button>";
+  }
+  function bodyInfoSheet() {
+    var c = knownBody(S.bodyInfo);
+    if (!c) return "";
+    var active = body() && body().id === c.id;
+    var kind = sensorKind(camCrop(c));
+    var mount = sysLabel(camSys(c)) || "";
+    var mp = c.mp ? String(c.mp).replace(".", ",") + " MP" : "";
+    var bits = [c.b, kind, mp, mount].filter(Boolean);
+    var rce = c.u ? '<a class="cta ghost" data-rce="1" href="' + esc(L.rceUrl(c.u)) + '" target="_blank" rel="noopener noreferrer">Cerca su RCE ' + icon(I.ext) + "</a>" : "";
+    return sheetHead(c.img ? '<span class="lth"><img alt="" src="' + esc(c.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>", c.n, bits.join(" · ")) +
+      '<div class="sl2-pbody"><button type="button" class="cta" data-act="body-use" data-id="' + esc(c.id) + '"' + (active ? " disabled" : "") + ">" +
+      (active ? "Corpo attivo" : "Imposta come corpo") + "</button>" + rce + "</div>";
   }
   function filterBar(n, one, many, dirty) {
     var noun = n === 1 ? one : many;
@@ -1643,12 +1722,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     try { doc = JSON.parse(L.serializeKit(kit)); } catch (e) { doc = {}; }
     var ex = loadExtra();
     var targets = {};
-    doc.savedGuides = ex.marks.slice();
     Object.keys(ex.targets).forEach(function (k) { targets[k] = ex.targets[k]; });
     doc.targets = targets;
-    doc.calcs = ex.calcs.map(function (c) {
-      return { id: c.id, f1: c.f1, f2: c.f2, a1: c.a1, lensU: c.lensU || null, bodyId: c.bodyId || null };
-    });
     if (ex.streak && ex.streak.last) doc.streak = { last: ex.streak.last, n: ex.streak.n };
     return JSON.stringify(doc);
   }
@@ -1678,16 +1753,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     };
     return ownGet(art, id) || icon(I.book);
   }
-  function savedGuidesBlock() {
-    var marks = loadExtra().marks;
-    if (!marks.length) return "";
-    var cards = marks.map(function (id) {
-      var g = GUIDES.filter(function (x) { return x.id === id; })[0];
-      if (!g) return "";
-      return '<button type="button" class="gcard" data-act="guide" data-guide="' + g.id + '" data-saved-guide="' + g.id + '"><span class="th">' + icon(I.bookmark) + '</span><span class="t"><b>' + esc(g.t) + '</b><span class="row">Scheda salvata</span></span><span class="go">' + icon(I.chev) + "</span></button>";
-    }).join("");
-    return '<p class="sl2-mini" data-saved-guides="1">Salvate</p><div class="gl">' + cards + "</div>";
-  }
   function guidePage() {
     if (S.guide) return guideOpen(S.guide);
     var n = kit.guideRead.length;
@@ -1698,7 +1763,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var gq = L.normalizeName(S.gq);
     var list = GUIDES.filter(function (g) { return !gq || L.normalizeName(g.t).indexOf(gq) >= 0; });
     return '<div class="sl2-hd"><h1>Guida</h1><button type="button" class="sl2-icon" data-act="guide-search" aria-label="Cerca nella guida" aria-expanded="' + (S.gsearch ? "true" : "false") + '">' + icon(I.search) + '</button><button type="button" class="sl2-icon" data-act="sheet" data-sheet="about" aria-label="Informazioni">' + icon(I.info) + "</button></div><div class=\"sl2-main\">" +
-      savedGuidesBlock() +
       (S.gsearch ? '<div class="sl2-search wh slim"><span>' + icon(I.search) + '</span><input id="sl2-gq" autocomplete="off" placeholder="Cerca nelle 5 schede" value="' + esc(S.gq) + '" aria-label="Cerca nella guida"></div>' : "") +
       '<section class="prog2">' + mtn() + '<div class="r"><span><small>Il tuo percorso</small><b>' + n + ' di 5 schede lette</b></span><span class="tm">' + icon(I.clock) + "3 min in tutto</span></div><div class=\"seg5\">" + segs + "</div></section>" +
       '<p class="sl2-mini">5 schede · zero muri di testo</p><div class="gl">' +
@@ -1764,10 +1828,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (first) {
       mine = '<div class="yours"><button type="button" class="tapmore" data-act="guide-lens" data-u="' + esc(first.u || "") + '" data-id="' + esc(first.id || "") + '">Nel tuo corredo: ' + esc(shortLens(first)) + " = " + esc(eqParts(first).eq) + " " + esc(eqParts(first).ap) + " " + icon(I.chev) + "</button></div>";
     }
-    var marked = loadExtra().marks.indexOf(id) >= 0;
     var segs = GUIDES.map(function (x, i) { return '<i class="' + (i <= idx ? "on" : "") + '"></i>'; }).join("");
-    return '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Indietro">' + icon(I.back) + "</button><h2>Scheda " + (idx + 1) + " di 5</h2>" +
-      '<button type="button" class="sl2-icon' + (marked ? " on" : "") + '" data-act="mark" data-guide="' + id + '" aria-pressed="' + (marked ? "true" : "false") + '" aria-label="Salva scheda">' + icon(I.bookmark) + "</button></div>" +
+    return '<div class="sl2-bar"><button type="button" class="sl2-icon" data-act="back" aria-label="Indietro">' + icon(I.back) + "</button><h2>Scheda " + (idx + 1) + " di 5</h2></div>" +
       '<div class="sl2-main" data-guide-open="' + id + '"><div class="gtop"><div class="seg5">' + segs + "</div><h3>" + esc(g.t) + "</h3></div>" +
       '<div class="dia sl2-diagram"><div class="cols">' + cols.map(function (cc) {
         return '<div class="c' + cc[4] + '"><small>' + esc(cc[0]) + "</small>" + cc[1] + "<b>" + esc(cc[2]) + '</b><span class="f">' + esc(cc[3]) + "</span></div>";
@@ -1781,27 +1843,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<button type="button" class="tapmore" data-act="guide-more" aria-expanded="' + (S.guideMore ? "true" : "false") + '">Approfondisci ' + icon(I.chev) + "</button>" +
       (S.guideMore ? '<div class="guide-long" data-approfondisci="1"><p>' + esc(GUIDE_DEEP[id] || "") + "</p><p class=\"src\">" + esc(GUIDE_SRC[id] || "") + "</p></div>" : "") +
       mine +
-      guideTryCta(id) + "</div>";
-  }
-  function guideTryCta(id) {
-    var go = { f: 50, f2: 50, a: 1.8, u: "" };
-    if (id === "formats") go = { f: 50, f2: 50, a: 2.8, u: "" };
-    else if (id === "mounts") go = { f: 35, f2: 35, a: 1.4, u: "" };
-    else if (id === "ol") {
-      var sample = null;
-      var fallback = null;
-      var cur = body();
-      for (var i = 0; i < lenses.length; i++) {
-        var lens = lenses[i];
-        if (!(verdict(lens) && lens.f1 > 0 && lens.a1 > 0)) continue;
-        if (!fallback) fallback = lens;
-        if (!cur || lensFits(lens, cur)) { sample = lens; break; }
-      }
-      sample = sample || fallback;
-      if (!sample) return "";
-      go = { f: sample.f1, f2: sample.f2 || sample.f1, a: sample.a1, u: sample.u || "" };
-    }
-    return '<div class="sl2-fab"><button type="button" class="cta" data-act="guide-try" data-f="' + go.f + '" data-f2="' + go.f2 + '" data-a="' + go.a + '" data-u="' + esc(go.u) + '" data-back="' + esc(id) + '">' + icon(I.calc) + "Provalo nel calcolatore</button></div>";
+      "</div>";
   }
   function quizRound() {
     if (S.quizIds && S.quizIds.length) {
@@ -1885,6 +1927,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     else if (n === "detail") html = detailSheet();
     else if (n === "gap") html = gapSheet();
     else if (n === "about") html = aboutSheet();
+    else if (n === "bodyinfo") html = bodyInfoSheet();
     if (!html) return "";
     var full = FULL[n] === 1;
     return '<div class="sl2-sheet' + (full ? " full" : "") + '" role="dialog" aria-modal="true" aria-labelledby="sl2-sheet-title" data-act="sheet-close" data-sheet-name="' + esc(n) + '"><div class="sl2-panel" tabindex="-1" data-stop="1"><div class="sl2-grip" data-drag="1"></div>' + html + "</div></div>";
@@ -1914,7 +1957,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var keepY = S.holdScroll && prevScroll ? prevScroll.scrollTop : null;
     S.holdScroll = false;
     var html;
-    try { html = '<div class="sl2-scroll">' + holdBanner() + page() + "</div>" + sheet() + shareSheet() + (S.quiz ? "" : nav()) + (S.toast ? '<div class="toast" data-toast="1">' + esc(S.toast) + "</div>" : ""); }
+    var offNav = !!(S.quiz || S.success || (S.tab === "calcola" && S.step >= 2));
+    try { html = '<div class="sl2-scroll">' + holdBanner() + page() + "</div>" + sheet() + shareSheet() + (offNav ? "" : nav()) + successOverlay() + recapOverlay() + (S.toast ? '<div class="toast" data-toast="1">' + esc(S.toast) + "</div>" : ""); }
     catch (e) {
       root.setAttribute("data-ready", "1");
       root.setAttribute("data-render-error", "1");
@@ -1929,7 +1973,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     root.innerHTML = html;
     root.setAttribute("data-ready", "1");
     root.setAttribute("data-tab", S.tab);
-    root.classList.toggle("nonav", !!S.quiz);
+    root.classList.toggle("nonav", !!offNav);
     if (focusId) {
       var el = document.getElementById(focusId);
       if (el) {
@@ -1954,6 +1998,20 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (nextScroll) nextScroll.scrollTop = keepY;
     }
     refreshInsets();
+    if (S.success) {
+      var okBtn = root.querySelector("[data-act='success-close']");
+      if (okBtn) okBtn.focus();
+    } else if (focusAfter === "corredo") {
+      focusAfter = "";
+      var backHead = root.querySelector(".sl2-hd h1, .sl2-bar h2, h1");
+      if (backHead) {
+        if (!backHead.hasAttribute("tabindex")) backHead.setAttribute("tabindex", "-1");
+        backHead.focus();
+      }
+    } else if (S.recap && S.recap.ready) {
+      var recapBtn = root.querySelector(".sl2-recap [data-act='recap-copy-text']");
+      if (recapBtn) recapBtn.focus();
+    }
   }
   function refFrom(el) {
     var u = el.getAttribute("data-u");
@@ -2012,12 +2070,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     reader.readAsText(file);
   }
   function goSearch() {
-    if (parseTyped(S.q) && S.calc.a1) {
-      S.step = (body() || S.sensor) ? 3 : 2;
-      if (S.step === 3) rememberCalc();
-      push();
-    }
-    render();
+    if (parseTyped(S.q) && S.calc.a1) openStep2(kit.bodyId, null);
+    else render();
   }
   var GUIDE_POINT = {
     crop: [
@@ -2051,7 +2105,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     blur: "L'apertura equivalente riguarda lo sfocato e la profondità di campo, non l'esposizione: sul sensore la luce per unità di superficie resta quella dell'f-number reale. Equivalente full frame = focale reale × crop e f-number × crop. Esempio della pagina: 23 mm f/1,8 su Fujifilm APS-C è circa 35 mm f/2,8. Chiudere il diaframma, allontanarsi o passare a un sensore più piccolo aumenta la zona nitida. Gli ISO e il tempo non cambiano lo sfocato.",
     formats: "Full frame (circa 36×24), APS-C (circa 23,5×15,6, con piccole differenze fra Fuji, Sony, Nikon e Canon) e Micro 4/3 (circa 17,3×13) sono rettangoli diversi. Il crop si calcola sulla diagonale. Due APS-C con millimetri diversi non hanno lo stesso fattore, per questo il corpo del catalogo conta più dell'etichetta.",
     ol: "OpticalLimits pubblica un voto complessivo e, quando ci sono, i sotto-punteggi di qualità ottica, costruzione e prezzo/qualità, più una citazione in inglese e il link alla recensione. SensorLens mostra il voto solo per le corrispondenze sicure e solo se l'indirizzo è https su opticallimits.com. Il prezzo RCE, quando c'è, è un altro dato e non entra nel voto.",
-    mounts: "Ogni corpo ha un attacco nativo: Fujifilm X non è Fujifilm G, Nikon Z non è Nikon F, Canon RF non è Canon EF, Sony E non è L-Mount. Il filtro mostra le ottiche di quell'attacco. Un adattatore non entra nel conto. Una lente di un altro attacco non va ricalcolata come se fosse montata: in quel caso l'app segna Attacco diverso e non mostra un equivalente finto."
+    mounts: "Ogni corpo ha un attacco nativo: Fujifilm X non è Fujifilm G, Nikon Z non è Nikon F, Canon RF non è Canon EF, Sony E non è L-Mount. Il filtro mostra le ottiche di quell'attacco. Un adattatore non entra nel conto. Nel calcolatore una lente di un altro attacco non viene ricalcolata: l'app segna Attacco diverso. In Cosa porto oggi mostra l'equivalente sul corpo attivo, con l'etichetta Attacco diverso."
   };
   var GUIDE_SRC = {
     crop: "Fonte: guida «Fattore di crop» della pagina e piè di pagina (diagonale del 36×24; 23 mm f/1,8 su Fujifilm APS-C ≈ 35 mm f/2,8).",
@@ -2084,32 +2138,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     return sheetHead('<span class="lth ic">' + icon(I.wide) + "</span>", "Per il buco", esc(gap.label)) +
       '<p class="sl2-note">Obiettivi del catalogo compatibili con l\'attacco del corpo attivo. Il buco è ' + esc(gap.label) + " Contano le lenti del corredo e, se importate, quelle viste negli EXIF.</p>" +
       (rows || '<p class="sl2-foot">Nessun obiettivo del catalogo per questo attacco.</p>');
-  }
-  function savedCalcs() {
-    return loadExtra().calcs || [];
-  }
-  function calcKey(c) {
-    try {
-      if (!c || typeof c !== "object") return "";
-      var f2 = safeF2(c.f1, c.f2);
-      return [c.f1, f2, c.a1, c.lensU || "", c.bodyId || ""].join("|");
-    } catch (e) { return ""; }
-  }
-  function calcIsSaved() {
-    var cur = { f1: S.calc.f1, f2: S.calc.f2 || S.calc.f1, a1: S.calc.a1, lensU: S.calc.lensU || "", bodyId: (body() && body().id) || "" };
-    if (!(cur.f1 > 0) || !(cur.a1 > 0)) return false;
-    return savedCalcs().some(function (c) { return calcKey(c) === calcKey(cur); });
-  }
-  function savedPage() {
-    var rows = savedCalcs();
-    var list = rows.map(function (c) {
-      var lens = c.lensU ? ownGet(lensByU, c.lensU) : null;
-      var cam = c.bodyId ? knownBody(c.bodyId) : null;
-      var title = lens ? shortLens(lens) : (Math.round(c.f1) + " mm " + L.formatF(c.a1));
-      return '<div class="sl2-row" data-saved="' + esc(c.id) + '"><button type="button" class="tx" data-act="saved-open-one" data-id="' + esc(c.id) + '"><b>' + esc(title) + "</b><span class=\"meta\">" + esc(cam ? cam.n : "Senza corpo") + "</span></button>" +
-        '<button type="button" data-act="saved-del" data-id="' + esc(c.id) + '" aria-label="Elimina">' + icon(I.x) + "</button></div>";
-    }).join("");
-    return bar("Calcoli salvati", "back") + '<div class="sl2-main" data-saved="1">' + (list || '<p class="sl2-foot">Nessun calcolo salvato.</p>') + "</div>";
   }
   function syncKitSys() {
     (kit.kits || []).forEach(function (k) {
@@ -2207,7 +2235,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var out = {};
     var any = false;
     if (Object.prototype.hasOwnProperty.call(data, "targets")) { out.targets = data.targets; any = true; }
-    if (Object.prototype.hasOwnProperty.call(data, "calcs")) { out.calcs = data.calcs; any = true; }
     if (Object.prototype.hasOwnProperty.call(data, "streak")) { out.streak = data.streak; any = true; }
     return any ? out : null;
   }
@@ -2494,8 +2521,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     g.font = "500 32px sans-serif";
     g.fillStyle = kit.theme === "dark" ? "#D9D4FF" : "#C7BBFF";
     g.fillText("Scarica SensorLens", 80, 1200);
-    g.font = "500 28px sans-serif";
-    g.fillText(PLAY_STORE_URL, 80, 1260);
     return cv;
   }
   function shareProfile() {
@@ -2554,7 +2579,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function onClick(e) {
     var btn = e.target.closest("[data-act]");
     if (!btn || !root.contains(btn)) return;
-    if (btn.classList.contains("sl2-sheet") && e.target.closest("[data-stop]")) return;
+    if ((btn.classList.contains("sl2-sheet") || btn.classList.contains("sl2-recap")) && e.target.closest("[data-stop]")) return;
     var act = btn.getAttribute("data-act");
     if (act === "tab") return goTab(btn.getAttribute("data-tab"));
     if (act === "open-exif") { S.exifErrors = []; openSheet("exif"); return; }
@@ -2564,18 +2589,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return;
     }
     if (act === "back") {
+      if (S.success) { closeSuccess(); return; }
+      if (S.recap) { closeShare(); return; }
       if (depth > 0) history.back();
-      else if (S.returnGuide) {
-        var backGuide = S.returnGuide;
-        S.returnGuide = "";
-        S.tab = "guida";
-        S.guide = backGuide;
-        S.step = 1;
-        S.sheet = null;
-        S.sub = null;
-        S.quiz = false;
-        render();
-      } else { S.step = 1; S.sheet = null; S.sub = null; S.guide = null; S.quiz = false; render(); }
+      else if (S.tab === "calcola" && S.step > 1) { S.step -= 1; replaceNav(); }
+      else { S.step = 1; S.sheet = null; S.sub = null; S.guide = null; S.quiz = false; render(); }
       return;
     }
     if (act === "preset") {
@@ -2601,38 +2619,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       render();
       return;
     }
-    if (act === "saved-open") { S.tab = "corredo"; S.sub = "saved"; S.sheet = null; push(); render(); return; }
-    if (act === "save-calc") {
-      var exs = loadExtra();
-      var cur = { f1: S.calc.f1, f2: S.calc.f2 || S.calc.f1, a1: S.calc.a1, lensU: S.calc.lensU || null, bodyId: (body() && body().id) || null };
-      if (!(cur.f1 > 0) || !(cur.a1 > 0)) return;
-      var hit = exs.calcs.filter(function (c) { return calcKey(c) === calcKey(cur); })[0];
-      if (hit) exs.calcs = exs.calcs.filter(function (c) { return c.id !== hit.id; });
-      else exs.calcs.unshift({ id: "c-" + Math.random().toString(36).slice(2, 10), f1: cur.f1, f2: cur.f2, a1: cur.a1, lensU: cur.lensU, bodyId: cur.bodyId });
-      saveExtra();
-      S.toast = hit ? "Calcolo tolto" : "Calcolo salvato";
-      render();
-      return;
-    }
-    if (act === "saved-open-one") {
-      var one = savedCalcs().filter(function (c) { return c.id === btn.getAttribute("data-id"); })[0];
-      if (!one) return;
-      S.calc = { f1: one.f1, f2: safeF2(one.f1, one.f2), a1: one.a1, lensU: one.lensU || null };
-      if (knownBody(one.bodyId)) applyBody(one.bodyId);
-      S.tab = "calcola";
-      S.sub = null;
-      S.step = (body() || S.sensor) ? 3 : 2;
-      push();
-      render();
-      return;
-    }
-    if (act === "saved-del") {
-      var exd = loadExtra();
-      exd.calcs = exd.calcs.filter(function (c) { return c.id !== btn.getAttribute("data-id"); });
-      saveExtra();
-      render();
-      return;
-    }
     if (act === "share-result") { shareResult(); return; }
     if (act === "body-clear") {
       kit.bodyId = null;
@@ -2654,7 +2640,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "guide-more") { S.guideMore = !S.guideMore; S.holdScroll = true; render(); return; }
     if (act === "bag-go") {
-      if (!S.bagSel.length) return;
+      var bagChosen = ownedLenses().filter(function (l) { return S.bagSel.indexOf(l.u || l.id) >= 0; });
+      if (!bagChosen.length || bagChosen.some(function (l) { return !lensFits(l); })) return;
       S.sheet = null;
       S.tab = "corredo";
       S.sub = "bagok";
@@ -2664,7 +2651,16 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "bag-home") { S.sub = null; S.sheet = null; render(); return; }
     if (act === "quiz-guide") { S.quiz = false; S.tab = "guida"; S.guide = null; render(); return; }
-    if (act === "quiz-share") { shareText(quizShareText()); return; }
+    if (act === "quiz-share" || act === "quiz-recap") { openRecap("quiz"); return; }
+    if (act === "bag-recap") { openRecap("bag"); return; }
+    if (act === "recap-close" || act === "success-close") {
+      if (act === "success-close") closeSuccess();
+      else closeShare();
+      return;
+    }
+    if (act === "recap-copy-text") { copyRecapText(); return; }
+    if (act === "recap-copy-image") { copyRecapImage(); return; }
+    if (act === "recap-more") { shareRecapOut(); return; }
     if (act === "share-close") { S.shareText = ""; render(); return; }
     if (act === "search-go") {
       e.preventDefault();
@@ -2673,18 +2669,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "pick-lens") {
       pickLens(btn.getAttribute("data-u"));
-      S.step = (body() || S.sensor) ? 3 : 2;
-      if (S.step === 3) rememberCalc();
-      push();
-      render();
+      openStep2(kit.bodyId, null);
       return;
     }
     if (act === "resume" && kit.lastCalc) {
       S.calc = { f1: kit.lastCalc.f1, f2: kit.lastCalc.f2, a1: kit.lastCalc.a1, lensU: kit.lastCalc.lensU };
-      if (knownBody(kit.lastCalc.bodyId)) kit.bodyId = kit.lastCalc.bodyId;
-      S.step = 3;
-      push();
-      render();
+      var resumeBody = knownBody(kit.lastCalc.bodyId) ? kit.lastCalc.bodyId : (kit.lastCalc.sensorId ? null : (knownBody(kit.bodyId) ? kit.bodyId : null));
+      var resumeSensor = resumeBody ? null : (kit.lastCalc.sensorId || null);
+      openStep2(resumeBody, resumeSensor);
       return;
     }
     if (act === "body") {
@@ -2692,9 +2684,26 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (!knownBody(picked)) return;
       applyBody(picked);
       save();
-      S.sheet = null;
-      if (S.tab === "calcola" && S.calc.f1 && S.calc.a1) { S.step = 3; rememberCalc(); }
-      settle();
+      closeSheet();
+      return;
+    }
+    if (act === "body-open") {
+      var infoId = btn.getAttribute("data-id");
+      if (!knownBody(infoId)) return;
+      S.bodyInfo = infoId;
+      openSheet("bodyinfo");
+      return;
+    }
+    if (act === "step2-cambia") {
+      S.calcBodyId = null;
+      S.calcSensorId = null;
+      S.pickBody = null;
+      S.pinBody = null;
+      S.sensor = null;
+      S.step = 1;
+      S.tab = "calcola";
+      S.step2From = "";
+      replaceNav();
       return;
     }
     if (act === "sc-mount") {
@@ -2713,14 +2722,20 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return;
     }
     if (act === "scelta-go") {
+      var goLens = currentLens();
       if (S.pickBody && knownBody(S.pickBody)) {
         var goCam = knownBody(S.pickBody);
-        if (currentLens() && !lensFits(currentLens(), goCam)) return;
+        if (goLens && !lensFits(goLens, goCam)) return;
+        S.calcBodyId = S.pickBody;
+        S.calcSensorId = null;
         applyBody(S.pickBody);
         save();
-      } else if (!S.sensor) return;
-      else if (currentLens() && !lensFits(currentLens())) return;
-      S.pickBody = null;
+      } else if (S.sensor && sensorById(S.sensor.id)) {
+        if (goLens && !formatAcceptsMount(S.sensor, goLens.m)) return;
+        S.calcBodyId = null;
+        S.calcSensorId = S.sensor.id;
+      } else return;
+      S.pinBody = null;
       S.step = 3;
       rememberCalc();
       push();
@@ -2742,6 +2757,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (sname === "bag") { S.bagScn = S.bagScn || "ritstreet"; if (!S.bagSel.length) S.bagSel = bagAuto(S.bagScn); }
       if (sname === "swap") { S.simId = S.simId && knownBody(S.simId) ? S.simId : null; }
       if (sname === "add") { S.lastAdded = null; S.addMount = ""; }
+      if (sname === "ol") S.olU = null;
       openSheet(sname);
       return;
     }
@@ -2759,9 +2775,29 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       openSheet("ol");
       return;
     }
-    if (act === "add-owned") { addOwned(refFrom(btn)); S.fromEsplora = null; S.sheet = null; S.tab = "corredo"; S.sub = "owned"; settle(); return; }
+    if (act === "add-owned") {
+      if (S.success) return;
+      addOwned(refFrom(btn));
+      S.tab = "corredo";
+      S.sub = "owned";
+      S.sheet = null;
+      S.fromEsplora = null;
+      replaceNav();
+      showSuccess("add-owned");
+      return;
+    }
     if (act === "add-wish") { addWish(btn.getAttribute("data-u")); S.fromEsplora = null; S.sheet = null; S.tab = "corredo"; S.sub = "wish"; settle(); return; }
-    if (act === "dock-own") { if (S.fromEsplora) addOwned({ u: S.fromEsplora }); S.fromEsplora = null; settle(); return; }
+    if (act === "dock-own") {
+      if (S.success) return;
+      if (S.fromEsplora) addOwned({ u: S.fromEsplora });
+      S.tab = "corredo";
+      S.sub = "owned";
+      S.sheet = null;
+      S.fromEsplora = null;
+      replaceNav();
+      showSuccess("dock-own");
+      return;
+    }
     if (act === "dock-wish") { if (S.fromEsplora) addWish(S.fromEsplora); S.fromEsplora = null; S.sub = "wish"; settle(); return; }
     if (act === "remove-owned") {
       removeOwned(refFrom(btn) || {});
@@ -2770,13 +2806,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return;
     }
     if (act === "bought") {
+      if (S.success) return;
       var u = btn.getAttribute("data-u");
       kit.wish = kit.wish.filter(function (r) { return r.u !== u; });
       if (!hasRef(kit.owned, { u: u })) kit.owned.push({ u: u });
       kit.example = false;
       save();
+      S.tab = "corredo";
       S.sub = "owned";
-      render();
+      S.sheet = null;
+      S.fromEsplora = null;
+      replaceNav();
+      showSuccess("bought");
       return;
     }
     if (act === "view") { S.sub = btn.getAttribute("data-view") === "wish" ? "wish" : null; render(); return; }
@@ -2934,7 +2975,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (act === "example") { loadExample(); return; }
     if (act === "export-unreadable") { exportUnreadable(); return; }
     if (act === "restart-hold") { pendingImport = null; S.holdAsk = "restart"; render(); return; }
-    if (act === "hold-no") { pendingImport = null; pendingGuides = null; pendingExtra = null; S.holdAsk = ""; render(); return; }
+    if (act === "hold-no") { pendingImport = null; pendingExtra = null; S.holdAsk = ""; render(); return; }
     if (act === "hold-yes") {
       if (S.holdAsk === "import" && pendingImport) { applyImport(pendingImport); return; }
       resetKit();
@@ -2955,54 +2996,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       render();
       return;
     }
-    if (act === "mark") {
-      var mid = btn.getAttribute("data-guide");
-      var ex = loadExtra();
-      var at2 = ex.marks.indexOf(mid);
-      if (at2 >= 0) {
-        ex.marks.splice(at2, 1);
-        saveExtra();
-        showToast("Rimossa dai salvati");
-      } else if (GUIDES.some(function (x) { return x.id === mid; })) {
-        ex.marks.push(mid);
-        saveExtra();
-        showToast("Scheda salvata");
-      }
-      return;
-    }
     if (act === "guide-lens") {
       var glens = resolve(refFrom(btn));
       if (!glens) return;
-      S.quiz = false;
-      S.guide = null;
-      S.tab = "calcola";
-      S.sheet = null;
       S.calc = { f1: glens.f1, f2: glens.f2 || glens.f1, a1: glens.a1, lensU: glens.u || null };
-      S.step = (body() || S.sensor) ? 3 : 2;
-      if (S.step === 3) rememberCalc();
-      push();
-      render();
+      openStep2(kit.bodyId, null, "guida");
       return;
     }
     if (act === "guide-search") { S.gsearch = !S.gsearch; if (!S.gsearch) S.gq = ""; render(); var gi = document.getElementById("sl2-gq"); if (gi) gi.focus(); return; }
-    if (act === "guide-try") {
-      var gf = parseFloat(btn.getAttribute("data-f"));
-      var ga = parseFloat(btn.getAttribute("data-a"));
-      var gf2 = parseFloat(btn.getAttribute("data-f2"));
-      var gu = btn.getAttribute("data-u") || "";
-      if (!(gf > 0) || !(ga > 0)) return;
-      S.returnGuide = btn.getAttribute("data-back") || "";
-      S.quiz = false;
-      S.guide = null;
-      S.tab = "calcola";
-      S.sheet = null;
-      S.calc = { f1: gf, f2: gf2 > 0 ? gf2 : gf, a1: ga, lensU: gu || null };
-      S.step = body() ? 3 : 2;
-      if (S.step === 3) rememberCalc();
-      push();
-      render();
-      return;
-    }
     if (act === "quiz-start") {
       S.quizIds = drawQuiz();
       S.quizLog = [];
@@ -3168,7 +3169,6 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           render();
           return;
         }
-        pendingGuides = data && Array.isArray(data.savedGuides) ? data.savedGuides.slice() : null;
         pendingExtra = extraFromBackup(data);
         if (holdStores && !copyIsSafe()) {
           pendingImport = parsed;
@@ -3192,10 +3192,191 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       render();
     }
   }
-  function shareResult() {
+  var SUCCESS_COPY = {
+    bought: ["Complimenti per il nuovo acquisto!", "Non dirlo a tua moglie o a tuo marito 😉"],
+    "add-owned": ["Aggiunto al corredo!", "Un obiettivo in più. La borsa non è mai abbastanza grande, vero?"],
+    "dock-own": ["Già nel tuo corredo!", "Lo sapevo che l'avevi già. Segnato, e un acquisto risparmiato."]
+  };
+  function showSuccess(kind) {
+    var copy = SUCCESS_COPY[kind];
+    if (!copy || S.success) return;
+    S.success = { kind: kind, title: copy[0], line: copy[1] };
+    clearTimeout(successTimer);
+    successTimer = setTimeout(function () { closeSuccess(); }, 4000);
+    push();
+    render();
+  }
+  function closeSuccess() {
+    clearTimeout(successTimer);
+    successTimer = 0;
+    if (!S.success) return;
+    focusAfter = "corredo";
+    if (depth > 0) history.back();
+    else { S.success = null; render(); }
+  }
+  function successOverlay() {
+    if (!S.success) return "";
+    return '<div class="sl2-success" role="dialog" aria-modal="true" aria-labelledby="sl2-success-title" data-success="' + esc(S.success.kind) + '"><div class="card"><h2 id="sl2-success-title">' + esc(S.success.title) + '</h2><p role="status">' + esc(S.success.line) + '</p><button type="button" class="cta" data-act="success-close">Torna al corredo</button></div></div>';
+  }
+  function bagShareText() {
+    var pickd = ownedLenses().filter(function (l) { return S.bagSel.indexOf(l.u || l.id) >= 0; });
     var b = body();
+    return "Borsa del giorno (SensorLens)" + (b ? " su " + b.n : "") + "\n" + pickd.map(function (l) {
+      var p = eqParts(l);
+      return shortLens(l) + ": " + p.eq + " " + p.ap;
+    }).join("\n") + "\n" + SHARE_CTA + "\n" + APP_URL;
+  }
+  function recapCard(kind) {
+    var cv = document.createElement("canvas");
+    cv.width = 1080;
+    cv.height = 1350;
+    var g = cv.getContext("2d");
+    if (!g) return null;
+    var grad = g.createLinearGradient(0, 0, 1080, 1350);
+    grad.addColorStop(0, "#4C38D4");
+    grad.addColorStop(1, "#6D3AED");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 1080, 1350);
+    g.fillStyle = "#ffffff";
+    g.font = "700 54px sans-serif";
+    g.fillText("SensorLens", 80, 140);
+    g.font = "600 36px sans-serif";
+    if (kind === "quiz") {
+      var round = quizRound();
+      g.fillText(S.quizScore + " su " + round.length, 80, 480);
+      g.font = "700 48px sans-serif";
+      wrapFill(g, quizVerdict(S.quizScore, round.length), 80, 560, 920, 64);
+    } else {
+      var cam = body();
+      g.fillText(cam ? cam.n : "Borsa del giorno", 80, 280);
+      var y = 380;
+      ownedLenses().filter(function (l) { return S.bagSel.indexOf(l.u || l.id) >= 0; }).forEach(function (l) {
+        var p = eqParts(l);
+        g.font = "600 32px sans-serif";
+        g.fillText(shortLens(l) + "   " + p.eq + "   " + p.ap, 80, y);
+        y += 52;
+      });
+    }
+    g.font = "600 32px sans-serif";
+    g.fillStyle = "#EDE7FF";
+    g.fillText("Scarica SensorLens", 80, 1240);
+    return cv;
+  }
+  function wrapFill(g, text, x, y, max, lh) {
+    var line = "";
+    String(text || "").split(" ").forEach(function (w) {
+      var test = line ? line + " " + w : w;
+      if (g.measureText(test).width > max && line) { g.fillText(line, x, y); line = w; y += lh; }
+      else line = test;
+    });
+    if (line) g.fillText(line, x, y);
+  }
+  function openRecap(kind) {
+    S.recap = { kind: kind, ready: false, mode: "download" };
+    push();
+    render();
+    var cv = recapCard(kind);
+    if (!cv || !cv.toBlob) return;
+    cv.toBlob(function (blob) {
+      if (!S.recap || S.recap.kind !== kind || !blob) return;
+      if (recapUrl) URL.revokeObjectURL(recapUrl);
+      recapUrl = URL.createObjectURL(blob);
+      var file = null;
+      try { file = new File([blob], "sensorlens.png", { type: "image/png" }); } catch (e) { file = null; }
+      var mode = "download";
+      try {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) mode = "file";
+        else if (navigator.share) mode = "text";
+      } catch (e2) { mode = "download"; }
+      S.recap.blob = blob;
+      S.recap.file = file;
+      S.recap.mode = mode;
+      S.recap.ready = true;
+      render();
+    }, "image/png");
+  }
+  function closeShare() {
+    if (!S.recap) return;
+    if (depth > 0) history.back();
+    else { S.recap = null; render(); }
+  }
+  function recapOverlay() {
+    if (!S.recap) return "";
+    var ready = !!S.recap.ready;
+    var img = recapUrl && ready ? '<img alt="Anteprima della card" src="' + recapUrl + '" data-recap-img="1">' : "";
+    var hold = window.isSecureContext ? "" : '<p data-recap-hold="1">Tieni premuto sull\'immagine per salvarla</p>';
+    var third = S.recap.mode === "download" ? "Scarica immagine" : "Altre app...";
+    return '<div class="sl2-recap" role="dialog" aria-modal="true" aria-labelledby="sl2-recap-title" data-act="recap-close"><div class="panel" data-stop="1"><h2 id="sl2-recap-title">Condividi</h2>' +
+      img + hold +
+      '<button type="button" class="cta" data-act="recap-copy-text"' + (ready ? "" : " disabled") + ">Copia testo</button>" +
+      '<button type="button" class="cta ghost" data-act="recap-copy-image"' + (ready ? "" : " disabled") + ">" + (ready ? "Copia immagine" : "Preparo l'immagine") + "</button>" +
+      '<button type="button" class="cta ghost" data-act="recap-more"' + (ready ? "" : " disabled") + ">" + third + "</button>" +
+      '<button type="button" class="cta ghost" data-act="recap-close">Chiudi</button></div></div>';
+  }
+  function copyRecapText() {
+    if (!S.recap || !S.recap.ready) return;
+    var text = S.recap.kind === "quiz" ? quizShareText() : bagShareText();
+    var copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        var pending = navigator.clipboard.writeText(text);
+        copied = true;
+        if (pending && pending.catch) pending.catch(function () { copyInsetsFallback(text); });
+      } catch (e) { copied = false; }
+    }
+    if (!copied && !copyInsetsFallback(text)) S.shareText = text;
+    var back = document.querySelector("[data-act='recap-copy-text']");
+    if (back) back.focus();
+    showToast("Copiato negli appunti");
+  }
+  function copyRecapImage() {
+    if (!S.recap || !S.recap.blob) return;
+    var blob = S.recap.blob;
+    if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+      try {
+        var item = new ClipboardItem({ "image/png": Promise.resolve(blob) });
+        var pending = navigator.clipboard.write([item]);
+        if (pending && pending.then) pending.then(function () { showToast("Immagine copiata"); }, function () { showToast("Immagine pronta"); });
+        else showToast("Immagine copiata");
+        return;
+      } catch (e) {}
+    }
+    showToast("Immagine pronta");
+  }
+  function shareRecapOut() {
+    if (!S.recap || !S.recap.ready) return;
+    var mode = S.recap.mode;
+    var text = S.recap.kind === "quiz" ? quizShareText() : bagShareText();
+    if (mode === "file" && S.recap.file && navigator.share) {
+      var pending = null;
+      try { pending = navigator.share({ files: [S.recap.file], title: "SensorLens", text: text }); }
+      catch (err) { if (!(err && err.name === "AbortError")) closeShare(); return; }
+      if (pending && pending.then) pending.then(function () { closeShare(); }, function (err) { if (!(err && err.name === "AbortError")) closeShare(); });
+      return;
+    }
+    if (mode === "text" && navigator.share) {
+      var pendingText = null;
+      try { pendingText = navigator.share({ title: "SensorLens", text: text }); }
+      catch (err2) { if (!(err2 && err2.name === "AbortError")) closeShare(); return; }
+      if (pendingText && pendingText.then) pendingText.then(function () { closeShare(); }, function (err) { if (!(err && err.name === "AbortError")) closeShare(); });
+      return;
+    }
+    try {
+      var a = document.createElement("a");
+      a.href = recapUrl;
+      a.download = "sensorlens.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {}
+    closeShare();
+  }
+  function shareResult() {
+    var cam = calcCam();
+    var fmt = calcFormat();
     var text = "Calcolo SensorLens: " + Math.round(S.calc.f1) + " mm " + L.formatF(S.calc.a1);
-    if (b) text += " su " + b.n + " (" + L.formatIt(crop(), 3) + "×)";
+    if (cam) text += " su " + cam.n + " (" + L.formatIt(calcCrop(), 3) + "×)";
+    else if (fmt) text += " su " + fmt.name + " (" + L.formatIt(calcCrop(), 3) + "×)";
     text += "\n" + SHARE_CTA + "\n" + APP_URL;
     shareText(text);
   }
@@ -3379,8 +3560,10 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     area.style.position = "fixed";
     area.style.left = "-9999px";
     document.body.appendChild(area);
-    try { area.focus(); area.select(); document.execCommand("copy"); } catch (e) {}
+    var ok = false;
+    try { area.focus(); area.select(); ok = document.execCommand("copy"); } catch (e) { ok = false; }
     area.remove();
+    return !!ok;
   }
   function installInsets() {
     try { if (/(?:\?|&)debug=insets(?:&|$)/.test(String(location.search || ""))) debugInsetsOn = true; }
@@ -3452,6 +3635,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     document.addEventListener("keydown", function (ev) {
       if (!document.documentElement.classList.contains("sl2")) return;
       if (ev.key !== "Escape") return;
+      if (S.success) { ev.preventDefault(); closeSuccess(); return; }
+      if (S.recap) { ev.preventDefault(); closeShare(); return; }
       if (S.shareText) {
         ev.preventDefault();
         S.shareText = "";
@@ -3507,30 +3692,19 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         S.guide = st.guide || null;
         S.quiz = st.quiz === true;
       }
-      if (S.returnGuide && leaving.tab === "calcola" && leaving.step > 1 && !leaving.sheet && !leaving.quiz) {
-        var gid = S.returnGuide;
-        S.returnGuide = "";
-        S.tab = "guida";
-        S.guide = gid;
-        S.step = 1;
-        S.sheet = null;
-        S.sub = null;
-        S.quiz = false;
-        replaceNav();
-        render();
-        return;
-      }
-      if (leaving.tab === "calcola" && !leaving.sheet && !leaving.quiz && leaving.step > 1) {
-        var want = leaving.step - 1;
-        if (S.tab !== "calcola" || S.step !== want || S.sheet) {
-          S.tab = "calcola";
-          S.step = want;
-          S.sheet = null;
-          S.sub = null;
-          S.guide = null;
-          S.quiz = false;
+      clearTimeout(successTimer);
+      successTimer = 0;
+      S.success = null;
+      S.recap = null;
+      S.step2From = st && st.step2From ? st.step2From : "";
+      if (S.sub !== "wish" && S.sub !== "analisi" && S.sub !== "bagok" && S.sub !== "match" && S.sub !== "owned") S.sub = null;
+      if (S.tab === "calcola" && !S.sheet && !S.quiz) {
+        var calcOk = !!(S.calc && S.calc.f1 > 0 && S.calc.a1 > 0);
+        var subjectOk = !!(S.calcBodyId || S.calcSensorId);
+        if ((S.step === 3 && !(calcOk && subjectOk)) || (S.step === 2 && !calcOk)) {
+          S.step = 1;
           replaceNav();
-        }
+        } else if (S.step === 2 && subjectOk) restoreStep2Selection();
       }
       render();
     });
