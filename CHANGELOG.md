@@ -34,6 +34,14 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 ### Fixed
 
 - The About sheet rows for the GitHub repository and the privacy page are one line again: an icon, the title above the subtitle, and a chevron on the right, in the app colors, with no underline. Light and dark both use those colors.
+- The share sheet preview is a data URL image. The page policy allows `data:` images and blocks `blob:` images, so the card was a broken image on a phone even though copy and share still worked. Si parte and the mini quiz both use it.
+- Esplora Corpi uses the same card, chip row, format tiles and bottom sheet as Obiettivi. The sheet keeps Imposta come corpo and adds Compra su RCE with the price range. A body is not added to the kit lists.
+- The success page is a full-screen purple page with a short entrance animation, the site purple, and Torna al corredo. It still closes on its own after a few seconds.
+- Calcola step 1 suggestions stay inside the step card. Long names ellipsize, and the rows use the same inset as the search field.
+- Calcola search looks through the whole lens catalogue. It ignores the remembered body and the Esplora chips. A number on its own still matches focal length.
+- Step 2 opens with nothing selected, so Vedi il risultato stays off until a camera or a format is chosen. A quick-recall card offers the remembered camera, or the camera or format from Ripeti l'ultimo calcolo. An incompatible mount keeps that card and shows it disabled, with Attacco diverso. The camera is saved only when the result opens.
+- Corredo can remove the active body with Elimina, the same kind of action as Rimuovi on a lens. That clears the saved body and the screens that name it.
+- Copertura focale with no owned lenses shows Aggiungi un obiettivo per vedere la copertura instead of a filled middle and a gap count. The bar reads the owned lenses and the current body's crop, not the wishlist or EXIF matches.
 
 ## [2.2.0] - 2026-12-04
 

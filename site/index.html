@@ -1378,7 +1378,7 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 button{cursor:pointer;border:0;background:transparent;padding:0}
 #sl2 svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 #sl2 .sl2-logo{width:32px;height:32px;flex:none;display:block}
-#sl2 .sl2-main{padding:0 14px}
+#sl2 .sl2-main{padding:0 14px;min-width:0}
 #sl2 .card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:14px}
 #sl2 h2{margin:0;letter-spacing:-.02em}
 
@@ -1396,7 +1396,7 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .sl2-hero h1 em{font-style:normal;color:#A99EFF}
 #sl2 .sl2-hero p{margin:8px 0 0;color:#E4E2F4;font-size:15px;line-height:1.35;text-shadow:0 1px 3px #070B1Ccc}
 #sl2 .sl2-overlap{margin-top:-48px;position:relative;z-index:2}
-#sl2 .start{padding:16px;border-radius:22px;box-shadow:var(--sh2)}
+#sl2 .start{padding:16px;border-radius:22px;box-shadow:var(--sh2);min-width:0;overflow:hidden}
 #sl2 .sl2-stepper{display:flex;gap:6px}
 #sl2 .sl2-stepper i{flex:1;height:6px;border-radius:6px;background:#E4DFF0;display:block;position:relative;overflow:hidden}
 #sl2 .sl2-stepper i.on{background:var(--acc)}
@@ -1517,6 +1517,7 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .sl2-mini{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:16px 4px 8px}
 #sl2 .mount-hint{margin:4px 4px 10px;font-size:13.5px;font-weight:650;line-height:1.35;color:#A55A0B}
 #sl2 .sl2-genres{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#sl2 .sl2-genres[data-body-formats]{grid-template-columns:repeat(3,1fr)}
 #sl2 .g4{height:92px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink);padding:6px 2px}
 #sl2 .g4 .ic{width:40px;height:40px;border-radius:12px;background:var(--accSoft);color:var(--acc);display:grid;place-items:center}
 #sl2 .g4 .ic svg{width:22px;height:22px}
@@ -1568,6 +1569,8 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .bodyw b{display:block;font-weight:750;font-size:17px}
 #sl2 .bodyw small{display:block;font-weight:600;font-size:12.5px;color:#EDE9FF}
 #sl2 .bodyw .chg{margin-left:auto;height:40px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--acc);font-weight:700;font-size:13px}
+#sl2 .bodyw .drop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:16px;background:#ffffff22;color:#fff;font-weight:750}
+#sl2 .bodyw .drop svg{width:17px;height:17px;stroke-width:2.2}
 #sl2 .covw{margin-top:12px;padding:10px 12px 8px}
 #sl2 .covw .h{display:flex;align-items:center;gap:8px}
 #sl2 .covw .h b{flex:1;min-width:0;font-weight:700;font-size:15px;letter-spacing:-.02em;white-space:nowrap}
@@ -1669,7 +1672,8 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .prog2 .tm{height:32px;padding:0 12px;border-radius:999px;background:#ffffff26;font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 #sl2 .prog2 .tm svg{width:16px;height:16px}
 #sl2 .sl2-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#sl2 #sl2-hits{display:grid;gap:8px;margin-top:10px}
+#sl2 #sl2-hits{display:grid;gap:8px;margin-top:10px;min-width:0}
+#sl2 #sl2-hits > *{min-width:0;max-width:100%}
 #sl2 .gl{display:grid;gap:8px}
 #sl2 .gcard{width:100%;height:68px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);display:flex;align-items:center;gap:12px;padding:0 10px;text-align:left;color:var(--ink)}
 #sl2 .gcard.next{border:2px solid var(--acc)}
@@ -1906,6 +1910,14 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .cam.on{border:2px solid var(--acc);background:#F7F5FF}
 #sl2 .cam.on .rad{border:0;background:var(--acc)}
 #sl2 .cam.on .rad svg{width:16px;height:16px;stroke:#fff;stroke-width:3}
+#sl2 .recall{width:100%;min-height:64px;margin:12px 0 4px;border-radius:18px;background:#fff;border:1.5px solid var(--acc);display:flex;align-items:center;gap:12px;padding:0 14px;text-align:left;color:var(--ink);box-shadow:0 8px 20px #4F3AD626}
+#sl2 .recall .ico{width:44px;height:44px;border-radius:13px;background:var(--accSoft);color:var(--acc);display:grid;place-items:center;overflow:hidden;flex:none}
+#sl2 .recall .ico img{width:100%;height:100%;object-fit:contain;padding:3px}
+#sl2 .recall .ico svg{width:22px;height:22px}
+#sl2 .recall .t{flex:1;min-width:0}
+#sl2 .recall b{display:block;font-weight:750;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sl2 .recall small{display:block;font-weight:600;font-size:12.5px;color:var(--mut)}
+#sl2 .recall.blocked,#sl2 .recall:disabled{opacity:.72;border-style:dashed;box-shadow:none}
 
 /* Aggiungi rapido */
 #sl2 .bdone{display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;min-height:56px;margin-top:12px}
@@ -2227,10 +2239,12 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .catseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 0 4px;padding:4px;border-radius:16px;background:var(--ivory)}
 #sl2 .catseg button{min-height:40px;border-radius:12px;font-weight:750;color:var(--mut)}
 #sl2 .catseg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
-#sl2 .bodycard img{width:48px;height:48px;object-fit:contain;border-radius:10px;flex:none;background:var(--ivory)}
-#sl2 .bodycard .tx{flex:1;min-width:0}
-#sl2 .bodycard button{flex:none;min-height:36px;padding:0 10px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;font-size:12.5px}
-#sl2 .bodycard button:disabled{background:var(--accSoft);color:var(--acc)}
+#sl2 .bodycard .lth{background:var(--ivory)}
+#sl2 .bodycard .lth img{width:100%;height:100%;object-fit:contain;padding:4px}
+#sl2 .sl2-sbar a.buy{min-height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;background:#1E8E5A;color:#fff;text-decoration:none;font-weight:750;box-shadow:0 6px 16px #1E8E5A44}
+#sl2 .sl2-sbar a.buy span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+#sl2 .sl2-sbar a.buy small{font-weight:650;font-size:12px}
+#sl2 .sl2-sbar a.buy svg{width:18px;height:18px;stroke-width:2.2}
 #sl2 .guide-long .src{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
 #sl2 .preset-go{margin-top:10px}
 #sl2 .sl2-preset.on{border:2px solid var(--acc)}
@@ -2241,10 +2255,12 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .toast{position:absolute;left:16px;right:16px;bottom:calc(var(--sl2-nav-h) + 16px);z-index:50;background:#12142C;color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;text-align:center}
 #sl2.nonav .toast{bottom:calc(var(--sl2-nav-pad) + 16px)}
 #sl2 .cam.pin{display:flex;align-items:center;gap:10px;min-height:64px;margin:8px 0;padding:8px 12px;border-radius:16px;border:1px dashed var(--line);opacity:.72}
-#sl2 .sl2-success{position:absolute;inset:0;z-index:70;display:grid;place-items:center;background:rgba(18,20,44,.55);padding:24px}
-#sl2 .sl2-success .card{width:min(100%,360px);padding:28px 22px;text-align:center;border-radius:24px}
-#sl2 .sl2-success h2{margin:0 0 8px;font-size:24px}
-#sl2 .sl2-success p{margin:0 0 18px}
+@keyframes sl2-pop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+html.sl2 #sl2 .sl2-success{position:absolute;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background-color:#4F3AD6;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);color:#fff;animation:sl2-pop .45s ease}
+html.sl2 #sl2 .sl2-success .card{width:min(100%,360px);padding:28px 22px;text-align:center;border-radius:24px;background:transparent;color:#fff;box-shadow:none;border:0}
+html.sl2 #sl2 .sl2-success h2{margin:0 0 8px;font-size:24px;color:#fff}
+html.sl2 #sl2 .sl2-success p{margin:0 0 18px;color:#fff}
+html.sl2 #sl2 .sl2-success .cta{background:#fff;color:#4F3AD6}
 #sl2 .sl2-recap{position:absolute;inset:0;z-index:70;display:flex;align-items:flex-end;background:rgba(18,20,44,.55)}
 #sl2 .sl2-recap .panel{width:100%;background:#fff;color:#12142C;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + var(--sl2-nav-pad));display:grid;gap:8px}
 #sl2 .sl2-recap img{width:100%;max-height:42vh;object-fit:contain;border-radius:16px;background:#241B4E}
@@ -2263,7 +2279,7 @@ html.sl2[data-theme="light"]{color-scheme:light}
 html.sl2[data-theme="dark"]{color-scheme:dark}
 html.sl2[data-theme="dark"],html.sl2[data-theme="dark"] body{background:#12142C}
 html.sl2[data-theme="dark"] #sl2{--bg:#12142C;--ivory:#1A1E36;--ink:#F4F1FA;--mut:#C8C6DC;--line:#3A3E58;--accSoft:#2A2458;color:#F4F1FA}
-html.sl2[data-theme="dark"] #sl2 :is(.card,.sl2-panel,.sl2-nav,.sl2-row,.sl2-preset:not(.hot),.chip:not(.on),.sl2-resume,.sl2-search,.sl2-top,.g4:not(.on),.gcard,.tip,.an:not(.ok):not(.bad),.wc,.inv,.segw,.pick2,.olr,.sl2-qopt,.lth,.brandpill,.ring i,.pt,.guide-long,.pt-more,.qrec,.sl2-box,.themes){background:#1C2038;color:#F4F1FA}
+html.sl2[data-theme="dark"] #sl2 :is(.card,.sl2-panel,.sl2-nav,.sl2-row,.sl2-preset:not(.hot),.chip:not(.on),.sl2-resume,.sl2-search,.sl2-top,.g4:not(.on),.gcard,.tip,.an:not(.ok):not(.bad),.wc,.inv,.segw,.pick2,.olr,.sl2-qopt,.lth,.brandpill,.ring i,.pt,.guide-long,.pt-more,.qrec,.sl2-box,.themes,.recall){background:#1C2038;color:#F4F1FA}
 html.sl2[data-theme="dark"] #sl2 .cta.ghost,html.sl2[data-theme="dark"] #sl2 .theme-seg button,html.sl2[data-theme="dark"] #sl2 .today,html.sl2[data-theme="dark"] #sl2 .ins .wl,html.sl2[data-theme="dark"] #sl2 .bodyw .chg,html.sl2[data-theme="dark"] #sl2 .wc .bb .s{background:#1C2038;color:#D9D4FF;border-color:#5C5488}
 html.sl2[data-theme="dark"] #sl2 .theme-seg button.on,html.sl2[data-theme="dark"] #sl2 .chip.on{background:#4F3AD6;color:#fff;border-color:#4F3AD6}
 html.sl2[data-theme="dark"] #sl2 .sl2-nav button.on{color:#C4B8FF}
@@ -2286,6 +2302,10 @@ html.sl2[data-theme="dark"] #sl2 .sl2-banner{background:#2B2418;color:#FFE7C2}
 html.sl2[data-theme="dark"] #sl2 .sl2-banner.hold button{background:#3A2E1C;color:#FFE7C2}
 html.sl2[data-theme="dark"] #sl2 .sl2-banner.ok{background:#143528;color:#E8FFF2}
 html.sl2[data-theme="dark"] #sl2 .qq,html.sl2[data-theme="dark"] #sl2 .sl2-result,html.sl2[data-theme="dark"] #sl2 .pf{color:#fff}
+html.sl2[data-theme="dark"] #sl2 .sl2-success{background-color:#4F3AD6;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);color:#fff}
+html.sl2[data-theme="dark"] #sl2 .sl2-success .card{background:transparent;background-image:none;color:#fff;box-shadow:none;border:0}
+html.sl2[data-theme="dark"] #sl2 .sl2-success h2,html.sl2[data-theme="dark"] #sl2 .sl2-success p{color:#fff}
+html.sl2[data-theme="dark"] #sl2 .sl2-success .cta{background:#fff;color:#4F3AD6}
 html.sl2[data-theme="dark"] #sl2 .ub .nt.kit{color:#7DDEA8}
 </style>
 <!--/sl2-css-->
@@ -6709,7 +6729,7 @@ window.v9oAfterLogos=lensBrandFilter;
     q: "", camQ: "", genre: "", prime: "", band: "", mountSys: "", olOnly: false, mountOn: true, limit: 8,
     catalog: "lenses", bodyMount: "", bodyBrand: "", bodyFormat: "",
     scMount: "", pickBody: null, addMount: "", lastAdded: null, simLens: null, bagSel: [], bagScn: "ritstreet",
-    calcBodyId: null, calcSensorId: null, pinBody: null, step2From: "", success: null, recap: null, bodyInfo: "",
+    calcBodyId: null, calcSensorId: null, pinBody: null, recallBody: null, recallSensor: null, step2From: "", success: null, recap: null, bodyInfo: "",
     fromEsplora: null, olU: null, copiedFor: "", exifInfo: false, gq: "", gsearch: false,
     calc: { f1: null, f2: null, a1: null, lensU: null },
     sensor: null, quiz: false, quizStep: 0, quizScore: 0, quizPick: -1, quizIds: [], quizLog: [],
@@ -6900,6 +6920,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   var toastTimer = 0;
   var successTimer = 0;
   var recapUrl = "";
+  var recapData = "";
   var focusAfter = "";
   var unreadSeq = 0;
   function unreadableKeyOk(key) {
@@ -7288,7 +7309,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (fmt) return formatAcceptsMount(fmt, lens && lens.m);
     return true;
   }
-  function openStep2(preselectBodyId, preselectSensorId, from) {
+  function openStep2(recallBodyId, recallSensorId, from) {
     S.calcBodyId = null;
     S.calcSensorId = null;
     S.camQ = "";
@@ -7296,6 +7317,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.pickBody = null;
     S.sensor = null;
     S.scMount = "";
+    S.recallBody = null;
+    S.recallSensor = null;
     S.sheet = null;
     S.sub = null;
     S.guide = null;
@@ -7303,22 +7326,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.tab = "calcola";
     S.step = 2;
     S.step2From = from || "";
-    var lens = currentLens();
-    var cam = preselectBodyId ? knownBody(preselectBodyId) : null;
-    if (!cam && preselectSensorId) {
-      var fmt = sensorById(preselectSensorId);
-      if (fmt) S.sensor = fmt;
-    } else if (cam) {
-      var fits = !lens || lensFits(lens, cam);
-      if (fits) {
-        S.pickBody = cam.id;
-        var lensSys = lens ? sysOfLens(lens) : "";
-        if (!lensSys) {
-          var sys = camSys(cam);
-          S.scMount = MOUNT_CHIPS.indexOf(sys) >= 0 ? sys : "";
-        }
-      } else S.pinBody = cam.id;
-    }
+    var cam = recallBodyId ? knownBody(recallBodyId) : null;
+    if (cam) S.recallBody = cam.id;
+    else if (recallSensorId && sensorById(recallSensorId)) S.recallSensor = recallSensorId;
     push();
     render();
   }
@@ -7383,24 +7393,31 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     return m ? Number(m[1]) : null;
   }
   function homeHits() {
+    // The whole catalogue. The remembered body and the Esplora chips do not filter this list.
     var raw = String(S.q || "").trim();
     if (!raw) return [];
     var q = L.normalizeName(raw);
-    var focal = focalQuery(L.normalizeName(raw).split(" ")[0] === q && /^\d/.test(q) && q.indexOf(" ") < 0 ? raw : "");
-    if (!focal && /^\d+(?:[.,]\d+)?$/.test(raw)) focal = Number(raw.replace(",", "."));
-    var allow = mounts();
+    if (!q) return [];
+    var tokens = q.split(" ").filter(Boolean);
+    var lone = tokens.length === 1 && /^\d+(?:\.\d+)?$/.test(tokens[0]);
+    var focal = lone ? Number(tokens[0]) : null;
     var ranked = [];
     lenses.forEach(function (lens, i) {
-      if (allow && allow.indexOf(lens.m) < 0) return;
-      var name = L.normalizeName(lens.n + " " + lens.b + " " + lens.m);
-      var nameHit = q && name.indexOf(q) >= 0;
+      var hay = L.normalizeName((lens.n || "") + " " + (lens.b || "") + " " + (lens.m || ""));
+      var brand = String(lens.b || "").toLowerCase();
+      if (brand.indexOf("fuji") === 0) hay += " fuji";
       var f1 = Number(lens.f1);
       var f2 = Number(lens.f2 || lens.f1);
+      var words = hay.split(" ");
+      var phrase = hay.indexOf(q) >= 0;
+      var wordHit = tokens.every(function (t) {
+        return words.some(function (w) { return w === t || (t.length >= 2 && w.indexOf(t) === 0); });
+      });
+      var nameHit = !lone && (phrase || wordHit);
       var exact = focal && Math.abs(f1 - focal) < 0.2 && Math.abs(f2 - focal) < 0.2;
       var covers = focal && f1 - 0.2 <= focal && f2 + 0.2 >= focal;
       if (!nameHit && !exact && !covers) return;
-      var rank = exact ? 0 : (covers ? 1 : 2);
-      ranked.push([rank, i, lens]);
+      ranked.push([exact ? 0 : (covers ? 1 : 2), i, lens]);
     });
     ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     return ranked.map(function (x) { return x[2]; });
@@ -7466,6 +7483,20 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="' + act + '" data-sys="' + esc(k) + '">' + (on ? icon(I.check) : "") + esc(sysLabel(k) || k) + "</button>";
     }).join("") + "</div>";
   }
+  function step2Recall(lens) {
+    var cam = S.recallBody ? knownBody(S.recallBody) : null;
+    if (cam) {
+      var fits = !lens || lensFits(lens, cam);
+      var kind = sensorKind(camCrop(cam));
+      var sub = fits ? (cam.n + " · " + kind) : "Attacco diverso";
+      return '<button type="button" class="recall' + (fits ? "" : " blocked") + '" data-act="recall" data-id="' + esc(cam.id) + '"' + (fits ? "" : ' disabled data-recall="blocked"') + '><span class="ico">' +
+        (cam.img ? '<img alt="" src="' + esc(cam.img) + '">' : icon(I.cam)) + '</span><span class="t"><b>Usa ' + esc(shortName(cam)) + "</b><small>" + esc(sub) + "</small></span></button>";
+    }
+    var fmt = S.recallSensor ? sensorById(S.recallSensor) : null;
+    if (!fmt) return "";
+    var c = L.cropFactor(fmt.sw, fmt.sh);
+    return '<button type="button" class="recall" data-act="recall" data-sensor="' + esc(fmt.id) + '"><span class="ico">' + icon(I.frames) + '</span><span class="t"><b>Usa ' + esc(fmt.name) + "</b><small>" + esc(fmt.name) + " · crop " + cropShort(c) + "</small></span></button>";
+  }
   function sensorStep() {
     var q = L.normalizeName(S.camQ);
     var lens = currentLens();
@@ -7499,6 +7530,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<div class="sl2-main" data-step="2"><div class="sl2-prog">' + stepBar(2, 3, true) + "</div>" +
       '<section class="donecard card">' + (lens ? lensThumb(lens) : '<span class="lth sil">' + icon(I.calc) + "</span>") +
       '<span class="t"><small>' + icon(I.check) + " Obiettivo</small><b>" + esc(title) + '</b></span><button type="button" class="ed" data-act="step2-cambia">Cambia</button></section>' +
+      step2Recall(lens) +
       '<h3 class="sl2-q">Su quale macchina lo monti?</h3>' +
       '<div class="sl2-search wh"><span>' + icon(I.search) + '</span><input id="sl2-cam" autocomplete="off" placeholder="Cerca fotocamera (es. A6700)" value="' + esc(S.camQ) + '" aria-label="Cerca fotocamera"></div>' +
       mountChips(q ? "" : sys, "sc-mount") +
@@ -7614,9 +7646,37 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var search = '<div class="sl2-search flat"><span>' + icon(I.search) + '</span><input id="sl2-find" autocomplete="off" placeholder="Cerca tra ' + total + " " + noun + '" value="' + esc(S.q) + '" aria-label="Cerca nel catalogo"><span class="ph">Cerca tra <b>' + total + "</b> " + noun + "</span></div>" + catalogSwitch();
     if (bodies) {
       var brows = filteredBodies();
+      var activeId = b ? b.id : "";
+      brows.sort(function (a, c) { return (c.id === activeId ? 1 : 0) - (a.id === activeId ? 1 : 0); });
       var bshown = brows.slice(0, S.limit);
-      return head + '<div class="sl2-main" data-catalog="bodies">' + search +
-        '<div id="sl2-list">' + bshown.map(catalogBodyCard).join("") + "</div>" +
+      var fmtCounts = bodyFormatCounts();
+      var formats = [["ff", "Full frame", fmtCounts.ff], ["apsc", "APS-C", fmtCounts.apsc], ["m43", "Micro 4/3", fmtCounts.m43]];
+      var mountKey = b ? camSys(b) : "";
+      var mountLab = mountKey ? String(sysLabel(mountKey) || mountKey).replace(/^Attacco\s+/i, "") : "";
+      var brand = b && b.b ? b.b : "";
+      var chips = '<div class="sl2-chips" data-body-chips="1">' +
+        (mountKey ? '<button type="button" class="chip' + (S.bodyMount === mountKey ? " on" : "") + '" data-act="b-mount" data-sys="' + esc(mountKey) + '">' + (S.bodyMount === mountKey ? icon(I.check) : "") + esc(mountLab) + "</button>" : "") +
+        formats.map(function (f) {
+          var on = S.bodyFormat === f[0];
+          return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="b-format" data-fmt="' + f[0] + '">' + (on ? icon(I.check) : "") + f[1] + "</button>";
+        }).join("") +
+        (brand ? '<button type="button" class="chip' + (S.bodyBrand === brand ? " on" : "") + '" data-act="b-brand" data-brand="' + esc(brand) + '">' + (S.bodyBrand === brand ? icon(I.check) : "") + esc(brand) + "</button>" : "") +
+        "</div>";
+      var tiles = '<p class="sl2-mini">Esplora per formato' + (who ? " · su " + esc(who) : "") + '</p><div class="sl2-genres" data-body-formats="1">' +
+        formats.map(function (f) {
+          return '<button type="button" class="g4' + (S.bodyFormat === f[0] ? " on" : "") + '" data-act="b-format" data-fmt="' + f[0] + '"><span class="ic">' + icon(I.cam) + "</span><b>" + f[1] + "</b><small>" + f[2] + "</small></button>";
+        }).join("") + "</div>";
+      var groups = { ff: [], apsc: [], m43: [], other: [] };
+      bshown.forEach(function (c) {
+        var id = bodyFormatId(c);
+        (groups[id] || groups.other).push(c);
+      });
+      var list = [["ff", "Full frame"], ["apsc", "APS-C"], ["m43", "Micro 4/3"], ["other", "Altri formati"]].map(function (g) {
+        if (!groups[g[0]].length) return "";
+        return '<p class="sl2-mini" data-body-section="' + g[0] + '">' + esc(g[1]) + "</p>" + groups[g[0]].map(catalogBodyCard).join("");
+      }).join("");
+      return head + '<div class="sl2-main" data-catalog="bodies">' + search + chips + tiles +
+        '<div id="sl2-list">' + list + "</div>" +
         (brows.length > bshown.length ? '<div class="more"><button type="button" class="tapmore" data-act="more">Vedi tutti i ' + brows.length + " " + icon(I.chev) + "</button></div>" : "") +
         '<p class="sl2-foot" data-count="' + brows.length + '">' + countIt(brows.length, "corpo", "corpi") + "</p></div>";
     }
@@ -7685,7 +7745,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       rangesList.map(function (r, i) { return covMark(r, "cv-m" + (i === newIdx ? " new" : "")); }).join("") + '</div><div class="cv-ts">' + covTicks() + "</div></div>";
   }
   function coverageBlock() {
-    var owned = ranges(gapSourceLenses());
+    var source = ownedLenses();
+    if (!source.length) {
+      return '<section class="card covw" data-coverage="1" data-coverage-empty="1"><div class="h"><b>Copertura focale</b></div>' +
+        '<p class="sl2-note">Aggiungi un obiettivo per vedere la copertura</p></section>';
+    }
+    var owned = ranges(source);
     var wish = ranges(wishLenses());
     var fill = L.wishFillsGaps(owned, wish);
     var note = "";
@@ -7715,10 +7780,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<button type="button" class="on" data-act="dock-wish">' + icon(I.heart) + "Metti in Wishlist</button></div></div>";
   }
   function bodyCard(b) {
-    return '<div class="bodyw"><div class="r1"><span class="av">' + icon(I.cam) + '</span><span class="t"><b>' + esc(b.n) + "</b><small>Corpo attivo · " + esc(sensorKind(crop())) + " " + L.formatIt(crop(), 3) + '×</small></span><button type="button" class="chg" data-act="sheet" data-sheet="body">Cambia</button></div>' +
+    return '<div class="bodyw" data-active-body="1"><div class="r1"><span class="av">' + icon(I.cam) + '</span><span class="t"><b>' + esc(b.n) + "</b><small>Corpo attivo · " + esc(sensorKind(crop())) + " " + L.formatIt(crop(), 3) + '×</small></span><button type="button" class="chg" data-act="sheet" data-sheet="body">Cambia</button></div>' +
       '<div class="bp3"><span class="bp on">' + icon(I.check) + "<span>" + esc(shortName(b)) + '</span></span><button type="button" class="bp" data-act="sheet" data-sheet="swap">' + icon(I.swap) + "<span>Simula</span></button>" +
       '<button type="button" class="bp" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "<span>Borsa</span></button></div>" +
-      '<button type="button" class="today" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "<span>Cosa porto oggi?</span></button></div>";
+      '<button type="button" class="today" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "<span>Cosa porto oggi?</span></button>" +
+      '<button type="button" class="drop" data-act="body-clear">' + icon(I.x) + "Elimina</button></div>";
   }
   function gapSourceLenses() {
     var list = ownedLenses().slice();
@@ -8230,6 +8296,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (n < 2.2) return "m43";
     return "";
   }
+  function bodyFormatCounts() {
+    var saved = S.bodyFormat;
+    S.bodyFormat = "";
+    var list = filteredBodies();
+    S.bodyFormat = saved;
+    var counts = { ff: 0, apsc: 0, m43: 0 };
+    list.forEach(function (c) {
+      var id = bodyFormatId(c);
+      if (counts[id] != null) counts[id] += 1;
+    });
+    return counts;
+  }
   function filteredBodies() {
     var q = L.normalizeName(S.q);
     return cameras.filter(function (c) {
@@ -8242,25 +8320,39 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function catalogBodyCard(c) {
     var kind = sensorKind(camCrop(c));
-    var mount = sysLabel(camSys(c)) || "";
     var mp = c.mp ? String(c.mp).replace(".", ",") + " MP" : "";
-    var bits = [c.b, kind, mp, mount].filter(Boolean);
+    var active = body() && body().id === c.id;
+    var thumb = c.img ? '<span class="lth"><img alt="" src="' + esc(c.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>";
+    var eq = '<span class="sl2-eq"><b>' + esc(mp || kind) + "</b><span>" + esc(mp ? kind : (c.b || "")) + "</span></span>";
+    var trail = '<span class="add' + (active ? " in" : "") + '" data-body-action="' + (active ? "active" : "open") + '">' + icon(active ? I.check : I.plus) + "</span>";
     return '<button type="button" class="sl2-row bodycard" data-body-card="' + esc(c.id) + '" data-act="body-open" data-id="' + esc(c.id) + '">' +
-      (c.img ? '<img alt="" src="' + esc(c.img) + '">' : '<span class="lth">' + icon(I.cam) + "</span>") +
-      '<span class="tx"><b>' + esc(c.n) + '</b><span class="meta">' + esc(bits.join(" · ")) + '</span></span><span class="go">' + icon(I.chev) + "</span></button>";
+      thumb + '<span class="tx"><b>' + esc(c.n) + '</b><span class="meta"><span class="mount">' + esc(c.b || "") + '</span><span class="sl2-badge soft">' + esc(kind) + "</span></span></span>" +
+      eq + trail + "</button>";
   }
   function bodyInfoSheet() {
     var c = knownBody(S.bodyInfo);
     if (!c) return "";
     var active = body() && body().id === c.id;
     var kind = sensorKind(camCrop(c));
-    var mount = sysLabel(camSys(c)) || "";
-    var mp = c.mp ? String(c.mp).replace(".", ",") + " MP" : "";
-    var bits = [c.b, kind, mp, mount].filter(Boolean);
-    var rce = c.u ? '<a class="cta ghost" data-rce="1" href="' + esc(L.rceUrl(c.u)) + '" target="_blank" rel="noopener noreferrer">Cerca su RCE ' + icon(I.ext) + "</a>" : "";
-    return sheetHead(c.img ? '<span class="lth"><img alt="" src="' + esc(c.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>", c.n, bits.join(" · ")) +
-      '<div class="sl2-pbody"><button type="button" class="cta" data-act="body-use" data-id="' + esc(c.id) + '"' + (active ? " disabled" : "") + ">" +
-      (active ? "Corpo attivo" : "Imposta come corpo") + "</button>" + rce + "</div>";
+    var mount = String(sysLabel(camSys(c)) || "").replace(/^Attacco\s+/i, "");
+    var mp = c.mp ? String(c.mp).replace(".", ",") : "";
+    var price = c.p ? String(c.p).replace(/\s+/g, " ").trim() : "";
+    var sub = [c.b, kind, mount].filter(Boolean).join(" · ");
+    var thumb = c.img ? '<span class="lth"><img alt="" src="' + esc(c.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>";
+    var specs = '<div class="sub3">' +
+      (mp ? "<span><b>" + esc(mp) + "</b>MP</span>" : "") +
+      "<span><b>" + esc(kind) + "</b>formato</span>" +
+      (mount ? "<span><b>" + esc(mount) + "</b>attacco</span>" : "") + "</div>";
+    var cmp = '<div class="cmp"><div class="h"><span class="bp">' + brandMark(c.b, 13) + "</span><b>" + esc(c.b || "Corpo") + "</b>" +
+      (mount ? "<small>" + esc(mount) + "</small>" : "") + "</div></div>";
+    var buy = "";
+    if (c.u && String(c.u).indexOf("/scheda-prodotto/") === 0) {
+      buy = '<a class="buy" data-rce="1" data-buy="1" href="' + esc(L.rceUrl(c.u)) + '" target="_blank" rel="noopener noreferrer">' + icon(I.ext) +
+        "<span><b>Compra su RCE</b>" + (price ? "<small>" + esc(price) + "</small>" : "") + "</span></a>";
+    }
+    return sheetHead(thumb, c.n, sub) + specs + cmp +
+      '<div class="sl2-sbar"><button type="button" class="cta" data-act="body-use" data-id="' + esc(c.id) + '"' + (active ? " disabled" : "") + ">" +
+      (active ? "Corpo attivo" : "Imposta come corpo") + "</button>" + buy + "</div>";
   }
   function filterBar(n, one, many, dirty) {
     var noun = n === 1 ? one : many;
@@ -9361,6 +9453,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       S.calcSensorId = null;
       S.pickBody = null;
       S.pinBody = null;
+      S.recallBody = null;
+      S.recallSensor = null;
       S.sensor = null;
       S.step = 1;
       S.tab = "calcola";
@@ -9373,6 +9467,29 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (sysOfLens(currentLens())) return;
       S.scMount = btn.getAttribute("data-sys");
       S.camQ = "";
+      render();
+      return;
+    }
+    if (act === "recall") {
+      if (btn.hasAttribute("disabled") || btn.getAttribute("data-recall") === "blocked") return;
+      var recallSensor = btn.getAttribute("data-sensor");
+      if (recallSensor && sensorById(recallSensor)) {
+        S.sensor = sensorById(recallSensor);
+        S.pickBody = null;
+        render();
+        return;
+      }
+      var recallId = btn.getAttribute("data-id");
+      var recallCam = knownBody(recallId);
+      if (!recallCam) return;
+      var recallLens = currentLens();
+      if (recallLens && !lensFits(recallLens, recallCam)) return;
+      S.pickBody = recallId;
+      S.sensor = null;
+      if (!sysOfLens(recallLens)) {
+        var recallSys = camSys(recallCam);
+        if (MOUNT_CHIPS.indexOf(recallSys) >= 0) S.scMount = recallSys;
+      }
       render();
       return;
     }
@@ -9940,10 +10057,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     render();
     var cv = recapCard(kind);
     if (!cv || !cv.toBlob) return;
+    var dataUrl = "";
+    try { dataUrl = cv.toDataURL("image/png"); } catch (e1) { dataUrl = ""; }
     cv.toBlob(function (blob) {
       if (!S.recap || S.recap.kind !== kind || !blob) return;
       if (recapUrl) URL.revokeObjectURL(recapUrl);
       recapUrl = URL.createObjectURL(blob);
+      recapData = dataUrl.indexOf("data:image/") === 0 ? dataUrl : "";
       var file = null;
       try { file = new File([blob], "sensorlens.png", { type: "image/png" }); } catch (e) { file = null; }
       var mode = "download";
@@ -9966,7 +10086,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function recapOverlay() {
     if (!S.recap) return "";
     var ready = !!S.recap.ready;
-    var img = recapUrl && ready ? '<img alt="Anteprima della card" src="' + recapUrl + '" data-recap-img="1">' : "";
+    var img = recapData && ready ? '<img alt="Anteprima della card" src="' + recapData + '" data-recap-img="1">' : "";
     var hold = window.isSecureContext ? "" : '<p data-recap-hold="1">Tieni premuto sull\'immagine per salvarla</p>';
     var third = S.recap.mode === "download" ? "Scarica immagine" : "Altre app...";
     return '<div class="sl2-recap" role="dialog" aria-modal="true" aria-labelledby="sl2-recap-title" data-act="recap-close"><div class="panel" data-stop="1"><h2 id="sl2-recap-title">Condividi</h2>' +

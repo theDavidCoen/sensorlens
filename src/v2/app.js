@@ -47,7 +47,7 @@
     q: "", camQ: "", genre: "", prime: "", band: "", mountSys: "", olOnly: false, mountOn: true, limit: 8,
     catalog: "lenses", bodyMount: "", bodyBrand: "", bodyFormat: "",
     scMount: "", pickBody: null, addMount: "", lastAdded: null, simLens: null, bagSel: [], bagScn: "ritstreet",
-    calcBodyId: null, calcSensorId: null, pinBody: null, step2From: "", success: null, recap: null, bodyInfo: "",
+    calcBodyId: null, calcSensorId: null, pinBody: null, recallBody: null, recallSensor: null, step2From: "", success: null, recap: null, bodyInfo: "",
     fromEsplora: null, olU: null, copiedFor: "", exifInfo: false, gq: "", gsearch: false,
     calc: { f1: null, f2: null, a1: null, lensU: null },
     sensor: null, quiz: false, quizStep: 0, quizScore: 0, quizPick: -1, quizIds: [], quizLog: [],
@@ -238,6 +238,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   var toastTimer = 0;
   var successTimer = 0;
   var recapUrl = "";
+  var recapData = "";
   var focusAfter = "";
   var unreadSeq = 0;
   function unreadableKeyOk(key) {
@@ -626,7 +627,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (fmt) return formatAcceptsMount(fmt, lens && lens.m);
     return true;
   }
-  function openStep2(preselectBodyId, preselectSensorId, from) {
+  function openStep2(recallBodyId, recallSensorId, from) {
     S.calcBodyId = null;
     S.calcSensorId = null;
     S.camQ = "";
@@ -634,6 +635,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.pickBody = null;
     S.sensor = null;
     S.scMount = "";
+    S.recallBody = null;
+    S.recallSensor = null;
     S.sheet = null;
     S.sub = null;
     S.guide = null;
@@ -641,22 +644,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.tab = "calcola";
     S.step = 2;
     S.step2From = from || "";
-    var lens = currentLens();
-    var cam = preselectBodyId ? knownBody(preselectBodyId) : null;
-    if (!cam && preselectSensorId) {
-      var fmt = sensorById(preselectSensorId);
-      if (fmt) S.sensor = fmt;
-    } else if (cam) {
-      var fits = !lens || lensFits(lens, cam);
-      if (fits) {
-        S.pickBody = cam.id;
-        var lensSys = lens ? sysOfLens(lens) : "";
-        if (!lensSys) {
-          var sys = camSys(cam);
-          S.scMount = MOUNT_CHIPS.indexOf(sys) >= 0 ? sys : "";
-        }
-      } else S.pinBody = cam.id;
-    }
+    var cam = recallBodyId ? knownBody(recallBodyId) : null;
+    if (cam) S.recallBody = cam.id;
+    else if (recallSensorId && sensorById(recallSensorId)) S.recallSensor = recallSensorId;
     push();
     render();
   }
@@ -721,24 +711,31 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     return m ? Number(m[1]) : null;
   }
   function homeHits() {
+    // The whole catalogue. The remembered body and the Esplora chips do not filter this list.
     var raw = String(S.q || "").trim();
     if (!raw) return [];
     var q = L.normalizeName(raw);
-    var focal = focalQuery(L.normalizeName(raw).split(" ")[0] === q && /^\d/.test(q) && q.indexOf(" ") < 0 ? raw : "");
-    if (!focal && /^\d+(?:[.,]\d+)?$/.test(raw)) focal = Number(raw.replace(",", "."));
-    var allow = mounts();
+    if (!q) return [];
+    var tokens = q.split(" ").filter(Boolean);
+    var lone = tokens.length === 1 && /^\d+(?:\.\d+)?$/.test(tokens[0]);
+    var focal = lone ? Number(tokens[0]) : null;
     var ranked = [];
     lenses.forEach(function (lens, i) {
-      if (allow && allow.indexOf(lens.m) < 0) return;
-      var name = L.normalizeName(lens.n + " " + lens.b + " " + lens.m);
-      var nameHit = q && name.indexOf(q) >= 0;
+      var hay = L.normalizeName((lens.n || "") + " " + (lens.b || "") + " " + (lens.m || ""));
+      var brand = String(lens.b || "").toLowerCase();
+      if (brand.indexOf("fuji") === 0) hay += " fuji";
       var f1 = Number(lens.f1);
       var f2 = Number(lens.f2 || lens.f1);
+      var words = hay.split(" ");
+      var phrase = hay.indexOf(q) >= 0;
+      var wordHit = tokens.every(function (t) {
+        return words.some(function (w) { return w === t || (t.length >= 2 && w.indexOf(t) === 0); });
+      });
+      var nameHit = !lone && (phrase || wordHit);
       var exact = focal && Math.abs(f1 - focal) < 0.2 && Math.abs(f2 - focal) < 0.2;
       var covers = focal && f1 - 0.2 <= focal && f2 + 0.2 >= focal;
       if (!nameHit && !exact && !covers) return;
-      var rank = exact ? 0 : (covers ? 1 : 2);
-      ranked.push([rank, i, lens]);
+      ranked.push([exact ? 0 : (covers ? 1 : 2), i, lens]);
     });
     ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     return ranked.map(function (x) { return x[2]; });
@@ -804,6 +801,20 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="' + act + '" data-sys="' + esc(k) + '">' + (on ? icon(I.check) : "") + esc(sysLabel(k) || k) + "</button>";
     }).join("") + "</div>";
   }
+  function step2Recall(lens) {
+    var cam = S.recallBody ? knownBody(S.recallBody) : null;
+    if (cam) {
+      var fits = !lens || lensFits(lens, cam);
+      var kind = sensorKind(camCrop(cam));
+      var sub = fits ? (cam.n + " · " + kind) : "Attacco diverso";
+      return '<button type="button" class="recall' + (fits ? "" : " blocked") + '" data-act="recall" data-id="' + esc(cam.id) + '"' + (fits ? "" : ' disabled data-recall="blocked"') + '><span class="ico">' +
+        (cam.img ? '<img alt="" src="' + esc(cam.img) + '">' : icon(I.cam)) + '</span><span class="t"><b>Usa ' + esc(shortName(cam)) + "</b><small>" + esc(sub) + "</small></span></button>";
+    }
+    var fmt = S.recallSensor ? sensorById(S.recallSensor) : null;
+    if (!fmt) return "";
+    var c = L.cropFactor(fmt.sw, fmt.sh);
+    return '<button type="button" class="recall" data-act="recall" data-sensor="' + esc(fmt.id) + '"><span class="ico">' + icon(I.frames) + '</span><span class="t"><b>Usa ' + esc(fmt.name) + "</b><small>" + esc(fmt.name) + " · crop " + cropShort(c) + "</small></span></button>";
+  }
   function sensorStep() {
     var q = L.normalizeName(S.camQ);
     var lens = currentLens();
@@ -837,6 +848,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<div class="sl2-main" data-step="2"><div class="sl2-prog">' + stepBar(2, 3, true) + "</div>" +
       '<section class="donecard card">' + (lens ? lensThumb(lens) : '<span class="lth sil">' + icon(I.calc) + "</span>") +
       '<span class="t"><small>' + icon(I.check) + " Obiettivo</small><b>" + esc(title) + '</b></span><button type="button" class="ed" data-act="step2-cambia">Cambia</button></section>' +
+      step2Recall(lens) +
       '<h3 class="sl2-q">Su quale macchina lo monti?</h3>' +
       '<div class="sl2-search wh"><span>' + icon(I.search) + '</span><input id="sl2-cam" autocomplete="off" placeholder="Cerca fotocamera (es. A6700)" value="' + esc(S.camQ) + '" aria-label="Cerca fotocamera"></div>' +
       mountChips(q ? "" : sys, "sc-mount") +
@@ -952,9 +964,37 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var search = '<div class="sl2-search flat"><span>' + icon(I.search) + '</span><input id="sl2-find" autocomplete="off" placeholder="Cerca tra ' + total + " " + noun + '" value="' + esc(S.q) + '" aria-label="Cerca nel catalogo"><span class="ph">Cerca tra <b>' + total + "</b> " + noun + "</span></div>" + catalogSwitch();
     if (bodies) {
       var brows = filteredBodies();
+      var activeId = b ? b.id : "";
+      brows.sort(function (a, c) { return (c.id === activeId ? 1 : 0) - (a.id === activeId ? 1 : 0); });
       var bshown = brows.slice(0, S.limit);
-      return head + '<div class="sl2-main" data-catalog="bodies">' + search +
-        '<div id="sl2-list">' + bshown.map(catalogBodyCard).join("") + "</div>" +
+      var fmtCounts = bodyFormatCounts();
+      var formats = [["ff", "Full frame", fmtCounts.ff], ["apsc", "APS-C", fmtCounts.apsc], ["m43", "Micro 4/3", fmtCounts.m43]];
+      var mountKey = b ? camSys(b) : "";
+      var mountLab = mountKey ? String(sysLabel(mountKey) || mountKey).replace(/^Attacco\s+/i, "") : "";
+      var brand = b && b.b ? b.b : "";
+      var chips = '<div class="sl2-chips" data-body-chips="1">' +
+        (mountKey ? '<button type="button" class="chip' + (S.bodyMount === mountKey ? " on" : "") + '" data-act="b-mount" data-sys="' + esc(mountKey) + '">' + (S.bodyMount === mountKey ? icon(I.check) : "") + esc(mountLab) + "</button>" : "") +
+        formats.map(function (f) {
+          var on = S.bodyFormat === f[0];
+          return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="b-format" data-fmt="' + f[0] + '">' + (on ? icon(I.check) : "") + f[1] + "</button>";
+        }).join("") +
+        (brand ? '<button type="button" class="chip' + (S.bodyBrand === brand ? " on" : "") + '" data-act="b-brand" data-brand="' + esc(brand) + '">' + (S.bodyBrand === brand ? icon(I.check) : "") + esc(brand) + "</button>" : "") +
+        "</div>";
+      var tiles = '<p class="sl2-mini">Esplora per formato' + (who ? " · su " + esc(who) : "") + '</p><div class="sl2-genres" data-body-formats="1">' +
+        formats.map(function (f) {
+          return '<button type="button" class="g4' + (S.bodyFormat === f[0] ? " on" : "") + '" data-act="b-format" data-fmt="' + f[0] + '"><span class="ic">' + icon(I.cam) + "</span><b>" + f[1] + "</b><small>" + f[2] + "</small></button>";
+        }).join("") + "</div>";
+      var groups = { ff: [], apsc: [], m43: [], other: [] };
+      bshown.forEach(function (c) {
+        var id = bodyFormatId(c);
+        (groups[id] || groups.other).push(c);
+      });
+      var list = [["ff", "Full frame"], ["apsc", "APS-C"], ["m43", "Micro 4/3"], ["other", "Altri formati"]].map(function (g) {
+        if (!groups[g[0]].length) return "";
+        return '<p class="sl2-mini" data-body-section="' + g[0] + '">' + esc(g[1]) + "</p>" + groups[g[0]].map(catalogBodyCard).join("");
+      }).join("");
+      return head + '<div class="sl2-main" data-catalog="bodies">' + search + chips + tiles +
+        '<div id="sl2-list">' + list + "</div>" +
         (brows.length > bshown.length ? '<div class="more"><button type="button" class="tapmore" data-act="more">Vedi tutti i ' + brows.length + " " + icon(I.chev) + "</button></div>" : "") +
         '<p class="sl2-foot" data-count="' + brows.length + '">' + countIt(brows.length, "corpo", "corpi") + "</p></div>";
     }
@@ -1023,7 +1063,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       rangesList.map(function (r, i) { return covMark(r, "cv-m" + (i === newIdx ? " new" : "")); }).join("") + '</div><div class="cv-ts">' + covTicks() + "</div></div>";
   }
   function coverageBlock() {
-    var owned = ranges(gapSourceLenses());
+    var source = ownedLenses();
+    if (!source.length) {
+      return '<section class="card covw" data-coverage="1" data-coverage-empty="1"><div class="h"><b>Copertura focale</b></div>' +
+        '<p class="sl2-note">Aggiungi un obiettivo per vedere la copertura</p></section>';
+    }
+    var owned = ranges(source);
     var wish = ranges(wishLenses());
     var fill = L.wishFillsGaps(owned, wish);
     var note = "";
@@ -1053,10 +1098,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<button type="button" class="on" data-act="dock-wish">' + icon(I.heart) + "Metti in Wishlist</button></div></div>";
   }
   function bodyCard(b) {
-    return '<div class="bodyw"><div class="r1"><span class="av">' + icon(I.cam) + '</span><span class="t"><b>' + esc(b.n) + "</b><small>Corpo attivo · " + esc(sensorKind(crop())) + " " + L.formatIt(crop(), 3) + '×</small></span><button type="button" class="chg" data-act="sheet" data-sheet="body">Cambia</button></div>' +
+    return '<div class="bodyw" data-active-body="1"><div class="r1"><span class="av">' + icon(I.cam) + '</span><span class="t"><b>' + esc(b.n) + "</b><small>Corpo attivo · " + esc(sensorKind(crop())) + " " + L.formatIt(crop(), 3) + '×</small></span><button type="button" class="chg" data-act="sheet" data-sheet="body">Cambia</button></div>' +
       '<div class="bp3"><span class="bp on">' + icon(I.check) + "<span>" + esc(shortName(b)) + '</span></span><button type="button" class="bp" data-act="sheet" data-sheet="swap">' + icon(I.swap) + "<span>Simula</span></button>" +
       '<button type="button" class="bp" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "<span>Borsa</span></button></div>" +
-      '<button type="button" class="today" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "<span>Cosa porto oggi?</span></button></div>";
+      '<button type="button" class="today" data-act="sheet" data-sheet="bag">' + icon(I.backpack) + "<span>Cosa porto oggi?</span></button>" +
+      '<button type="button" class="drop" data-act="body-clear">' + icon(I.x) + "Elimina</button></div>";
   }
   function gapSourceLenses() {
     var list = ownedLenses().slice();
@@ -1568,6 +1614,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (n < 2.2) return "m43";
     return "";
   }
+  function bodyFormatCounts() {
+    var saved = S.bodyFormat;
+    S.bodyFormat = "";
+    var list = filteredBodies();
+    S.bodyFormat = saved;
+    var counts = { ff: 0, apsc: 0, m43: 0 };
+    list.forEach(function (c) {
+      var id = bodyFormatId(c);
+      if (counts[id] != null) counts[id] += 1;
+    });
+    return counts;
+  }
   function filteredBodies() {
     var q = L.normalizeName(S.q);
     return cameras.filter(function (c) {
@@ -1580,25 +1638,39 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function catalogBodyCard(c) {
     var kind = sensorKind(camCrop(c));
-    var mount = sysLabel(camSys(c)) || "";
     var mp = c.mp ? String(c.mp).replace(".", ",") + " MP" : "";
-    var bits = [c.b, kind, mp, mount].filter(Boolean);
+    var active = body() && body().id === c.id;
+    var thumb = c.img ? '<span class="lth"><img alt="" src="' + esc(c.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>";
+    var eq = '<span class="sl2-eq"><b>' + esc(mp || kind) + "</b><span>" + esc(mp ? kind : (c.b || "")) + "</span></span>";
+    var trail = '<span class="add' + (active ? " in" : "") + '" data-body-action="' + (active ? "active" : "open") + '">' + icon(active ? I.check : I.plus) + "</span>";
     return '<button type="button" class="sl2-row bodycard" data-body-card="' + esc(c.id) + '" data-act="body-open" data-id="' + esc(c.id) + '">' +
-      (c.img ? '<img alt="" src="' + esc(c.img) + '">' : '<span class="lth">' + icon(I.cam) + "</span>") +
-      '<span class="tx"><b>' + esc(c.n) + '</b><span class="meta">' + esc(bits.join(" · ")) + '</span></span><span class="go">' + icon(I.chev) + "</span></button>";
+      thumb + '<span class="tx"><b>' + esc(c.n) + '</b><span class="meta"><span class="mount">' + esc(c.b || "") + '</span><span class="sl2-badge soft">' + esc(kind) + "</span></span></span>" +
+      eq + trail + "</button>";
   }
   function bodyInfoSheet() {
     var c = knownBody(S.bodyInfo);
     if (!c) return "";
     var active = body() && body().id === c.id;
     var kind = sensorKind(camCrop(c));
-    var mount = sysLabel(camSys(c)) || "";
-    var mp = c.mp ? String(c.mp).replace(".", ",") + " MP" : "";
-    var bits = [c.b, kind, mp, mount].filter(Boolean);
-    var rce = c.u ? '<a class="cta ghost" data-rce="1" href="' + esc(L.rceUrl(c.u)) + '" target="_blank" rel="noopener noreferrer">Cerca su RCE ' + icon(I.ext) + "</a>" : "";
-    return sheetHead(c.img ? '<span class="lth"><img alt="" src="' + esc(c.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>", c.n, bits.join(" · ")) +
-      '<div class="sl2-pbody"><button type="button" class="cta" data-act="body-use" data-id="' + esc(c.id) + '"' + (active ? " disabled" : "") + ">" +
-      (active ? "Corpo attivo" : "Imposta come corpo") + "</button>" + rce + "</div>";
+    var mount = String(sysLabel(camSys(c)) || "").replace(/^Attacco\s+/i, "");
+    var mp = c.mp ? String(c.mp).replace(".", ",") : "";
+    var price = c.p ? String(c.p).replace(/\s+/g, " ").trim() : "";
+    var sub = [c.b, kind, mount].filter(Boolean).join(" · ");
+    var thumb = c.img ? '<span class="lth"><img alt="" src="' + esc(c.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>";
+    var specs = '<div class="sub3">' +
+      (mp ? "<span><b>" + esc(mp) + "</b>MP</span>" : "") +
+      "<span><b>" + esc(kind) + "</b>formato</span>" +
+      (mount ? "<span><b>" + esc(mount) + "</b>attacco</span>" : "") + "</div>";
+    var cmp = '<div class="cmp"><div class="h"><span class="bp">' + brandMark(c.b, 13) + "</span><b>" + esc(c.b || "Corpo") + "</b>" +
+      (mount ? "<small>" + esc(mount) + "</small>" : "") + "</div></div>";
+    var buy = "";
+    if (c.u && String(c.u).indexOf("/scheda-prodotto/") === 0) {
+      buy = '<a class="buy" data-rce="1" data-buy="1" href="' + esc(L.rceUrl(c.u)) + '" target="_blank" rel="noopener noreferrer">' + icon(I.ext) +
+        "<span><b>Compra su RCE</b>" + (price ? "<small>" + esc(price) + "</small>" : "") + "</span></a>";
+    }
+    return sheetHead(thumb, c.n, sub) + specs + cmp +
+      '<div class="sl2-sbar"><button type="button" class="cta" data-act="body-use" data-id="' + esc(c.id) + '"' + (active ? " disabled" : "") + ">" +
+      (active ? "Corpo attivo" : "Imposta come corpo") + "</button>" + buy + "</div>";
   }
   function filterBar(n, one, many, dirty) {
     var noun = n === 1 ? one : many;
@@ -2699,6 +2771,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       S.calcSensorId = null;
       S.pickBody = null;
       S.pinBody = null;
+      S.recallBody = null;
+      S.recallSensor = null;
       S.sensor = null;
       S.step = 1;
       S.tab = "calcola";
@@ -2711,6 +2785,29 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (sysOfLens(currentLens())) return;
       S.scMount = btn.getAttribute("data-sys");
       S.camQ = "";
+      render();
+      return;
+    }
+    if (act === "recall") {
+      if (btn.hasAttribute("disabled") || btn.getAttribute("data-recall") === "blocked") return;
+      var recallSensor = btn.getAttribute("data-sensor");
+      if (recallSensor && sensorById(recallSensor)) {
+        S.sensor = sensorById(recallSensor);
+        S.pickBody = null;
+        render();
+        return;
+      }
+      var recallId = btn.getAttribute("data-id");
+      var recallCam = knownBody(recallId);
+      if (!recallCam) return;
+      var recallLens = currentLens();
+      if (recallLens && !lensFits(recallLens, recallCam)) return;
+      S.pickBody = recallId;
+      S.sensor = null;
+      if (!sysOfLens(recallLens)) {
+        var recallSys = camSys(recallCam);
+        if (MOUNT_CHIPS.indexOf(recallSys) >= 0) S.scMount = recallSys;
+      }
       render();
       return;
     }
@@ -3278,10 +3375,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     render();
     var cv = recapCard(kind);
     if (!cv || !cv.toBlob) return;
+    var dataUrl = "";
+    try { dataUrl = cv.toDataURL("image/png"); } catch (e1) { dataUrl = ""; }
     cv.toBlob(function (blob) {
       if (!S.recap || S.recap.kind !== kind || !blob) return;
       if (recapUrl) URL.revokeObjectURL(recapUrl);
       recapUrl = URL.createObjectURL(blob);
+      recapData = dataUrl.indexOf("data:image/") === 0 ? dataUrl : "";
       var file = null;
       try { file = new File([blob], "sensorlens.png", { type: "image/png" }); } catch (e) { file = null; }
       var mode = "download";
@@ -3304,7 +3404,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function recapOverlay() {
     if (!S.recap) return "";
     var ready = !!S.recap.ready;
-    var img = recapUrl && ready ? '<img alt="Anteprima della card" src="' + recapUrl + '" data-recap-img="1">' : "";
+    var img = recapData && ready ? '<img alt="Anteprima della card" src="' + recapData + '" data-recap-img="1">' : "";
     var hold = window.isSecureContext ? "" : '<p data-recap-hold="1">Tieni premuto sull\'immagine per salvarla</p>';
     var third = S.recap.mode === "download" ? "Scarica immagine" : "Altre app...";
     return '<div class="sl2-recap" role="dialog" aria-modal="true" aria-labelledby="sl2-recap-title" data-act="recap-close"><div class="panel" data-stop="1"><h2 id="sl2-recap-title">Condividi</h2>' +
