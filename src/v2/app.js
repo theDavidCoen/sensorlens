@@ -2704,6 +2704,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       S.tab = "calcola";
       S.step2From = "";
       replaceNav();
+      render();
       return;
     }
     if (act === "sc-mount") {
@@ -3285,8 +3286,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       try { file = new File([blob], "sensorlens.png", { type: "image/png" }); } catch (e) { file = null; }
       var mode = "download";
       try {
-        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) mode = "file";
-        else if (navigator.share) mode = "text";
+        if (window.isSecureContext && file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) mode = "file";
+        else if (window.isSecureContext && navigator.share) mode = "text";
       } catch (e2) { mode = "download"; }
       S.recap.blob = blob;
       S.recap.file = file;

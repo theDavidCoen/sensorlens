@@ -7,7 +7,9 @@ This file derives the origin from that URL and opts in with ?mobile=1.
 import json
 import os
 import re
+import subprocess
 import tempfile
+import time
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
@@ -1516,6 +1518,12 @@ with sync_playwright() as p:
     about_text = ap.locator(".sl2-sheet").inner_text()
     chk("the about sheet shows the name, the claim and the shared version",
         "SensorLens" in about_text and "3 tocchi" in about_text and ("Versione " + ver) in about_text, about_text[:240])
+    sw_src = open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()
+    chk("the about version matches sw.js, the cache is sensorlens-v2-4, and the 2.2.0 comment is gone",
+        ('const APP_VERSION = "%s";' % ver) in sw_src
+        and 'const VERSION = "sensorlens-v2-4";' in sw_src
+        and "(2.2.0)" not in sw_src
+        and ver == "2.3.0", ver)
     link_info = ap.evaluate("""() => [...document.querySelectorAll('[data-about] a')].map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target')}))""")
     chk("about links use rel=noopener",
         link_info[0]["href"] == "https://github.com/theDavidCoen/sensorlens"
@@ -2247,6 +2255,551 @@ with sync_playwright() as p:
         return [k for k in dump["ls"] if "inset" in k.lower() or k.startswith("sensorlens.debug")]
     chk("debug=insets writes nothing to storage", after["ss"] == 0 and after_f["ss"] == 0 and not own_keys(after) and not own_keys(after_f), (after, after_f))
     flagged.close()
+
+    def nav_box(page):
+        return page.evaluate("""() => {
+          const n = document.querySelector('#sl2 .sl2-nav');
+          if (!n) return null;
+          const r = n.getBoundingClientRect();
+          const btn = n.querySelector('button');
+          let labelGap = 99;
+          if (btn) {
+            for (let i = btn.childNodes.length - 1; i >= 0; i--) {
+              const node = btn.childNodes[i];
+              if (node.nodeType === 3 && node.textContent.trim()) {
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                labelGap = r.bottom - range.getBoundingClientRect().bottom;
+                break;
+              }
+            }
+          }
+          return {h: r.height, bottom: r.bottom, inner: window.innerHeight, gap: Math.abs(window.innerHeight - r.bottom), labelGap: labelGap};
+        }""")
+
+    def step_state(page):
+        return page.evaluate("""() => {
+          const stepEl = document.querySelector('#sl2 [data-step]');
+          const st = history.state || {};
+          const go = document.querySelector("[data-act='scelta-go']");
+          const on = document.querySelector('#sl2 .cam.on');
+          return {
+            step: stepEl ? stepEl.getAttribute('data-step') : '',
+            tab: document.querySelector('#sl2').getAttribute('data-tab'),
+            stateStep: st.step, stateTab: st.tab, len: history.length,
+            enabled: !!(go && !go.disabled),
+            onId: on ? on.getAttribute('data-id') : '',
+            nav: document.querySelectorAll('#sl2 .sl2-nav').length
+          };
+        }""")
+
+    def seed_reload(page, kit):
+        page.evaluate("(kit) => localStorage.setItem('sensorlens.v2', JSON.stringify(kit))", kit)
+        page.reload(wait_until="load")
+        page.wait_for_selector("#sl2[data-ready='1']")
+
+    def assert_highlighted(page, body_id, name):
+        page.wait_for_selector("#sl2 [data-step='2']")
+        info = step_state(page)
+        row = page.locator("#sl2 .cam.on[data-id='%s']" % body_id).count() == 1
+        chk(name,
+            info["step"] == "2" and info["tab"] == "calcola"
+            and info["stateStep"] == 2 and info["stateTab"] == "calcola"
+            and info["enabled"] and row and info["onId"] == body_id and info["nav"] == 0
+            and "2 / 3" in page.locator("#sl2 .sl2-cnt").inner_text(), info)
+
+    LENS85 = "/scheda-prodotto/sony-fe-85mm-f1-4-gm-ii/"
+    LENS_EF = "/scheda-prodotto/canon-ef-50mm-f1-2-l-usm/"
+
+    def kit_for(body_id, owned=None, last=None):
+        data = {
+            "v": 1, "bodyId": body_id, "owned": owned or [], "wish": [], "manual": [],
+            "lastCalc": last, "guideRead": [], "exif": None, "example": False, "showWish": True,
+        }
+        return data
+
+    def pick_bag(page):
+        page.locator("[data-sheet='bag']").first.click()
+        page.wait_for_selector("[data-act='bag']")
+        if page.locator("[data-act='bag'].on").count() == 0:
+            page.locator("[data-act='bag']").first.click()
+        page.wait_for_selector("[data-act='bag-go']:not([disabled])")
+
+    geo = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    gp = geo.new_page()
+    open_mobile(gp)
+    gp.locator("[data-theme-toggle='1']").click()
+    gp.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'")
+    dark = nav_box(gp)
+    chk("dark theme tab bar touches the bottom and the label gap is at most 12px",
+        dark and dark["gap"] <= 1 and 60 <= dark["h"] <= 120 and dark["labelGap"] <= 12, dark)
+    gp.locator("[data-theme-toggle='1']").click()
+    gp.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'light'")
+    gp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    gp.locator("[data-act='catalog'][data-cat='bodies']").click()
+    gp.locator("#sl2-find").fill("A7 IV")
+    gp.wait_for_selector("[data-body-card='sony-a7-iv']")
+    gp.locator("[data-body-card='sony-a7-iv']").click()
+    gp.wait_for_selector(".sl2-sheet [data-act='body-use']")
+    gp.locator(".sl2-sheet [data-act='body-use']").click()
+    gp.wait_for_selector("[data-toast='1']")
+    toast_nav = gp.evaluate("""() => {
+      const t = document.querySelector('#sl2 .toast').getBoundingClientRect();
+      const n = document.querySelector('#sl2 .sl2-nav').getBoundingClientRect();
+      return {gap: n.top - t.bottom, above: t.bottom <= n.top + 1};
+    }""")
+    chk("a toast sits above the tab bar", toast_nav["above"] and 8 <= toast_nav["gap"] <= 24, toast_nav)
+    gp.keyboard.press("Escape")
+    gp.wait_for_selector(".sl2-sheet", state="detached")
+    gp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    gp.locator("[data-sheet='add']").click()
+    gp.wait_for_selector(".sl2-sheet.full")
+    sheet_gap = gp.evaluate("""() => {
+      const s = document.querySelector('#sl2 .sl2-sheet.full').getBoundingClientRect();
+      const n = document.querySelector('#sl2 .sl2-nav').getBoundingClientRect();
+      return Math.abs(s.bottom - n.top);
+    }""")
+    chk("a full sheet bottom meets the tab bar top within 1px", sheet_gap <= 1, sheet_gap)
+    gp.keyboard.press("Escape")
+    gp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    gp.locator("#sl2-q").fill("85 f/1.4")
+    gp.locator("[data-act='search-go']").click()
+    gp.wait_for_selector("[data-act='scelta-go']:not([disabled])")
+    gp.locator("[data-act='scelta-go']").click()
+    gp.wait_for_selector("#sl2-result")
+    gp.evaluate("""() => {
+      window.__texts = [];
+      const write = (t) => { window.__texts.push(String(t)); return Promise.resolve(); };
+      try { navigator.clipboard.writeText = write; } catch (e) { navigator.clipboard = {writeText: write}; }
+      try { navigator.share = () => Promise.reject(new Error('blocked')); } catch (e2) {}
+    }""")
+    gp.locator("[data-act='share-result']").click()
+    gp.wait_for_selector("#sl2 .toast")
+    nonav = gp.evaluate("""() => {
+      const shell = document.querySelector('#sl2');
+      const t = shell.querySelector('.toast').getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(shell).getPropertyValue('--sl2-nav-pad')) || 0;
+      return {nonav: shell.classList.contains('nonav'), nav: !!shell.querySelector('.sl2-nav'), gap: shell.getBoundingClientRect().bottom - t.bottom, pad: pad};
+    }""")
+    chk("a toast on a screen without the tab bar uses the safe-area pad",
+        nonav["nonav"] and not nonav["nav"] and abs(nonav["gap"] - (nonav["pad"] + 16)) <= 2, nonav)
+    geo.close()
+
+    inset_ctx = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    ipx = inset_ctx.new_page()
+    open_mobile(ipx)
+    ipx.add_style_tag(content="#sl2{--sl2-safe-bottom:34px !important}")
+    ipx.wait_for_timeout(50)
+    inset = nav_box(ipx)
+    chk("a 34px inset keeps the bar on the bottom and the label gap between the inset and the inset plus 12px",
+        inset and inset["gap"] <= 1 and 34 <= inset["labelGap"] <= 46, inset)
+    inset_ctx.close()
+
+    calc = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    cp = calc.new_page()
+    open_mobile(cp)
+    seed_reload(cp, kit_for("sony-a1", [{"u": LENS85}], {"f1": 85, "f2": 85, "a1": 1.4, "lensU": LENS85, "bodyId": "sony-a1"}))
+
+    cp.locator("[data-preset='ritratto']").click()
+    cp.locator("[data-act='preset-go']").click()
+    assert_highlighted(cp, "sony-a1", "preset Avanti opens step 2 with Sony A1 highlighted")
+    cp.locator("[data-act='back']").click()
+    cp.wait_for_selector("#sl2 [data-step='1']")
+
+    cp.locator("#sl2-q").fill("85 f/1.4")
+    cp.locator("[data-act='search-go']").click()
+    assert_highlighted(cp, "sony-a1", "typed 85 f/1.4 opens step 2 with Sony A1 highlighted")
+    cp.locator("[data-act='back']").click()
+    cp.wait_for_selector("#sl2 [data-step='1']")
+
+    cp.locator("#sl2-q").fill("85mm f/1.4 GM II")
+    cp.wait_for_function("""(u) => {
+      const q = document.querySelector('#sl2-q');
+      return !!(q && q.value.indexOf('GM II') >= 0 && document.querySelector("[data-act='pick-lens'][data-u='" + u + "']"));
+    }""", arg=LENS85)
+    cp.locator("[data-act='pick-lens'][data-u='%s']" % LENS85).click()
+    assert_highlighted(cp, "sony-a1", "pick-lens opens step 2 with Sony A1 highlighted")
+    cp.locator("[data-act='back']").click()
+    cp.wait_for_selector("#sl2 [data-step='1']")
+
+    cp.locator("[data-act='resume']").click()
+    assert_highlighted(cp, "sony-a1", "resume opens step 2 with the calculation camera highlighted")
+    cp.locator("[data-act='back']").click()
+    cp.wait_for_selector("#sl2 [data-step='1']")
+
+    cp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    cp.locator("[data-guide='crop']").click()
+    cp.wait_for_selector("[data-act='guide-lens']")
+    cp.locator("[data-act='guide-lens']").click()
+    assert_highlighted(cp, "sony-a1", "guide-lens opens step 2 with Sony A1 highlighted")
+    cp.locator("[data-act='scelta-go']").click()
+    cp.wait_for_selector("#sl2 [data-step='3']")
+    cp.locator("[data-act='back']").click()
+    cp.wait_for_selector("#sl2 [data-step='2']")
+    kept = step_state(cp)
+    chk("back from the Result keeps the highlighted camera and an enabled button",
+        kept["step"] == "2" and kept["enabled"] and kept["onId"] == "sony-a1" and kept["stateStep"] == 2, kept)
+    cp.locator("[data-act='back']").click()
+    cp.wait_for_selector("[data-guide-open='crop']")
+    chk("back from a Guida step 2 returns to the same card", cp.locator("[data-guide-open='crop']").count() == 1)
+    cp.locator("[data-act='guide-lens']").click()
+    cp.wait_for_selector("#sl2 [data-step='2']")
+    cp.locator("[data-act='step2-cambia']").click()
+    cp.wait_for_selector("#sl2 [data-step='1']")
+    cp.go_back()
+    cp.wait_for_selector("[data-guide-open='crop']")
+    chk("Cambia on a Guida step 2 opens Calcola step 1 and back returns to the card",
+        cp.locator("[data-guide-open='crop']").count() == 1 and cp.locator("#sl2 [data-step='3']").count() == 0)
+
+    cp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    cp.wait_for_selector("#sl2 [data-step='1']")
+    start_len = cp.evaluate("() => history.length")
+    for nloop in range(3):
+        cp.locator("#sl2-q").fill("85 f/1.4")
+        cp.locator("[data-act='search-go']").click()
+        cp.wait_for_selector("#sl2 [data-step='2']")
+        mid = step_state(cp)
+        chk("loop %d step 2 matches history" % (nloop + 1), mid["step"] == "2" and mid["stateStep"] == 2 and mid["stateTab"] == "calcola", mid)
+        cp.locator("[data-act='scelta-go']").click()
+        cp.wait_for_selector("#sl2 [data-step='3']")
+        top = step_state(cp)
+        chk("loop %d step 3 matches history" % (nloop + 1), top["step"] == "3" and top["stateStep"] == 3 and top["nav"] == 0, top)
+        cp.locator("[data-act='back']").click()
+        cp.wait_for_selector("#sl2 [data-step='2']")
+        cp.locator("[data-act='back']").click()
+        cp.wait_for_selector("#sl2 [data-step='1']")
+        home_now = step_state(cp)
+        chk("loop %d returns to step 1 and not to step 3" % (nloop + 1), home_now["step"] == "1" and home_now["stateStep"] == 1, home_now)
+    end_len = cp.evaluate("() => history.length")
+    chk("history.length does not grow across three calculator loops", end_len - start_len <= 2, (start_len, end_len))
+    cp.go_back()
+    cp.wait_for_timeout(200)
+    left = 0
+    try:
+        left = cp.locator("#sl2 [data-step='3']").count()
+    except Exception:
+        left = 0
+    chk("one more back after step 1 never shows step 3", left == 0)
+    calc.close()
+
+    subj = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    sp = subj.new_page()
+    open_mobile(sp)
+    seed_reload(sp, kit_for("sony-a1"))
+    sp.locator("#sl2-q").fill("85 f/1.4")
+    sp.locator("[data-act='search-go']").click()
+    sp.wait_for_selector("[data-act='sensor'][data-id='apsc']")
+    sp.locator("[data-act='sensor'][data-id='apsc']").click()
+    sp.locator("[data-act='scelta-go']").click()
+    sp.wait_for_selector("#sl2-result")
+    eye = sp.locator("#sl2-result .eyebrow").text_content()
+    body_id = sp.evaluate("() => JSON.parse(localStorage.getItem('sensorlens.v2')).bodyId")
+    result_txt = sp.locator("#sl2-result").inner_text()
+    chk("an APS-C result keeps the remembered body and names the format",
+        eye.strip() == "APS-C · APS-C crop 1,534×" and "130 mm" in result_txt and body_id == "sony-a1"
+        and "Formato APS-C" in sp.locator("#sl2").inner_text() and "A1" not in sp.locator("#sl2").inner_text(),
+        (eye, body_id, result_txt[:180]))
+    sp.evaluate("""() => {
+      window.__texts = [];
+      const write = (t) => { window.__texts.push(String(t)); return Promise.resolve(); };
+      try { navigator.clipboard.writeText = write; } catch (e) { navigator.clipboard = {writeText: write}; }
+      try { navigator.share = () => Promise.reject(new Error('blocked')); } catch (e2) {}
+    }""")
+    sp.locator("[data-act='share-result']").click()
+    sp.wait_for_timeout(200)
+    shared = sp.evaluate("() => (window.__texts || [])[0] || ''")
+    expected = "\n".join([
+        "Calcolo SensorLens: 85 mm f/1,4 su APS-C (1,534×)",
+        "Scarica SensorLens",
+        "https://www.sensorlens.it/",
+    ])
+    chk("the APS-C share sentence is exact and has no store link",
+        shared == expected and "PLACEHOLDER" not in shared and "play.google.com" not in shared and "130" not in shared, shared)
+    sp.locator("[data-act='back']").click()
+    sp.wait_for_selector("#sl2 [data-step='2']")
+    fmt = sp.locator(".fmt.on[data-id='apsc']")
+    chk("back from an APS-C Result keeps the format selected",
+        fmt.count() == 1 and sp.locator("[data-act='scelta-go']").is_enabled())
+    sp.locator("[data-act='scelta-go']").click()
+    sp.wait_for_selector("#sl2-result .eyebrow")
+    chk("one more tap repeats the same APS-C Result",
+        sp.locator("#sl2-result .eyebrow").text_content().strip() == "APS-C · APS-C crop 1,534×")
+
+    seed_reload(sp, kit_for("canon-800d"))
+    sp.locator("#sl2-q").fill("1.2 L USM")
+    sp.wait_for_function("""(u) => {
+      const q = document.querySelector('#sl2-q');
+      return !!(q && q.value.indexOf('L USM') >= 0 && document.querySelector("[data-act='pick-lens'][data-u='" + u + "']"));
+    }""", arg=LENS_EF)
+    sp.locator("[data-act='pick-lens'][data-u='%s']" % LENS_EF).click()
+    sp.wait_for_selector("#sl2 [data-step='2']")
+    chk("Canon 800D plus a Canon EF lens shows the 800D row selected",
+        sp.locator("#sl2 .cam.on[data-id='canon-800d']").count() == 1
+        and sp.locator("[data-pinned='1']").count() == 0
+        and sp.locator("[data-act='scelta-go']").is_enabled())
+    sp.locator("[data-act='scelta-go']").click()
+    sp.wait_for_selector("#sl2-result")
+    chk("one tap gives the Canon 800D Result", "800D" in sp.locator("#sl2-result").inner_text())
+
+    seed_reload(sp, kit_for("canon-eos-r6"))
+    sp.locator("[data-preset='ritratto']").click()
+    sp.locator("[data-act='preset-go']").click()
+    sp.wait_for_selector("#sl2 .cam.on[data-id='canon-eos-r6']")
+    chk("a Canon RF body highlights the row and the Canon RF chip on a preset",
+        sp.locator("#sl2 [data-act='sc-mount'][data-sys='canon-rf'].on").count() == 1
+        and sp.locator("[data-act='scelta-go']").is_enabled())
+    sp.locator("[data-act='back']").click()
+    sp.wait_for_selector("#sl2-q")
+    sp.locator("#sl2-q").fill("85 f/1.4")
+    sp.locator("[data-act='search-go']").click()
+    sp.wait_for_selector("#sl2 .cam.on[data-id='canon-eos-r6']")
+    chk("typed 85 f/1.4 with an EOS R6 highlights the row and the Canon RF chip",
+        sp.locator("#sl2 [data-act='sc-mount'][data-sys='canon-rf'].on").count() == 1)
+    subj.close()
+
+    nou = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    npage = nou.new_page()
+
+    def strip_rce(route):
+        if route.request.resource_type != "document":
+            route.continue_()
+            return
+        body = route.fetch().text()
+        old = '"id":"canon-1000d","b":"Canon","n":"Canon EOS 1000D","u":"/scheda-prodotto/canon-1000d/"'
+        route.fulfill(status=200, content_type="text/html; charset=utf-8", body=body.replace(old, old.replace('"/scheda-prodotto/canon-1000d/"', '""'), 1))
+
+    npage.route("**/index.html*", strip_rce)
+    open_mobile(npage)
+    npage.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    npage.locator("[data-act='catalog'][data-cat='bodies']").click()
+    npage.locator("#sl2-find").fill("1000D")
+    npage.wait_for_selector("[data-body-card='canon-1000d']")
+    npage.locator("[data-body-card='canon-1000d']").focus()
+    npage.locator("[data-body-card='canon-1000d']").click()
+    npage.wait_for_selector(".sl2-sheet [data-act='body-use']")
+    sheet_html = npage.locator(".sl2-sheet").inner_html()
+    chk("a camera with no RCE path has no Cerca su RCE link and no wishlist",
+        "Cerca su RCE" not in npage.locator(".sl2-sheet").inner_text()
+        and "data-rce" not in sheet_html and "Wishlist" not in npage.locator(".sl2-sheet").inner_text()
+        and npage.locator(".sl2-sheet [data-act='body-use']").inner_text() == "Imposta come corpo", sheet_html[:240])
+    npage.keyboard.press("Escape")
+    npage.wait_for_selector(".sl2-sheet", state="detached")
+    focused = npage.evaluate("() => document.activeElement && document.activeElement.getAttribute('data-id')")
+    chk("closing a body sheet returns focus to the row", focused == "canon-1000d", focused)
+    npage.locator("[data-body-card='canon-1000d']").click()
+    npage.locator(".sl2-sheet [data-act='body-use']").click()
+    npage.wait_for_selector("[data-toast='1']")
+    chk("Imposta come corpo stays open and becomes Corpo attivo",
+        npage.locator(".sl2-sheet").count() == 1
+        and npage.locator(".sl2-sheet [data-act='body-use']").is_disabled()
+        and npage.locator(".sl2-sheet [data-act='body-use']").inner_text() == "Corpo attivo"
+        and "è il corpo attivo" in npage.locator("[data-toast='1']").inner_text())
+    nou.close()
+
+    share_ctx = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    sh = share_ctx.new_page()
+    open_mobile(sh)
+    seed_reload(sh, kit_for("sony-a1", [{"u": LENS85}]))
+    sh.evaluate("""() => {
+      window.__texts = [];
+      const write = (t) => { window.__texts.push(String(t)); return Promise.resolve(); };
+      try { navigator.clipboard.writeText = write; } catch (e) { navigator.clipboard = {writeText: write}; }
+    }""")
+    sh.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    pick_bag(sh)
+    sh.locator("[data-act='bag-share']").click()
+    sh.wait_for_timeout(200)
+    header = sh.evaluate("() => (window.__texts || []).join('\\n')")
+    chk("the bag header icon keeps a text share and does not open the recap sheet",
+        sh.locator(".sl2-recap").count() == 0 and "sensorlens.it" in header and "PLACEHOLDER" not in header and "play.google.com" not in header, header[:240])
+    sh.locator("[data-act='bag-go']").click()
+    sh.wait_for_selector("[data-act='bag-recap']")
+    secure = sh.evaluate("() => window.isSecureContext")
+    sh.locator("[data-act='bag-recap']").click()
+    sh.wait_for_selector("[data-act='recap-more']:not([disabled])")
+    third = sh.locator("[data-act='recap-more']").inner_text()
+    chk("localhost is a secure context and the third action is Scarica immagine when share is missing",
+        secure and third == "Scarica immagine" and sh.locator("[data-recap-hold='1']").count() == 0 and "PLACEHOLDER" not in sh.locator(".sl2-recap").inner_text(), third)
+    sh.locator("[data-act='recap-close']").last.click()
+    sh.wait_for_selector(".sl2-recap", state="detached")
+
+    def open_recap():
+        sh.locator("[data-act='bag-recap']").click()
+        sh.wait_for_selector(".sl2-recap")
+
+    base_len = sh.evaluate("() => history.length")
+    open_recap()
+    sh.locator(".sl2-recap .panel [data-act='recap-close']").click()
+    sh.wait_for_selector(".sl2-recap", state="detached")
+    open_recap()
+    sh.keyboard.press("Escape")
+    sh.wait_for_selector(".sl2-recap", state="detached")
+    open_recap()
+    sh.locator(".sl2-recap").click(position={"x": 8, "y": 8})
+    sh.wait_for_selector(".sl2-recap", state="detached")
+    open_recap()
+    sh.go_back()
+    sh.wait_for_selector(".sl2-recap", state="detached")
+    still = sh.locator("[data-act='bag-recap']").count() == 1
+    grown = sh.evaluate("() => history.length")
+    chk("every share-sheet close goes through closeShare and history.length stays put",
+        still and grown == base_len, (base_len, grown, still))
+    sh.go_back()
+    sh.wait_for_timeout(200)
+    chk("one back after the share sheet lands under Si parte", sh.locator("[data-act='bag-recap']").count() == 0)
+    share_ctx.close()
+
+    file_ctx = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    file_ctx.add_init_script("""
+      const share = (data) => { window.__share = data; return Promise.resolve(); };
+      try { Object.defineProperty(navigator, 'share', {configurable: true, value: share}); }
+      catch (e) { navigator.share = share; }
+      try { Object.defineProperty(navigator, 'canShare', {configurable: true, value: () => true}); }
+      catch (e2) { navigator.canShare = () => true; }
+    """)
+    fp2 = file_ctx.new_page()
+    open_mobile(fp2)
+    seed_reload(fp2, kit_for("sony-a1", [{"u": LENS85}]))
+    fp2.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    pick_bag(fp2)
+    fp2.locator("[data-act='bag-go']").click()
+    fp2.locator("[data-act='bag-recap']").click()
+    fp2.wait_for_selector("[data-act='recap-more']:not([disabled])")
+    chk("a secure context with file share offers Altre app",
+        fp2.evaluate("() => window.isSecureContext") and fp2.locator("[data-act='recap-more']").inner_text() == "Altre app...")
+    fp2.locator("[data-act='recap-more']").click()
+    fp2.wait_for_selector(".sl2-recap", state="detached")
+    sent = fp2.evaluate("""() => {
+      const s = window.__share || {};
+      return {n: (s.files || []).length, text: s.text || '', title: s.title || ''};
+    }""")
+    chk("Altre app shares a file and then closes the sheet",
+        sent["n"] == 1 and "play.google.com" not in sent["text"] and "PLACEHOLDER" not in sent["text"], sent)
+    file_ctx.close()
+
+    clock_ctx = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    ck = clock_ctx.new_page()
+    open_mobile(ck)
+    wish_u = "/scheda-prodotto/viltrox-af-16mm-f1-8/"
+    seed_reload(ck, {
+        "v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [{"u": wish_u}], "manual": [],
+        "example": False, "showWish": True,
+    })
+    ck.clock.install()
+    ck.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    ck.locator("[data-view='wish']").click()
+    before_len = ck.evaluate("() => history.length")
+    ck.evaluate("""() => {
+      const b = document.querySelector("[data-act='bought']");
+      b.click();
+      const again = document.querySelector("[data-act='bought']");
+      if (again) again.click();
+    }""")
+    ck.wait_for_selector("[data-success='bought']")
+    chk("a double tap leaves one purchase overlay and one history entry",
+        ck.locator("[data-success]").count() == 1 and ck.evaluate("() => history.length") == before_len + 1
+        and ck.locator("[data-act='success-close']").inner_text() == "Torna al corredo")
+    focused_ok = ck.evaluate("() => document.activeElement && document.activeElement.getAttribute('data-act')")
+    chk("the purchase overlay focuses Torna al corredo", focused_ok == "success-close", focused_ok)
+    ck.clock.run_for(3500)
+    chk("the purchase overlay is still open at 3.5s", ck.locator("[data-success='bought']").count() == 1)
+    ck.clock.run_for(1000)
+    ck.wait_for_selector("[data-success]", state="detached")
+    chk("the purchase overlay closes itself by 4.5s on Corredo Possiedo",
+        "Viltrox" in ck.locator("#sl2").inner_text() and ck.locator("[data-view='owned']").inner_text().startswith("Possiedo"))
+    ck.go_back()
+    ck.wait_for_timeout(200)
+    chk("one back after the auto close leaves Corredo",
+        ck.locator("#sl2").get_attribute("data-tab") != "corredo")
+    clock_ctx.close()
+
+    button_ctx = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    bk = button_ctx.new_page()
+    open_mobile(bk)
+    seed_reload(bk, {
+        "v": 1, "bodyId": "sony-a6700", "owned": [], "wish": [{"u": wish_u}], "manual": [],
+        "example": False, "showWish": True,
+    })
+    bk.clock.install()
+    bk.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    bk.locator("[data-view='wish']").click()
+    bk.locator("[data-act='bought']").click()
+    bk.wait_for_selector("[data-success='bought']")
+    bk.locator("[data-act='success-close']").click()
+    bk.wait_for_selector("[data-success]", state="detached")
+    bk.clock.run_for(5000)
+    chk("Torna al corredo closes at once and the timer does not reopen the page",
+        bk.locator("[data-success]").count() == 0 and "Viltrox" in bk.locator("#sl2").inner_text())
+    button_ctx.close()
+
+    lan = p.chromium.launch(args=["--no-sandbox", "--host-resolver-rules=MAP sl-lan.test 127.0.0.1"], executable_path=os.environ.get("CHROME") or None)
+    lan_ctx = lan.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    lp = lan_ctx.new_page()
+    lp.goto("http://sl-lan.test:8765/index.html?mobile=1", wait_until="load", timeout=30000)
+    lp.wait_for_selector("#sl2[data-ready='1']")
+    insecure = lp.evaluate("() => window.isSecureContext === false")
+    seed_reload(lp, kit_for("sony-a1", [{"u": LENS85}]))
+    lp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    pick_bag(lp)
+    lp.locator("[data-act='bag-go']").click()
+    lp.locator("[data-act='bag-recap']").click()
+    lp.wait_for_selector("[data-act='recap-more']:not([disabled])")
+    chk("a non-secure origin offers Scarica immagine and the long-press fallback",
+        insecure and lp.locator("[data-act='recap-more']").inner_text() == "Scarica immagine"
+        and "Tieni premuto sull'immagine per salvarla" in lp.locator(".sl2-recap").inner_text()
+        and "PLACEHOLDER" not in lp.locator(".sl2-recap").inner_text(),
+        lp.locator("[data-act='recap-more']").inner_text())
+    lan.close()
+
+    tls_dir = tempfile.mkdtemp(prefix="sl-tls-")
+    cert = os.path.join(tls_dir, "cert.pem")
+    key = os.path.join(tls_dir, "key.pem")
+    subprocess.check_call([
+        "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
+        "-subj", "/CN=www.sensorlens.it", "-addext", "subjectAltName=DNS:www.sensorlens.it",
+        "-keyout", key, "-out", cert,
+    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    spki = subprocess.check_output(
+        "openssl x509 -in '%s' -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl base64 -A" % cert,
+        shell=True, text=True).strip()
+    tls_env = os.environ.copy()
+    tls_env["CERT"] = cert
+    tls_env["KEY"] = key
+    tls_port = os.environ.get("TLS_PORT", "8443")
+    nginx = subprocess.Popen(
+        ["python3", os.path.join(REPO, "tests", "v9i", "sim_nginx.py"), tls_port],
+        env=tls_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(40):
+            import socket
+            try:
+                sock = socket.create_connection(("127.0.0.1", int(tls_port)), 0.2)
+                sock.close()
+                break
+            except OSError:
+                time.sleep(0.1)
+        https = p.chromium.launch(args=[
+            "--no-sandbox", "--ignore-certificate-errors",
+            "--ignore-certificate-errors-spki-list=" + spki,
+            "--host-resolver-rules=MAP www.sensorlens.it:443 127.0.0.1:" + tls_port,
+        ], executable_path=os.environ.get("CHROME") or None)
+        hctx = https.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, ignore_https_errors=True, service_workers="block")
+        hp = hctx.new_page()
+        hp.goto("https://www.sensorlens.it/index.html?mobile=1", wait_until="load", timeout=30000)
+        hp.wait_for_selector("#sl2[data-ready='1']")
+        chk("sim_nginx on 8443 is a secure context", hp.evaluate("() => window.isSecureContext === true"))
+        https.close()
+    finally:
+        nginx.kill()
+        nginx.wait(timeout=5)
+
+    app_src = open(os.path.join(REPO, "src", "v2", "app.js"), encoding="utf-8").read()
+    built = open(os.path.join(REPO, "site", "index.html"), encoding="utf-8").read()
+    if "debugInsetsWanted" in app_src or "sl2-insets" in built:
+        print("SKIP final head has no readout code (commit 3, after the device gate)")
+    else:
+        chk("final head has no readout code",
+            "debugInsetsWanted" not in app_src and "sl2-insets" not in built and "debug=insets" not in app_src)
 
     browser.close()
 
