@@ -168,7 +168,9 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .sl2-mini{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:16px 4px 8px}
 #sl2 .mount-hint{margin:4px 4px 10px;font-size:13.5px;font-weight:650;line-height:1.35;color:#A55A0B}
 #sl2 .sl2-genres{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#sl2 .sl2-genres[data-body-formats]{grid-template-columns:repeat(3,1fr)}
+#sl2 .sl2-genres[data-body-formats]{display:flex;overflow-x:auto;gap:8px;margin:0 -14px;padding:0 14px 6px;scroll-snap-type:x proximity}
+#sl2 .sl2-genres[data-body-formats] .g4{flex:0 0 112px;width:112px;height:auto;min-height:108px;scroll-snap-align:start;padding:8px 6px}
+#sl2 .sl2-genres[data-body-formats] .g4 b{font-size:12.5px;line-height:1.2;text-align:center;white-space:normal}
 #sl2 .g4{height:92px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink);padding:6px 2px}
 #sl2 .g4 .ic{width:40px;height:40px;border-radius:12px;background:var(--accSoft);color:var(--acc);display:grid;place-items:center}
 #sl2 .g4 .ic svg{width:22px;height:22px}
@@ -714,6 +716,7 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .mg button.on i{color:#E4DCFF}
 #sl2 .mg button.on svg{width:16px;height:16px;stroke-width:2.8}
 #sl2 .segt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--ivory);border:1px solid var(--line)}
+#sl2 .segt.fmts button{height:auto;min-height:44px;font-size:12.5px;line-height:1.2;padding:8px 6px;text-align:center}
 #sl2 .segt button{height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14.5px;color:var(--mut)}
 #sl2 .segt button.on{background:#fff;color:var(--acc);box-shadow:0 2px 8px rgba(18,20,44,.1)}
 #sl2 .segt button svg{width:17px;height:17px;stroke-width:2.6}

@@ -32,6 +32,21 @@
     { id: "apsc", name: "APS-C", sw: 23.5, sh: 15.6 },
     { id: "m43", name: "Micro 4/3", sw: 17.3, sh: 13 }
   ];
+  // Catalogue format ids. Names are the Italian labels already used by the classic page.
+  // Full frame keeps the short phone label. Order at render time is largest diagonal first.
+  var BODY_FORMATS = [
+    { id: "h6d", name: "Medio formato 53×40", short: "MF 53×40", sw: 53.4, sh: 40 },
+    { id: "mf49", name: "Medio formato 49×37", short: "MF 49×37", sw: 49.1, sh: 36.7 },
+    { id: "gfx", name: "Medio formato 44×33", short: "MF 44×33", sw: 43.8, sh: 32.9 },
+    { id: "ff", name: "Full frame", short: "Full frame", sw: 36, sh: 24 },
+    { id: "apsh-126", name: "APS-H 1.26x", short: "APS-H 1.26x", sw: 28.7, sh: 19.1 },
+    { id: "apsh-129", name: "APS-H 1.29x", short: "APS-H 1.29x", sw: 27.9, sh: 18.6 },
+    { id: "s35", name: "Super 35 1.46x", short: "Super 35", sw: 26.2, sh: 13.8 },
+    { id: "apsc-fuji", name: "APS-C 1.5x", short: "APS-C 1.5x", sw: 23.5, sh: 15.6 },
+    { id: "apsc-canon", name: "APS-C 1.6x", short: "APS-C 1.6x", sw: 22.3, sh: 14.9 },
+    { id: "m43", name: "Micro 4/3", short: "Micro 4/3", sw: 17.3, sh: 13 },
+    { id: "1in", name: "1 pollice", short: "1 pollice", sw: 13.2, sh: 8.8 }
+  ];
 
   var lenses = [];
   var cameras = [];
@@ -965,32 +980,30 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (bodies) {
       var brows = filteredBodies();
       var activeId = b ? b.id : "";
-      brows.sort(function (a, c) { return (c.id === activeId ? 1 : 0) - (a.id === activeId ? 1 : 0); });
+      brows.sort(function (a, c) {
+        var diff = bodyFormatDiag(bodyFormatId(c)) - bodyFormatDiag(bodyFormatId(a));
+        if (diff) return diff;
+        return (c.id === activeId ? 1 : 0) - (a.id === activeId ? 1 : 0);
+      });
       var bshown = brows.slice(0, S.limit);
-      var fmtCounts = bodyFormatCounts();
-      var formats = [["ff", "Full frame", fmtCounts.ff], ["apsc", "APS-C", fmtCounts.apsc], ["m43", "Micro 4/3", fmtCounts.m43]];
-      var mountKey = b ? camSys(b) : "";
-      var mountLab = mountKey ? String(sysLabel(mountKey) || mountKey).replace(/^Attacco\s+/i, "") : "";
-      var brand = b && b.b ? b.b : "";
-      var chips = '<div class="sl2-chips" data-body-chips="1">' +
-        (mountKey ? '<button type="button" class="chip' + (S.bodyMount === mountKey ? " on" : "") + '" data-act="b-mount" data-sys="' + esc(mountKey) + '">' + (S.bodyMount === mountKey ? icon(I.check) : "") + esc(mountLab) + "</button>" : "") +
+      var brands = bodyBrands();
+      var formats = bodyFormatsShown();
+      var chips = '<div class="sl2-chips" data-body-chips="1">' + brands.map(function (name) {
+        var on = S.bodyBrand === name;
+        return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="b-brand" data-brand="' + esc(name) + '">' + (on ? icon(I.check) : "") + esc(name) + "</button>";
+      }).join("") + "</div>";
+      var tiles = '<p class="sl2-mini" data-body-format-title="1">Esplora per formato</p><div class="sl2-genres" data-body-formats="1">' +
         formats.map(function (f) {
-          var on = S.bodyFormat === f[0];
-          return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="b-format" data-fmt="' + f[0] + '">' + (on ? icon(I.check) : "") + f[1] + "</button>";
-        }).join("") +
-        (brand ? '<button type="button" class="chip' + (S.bodyBrand === brand ? " on" : "") + '" data-act="b-brand" data-brand="' + esc(brand) + '">' + (S.bodyBrand === brand ? icon(I.check) : "") + esc(brand) + "</button>" : "") +
-        "</div>";
-      var tiles = '<p class="sl2-mini">Esplora per formato' + (who ? " · su " + esc(who) : "") + '</p><div class="sl2-genres" data-body-formats="1">' +
-        formats.map(function (f) {
-          return '<button type="button" class="g4' + (S.bodyFormat === f[0] ? " on" : "") + '" data-act="b-format" data-fmt="' + f[0] + '"><span class="ic">' + icon(I.cam) + "</span><b>" + f[1] + "</b><small>" + f[2] + "</small></button>";
+          return '<button type="button" class="g4' + (S.bodyFormat === f.id ? " on" : "") + '" data-act="b-format" data-fmt="' + f.id + '" data-fmt-count="' + f.n + '"><span class="ic">' + icon(I.cam) + "</span><b>" + esc(f.name) + "</b><small>" + f.n + "</small></button>";
         }).join("") + "</div>";
-      var groups = { ff: [], apsc: [], m43: [], other: [] };
+      var groups = { other: [] };
       bshown.forEach(function (c) {
         var id = bodyFormatId(c);
-        (groups[id] || groups.other).push(c);
+        if (!groups[id]) groups[id] = [];
+        groups[id].push(c);
       });
-      var list = [["ff", "Full frame"], ["apsc", "APS-C"], ["m43", "Micro 4/3"], ["other", "Altri formati"]].map(function (g) {
-        if (!groups[g[0]].length) return "";
+      var list = formats.map(function (f) { return [f.id, f.name]; }).concat([["other", "Altri formati"]]).map(function (g) {
+        if (!groups[g[0]] || !groups[g[0]].length) return "";
         return '<p class="sl2-mini" data-body-section="' + g[0] + '">' + esc(g[1]) + "</p>" + groups[g[0]].map(catalogBodyCard).join("");
       }).join("");
       return head + '<div class="sl2-main" data-catalog="bodies">' + search + chips + tiles +
@@ -1607,24 +1620,36 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function bodyFiltersDirty() {
     return !!(S.bodyMount || S.bodyBrand || S.bodyFormat);
   }
+  function bodyFormatById(id) {
+    for (var i = 0; i < BODY_FORMATS.length; i++) if (BODY_FORMATS[i].id === id) return BODY_FORMATS[i];
+    return null;
+  }
   function bodyFormatId(c) {
-    var n = camCrop(c);
-    if (n < 1.15) return "ff";
-    if (n < 1.7) return "apsc";
-    if (n < 2.2) return "m43";
-    return "";
+    return c && bodyFormatById(c.fmt) ? c.fmt : "other";
+  }
+  function bodyFormatDiag(id) {
+    var f = bodyFormatById(id);
+    return f ? Math.hypot(f.sw, f.sh) : 0;
+  }
+  function bodyBrands() {
+    var seen = Object.create(null);
+    cameras.forEach(function (c) { if (c.b) seen[c.b] = 1; });
+    return Object.keys(seen).sort(function (a, b) { return a < b ? -1 : (a > b ? 1 : 0); });
   }
   function bodyFormatCounts() {
-    var saved = S.bodyFormat;
-    S.bodyFormat = "";
-    var list = filteredBodies();
-    S.bodyFormat = saved;
-    var counts = { ff: 0, apsc: 0, m43: 0 };
-    list.forEach(function (c) {
+    var counts = Object.create(null);
+    cameras.forEach(function (c) {
+      if (S.bodyBrand && c.b !== S.bodyBrand) return;
       var id = bodyFormatId(c);
-      if (counts[id] != null) counts[id] += 1;
+      counts[id] = (counts[id] || 0) + 1;
     });
     return counts;
+  }
+  function bodyFormatsShown() {
+    var counts = bodyFormatCounts();
+    return BODY_FORMATS.filter(function (f) { return counts[f.id]; }).sort(function (a, b) {
+      return Math.hypot(b.sw, b.sh) - Math.hypot(a.sw, a.sh);
+    }).map(function (f) { return { id: f.id, name: f.name, n: counts[f.id] }; });
   }
   function filteredBodies() {
     var q = L.normalizeName(S.q);
@@ -1636,8 +1661,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return true;
     });
   }
+  function bodyFormatLabel(c, field) {
+    var fmt = c && bodyFormatById(c.fmt);
+    if (fmt) return fmt[field] || fmt.name;
+    return sensorKind(camCrop(c));
+  }
   function catalogBodyCard(c) {
-    var kind = sensorKind(camCrop(c));
+    var kind = bodyFormatLabel(c, "short");
     var mp = c.mp ? String(c.mp).replace(".", ",") + " MP" : "";
     var active = body() && body().id === c.id;
     var thumb = c.img ? '<span class="lth"><img alt="" src="' + esc(c.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>";
@@ -1651,7 +1681,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var c = knownBody(S.bodyInfo);
     if (!c) return "";
     var active = body() && body().id === c.id;
-    var kind = sensorKind(camCrop(c));
+    var kind = bodyFormatLabel(c, "name");
     var mount = String(sysLabel(camSys(c)) || "").replace(/^Attacco\s+/i, "");
     var mp = c.mp ? String(c.mp).replace(".", ",") : "";
     var price = c.p ? String(c.p).replace(/\s+/g, " ").trim() : "";
@@ -1691,15 +1721,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       var on = S.bodyBrand === name;
       return '<button type="button" class="' + (on ? "on" : "") + '" data-act="b-brand" data-brand="' + esc(name) + '">' + (on ? icon(I.check) : "") + esc(name) + " <i>" + brands[name] + "</i></button>";
     }).join("");
-    var formats = [["ff", "Full frame"], ["apsc", "APS-C"], ["m43", "Micro 4/3"]];
-    var fg = formats.map(function (f) {
-      var on = S.bodyFormat === f[0];
-      return '<button type="button" class="' + (on ? "on" : "") + '" data-act="b-format" data-fmt="' + f[0] + '">' + (on ? icon(I.check) : "") + f[1] + "</button>";
+    var fg = bodyFormatsShown().map(function (f) {
+      var on = S.bodyFormat === f.id;
+      return '<button type="button" class="' + (on ? "on" : "") + '" data-act="b-format" data-fmt="' + f.id + '">' + (on ? icon(I.check) : "") + esc(f.name) + "</button>";
     }).join("");
     return '<div class="shh fh" data-body-filters="1"><span class="tt"><b>Filtri corpi</b><small>Attacco, marca e formato</small></span><button type="button" class="close" data-act="close-x" aria-label="Chiudi">' + icon(I.x) + "</button></div>" +
       '<span class="slab">Attacco</span><div class="mg">' + mg + "</div>" +
       '<span class="slab">Marca</span><div class="mg">' + bg + "</div>" +
-      '<span class="slab">Formato sensore</span><div class="segt">' + fg + "</div>" +
+      '<span class="slab">Formato sensore</span><div class="segt fmts">' + fg + "</div>" +
       filterBar(n, "corpo", "corpi", bodyFiltersDirty());
   }
   function filterSheet() {

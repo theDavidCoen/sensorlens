@@ -5,6 +5,7 @@ The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
 This file derives the origin from that URL and opts in with ?mobile=1.
 """
 import json
+import math
 import os
 import re
 import subprocess
@@ -2089,7 +2090,7 @@ with sync_playwright() as p:
     fp.locator(".sl2-sheet [data-act='b-mount'][data-sys='fuji-x']").click()
     fp.wait_for_function("() => { const n = document.querySelector('[data-live-count]'); return n && n.getAttribute('data-live-count') !== '%s'; }" % before_bodies)
     fp.locator(".sl2-sheet [data-act='b-brand']").first.click()
-    fp.locator(".sl2-sheet [data-act='b-format'][data-fmt='apsc']").click()
+    fp.locator(".sl2-sheet [data-act='b-format'][data-fmt='ff']").click()
     fp.wait_for_timeout(150)
     chk("body filters narrow the count and enable Azzera",
         fp.locator(".sl2-sheet [data-act='filters-reset']").is_enabled()
@@ -2194,20 +2195,25 @@ with sync_playwright() as p:
         and a7.locator(".sl2-eq b").count() == 1 and a7.locator(".add.in").count() == 1
         and "Full frame" in a7.inner_text() and "MP" in a7.inner_text())
     body_bits = {
-        "formats": fp.locator("[data-body-chips] [data-fmt]").count(),
+        "format_chips": fp.locator("[data-body-chips] [data-fmt]").count(),
         "mount": fp.locator("[data-body-chips] [data-act='b-mount']").count(),
+        "brands": fp.locator("[data-body-chips] [data-brand]").count(),
+        "selected": fp.locator("[data-body-chips] .chip.on").count(),
         "tiles": fp.locator("[data-body-formats] .g4").count(),
         "sections": fp.locator("[data-body-section]").count(),
         "foot": fp.locator("[data-count]").inner_text(),
+        "title": fp.locator("[data-body-format-title]").inner_text(),
     }
-    chk("Corpi has quick filters, format tiles, a section and a count line",
-        body_bits["formats"] == 3 and body_bits["mount"] == 1 and body_bits["tiles"] == 3
-        and body_bits["sections"] >= 1 and "corpo" in body_bits["foot"], body_bits)
+    chk("Corpi chips are brands and the format tiles are separate from the active body",
+        body_bits["format_chips"] == 0 and body_bits["mount"] == 0
+        and body_bits["brands"] >= 8 and body_bits["selected"] == 0 and body_bits["tiles"] >= 8
+        and body_bits["sections"] >= 1 and "corpo" in body_bits["foot"]
+        and body_bits["title"].lower() == "esplora per formato", body_bits)
     before_n = int(fp.locator("[data-count]").get_attribute("data-count"))
-    fp.locator("[data-body-chips] [data-fmt='apsc']").click()
+    fp.locator("[data-body-formats] [data-fmt='apsc-fuji']").click()
     fp.wait_for_function("() => document.querySelector('[data-count]') && document.querySelector('[data-count]').getAttribute('data-count') !== '%s'" % before_n)
-    chk("a Corpi format chip filters through the body format filter",
-        fp.locator("[data-body-chips] [data-fmt='apsc']").evaluate("el => el.classList.contains('on')")
+    chk("a Corpi format tile filters the body list",
+        fp.locator("[data-body-formats] [data-fmt='apsc-fuji']").evaluate("el => el.classList.contains('on')")
         and int(fp.locator("[data-count]").get_attribute("data-count")) < before_n)
     fp.evaluate("""() => {
       const k = JSON.parse(localStorage.getItem('sensorlens.v2'));
@@ -3067,6 +3073,103 @@ with sync_playwright() as p:
     chk("tapping the format recall selects APS-C",
         cv.locator(".fmt.on[data-id='apsc']").count() == 1 and cv.locator("[data-act='scelta-go']").is_enabled())
     cov.close()
+
+    BODY_FORMATS = [
+        ("h6d", "Medio formato 53×40", 53.4, 40.0),
+        ("mf49", "Medio formato 49×37", 49.1, 36.7),
+        ("gfx", "Medio formato 44×33", 43.8, 32.9),
+        ("ff", "Full frame", 36.0, 24.0),
+        ("apsh-126", "APS-H 1.26x", 28.7, 19.1),
+        ("apsh-129", "APS-H 1.29x", 27.9, 18.6),
+        ("s35", "Super 35 1.46x", 26.2, 13.8),
+        ("apsc-fuji", "APS-C 1.5x", 23.5, 15.6),
+        ("apsc-canon", "APS-C 1.6x", 22.3, 14.9),
+        ("m43", "Micro 4/3", 17.3, 13.0),
+        ("1in", "1 pollice", 13.2, 8.8),
+    ]
+    fmt_name = {row[0]: row[1] for row in BODY_FORMATS}
+    fmt_diag = {row[0]: math.hypot(row[2], row[3]) for row in BODY_FORMATS}
+    catalogue = json.load(open(os.path.join(REPO, "site", "fotocamere.json"), encoding="utf-8"))["cameras"]
+    ok_bodies = [c for c in catalogue if c.get("st") == "ok" and c.get("sw") and c.get("sh") and isinstance(c.get("id"), str) and isinstance(c.get("n"), str)]
+    brand_names = sorted({c.get("b") for c in ok_bodies if c.get("b")})
+    present_fmts = {c.get("fmt") for c in ok_bodies}
+    brands_page = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    bp = brands_page.new_page()
+    open_mobile(bp)
+    seed_reload(bp, kit_for("fujifilm-x-e1"))
+    bp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    bp.locator("[data-act='catalog'][data-cat='bodies']").click()
+    bp.wait_for_selector("[data-body-chips] [data-brand]")
+    chip_brands = bp.locator("[data-body-chips] [data-brand]").evaluate_all("els => els.map(el => el.getAttribute('data-brand'))")
+    chip_text = bp.locator("[data-body-chips] [data-brand]").evaluate_all("els => els.map(el => el.textContent.trim())")
+    chk("Corpi brand chips match the catalogue, stay unique and start unselected",
+        chip_brands == brand_names and chip_text == brand_names
+        and len(chip_brands) == len(set(chip_brands))
+        and present_fmts <= set(fmt_name)
+        and bp.locator("[data-body-chips] .chip.on").count() == 0
+        and bp.locator("[data-body-chips] [data-fmt]").count() == 0
+        and "su " not in bp.locator("[data-body-format-title]").inner_text().lower(),
+        {"chips": chip_brands, "brands": brand_names})
+    tile_ids = bp.locator("[data-body-formats] [data-fmt]").evaluate_all("els => els.map(el => el.getAttribute('data-fmt'))")
+    tile_labels = bp.locator("[data-body-formats] [data-fmt] b").evaluate_all("els => els.map(el => el.textContent.trim())")
+    tile_counts = [int(v) for v in bp.locator("[data-body-formats] [data-fmt]").evaluate_all("els => els.map(el => el.getAttribute('data-fmt-count'))")]
+    expected_ids = sorted(present_fmts, key=lambda fmt: -fmt_diag[fmt])
+    expected_counts = [sum(1 for c in ok_bodies if c.get("fmt") == fmt) for fmt in expected_ids]
+    section_ids = bp.locator("[data-body-section]").evaluate_all("els => els.map(el => el.getAttribute('data-body-section'))")
+    chk("Corpi format tiles match the catalogue, include medium format and run from largest to smallest",
+        tile_ids == expected_ids and tile_labels == [fmt_name[fmt] for fmt in expected_ids]
+        and tile_counts == expected_counts and "gfx" in tile_ids and "Medio formato 44×33" in tile_labels
+        and section_ids == expected_ids[:len(section_ids)] and section_ids[0] == "mf49"
+        and bp.locator("[data-body-formats] .g4.on").count() == 0,
+        {"ids": tile_ids, "labels": tile_labels, "counts": tile_counts, "sections": section_ids})
+    first_card = bp.locator("[data-body-card]").first.inner_text()
+    chk("a medium-format card uses its catalogue format",
+        "MF 49×37" in first_card and "Full frame" not in first_card, first_card[:180])
+    bp.locator("#sl2-find").fill("X-E1")
+    bp.wait_for_selector("[data-body-card='fujifilm-x-e1'] .add.in")
+    chk("the active body stays marked on its card and does not select a brand",
+        bp.locator("[data-body-card='fujifilm-x-e1'] .add.in").count() == 1
+        and bp.locator("[data-body-chips] .chip.on").count() == 0)
+    bp.locator("#sl2-find").fill("")
+    bp.wait_for_function("() => document.querySelector('[data-count]') && document.querySelector('[data-count]').getAttribute('data-count') === '%s'" % len(ok_bodies))
+    bp.evaluate("() => { const root = document.querySelector('#sl2'); if (root) root.scrollTop = 0; window.scrollTo(0, 0); }")
+    shot(bp, "audit-14-corpi-brands-390")
+    bp.set_viewport_size({"width": 360, "height": 800})
+    bp.wait_for_timeout(200)
+    fit360 = bp.evaluate("""() => {
+      const row = document.querySelector('[data-body-formats]');
+      const chips = document.querySelector('[data-body-chips]');
+      return {
+        page: document.documentElement.scrollWidth,
+        inner: window.innerWidth,
+        tilesScroll: row.scrollWidth > row.clientWidth + 1,
+        chipsScroll: chips.scrollWidth > chips.clientWidth + 1
+      };
+    }""")
+    chk("the Corpi brand and format rows scroll inside a 360 px screen",
+        fit360["page"] <= fit360["inner"] + 1 and fit360["tilesScroll"] and fit360["chipsScroll"], fit360)
+    shot(bp, "audit-15-corpi-brands-360")
+    bp.locator("[data-body-chips] [data-brand='Fujifilm']").click()
+    bp.wait_for_function("() => document.querySelector('[data-body-chips] [data-brand=\"Fujifilm\"]').classList.contains('on')")
+    fuji_counts = {fmt: sum(1 for c in ok_bodies if c.get("b") == "Fujifilm" and c.get("fmt") == fmt) for fmt in present_fmts}
+    fuji_ids = [fmt for fmt in expected_ids if fuji_counts[fmt]]
+    got_ids = bp.locator("[data-body-formats] [data-fmt]").evaluate_all("els => els.map(el => el.getAttribute('data-fmt'))")
+    got_counts = [int(v) for v in bp.locator("[data-body-formats] [data-fmt]").evaluate_all("els => els.map(el => el.getAttribute('data-fmt-count'))")]
+    chk("a brand chip limits the format tiles to that brand and hides empty formats",
+        bp.locator("[data-body-chips] .chip.on").count() == 1
+        and got_ids == fuji_ids and got_counts == [fuji_counts[fmt] for fmt in fuji_ids]
+        and "apsc-canon" not in got_ids and "gfx" in got_ids, {"ids": got_ids, "counts": got_counts})
+    bp.locator("[data-body-formats] [data-fmt='gfx']").click()
+    bp.wait_for_function("() => document.querySelector('[data-count]') && document.querySelector('[data-count]').getAttribute('data-count') === '%s'" % fuji_counts["gfx"])
+    shown_brands = bp.locator("[data-body-card] .mount").evaluate_all("els => els.map(el => el.textContent.trim())")
+    chk("brand and format filters combine, and the sections follow that format",
+        int(bp.locator("[data-count]").get_attribute("data-count")) == fuji_counts["gfx"]
+        and shown_brands and set(shown_brands) == {"Fujifilm"}
+        and bp.locator("[data-body-section='gfx']").count() == 1
+        and bp.locator("[data-body-section]").count() == 1
+        and bp.locator("[data-body-formats] [data-fmt='gfx']").evaluate("el => el.classList.contains('on')"),
+        shown_brands)
+    brands_page.close()
 
     lan = p.chromium.launch(args=["--no-sandbox", "--host-resolver-rules=MAP sl-lan.test 127.0.0.1"], executable_path=os.environ.get("CHROME") or None)
     lan_ctx = lan.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
