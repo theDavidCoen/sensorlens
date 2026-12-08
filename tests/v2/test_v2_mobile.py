@@ -1530,6 +1530,63 @@ with sync_playwright() as p:
         and link_info[0]["href"].startswith("https://") and "noopener" in (link_info[0]["rel"] or "") and link_info[0]["target"] == "_blank"
         and link_info[1]["href"] == "privacy-cookie.html" and "noopener" in (link_info[1]["rel"] or "") and link_info[1]["target"] == "_blank",
         link_info)
+
+    def about_row_layout(page):
+        return page.evaluate("""() => {
+          const ink = getComputedStyle(document.querySelector('#sl2')).color;
+          return [...document.querySelectorAll('[data-about] a.about-row')].map(row => {
+            const b = row.querySelector('b');
+            const small = row.querySelector('small');
+            const go = row.querySelector('.go');
+            const ic = row.querySelector('.ic');
+            const rb = row.getBoundingClientRect();
+            const bb = b.getBoundingClientRect();
+            const sb = small.getBoundingClientRect();
+            const gb = go.getBoundingClientRect();
+            const ib = ic.getBoundingClientRect();
+            const cs = getComputedStyle(row);
+            return {
+              display: cs.display,
+              dir: cs.flexDirection,
+              deco: cs.textDecorationLine,
+              bDisplay: getComputedStyle(b).display,
+              sDisplay: getComputedStyle(small).display,
+              title: b.textContent,
+              sub: small.textContent,
+              titleColor: getComputedStyle(b).color,
+              subColor: getComputedStyle(small).color,
+              ink: ink,
+              sameRow: gb.top < rb.bottom - 4 && gb.bottom > rb.top + 4 && gb.left > bb.right - 2 && ib.right <= bb.left + 2,
+              stacked: sb.top >= bb.bottom - 1 && sb.left < bb.right
+            };
+          });
+        }""")
+
+    def about_rows_ok(rows):
+        want = [("Codice su GitHub", "Repository"), ("Privacy e cookie", "Informativa")]
+        if len(rows) != 2:
+            return False
+        for row, (title, sub) in zip(rows, want):
+            if row["title"] != title or row["sub"] != sub:
+                return False
+            if row["display"] != "flex" or row["dir"] != "row" or row["deco"] != "none":
+                return False
+            if row["bDisplay"] != "block" or row["sDisplay"] != "block":
+                return False
+            if not row["sameRow"] or not row["stacked"]:
+                return False
+            if row["titleColor"] != row["ink"] or row["subColor"] == row["titleColor"]:
+                return False
+        return True
+
+    light_rows = about_row_layout(ap)
+    chk("about rows are one flex line, title over subtitle, chevron on the right, no underline",
+        about_rows_ok(light_rows), light_rows)
+    ap.evaluate("() => document.documentElement.setAttribute('data-theme', 'dark')")
+    dark_rows = about_row_layout(ap)
+    chk("about rows keep that layout and the app colors in the dark theme",
+        about_rows_ok(dark_rows) and dark_rows[0]["titleColor"] != light_rows[0]["titleColor"], dark_rows)
+    ap.evaluate("() => document.documentElement.setAttribute('data-theme', 'light')")
     resolved = ap.evaluate("""() => {
       const a = document.querySelector('[data-about] a[href="privacy-cookie.html"]');
       return a ? new URL(a.getAttribute('href'), location.href).href : '';

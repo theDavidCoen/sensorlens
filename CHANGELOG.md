@@ -31,6 +31,10 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 
 - Saved calculations, saved guide cards, and the Provalo nel calcolatore button. Values already stored on the device are left in place and are not shown. New backups omit them.
 
+### Fixed
+
+- The About sheet rows for the GitHub repository and the privacy page are one line again: an icon, the title above the subtitle, and a chevron on the right, in the app colors, with no underline. Light and dark both use those colors.
+
 ## [2.2.0] - 2026-12-04
 
 Minor release. `site/index.html` sha256 `cba6ca11518991fd8cf04da28a8dfb3e1b3465478bb816b54fbb6dde411684ae`, `site/sw.js` sha256 `204c090a561e50bc791a24eee722c2f1cce6f6703578fcb7b888e4b0174b12be` (cache `sensorlens-v2-3`). The desktop page and the calculation engine are unchanged.
