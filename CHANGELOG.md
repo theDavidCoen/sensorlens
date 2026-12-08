@@ -21,7 +21,7 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 
 - The calculator asks for the camera or the format at step 2, then commits that subject only when you open the result. The remembered camera and a format-only replay stay independent.
 - Back moves one visible step at a time. Opening Calcola from another tab starts at step 1. A guide card opens step 2, and back returns to that card.
-- The tab bar uses `--sl2-nav-row: 73px` plus the safe-area inset. The inset candidate for a real device is not chosen yet. Step 2, the result, the quiz and the success screen hide the bar.
+- The tab bar uses `--sl2-nav-row: 72px` plus the safe-area inset. The inset candidate for a real device is not chosen yet. Step 2, the result, the quiz and the success screen hide the bar.
 - Cosa porto oggi shows the equivalent focal length and blur on a different mount, with one Attacco diverso badge, and it will not start while a mismatched lens is selected.
 - A camera in Esplora opens a sheet with Imposta come corpo and, when the catalogue has a link, Cerca su RCE.
 - L'ho comprato, adding a lens to the kit, and Ce l'ho già open a full-screen note, then return to Corredo.
