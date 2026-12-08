@@ -34,6 +34,18 @@ def chk(name, cond, info=None):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -> {str(info)[:500]}"))
 
 
+def set_home_query(page, value):
+    """Set the Calcola field after any in-flight redraw, then let that redraw finish."""
+    page.evaluate("""(value) => new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        const el = document.querySelector('#sl2-q');
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        requestAnimationFrame(() => resolve(true));
+      });
+    })""", value)
+
+
 def finish_step2(page):
     """Step 2 no longer preselects. Tap the recall card when the result button is still off."""
     page.wait_for_selector("[data-act='scelta-go']")
@@ -2942,9 +2954,9 @@ with sync_playwright() as p:
         sq.wait_for_function("() => document.querySelectorAll('#sl2-hits .sl2-row').length > 0")
         long_row = hit_boxes(sq)
         chk("a long lens name ellipsizes inside the card at %dx%d" % (width, height), long_row["clipped"] and long_row["bad"] == [], long_row)
-        sq.locator("#sl2-q").fill("")
-        sq.wait_for_function("() => !document.querySelector('#sl2-hits')")
-        sq.locator("#sl2-q").fill("23")
+        set_home_query(sq, "")
+        sq.wait_for_function("() => { const q = document.querySelector('#sl2-q'); return q && q.value === '' && !document.querySelector('#sl2-hits'); }")
+        set_home_query(sq, "23")
         sq.wait_for_function("() => { const q = document.querySelector('#sl2-q'); return !!(q && q.value === '23' && document.querySelector('[data-act=home-more]')); }")
         sq.locator("[data-act='home-more']").click()
         sq.wait_for_function("() => document.querySelectorAll('#sl2-hits .sl2-row').length >= 9")
