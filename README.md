@@ -2,7 +2,7 @@
 
 SensorLens is a full-frame equivalence calculator for focal length and aperture. It shows what a lens does on another sensor, and on a phone it keeps your kit, wishlist, and calculations on the device.
 
-Current version: **2.2.0**. See [CHANGELOG.md](CHANGELOG.md). The interface is in Italian.
+Current version: **2.3.0**. See [CHANGELOG.md](CHANGELOG.md). The interface is in Italian.
 
 Live site: [https://www.sensorlens.it](https://www.sensorlens.it).
 

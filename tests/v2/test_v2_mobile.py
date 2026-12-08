@@ -2240,6 +2240,43 @@ with sync_playwright() as p:
     chk("escape closes a sheet and focus returns to the trigger", returned == "about", returned)
     fresh.close()
 
+    def storage_dump(pg):
+        return pg.evaluate("""async () => {
+          const ls = {};
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            ls[k] = localStorage.getItem(k);
+          }
+          return {ls: ls, ss: sessionStorage.length};
+        }""")
+
+    plain = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    ip = plain.new_page()
+    open_mobile(ip)
+    ip.wait_for_timeout(200)
+    after = storage_dump(ip)
+    chk("without debug=insets the readout is absent", ip.locator("#sl2-insets").count() == 0)
+    plain.close()
+
+    flagged = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
+    fp = flagged.new_page()
+    open_mobile(fp, "mobile=1&debug=insets")
+    fp.wait_for_selector("#sl2-insets")
+    outside = fp.evaluate("""() => {
+      const box = document.getElementById('sl2-insets');
+      const root = document.getElementById('sl2');
+      return !!(box && root && !root.contains(box));
+    }""")
+    text = fp.locator("#sl2-insets-text").inner_text()
+    sw_name = re.search(r'const VERSION = "([^"]+)"', open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()).group(1)
+    chk("debug=insets readout sits outside the shell and reports the screen",
+        outside and "innerHeight" in text and "safe-area-inset-bottom" in text and "APP_VERSION" in text and sw_name in text and "build " in text, text[:400])
+    after_f = storage_dump(fp)
+    def own_keys(dump):
+        return [k for k in dump["ls"] if "inset" in k.lower() or k.startswith("sensorlens.debug")]
+    chk("debug=insets writes nothing to storage", after["ss"] == 0 and after_f["ss"] == 0 and not own_keys(after) and not own_keys(after_f), (after, after_f))
+    flagged.close()
+
     browser.close()
 
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")

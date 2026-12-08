@@ -1176,8 +1176,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     return '<button type="button" class="olr" data-act="ol-open" data-u="' + esc(u || "") + '">' + olBadge(olLogo()) + '<span class="s">' + esc(v.overall) + "<small>/" + esc(v.overall_max) + "</small></span>" +
       (v.label ? '<span class="badge">' + esc(v.label) + "</span>" : "") + '<span class="go">' + icon(I.chev) + "</span></button>";
   }
-  function sheetHead(thumb, title, sub) {
-    return '<div class="shh">' + thumb + '<span class="tt"><b id="sl2-sheet-title">' + esc(title) + "</b><small>" + esc(sub) + '</small></span><button type="button" class="close" data-act="close-x" aria-label="Chiudi">' + icon(I.x) + "</button></div>";
+  function sheetHead(thumb, title, sub, subAttr) {
+    return '<div class="shh">' + thumb + '<span class="tt"><b id="sl2-sheet-title">' + esc(title) + "</b><small" + (subAttr || "") + ">" + esc(sub) + '</small></span><button type="button" class="close" data-act="close-x" aria-label="Chiudi">' + icon(I.x) + "</button></div>";
   }
   function ownedDetail(lens) {
     var v = verdict(lens);
@@ -1861,7 +1861,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function aboutSheet() {
     var ver = L.VERSION || "";
-    return sheetHead(logo(), "SensorLens", "Versione " + ver) +
+    return sheetHead(logo(), "SensorLens", "Versione " + ver, ' data-version-line="1" style="user-select:none;-webkit-user-select:none;touch-action:manipulation"') +
       '<div class="sl2-pbody" data-about="1">' +
       '<p>Focale e sfocato sul tuo sensore, in 3 tocchi. Nessun account: il corredo resta sul telefono.</p>' +
       '<a class="about-row" href="' + esc(REPO_URL) + '" target="_blank" rel="noopener noreferrer"><span class="ic">' + icon(I.ext) + '</span><span class="t"><b>Codice su GitHub</b><small>Repository</small></span><span class="go">' + icon(I.chev) + "</span></a>" +
@@ -1953,6 +1953,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       var nextScroll = root.querySelector(".sl2-scroll");
       if (nextScroll) nextScroll.scrollTop = keepY;
     }
+    refreshInsets();
   }
   function refFrom(el) {
     var u = el.getAttribute("data-u");
@@ -3066,6 +3067,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function onPointerDown(e) {
     if (e.button != null && e.button !== 0) return;
+    if (e.target.closest && e.target.closest("[data-version-line]")) return;
     var t = e.target.closest && e.target.closest(".sl2-grip, .sl2-bar, .shh, .fh");
     if (!t || !t.closest(".sl2-sheet")) { return; }
     var y = pointY(e);
@@ -3240,6 +3242,175 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.sheet = null;
     render();
   }
+  var SW_CACHE_NAME = "sensorlens-v2-4";
+  var debugInsetsOn = false;
+  var verPress = null;
+  function debugInsetsWanted() {
+    if (debugInsetsOn) return true;
+    try { return /(?:\?|&)debug=insets(?:&|$)/.test(String(location.search || "")); }
+    catch (e) { return false; }
+  }
+  function fnv1a(text) {
+    var h = 0x811c9dc5;
+    var s = String(text || "");
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16);
+  }
+  function appBuildId() {
+    try {
+      var nodes = document.scripts;
+      for (var i = 0; i < nodes.length; i++) {
+        var t = nodes[i].textContent || "";
+        if (t.indexOf("SensorLens v2 mobile shell") >= 0) return fnv1a(t);
+      }
+    } catch (e) {}
+    return "";
+  }
+  function probePad(expr) {
+    var el = document.createElement("div");
+    el.style.cssText = "position:absolute;visibility:hidden;padding-bottom:" + expr;
+    document.body.appendChild(el);
+    var v = "";
+    try { v = getComputedStyle(el).paddingBottom || ""; } catch (e) { v = ""; }
+    el.remove();
+    return v;
+  }
+  function labelBottom(btn) {
+    if (!btn) return null;
+    var nodes = btn.childNodes;
+    for (var i = nodes.length - 1; i >= 0; i--) {
+      if (nodes[i].nodeType === 3 && String(nodes[i].textContent || "").trim()) {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(nodes[i]);
+          return range.getBoundingClientRect();
+        } catch (e) { return null; }
+      }
+    }
+    return null;
+  }
+  function buttonDump(el) {
+    if (!el) return "absent";
+    var cs = getComputedStyle(el);
+    var svg = el.querySelector("svg");
+    var st = svg ? getComputedStyle(svg) : null;
+    return "html=" + el.outerHTML +
+      " color=" + cs.color +
+      " opacity=" + cs.opacity +
+      " background=" + cs.backgroundColor +
+      (st ? " stroke=" + st.stroke + " svgOpacity=" + st.opacity : "");
+  }
+  function insetsText() {
+    var vv = window.visualViewport;
+    var nav = document.querySelector("#sl2 .sl2-nav");
+    var navLine = "nav absent";
+    if (nav) {
+      var nr = nav.getBoundingClientRect();
+      var btn = nav.querySelector("button");
+      var lr = labelBottom(btn);
+      var gap = lr ? (nr.bottom - lr.bottom) : null;
+      navLine = "nav top=" + nr.top.toFixed(1) + " bottom=" + nr.bottom.toFixed(1) + " h=" + nr.height.toFixed(1) +
+        (lr ? " labelBottom=" + lr.bottom.toFixed(1) + " gap=" + gap.toFixed(1) : " label absent");
+    }
+    var backs = document.querySelectorAll("#sl2 .sl2-bar [data-act='back']");
+    var backLine = "back absent";
+    if (backs.length) {
+      backLine = "";
+      for (var i = 0; i < backs.length; i++) backLine += "[" + i + "] " + buttonDump(backs[i]) + "\n";
+    }
+    var chrome = "";
+    var ua = navigator.userAgent || "";
+    var cm = /Chrome\/([\d.]+)/.exec(ua);
+    if (cm) chrome = cm[1];
+    var lines = [
+      "innerHeight " + window.innerHeight,
+      "visualViewport " + (vv ? vv.height.toFixed(1) : "none"),
+      "clientHeight " + document.documentElement.clientHeight,
+      "screenHeight " + (window.screen ? window.screen.height : ""),
+      "dpr " + (window.devicePixelRatio || 1),
+      "safe-area-inset-bottom " + probePad("env(safe-area-inset-bottom)"),
+      "safe-area-max-inset-bottom " + probePad("env(safe-area-max-inset-bottom)"),
+      navLine,
+      "display-mode standalone " + (window.matchMedia && matchMedia("(display-mode: standalone)").matches ? "true" : "false"),
+      "chrome " + chrome,
+      "isSecureContext " + (window.isSecureContext ? "true" : "false"),
+      "APP_VERSION " + (L.VERSION || ""),
+      "sw " + SW_CACHE_NAME,
+      "build " + appBuildId(),
+      backLine
+    ];
+    return lines.join("\n");
+  }
+  function refreshInsets() {
+    var box = document.getElementById("sl2-insets");
+    if (!debugInsetsWanted()) {
+      if (box) box.remove();
+      return;
+    }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "sl2-insets";
+      box.setAttribute("data-insets", "1");
+      box.innerHTML = '<pre id="sl2-insets-text" style="margin:0;white-space:pre-wrap"></pre><button type="button" id="sl2-insets-copy">Copia numeri</button>';
+      document.body.appendChild(box);
+      var copyBtn = document.getElementById("sl2-insets-copy");
+      if (copyBtn) copyBtn.addEventListener("click", function () {
+        var text = (document.getElementById("sl2-insets-text") || {}).textContent || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            var pending = navigator.clipboard.writeText(text);
+            if (pending && pending.catch) pending.catch(function () { copyInsetsFallback(text); });
+            return;
+          } catch (e) {}
+        }
+        copyInsetsFallback(text);
+      });
+    }
+    var pre = document.getElementById("sl2-insets-text");
+    if (pre) pre.textContent = insetsText();
+  }
+  function copyInsetsFallback(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    try { area.focus(); area.select(); document.execCommand("copy"); } catch (e) {}
+    area.remove();
+  }
+  function installInsets() {
+    try { if (/(?:\?|&)debug=insets(?:&|$)/.test(String(location.search || ""))) debugInsetsOn = true; }
+    catch (e) {}
+    document.addEventListener("pointerdown", function (e) {
+      var line = e.target.closest && e.target.closest("[data-version-line]");
+      if (!line) return;
+      verPress = { x: e.clientX, y: e.clientY, t: setTimeout(function () { debugInsetsOn = true; verPress = null; refreshInsets(); }, 650) };
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!verPress) return;
+      if (Math.abs(e.clientX - verPress.x) > 8 || Math.abs(e.clientY - verPress.y) > 8) {
+        clearTimeout(verPress.t);
+        verPress = null;
+      }
+    });
+    function endPress() {
+      if (!verPress) return;
+      clearTimeout(verPress.t);
+      verPress = null;
+    }
+    document.addEventListener("pointerup", endPress);
+    document.addEventListener("pointercancel", endPress);
+    window.addEventListener("resize", refreshInsets);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", refreshInsets);
+      window.visualViewport.addEventListener("scroll", refreshInsets);
+    }
+    refreshInsets();
+  }
   function boot() {
     var dbL = readJson("lensdb");
     var dbC = readJson("camdb");
@@ -3315,6 +3486,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       window.visualViewport.addEventListener("resize", syncKeyboard);
       window.visualViewport.addEventListener("scroll", syncKeyboard);
     }
+    installInsets();
     applyThemeColor(kit.theme === "dark" ? "dark" : "light");
     root.addEventListener("submit", function (e) {
       e.preventDefault();

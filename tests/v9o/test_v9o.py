@@ -46,8 +46,8 @@ logo_srcs = re.findall(r'src="(data:image/png;base64,[A-Za-z0-9+/=]+)"', H)
 chk("page still inlines the judgement logo once", len(logo_srcs) == 1, len(logo_srcs))
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v2-3",
-    'const VERSION = "sensorlens-v2-3";' in sw and "opticallimits-logo.png" not in sw,
+    "SW cache sensorlens-v2-4",
+    'const VERSION = "sensorlens-v2-4";' in sw and "opticallimits-logo.png" not in sw,
 )
 
 def strip_v9o(page):

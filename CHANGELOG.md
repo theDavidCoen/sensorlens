@@ -8,6 +8,14 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-08
+
+Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html` and `site/sw.js` is written after the device gate, once the temporary readout is removed.
+
+### Added
+
+- A temporary readout for the device gate. Open it with `?debug=insets`, or with a long-press on the version line in the About sheet. It measures the screen, the safe area and the tab bar, and it is removed before the release.
+
 ## [2.2.0] - 2026-12-04
 
 Minor release. `site/index.html` sha256 `cba6ca11518991fd8cf04da28a8dfb3e1b3465478bb816b54fbb6dde411684ae`, `site/sw.js` sha256 `204c090a561e50bc791a24eee722c2f1cce6f6703578fcb7b888e4b0174b12be` (cache `sensorlens-v2-3`). The desktop page and the calculation engine are unchanged.
