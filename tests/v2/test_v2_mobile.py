@@ -2955,7 +2955,10 @@ with sync_playwright() as p:
             chk("Calcola %r stays inside the step card at %dx%d" % (query, width, height),
                 boxes["n"] >= 1 and boxes["bad"] == [] and not boxes["pageWide"] and not boxes["cardWide"], boxes)
         sq.locator("#sl2-q").fill("Sirui Anamorphic")
-        sq.wait_for_function("() => document.querySelectorAll('#sl2-hits .sl2-row').length > 0")
+        sq.wait_for_function("""() => {
+          const titles = [...document.querySelectorAll('#sl2-hits .tx b')];
+          return titles.some((b) => b.scrollWidth > b.clientWidth + 1);
+        }""")
         long_row = hit_boxes(sq)
         chk("a long lens name ellipsizes inside the card at %dx%d" % (width, height), long_row["clipped"] and long_row["bad"] == [], long_row)
         set_home_query(sq, "")
@@ -4150,6 +4153,125 @@ with sync_playwright() as p:
     rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
     comma_f = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
     chk("85 f/1,8 with the arrow still opens step 2", comma_f == "85 mm f/1,8", comma_f)
+
+    def open_fe85(page):
+        page.locator("#sl2-q").fill("85mm f/1.4 GM II")
+        page.wait_for_selector("[data-act='pick-lens'][data-u='%s']" % LENS85)
+        page.locator("[data-act='pick-lens'][data-u='%s']" % LENS85).click()
+        page.wait_for_selector("#sl2-cam")
+
+    open_mobile(rv)
+    open_fe85(rv)
+    pick_visible_body(rv, "A1", "sony-a1")
+    rv.locator("[data-act='scelta-go']").click()
+    rv.wait_for_selector("#sl2-result")
+    rv.locator("[data-act='back']").click()
+    rv.wait_for_selector("#sl2 [data-step='2']")
+    rv.locator("[data-act='back']").click()
+    rv.wait_for_selector("#sl2-q")
+    open_fe85(rv)
+    recall = rv.locator("[data-act='recall'][data-id='sony-a1']")
+    rv.wait_for_selector("[data-act='recall'][data-id='sony-a1']")
+    recall_text = recall.inner_text()
+    chk("reopening the FE 85 offers Usa A1 for the saved body",
+        "Usa A1" in recall_text and "Sony A1" in recall_text and "Full frame" in recall_text
+        and rv.locator("#sl2 .cam.on").count() == 0
+        and rv.locator("[data-act='scelta-go']").is_disabled(), recall_text)
+    rv.locator("[data-act='sc-mount'][data-sys='fuji-x']").click()
+    rv.wait_for_selector("[data-empty='mount']")
+    chk("the Fujifilm X chip hides every body and leaves Usa A1 enabled",
+        rv.locator("#sl2 .cam.on").count() == 0
+        and rv.locator("[data-act='recall'][data-id='sony-a1']").is_enabled()
+        and "Nessuna fotocamera compatibile" in rv.locator("[data-empty='mount']").inner_text())
+    rv.locator("[data-act='recall'][data-id='sony-a1']").click()
+    rv.wait_for_selector("#sl2 .cam.on[data-id='sony-a1']")
+    recalled = step2_choice(rv)
+    chk("Usa A1 after the Fujifilm X chip selects the visible A1",
+        recalled["on"] == 1 and recalled["fmt"] == 1 and recalled["go"] is True
+        and rv.locator("#sl2 .fmt.on[data-id='ff']").count() == 1
+        and rv.locator("[data-act='sc-mount'][data-sys='sony-e'].on").count() == 1
+        and rv.locator("#sl2-cam").input_value() == "", recalled)
+    set_cam_query(rv, "Pentax")
+    rv.wait_for_function("() => document.querySelectorAll('#sl2 .cam.on').length === 0")
+    hidden_again = step2_choice(rv)
+    chk("a Pentax search still clears the recalled A1",
+        hidden_again["on"] == 0 and hidden_again["fmt"] == 0 and hidden_again["go"] is False
+        and rv.locator("[data-act='recall'][data-id='sony-a1']").is_enabled(), hidden_again)
+    rv.locator("[data-act='recall'][data-id='sony-a1']").click()
+    rv.wait_for_selector("#sl2 .cam.on[data-id='sony-a1']")
+    recalled_search = step2_choice(rv)
+    chk("Usa A1 after a Pentax search selects the visible A1",
+        recalled_search["on"] == 1 and recalled_search["fmt"] == 1 and recalled_search["go"] is True
+        and rv.locator("#sl2 .fmt.on[data-id='ff']").count() == 1
+        and rv.locator("[data-act='sc-mount'][data-sys='sony-e'].on").count() == 1
+        and rv.locator("#sl2-cam").input_value() == "", recalled_search)
+
+    open_mobile(rv)
+    rv.locator("[data-preset='ritratto']").click()
+    rv.wait_for_selector("[data-preset='ritratto'][aria-pressed='true']")
+    set_home_query(rv, "35")
+    rv.locator("[data-hand-hit='1']").click()
+    rv.wait_for_selector(".hand-wrap.open")
+    row35 = rv.locator("[data-hand-sum]").inner_text()
+    rv.locator("[data-act='hand-go']").click()
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    row35_step = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("the 35 row after Ritratto opens f/1,8 and Avanti keeps it",
+        row35 == "35 mm · f/1,8" and row35_step == "35 mm f/1,8"
+        and rv.locator("#sl2 .cam.on").count() == 0
+        and rv.locator("[data-act='scelta-go']").is_disabled(), (row35, row35_step))
+    rv.locator("[data-act='back']").click()
+    rv.wait_for_selector("#sl2-q")
+    rv.locator("[data-preset='ritratto']").click()
+    rv.wait_for_selector("[data-preset='ritratto'][aria-pressed='true']")
+    set_home_query(rv, "24-70")
+    rv.locator("[data-hand-hit='1']").click()
+    rv.wait_for_selector(".hand-wrap.open")
+    row_range = rv.locator("[data-hand-sum]").inner_text()
+    rv.locator("[data-act='hand-go']").click()
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    row_step = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("the 24-70 row after Ritratto keeps the range at f/1,8 through Avanti",
+        row_range == "24-70 mm · f/1,8" and row_step == "24-70 mm f/1,8", (row_range, row_step))
+
+    open_mobile(rv)
+    rv.locator("[data-preset='ritratto']").click()
+    rv.wait_for_selector("[data-preset='ritratto'][aria-pressed='true']")
+    search_arrow(rv, "24-70")
+    rv.wait_for_selector(".hand-wrap.open")
+    rv.locator("#sl2-hand-a").fill("2,8")
+    rv.wait_for_function("() => (document.querySelector('[data-hand-sum]') || {}).textContent === '24-70 mm · f/2,8'")
+    field_sum = rv.locator("[data-hand-sum]").inner_text()
+    rv.locator("[data-act='hand-go']").click()
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    field_step = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("typing 2,8 on 24-70 keeps the range through Avanti",
+        field_sum == "24-70 mm · f/2,8" and field_step == "24-70 mm f/2,8", (field_sum, field_step))
+    rv.locator("[data-act='back']").click()
+    rv.wait_for_selector("#sl2-q")
+    rv.locator("[data-preset='ritratto']").click()
+    search_arrow(rv, "24-70")
+    rv.wait_for_selector(".hand-wrap.open")
+    rv.locator("#sl2-aperture").focus()
+    rv.keyboard.press("ArrowRight")
+    rv.wait_for_function("() => (document.querySelector('[data-hand-sum]') || {}).textContent === '24-70 mm · f/2,0'")
+    rv.locator("[data-act='hand-go']").click()
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    key_step = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("ArrowRight on the aperture ring keeps 24-70 mm f/2,0", key_step == "24-70 mm f/2,0", key_step)
+    rv.locator("[data-act='back']").click()
+    rv.wait_for_selector("#sl2-q")
+    rv.locator("[data-preset='ritratto']").click()
+    search_arrow(rv, "24-70")
+    rv.wait_for_selector(".hand-wrap.open")
+    rv.locator("#sl2-focal").focus()
+    rv.keyboard.press("ArrowLeft")
+    rv.wait_for_function("() => (document.querySelector('[data-hand-sum]') || {}).textContent === '50 mm · f/1,8'")
+    rv.locator("[data-act='hand-go']").click()
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    focal_step = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("ArrowLeft on the focal ring collapses 24-70 to 50 mm f/1,8",
+        focal_step == "50 mm f/1,8", focal_step)
     rev.close()
 
     browser.close()

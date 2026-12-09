@@ -7723,16 +7723,27 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.handF = clampF(S.handF);
     S.handA = clampA(S.handA);
   }
+  function handRange() {
+    if (!S.calc || S.calc.lensU || !(Number(S.calc.f1) > 0)) return null;
+    var lo = Number(S.calc.f1);
+    var hi = safeF2(lo, S.calc.f2);
+    if (!(hi > lo)) return null;
+    if (Math.abs((Number(S.handF) || 0) - hi) > 0.05) return null;
+    return { f1: lo, f2: hi };
+  }
   function adoptHand(f, a, user) {
     var nextF = clampF(f);
     var nextA = clampA(a);
-    var changed = Math.abs(nextF - (Number(S.handF) || 0)) > 1e-6 || Math.abs(nextA - (Number(S.handA) || 0)) > 1e-6;
+    var focalChanged = Math.abs(nextF - (Number(S.handF) || 0)) > 1e-6;
+    var changed = focalChanged || Math.abs(nextA - (Number(S.handA) || 0)) > 1e-6;
+    var keep = user && changed && !focalChanged ? handRange() : null;
     S.handF = nextF;
     S.handA = nextA;
     if (user && changed) {
       S.presetId = "";
-      S.calc = { f1: nextF, f2: nextF, a1: nextA, lensU: null };
       S.handReturn = true;
+      if (keep) S.calc = { f1: keep.f1, f2: keep.f2, a1: nextA, lensU: null };
+      else S.calc = { f1: nextF, f2: nextF, a1: nextA, lensU: null };
     }
     return changed;
   }
@@ -7926,10 +7937,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         handDrag = null;
         ring.classList.remove("drag");
         if (!moved) { paintHand(); return; }
+        var range = kind === "a" ? handRange() : null;
         if (kind === "f") adoptHand(nearestFocal(S.handF), S.handA, true);
         else adoptHand(S.handF, AP_STOPS[nearAp(S.handA)], true);
         S.presetId = "";
-        S.calc = { f1: S.handF, f2: S.handF, a1: S.handA, lensU: null };
+        S.handReturn = true;
+        if (range) S.calc = { f1: range.f1, f2: range.f2, a1: S.handA, lensU: null };
+        else S.calc = { f1: S.handF, f2: S.handF, a1: S.handA, lensU: null };
         paintHand();
         syncPresetChrome();
       }
@@ -10055,7 +10069,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "hand-prefill") {
       var typed = freeQuery(S.q);
-      if (typed) openHandFromFree(typed);
+      if (typed) openHandFromFree(typed, typed.a == null);
       else { openHandFresh(); render(); }
       return;
     }
@@ -10206,12 +10220,10 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (!recallCam) return;
       var recallLens = currentLens();
       if (recallLens && !lensFits(recallLens, recallCam)) return;
+      S.camQ = "";
+      S.scMount = camSys(recallCam) || "";
       S.pickBody = recallId;
       S.sensor = null;
-      if (!sysOfLens(recallLens)) {
-        var recallSys = camSys(recallCam);
-        if (MOUNT_CHIPS.indexOf(recallSys) >= 0) S.scMount = recallSys;
-      }
       render();
       return;
     }

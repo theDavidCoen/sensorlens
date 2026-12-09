@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.3.0] - 2026-12-08
 
-Phone QA. `site/index.html` sha256 `26dae2734e7b58aa85eaba41aa577a6aeccc67e2b5004a699823ee5afb46141e`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
+Phone QA. `site/index.html` sha256 `efba6347271ee77e1b2a3a383d82fc1f51af7496eddfb36a1afe7ea5e7db2d65`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
 
 ### Added
 
@@ -52,6 +52,9 @@ Phone QA. `site/index.html` sha256 `26dae2734e7b58aa85eaba41aa577a6aeccc67e2b500
 - A zoom with no catalogue lens keeps its range on the result heading and on Ripeti l'ultimo calcolo. Viaggio reads 24-70 mm f/2,8 and Sport reads 70-200 mm f/2,8, the same as step 2, the equivalent focal and the share sentence. A prime still shows one focal length.
 - Step 2 drops a camera once a mount chip or a search hides it. The format tile turns off and Vedi il risultato stays disabled. A camera that is still in the list stays selected.
 - A bare focal or a range in the search opens the millimetre panel instead of reusing an earlier f-number. After Ritratto, 35 and 24-70 stay on the panel, and 24-70 keeps its range. The panel uses f/1,8 when the typed text has no aperture. 85 f/1.4, 85 f/1.8 and 85 f/1,8 still open step 2, and 85 1.8 still opens the panel with both values.
+- Usa A1 after a mount chip or a camera search clears that filter and selects the remembered body. The row, the format tile, and Vedi il risultato come on. Changing the chip or the search still drops a body that the new filter hides.
+- The suggestion row uses the same fresh aperture as the search arrow. After Ritratto, the row for 35 and for 24-70 opens at f/1,8, and Avanti keeps the 24-70 range.
+- Changing only the aperture on a typed range keeps both focal ends. 24-70 stays 24-70 mm when the aperture field or the aperture ring moves. A focal edit still collapses the range.
 
 ## [2.2.0] - 2026-12-04
 
