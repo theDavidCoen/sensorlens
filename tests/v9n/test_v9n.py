@@ -73,8 +73,8 @@ chk(
 )
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v2-3 does not precache the logo file",
-    'const VERSION = "sensorlens-v2-3";' in sw and "opticallimits-logo.png" not in sw,
+    "SW cache sensorlens-v2-4 does not precache the logo file",
+    'const VERSION = "sensorlens-v2-4";' in sw and "opticallimits-logo.png" not in sw,
 )
 nginx = open(os.path.join(REPO, "deploy", "nginx", "sensorlens"), "rb").read()
 _anchor = b"    # Explicit denies (defence in depth; already covered by location /).\n"

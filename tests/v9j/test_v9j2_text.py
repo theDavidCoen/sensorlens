@@ -37,7 +37,7 @@ chk(
 # (non avevano la frase a fortiori)
 chk("una sola occorrenza del nuovo testo", H.count("va bene anche per risoluzioni più basse") == 1)
 sw = open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()
-chk("SW cache sensorlens-v2-3", 'const VERSION = "sensorlens-v2-3";' in sw)
+chk("SW cache sensorlens-v2-4", 'const VERSION = "sensorlens-v2-4";' in sw)
 chk("SW cancella le cache sensorlens-* precedenti",
     'k.startsWith("sensorlens-") && !k.startsWith(VERSION + "-")' in sw)
 

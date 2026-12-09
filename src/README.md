@@ -1,7 +1,7 @@
 # src/: page sources
 
 `site/index.html` is a single file (HTML + CSS + JS + images as data URIs). **It** is the reference version
-(2.2.0). The frozen 0.17.0 page (internal name v9o, sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`)
+(2.3.0). The frozen 0.17.0 page (internal name v9o, sha256 `2dcbf483b2d859e85526a241a3b8abbe3365e7ebbb96dda4b2d0a77bec2b9b3a`)
 is the input of `v2/build_v2.py`.
 
 This directory keeps the sources it was built from, so they can be read and modified:
@@ -21,7 +21,7 @@ This directory keeps the sources it was built from, so they can be read and modi
 | `v9m/` | 0.14.1 (v9m): `build_v9m.py` (patch on 0.13.0 edf059a4...: install invitation), `install.js`, `install.css`. 0.14.2: `build_v9m2.py` (favicon.ico link). 0.15.0: `build_v9m3.py` and `build_seo.py` (canonical public URL `https://www.sensorlens.it/`, see `site_url.py`). The engine copy is not touched. |
 | `v9n/` | 0.16.0: `build_v9n.py` (patch on 0.15.0 3e79e7c9...: OpticalLimits judgement from `data/opticallimits_verdicts.json`, logo inlined from `site/img/opticallimits-logo.png`), `v9n.js`, `v9n.css`. The lens card is changed by wrapping `buildLensCard`. The engine copy is not touched. |
 | `v9o/` | 0.17.0: `build_v9o.py` (patch on 0.16.0 a2b64058...: the same judgement inside the quick result, brand logos filtered by the chosen lens mount), `v9o.js`, `v9o.css`. `buildLensCard` and `dropLens` are wrapped. The engine copy is not touched. Output is the frozen page `2dcbf483...`, not the live `site/index.html`. |
-| `v2/` | 2.2.0: `build_v2.py` (phone interface on the frozen 0.17.0 page), `logic.js` (crop, coverage, EXIF match, kit, theme; `APP_VERSION` is the version source of truth), `quiz.js`, `app.js`, `v2.css`. Active when `html.sl2` is set: `?mobile=1`, a viewport up to 820px, or a standalone display mode with a coarse pointer. `?mobile=0` forces the classic page. The engine copy is not touched. |
+| `v2/` | 2.3.0: `build_v2.py` (phone interface on the frozen 0.17.0 page), `logic.js` (crop, coverage, EXIF match, kit, theme; `APP_VERSION` is the version source of truth), `quiz.js`, `app.js`, `v2.css`. Active when `html.sl2` is set: `?mobile=1`, a viewport up to 820px, or a standalone display mode with a coarse pointer. `?mobile=0` forces the classic page. The engine copy is not touched. |
 | `icons/` | Favicon, maskable icon and hero generators. |
 
 Known limits: the v9e -> v9i chain cannot be rebuilt from scratch with a single command. `build_v9e.py` still

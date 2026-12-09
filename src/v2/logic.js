@@ -4,7 +4,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   root.SL2 = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  var APP_VERSION = "2.2.0";
+  var APP_VERSION = "2.3.0";
   var STORAGE_KEY = "sensorlens.v2";
   var IDB_NAME = "sensorlens-v2";
   var RCE_ORIGIN = "https://www.rcefoto.com";
@@ -520,12 +520,15 @@
       var f1 = numOrNull(raw.lastCalc.f1);
       var a1 = numOrNull(raw.lastCalc.a1);
       if (f1 > 0 && a1 > 0) {
+        var lastBody = cleanBodyId(raw.lastCalc.bodyId);
+        var lastSensor = raw.lastCalc.sensorId === "ff" || raw.lastCalc.sensorId === "apsc" || raw.lastCalc.sensorId === "m43" ? raw.lastCalc.sensorId : null;
         kit.lastCalc = {
           f1: f1,
           f2: numOrNull(raw.lastCalc.f2) || f1,
           a1: a1,
           lensU: typeof raw.lastCalc.lensU === "string" ? raw.lastCalc.lensU.slice(0, 180) : null,
-          bodyId: cleanBodyId(raw.lastCalc.bodyId)
+          bodyId: lastBody,
+          sensorId: lastBody ? null : lastSensor
         };
       }
     }

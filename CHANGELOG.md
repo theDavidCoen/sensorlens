@@ -8,6 +8,54 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-08
+
+Phone QA. `site/index.html` sha256 `efba6347271ee77e1b2a3a383d82fc1f51af7496eddfb36a1afe7ea5e7db2d65`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
+
+### Added
+
+- A share sheet for Si parte and the end of the mini quiz. It can copy text, copy the recap image, or hand the image to other apps. The image has no link.
+
+### Changed
+
+- The calculator asks for the camera or the format at step 2, then commits that subject only when you open the result. The remembered camera and a format-only replay stay independent.
+- Back moves one visible step at a time. Opening Calcola from another tab starts at step 1. A guide card opens step 2, and back returns to that card.
+- The tab bar uses `--sl2-nav-row: 72px` plus the safe-area inset. The inset candidate for a real device is not chosen yet. Step 2, the result, the quiz and the success screen hide the bar.
+- Cosa porto oggi shows the equivalent focal length and blur on a different mount, with one Attacco diverso badge, and it will not start while a mismatched lens is selected.
+- A camera in Esplora opens a sheet with Imposta come corpo and, when the catalogue has a link, Cerca su RCE.
+- L'ho comprato, adding a lens to the kit, and Ce l'ho già open a full-screen note, then return to Corredo.
+- Share text uses Scarica SensorLens and https://www.sensorlens.it/. No Play Store placeholder remains.
+
+### Removed
+
+- Saved calculations, saved guide cards, and the Provalo nel calcolatore button. Values already stored on the device are left in place and are not shown. New backups omit them.
+- The temporary screen readout. `?debug=insets` and a long-press on the About version line no longer open it.
+
+### Fixed
+
+- The About sheet rows for the GitHub repository and the privacy page are one line again: an icon, the title above the subtitle, and a chevron on the right, in the app colors, with no underline. Light and dark both use those colors.
+- The share sheet preview is a data URL image. The page policy allows `data:` images and blocks `blob:` images, so the card was a broken image on a phone even though copy and share still worked. Si parte and the mini quiz both use it.
+- Esplora Corpi uses the same card, chip row, format tiles and bottom sheet as Obiettivi. The sheet keeps Imposta come corpo and adds Compra su RCE with the price range. A body is not added to the kit lists.
+- The success page is a full-screen purple page with a short entrance animation, the site purple, and Torna al corredo. It still closes on its own after a few seconds.
+- Calcola step 1 suggestions stay inside the step card. Long names ellipsize, and the rows use the same inset as the search field.
+- Calcola search looks through the whole lens catalogue. It ignores the remembered body and the Esplora chips. A number on its own still matches focal length.
+- Step 2 opens with nothing selected, so Vedi il risultato stays off until a camera or a format is chosen. A quick-recall card offers the remembered camera, or the camera or format from Ripeti l'ultimo calcolo. An incompatible mount keeps that card and shows it disabled, with Attacco diverso. The camera is saved only when the result opens.
+- Corredo can remove the active body with Elimina, the same kind of action as Rimuovi on a lens. That clears the saved body and the screens that name it.
+- Copertura focale with no owned lenses shows Aggiungi un obiettivo per vedere la copertura instead of a filled middle and a gap count. The bar reads the owned lenses and the current body's crop, not the wishlist or EXIF matches.
+- Esplora Corpi chips are one per brand in the body catalogue, in alphabetical order, with none selected from the active body. The format tiles list every sensor format in that catalogue, largest diagonal first, including medium format. Their counts follow the whole catalogue, or the selected brand, and the heading no longer says su plus the body name.
+- The result share says what the lens equals on full frame, with the same rounding as the result, then Scarica SensorLens and the site link. A lens result starts with L'obiettivo. A result with no lens starts with La focale. A format-only result names the format.
+- Step 2 lists the cameras that can take the chosen lens, including the same lens on another mount. Search and the mount chips filter that list. A search that only hits other mounts says which mount the lens is, once. Attacco diverso stays on the recall card.
+- Tutti i preset opens the full list in a sheet. The four home cards stay, and a tap there selects the preset the same way.
+- Dark mode keeps text and control borders at WCAG AA. Filter chips, focal bands, and the EXIF steps no longer put light text on a white tile.
+- Calcola step 1 can set millimetres and an aperture with no lens. Imposta mm e diaframma opens the focal ring and the aperture barrel in the step card. A number in the search offers the same panel, and a preset fills both rings. A zoom preset keeps its range and leaves the focal ring on the long end. The result, the share sentence and Ripeti keep that aperture.
+- Moving either ring updates the value in place. The page no longer jumps when the ring snaps, because that snap does not rebuild the screen or focus an element in a way that scrolls.
+- A zoom with no catalogue lens keeps its range on the result heading and on Ripeti l'ultimo calcolo. Viaggio reads 24-70 mm f/2,8 and Sport reads 70-200 mm f/2,8, the same as step 2, the equivalent focal and the share sentence. A prime still shows one focal length.
+- Step 2 drops a camera once a mount chip or a search hides it. The format tile turns off and Vedi il risultato stays disabled. A camera that is still in the list stays selected.
+- A bare focal or a range in the search opens the millimetre panel instead of reusing an earlier f-number. After Ritratto, 35 and 24-70 stay on the panel, and 24-70 keeps its range. The panel uses f/1,8 when the typed text has no aperture. 85 f/1.4, 85 f/1.8 and 85 f/1,8 still open step 2, and 85 1.8 still opens the panel with both values.
+- Usa A1 after a mount chip or a camera search clears that filter and selects the remembered body. The row, the format tile, and Vedi il risultato come on. Changing the chip or the search still drops a body that the new filter hides.
+- The suggestion row uses the same fresh aperture as the search arrow. After Ritratto, the row for 35 and for 24-70 opens at f/1,8, and Avanti keeps the 24-70 range.
+- Changing only the aperture on a typed range keeps both focal ends. 24-70 stays 24-70 mm when the aperture field or the aperture ring moves. A focal edit still collapses the range.
+
 ## [2.2.0] - 2026-12-04
 
 Minor release. `site/index.html` sha256 `cba6ca11518991fd8cf04da28a8dfb3e1b3465478bb816b54fbb6dde411684ae`, `site/sw.js` sha256 `204c090a561e50bc791a24eee722c2f1cce6f6703578fcb7b888e4b0174b12be` (cache `sensorlens-v2-3`). The desktop page and the calculation engine are unchanged.

@@ -80,4 +80,4 @@ Copy the fingerprint into `site/.well-known/assetlinks.json` and deploy before t
 - No keystore (`.jks`, `.keystore`), no `android.keystore`, no password in git.
 - No fake fingerprint left in the published assetlinks file. The placeholder string will fail verification on purpose.
 - No change to the desktop page. The TWA is a phone display mode. The classic UI stays available with `?mobile=0`.
-- Replace `PLAY_STORE_URL` in `src/v2/app.js` before launch. The current value is `https://play.google.com/store/apps/details?id=PLACEHOLDER` and is only a download line on the profile share card.
+- Share outputs carry no store link until the Play listing exists. Then add the URL to SHARE_CTA and to shareCard() in src/v2/app.js.
