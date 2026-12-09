@@ -1109,7 +1109,11 @@ with sync_playwright() as p:
     sp2.wait_for_selector("#sl2-cam")
     sp2.locator("#sl2-cam").fill("A6700")
     sp2.wait_for_function("() => document.querySelector('#sl2 [data-fit=\"0\"]')")
-    chk("step 2 refuses a body on another mount", sp2.locator("[data-act='scelta-pick'][data-id='sony-a6700']").count() == 0 and "Attacco diverso" in sp2.locator("#sl2").inner_text())
+    step2_text = sp2.locator("#sl2").inner_text()
+    chk("step 2 refuses a body on another mount",
+        sp2.locator("[data-act='scelta-pick'][data-id='sony-a6700']").count() == 0
+        and "Nessuna fotocamera compatibile: attacco Fujifilm X." in step2_text
+        and "Attacco diverso" not in step2_text, step2_text[:300])
     step.close()
 
     calcs = {
@@ -1941,8 +1945,9 @@ with sync_playwright() as p:
     cal.wait_for_selector("[data-toast='1']")
     result_copy = cal.evaluate("() => window.__copyLog[0] || ''")
     chk("the result share uses the same copy fallback",
-        result_copy.startswith("Calcolo SensorLens:") and "https://www.sensorlens.it/" in result_copy
-        and cal.locator("[data-toast='1']").inner_text() == "Copiato negli appunti", result_copy[:180])
+        result_copy.startswith("L'obiettivo FE 85mm f/1.4 su APS-C corrisponde a un 130 mm f/2,1 su full frame.")
+        and "Scarica SensorLens" in result_copy and "https://www.sensorlens.it/" in result_copy
+        and cal.locator("[data-toast='1']").inner_text() == "Copiato negli appunti", result_copy[:240])
     calc.close()
 
     def pin_bar(page, where):
@@ -2652,12 +2657,12 @@ with sync_playwright() as p:
     sp.wait_for_timeout(200)
     shared = sp.evaluate("() => (window.__texts || [])[0] || ''")
     expected = "\n".join([
-        "Calcolo SensorLens: 85 mm f/1,4 su APS-C (1,534×)",
+        "L'obiettivo 85 mm f/1,4 su APS-C corrisponde a un 130 mm f/2,1 su full frame.",
         "Scarica SensorLens",
         "https://www.sensorlens.it/",
     ])
     chk("the APS-C share sentence is exact and has no store link",
-        shared == expected and "PLACEHOLDER" not in shared and "play.google.com" not in shared and "130" not in shared, shared)
+        shared == expected and "PLACEHOLDER" not in shared and "play.google.com" not in shared, shared)
     sp.locator("[data-act='back']").click()
     sp.wait_for_selector("#sl2 [data-step='2']")
     fmt = sp.locator(".fmt.on[data-id='apsc']")
@@ -3253,6 +3258,425 @@ with sync_playwright() as p:
     else:
         chk("final head has no readout code",
             "debugInsetsWanted" not in app_src and "sl2-insets" not in built and "debug=insets" not in app_src)
+
+    # 9 Dec phone check: share sentence, step 2 mounts, dark contrast, preset sheet.
+    LENS_XF200 = "/scheda-prodotto/fujifilm-xf-200mm-f2-r-lm-ois-wr/"
+    LENS_FISH = "/scheda-prodotto/7-artisans-7-5mm-f2-8-fisheye/"
+    PRESET_NAMES = [
+        "Ritratto", "Street", "Viaggio", "Tele", "Paesaggio", "Macro", "Astrofotografia",
+        "Sport", "Animali", "Architettura", "Vlog", "Matrimonio", "Food", "Ritratto ambientato",
+    ]
+
+    def set_cam_query(page, value):
+        page.evaluate("""(value) => new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            const el = document.querySelector('#sl2-cam');
+            el.value = value;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            requestAnimationFrame(() => resolve(true));
+          });
+        })""", value)
+
+    def contrast_problems(page):
+        return page.evaluate("""() => {
+          function parse(c) {
+            if (!c) return null;
+            const hex = String(c).trim().match(/^#([0-9a-f]{3,8})$/i);
+            if (hex) {
+              let h = hex[1];
+              if (h.length === 3 || h.length === 4) h = h.split('').map((ch) => ch + ch).join('');
+              return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1 };
+            }
+            const m = String(c).match(/rgba?\\(([^)]+)\\)/);
+            if (!m) return null;
+            const p = m[1].split(',').map((x) => parseFloat(x));
+            return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+          }
+          function lin(ch) { const x = ch / 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }
+          function lum(c) { return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b); }
+          function ratio(a, b) {
+            const l1 = lum(a), l2 = lum(b);
+            const hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+            return (hi + 0.05) / (lo + 0.05);
+          }
+          function mix(fg, bg) {
+            const a = fg.a == null ? 1 : fg.a;
+            return { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a), a: 1 };
+          }
+          function firstPaint(img) {
+            if (!img || img === 'none') return null;
+            const grad = img.indexOf('gradient') >= 0;
+            const photo = /url\\(/.test(img);
+            if (photo && !grad) return 'photo';
+            const m = img.match(/rgba?\\([^)]+\\)|#[0-9a-fA-F]{3,8}/);
+            return m ? m[0] : null;
+          }
+          function paintOf(el) {
+            let acc = { r: 244, g: 241, b: 250, a: 1 };
+            const chain = [];
+            let n = el;
+            while (n && n.nodeType === 1) { chain.push(n); n = n.parentElement; }
+            for (let i = chain.length - 1; i >= 0; i--) {
+              const cs = getComputedStyle(chain[i]);
+              const painted = firstPaint(cs.backgroundImage);
+              if (painted === 'photo') return null;
+              const bg = parse(cs.backgroundColor);
+              if (bg && bg.a > 0.01) acc = bg.a >= 0.99 ? bg : mix(bg, acc);
+              if (typeof painted === 'string') {
+                const solid = parse(painted);
+                if (solid && solid.a >= 0.85) acc = solid;
+                else if (solid && solid.a > 0.01) acc = mix(solid, acc);
+              }
+            }
+            return acc;
+          }
+          function shown(el) {
+            if (!el || el.closest('#sl2-insets, svg')) return false;
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 1 && r.height > 1;
+          }
+          const out = [];
+          const nodes = document.querySelectorAll('#sl2 *');
+          nodes.forEach((el) => {
+            if (!shown(el)) return;
+            let text = '';
+            el.childNodes.forEach((n) => { if (n.nodeType === 3) text += n.textContent; });
+            text = text.replace(/\\s+/g, ' ').trim();
+            const cs = getComputedStyle(el);
+            const bg = paintOf(el);
+            if (text && bg) {
+              const fg0 = parse(cs.color);
+              if (fg0 && fg0.a > 0.05) {
+                let o = 1, hop = el;
+                while (hop) { o *= parseFloat(getComputedStyle(hop).opacity || '1') || 1; hop = hop.parentElement; }
+                const fg = o >= 0.99 ? fg0 : mix({ r: fg0.r, g: fg0.g, b: fg0.b, a: o }, bg);
+                const size = parseFloat(cs.fontSize) || 16;
+                const weight = parseInt(cs.fontWeight, 10) || 400;
+                const large = size >= 24 || (size >= 18.66 && weight >= 700);
+                const need = large ? 3 : 4.5;
+                const got = ratio(fg, bg);
+                if (got + 0.05 < need) out.push(text.slice(0, 42) + ' ' + got.toFixed(2) + '<' + need + ' ' + Math.round(size) + 'px');
+              }
+            }
+            const tag = el.tagName;
+            const control = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el.getAttribute('role') === 'button';
+            if (control && bg && shown(el)) {
+              const bw = parseFloat(cs.borderTopWidth) || 0;
+              const border = parse(cs.borderTopColor);
+              if (bw >= 1 && border && border.a > 0.2) {
+                const parentBg = paintOf(el.parentElement || el) || bg;
+                const fillGap = ratio(bg, parentBg);
+                let bo = 1, hopb = el;
+                while (hopb) { bo *= parseFloat(getComputedStyle(hopb).opacity || '1') || 1; hopb = hopb.parentElement; }
+                const ba = border.a * bo;
+                const shownBorder = ba >= 0.99 ? border : mix({ r: border.r, g: border.g, b: border.b, a: ba }, parentBg);
+                if (fillGap < 3 && ratio(shownBorder, parentBg) + 0.05 < 3) {
+                  out.push('border ' + (el.getAttribute('data-act') || el.className || tag).toString().slice(0, 40) + ' ' + ratio(shownBorder, parentBg).toFixed(2) + '<3');
+                }
+              }
+            }
+            if ((tag === 'INPUT' || tag === 'TEXTAREA') && !el.value && el.getAttribute('placeholder')) {
+              const ph = parse(getComputedStyle(el, '::placeholder').color);
+              const pbg = bg || paintOf(el);
+              if (ph && pbg && ratio(ph, pbg) + 0.05 < 4.5) out.push('placeholder ' + el.getAttribute('placeholder').slice(0, 32) + ' ' + ratio(ph, pbg).toFixed(2) + '<4.5');
+            }
+          });
+          return out.slice(0, 24);
+        }""")
+
+    def open_fish(page):
+        page.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+        page.wait_for_selector("#sl2-q")
+        set_home_query(page, "7.5mm f/2.8 Fisheye")
+        page.wait_for_selector("[data-act='pick-lens'][data-u='%s']" % LENS_FISH)
+        page.locator("[data-act='pick-lens'][data-u='%s']" % LENS_FISH).click()
+        page.wait_for_selector("#sl2-cam")
+        page.wait_for_selector("[data-recall='blocked']")
+
+    qa = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block", color_scheme="dark")
+    qp = qa.new_page()
+    open_mobile(qp)
+    seed_reload(qp, kit_for("sony-a1"))
+    set_home_query(qp, "XF 200mm f/2")
+    qp.wait_for_selector("[data-act='pick-lens'][data-u='%s']" % LENS_XF200)
+    qp.locator("[data-act='pick-lens'][data-u='%s']" % LENS_XF200).click()
+    qp.wait_for_selector("#sl2-cam")
+    set_cam_query(qp, "X-A5")
+    qp.wait_for_selector("[data-act='scelta-pick'][data-id='fujifilm-x-a5']")
+    qp.locator("[data-act='scelta-pick'][data-id='fujifilm-x-a5']").click()
+    qp.locator("[data-act='scelta-go']").click()
+    qp.wait_for_selector("#sl2-result")
+    result_bits = qp.locator("#sl2-result").inner_text()
+    chk("XF 200 on the X-A5 shows 306 mm and f/3,1", "306 mm" in result_bits and "f/3,1" in result_bits, result_bits[:220])
+    qp.evaluate("""() => {
+      window.__texts = [];
+      const write = (t) => { window.__texts.push(String(t)); return Promise.resolve(); };
+      try { navigator.clipboard.writeText = write; } catch (e) { navigator.clipboard = { writeText: write }; }
+      try { navigator.share = () => Promise.reject(new Error('blocked')); } catch (e2) {}
+    }""")
+    qp.locator("[data-act='share-result']").click()
+    qp.wait_for_timeout(250)
+    xa5_share = qp.evaluate("() => (window.__texts || [])[0] || ''")
+    xa5_expected = "\n".join([
+        "L'obiettivo XF 200mm f/2 su Fujifilm X-A5 corrisponde a un 306 mm f/3,1 su full frame.",
+        "Scarica SensorLens",
+        "https://www.sensorlens.it/",
+    ])
+    chk("the X-A5 share sentence states the full-frame equivalent", xa5_share == xa5_expected, xa5_share)
+    shot(qp, "a-result-390-light")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    qp.wait_for_timeout(80)
+    shot(qp, "a-result-360-light")
+    qp.set_viewport_size(MOBILE)
+    seed_reload(qp, kit_for("sony-a1"))
+    open_fish(qp)
+    fish_text = qp.locator("#sl2").inner_text()
+    fish_picks = qp.locator("[data-cam-list='1'] [data-act='scelta-pick']")
+    chk("a fisheye on another mount keeps one Attacco diverso, on the recall card",
+        qp.locator("[data-recall='blocked']").count() == 1
+        and fish_text.count("Attacco diverso") == 1
+        and fish_picks.count() > 0
+        and qp.locator("#sl2 [data-act='sensor']").count() == 3, fish_text[:280])
+    set_cam_query(qp, "Sony")
+    qp.wait_for_function("() => document.querySelectorAll('[data-cam-list] [data-act=scelta-pick]').length > 0")
+    sony_ids = qp.locator("[data-cam-list='1'] [data-act='scelta-pick']").evaluate_all("els => els.map(e => e.getAttribute('data-id'))")
+    sony_text = qp.locator("#sl2").inner_text()
+    chk("searching Sony lists Sony bodies for the fisheye's other mount",
+        sony_ids and all(i and i.startswith("sony-") for i in sony_ids)
+        and sony_text.count("Attacco diverso") == 1
+        and "Nessuna fotocamera compatibile" not in sony_text, sony_ids[:8])
+    shot(qp, "b-step2-sony-390-light")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    qp.wait_for_timeout(80)
+    shot(qp, "b-step2-sony-360-light")
+    qp.set_viewport_size(MOBILE)
+    set_cam_query(qp, "Pentax")
+    qp.wait_for_selector("[data-empty='mount']")
+    empty_mount = qp.locator("[data-empty='mount']").inner_text()
+    chk("a search with no compatible body names the lens mounts once",
+        empty_mount.startswith("Nessuna fotocamera compatibile: attacco ")
+        and "Fujifilm X" in empty_mount and "Sony E (APS-C)" in empty_mount
+        and "Attacco diverso" not in empty_mount
+        and qp.locator("#sl2").inner_text().count("Attacco diverso") == 1
+        and qp.locator("[data-cam-list='1'] [data-act='scelta-pick']").count() == 0, empty_mount)
+    set_cam_query(qp, "")
+    qp.locator("[data-act='sc-mount'][data-sys='nikon-z']").click()
+    qp.wait_for_selector("[data-empty='mount']")
+    chk("a mount chip filters inside the compatible cameras",
+        qp.locator("#sl2 [data-act='sc-mount'][data-sys='nikon-z'].on").count() == 1
+        and qp.locator("#sl2 [data-empty='mount']").count() == 1
+        and qp.locator("#sl2 [data-act='sensor']").count() == 3)
+    qp.locator("[data-act='sc-mount'][data-sys='sony-e']").click()
+    qp.wait_for_selector("[data-cam-list='1'] [data-act='scelta-pick']")
+    set_cam_query(qp, "A1")
+    qp.wait_for_selector("[data-act='scelta-pick'][data-id='sony-a1']")
+    qp.locator("[data-act='scelta-pick'][data-id='sony-a1']").click()
+    qp.locator("[data-act='scelta-go']").click()
+    qp.wait_for_selector("#sl2-result")
+    switched = qp.locator("#sl2-result").inner_text()
+    chk("picking the A1 uses the Sony fisheye and shows an equivalent",
+        "Attacco diverso" not in switched and "A1" in switched and "mm" in switched, switched[:240])
+
+    def open_presets(page):
+        page.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+        page.wait_for_selector("[data-act='sheet'][data-sheet='presets']")
+        page.locator("[data-act='sheet'][data-sheet='presets']").click()
+        page.wait_for_selector("[data-sheet-name='presets'] [data-preset-sheet='1']")
+
+    qp.locator("[data-act='back']").click()
+    qp.wait_for_selector("#sl2-cam, #sl2-q")
+    if qp.locator("#sl2-cam").count():
+        qp.locator("[data-act='back']").click()
+        qp.wait_for_selector("#sl2-q")
+    open_presets(qp)
+    sheet_names = qp.locator("[data-preset-sheet='1'] [data-act='preset'] b").all_inner_texts()
+    home_names = qp.locator("[data-home-presets='1'] [data-act='preset'] b").all_inner_texts()
+    chk("Tutti i preset lists every preset and the home row keeps the original four",
+        sheet_names == PRESET_NAMES and home_names == ["Ritratto", "Street", "Viaggio", "Tele"], (sheet_names, home_names))
+    shot(qp, "d-presets-390-light")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    qp.wait_for_timeout(80)
+    shot(qp, "d-presets-360-light")
+    qp.set_viewport_size(MOBILE)
+    qp.locator("[data-preset-sheet='1'] [data-preset='paesaggio']").click()
+    qp.wait_for_selector("[data-sheet-name='presets']", state="detached")
+    chk("a preset in the sheet selects that card and closes",
+        qp.locator("[data-home-presets='1'] [data-preset='paesaggio'][aria-pressed='true']").count() == 1
+        and qp.locator("[data-act='preset-go']").count() == 1
+        and qp.locator(".sl2-sheet").count() == 0)
+    qp.locator("[data-act='preset-go']").click()
+    qp.wait_for_selector("#sl2 [data-step='2']")
+    chk("Avanti after a sheet preset opens step 2 with nothing selected",
+        qp.locator("#sl2 .cam.on").count() == 0 and qp.locator("[data-act='scelta-go']").is_disabled()
+        and "24 mm" in qp.locator(".donecard").inner_text())
+
+    def arm_dark(page):
+        data = kit_for("sony-a1")
+        data["theme"] = "dark"
+        seed_reload(page, data)
+        page.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'")
+
+    arm_dark(qp)
+    qp.locator("[data-act='resume'], #sl2-q").first.wait_for()
+    set_home_query(qp, "XF 200mm f/2")
+    qp.wait_for_selector("[data-act='pick-lens'][data-u='%s']" % LENS_XF200)
+    qp.locator("[data-act='pick-lens'][data-u='%s']" % LENS_XF200).click()
+    qp.wait_for_selector("#sl2-cam")
+    set_cam_query(qp, "X-A5")
+    qp.wait_for_selector("[data-act='scelta-pick'][data-id='fujifilm-x-a5']")
+    qp.locator("[data-act='scelta-pick'][data-id='fujifilm-x-a5']").click()
+    qp.locator("[data-act='scelta-go']").click()
+    qp.wait_for_selector("#sl2-result")
+    shot(qp, "a-result-390-dark")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    shot(qp, "a-result-360-dark")
+    qp.set_viewport_size(MOBILE)
+    arm_dark(qp)
+    open_fish(qp)
+    set_cam_query(qp, "Sony")
+    qp.wait_for_selector("[data-cam-list='1'] [data-act='scelta-pick']")
+    shot(qp, "b-step2-sony-390-dark")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    shot(qp, "b-step2-sony-360-dark")
+    qp.set_viewport_size(MOBILE)
+
+    dark_fail = []
+
+    def audit(where):
+        rows = contrast_problems(qp)
+        if rows:
+            dark_fail.append(where + ": " + " | ".join(rows[:8]))
+
+    def go_home():
+        for _ in range(5):
+            if qp.locator("#sl2-q").count() and qp.locator(".sl2-sheet").count() == 0:
+                break
+            if qp.locator(".sl2-sheet").count():
+                dismiss_sheet(qp)
+            elif qp.locator("[data-act='back']").count():
+                qp.locator("[data-act='back']").first.click()
+                qp.wait_for_timeout(60)
+            else:
+                break
+        qp.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+        qp.wait_for_selector("#sl2-q")
+
+    go_home()
+    audit("calcola step 1")
+    open_presets(qp)
+    audit("preset sheet")
+    shot(qp, "d-presets-390-dark")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    shot(qp, "d-presets-360-dark")
+    dark_names = qp.locator("[data-preset-sheet='1'] [data-act='preset'] b").all_inner_texts()
+    chk("the preset sheet in dark mode at 360 still lists every preset", dark_names == PRESET_NAMES, dark_names)
+    qp.set_viewport_size(MOBILE)
+    qp.locator("[data-preset-sheet='1'] [data-preset='macro']").click()
+    qp.wait_for_selector("[data-sheet-name='presets']", state="detached")
+    chk("a dark-mode preset tap selects Macro and closes the sheet",
+        qp.locator("[data-home-presets='1'] [data-preset='macro'][aria-pressed='true']").count() == 1
+        and qp.locator(".sl2-sheet").count() == 0)
+    open_fish(qp)
+    audit("calcola step 2")
+    qp.locator("[data-cam-list='1'] [data-act='scelta-pick']").first.click()
+    qp.locator("[data-act='scelta-go']").click()
+    qp.wait_for_selector("#sl2-result")
+    audit("result")
+    qp.evaluate("""() => {
+      const fail = () => Promise.reject(new Error('no'));
+      try { navigator.share = fail; } catch (e) {}
+      try { navigator.clipboard = { writeText: fail }; } catch (e2) {}
+      try { document.execCommand = () => false; } catch (e3) {}
+    }""")
+    qp.locator("[data-act='share-result']").click()
+    qp.wait_for_selector("[data-sheet-name='share']")
+    audit("share sheet")
+    qp.locator("[data-sheet-name='share'] .cta").click()
+    qp.wait_for_selector("[data-sheet-name='share']", state="detached")
+    go_home()
+    qp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    qp.wait_for_selector("[data-catalog-switch='1']")
+    audit("esplora obiettivi")
+    qp.locator("[data-act='sheet'][data-sheet='filters']").click()
+    qp.wait_for_selector("[data-sheet-name='filters'] .mg")
+    audit("esplora filtri")
+    shot(qp, "c-filtri-390-dark")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    shot(qp, "c-filtri-360-dark")
+    qp.set_viewport_size(MOBILE)
+    chip_fg = qp.locator("[data-sheet-name='filters'] .mg button:not(.on)").first.evaluate("""(el) => {
+      const cs = getComputedStyle(el);
+      return cs.color + ' / ' + cs.backgroundColor;
+    }""")
+    chk("unselected filter chips are not light text on white",
+        "255, 255, 255" not in chip_fg.split("/")[0] or "255, 255, 255" not in chip_fg.split("/")[1], chip_fg)
+    dismiss_sheet(qp)
+    qp.locator("[data-act='catalog'][data-cat='bodies']").click()
+    qp.wait_for_selector("[data-body-formats]")
+    audit("esplora corpi")
+    qp.locator("[data-act='sheet'][data-sheet='filters']").click()
+    qp.wait_for_selector("[data-body-filters='1']")
+    audit("filtri corpi")
+    dismiss_sheet(qp)
+    qp.locator("[data-body-card]").first.click()
+    qp.wait_for_selector("[data-sheet-name='bodyinfo']")
+    audit("scheda corpo")
+    dismiss_sheet(qp)
+    qp.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+    qp.wait_for_selector("#sl2")
+    audit("corredo")
+    qp.locator("[data-act='sheet'][data-sheet='exif']").click()
+    qp.wait_for_selector("[data-exif-flow='1']")
+    audit("che fotografo sei")
+    exif_title = qp.locator(".stp .h b").first.evaluate("""(el) => {
+      const cs = getComputedStyle(el);
+      return cs.color + ' / ' + getComputedStyle(el.closest('.stp')).backgroundColor;
+    }""")
+    chk("EXIF step titles are not light text on a white card",
+        "255, 255, 255" not in exif_title.split("/")[1], exif_title)
+    shot(qp, "c-exif-390-dark")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    shot(qp, "c-exif-360-dark")
+    qp.set_viewport_size(MOBILE)
+    dismiss_sheet(qp)
+    if qp.locator("[data-act='sheet'][data-sheet='add']").count():
+        qp.locator("[data-act='sheet'][data-sheet='add']").click()
+        qp.wait_for_selector("[data-sheet-name='add']")
+        audit("aggiungi obiettivo")
+        dismiss_sheet(qp)
+    qp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    qp.wait_for_selector("[data-act='quiz-start']")
+    audit("guida")
+    qp.locator("[data-act='sheet'][data-sheet='about']").click()
+    qp.wait_for_selector("[data-sheet-name='about']")
+    audit("about")
+    dismiss_sheet(qp)
+    qp.locator("[data-act='quiz-start']").click()
+    qp.wait_for_selector("[data-act='quiz-pick']")
+    audit("quiz")
+    qp.locator("[data-act='quiz-pick']").first.click()
+    qp.wait_for_timeout(80)
+    audit("quiz answered")
+    go_home()
+    qp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
+    qp.wait_for_selector("[data-catalog-switch='1']")
+    qp.locator("[data-act='catalog'][data-cat='lenses']").click()
+    qp.wait_for_selector("[data-act='detail']")
+    qp.locator("[data-act='detail']").first.click()
+    qp.wait_for_selector("[data-sheet-name='detail']")
+    audit("scheda obiettivo")
+    if qp.locator("[data-act='add-owned']").count():
+        qp.locator("[data-act='add-owned']").click()
+        qp.wait_for_selector("[data-success]")
+        audit("success")
+        shot(qp, "c-success-390-dark")
+    if dark_fail:
+        with open(os.path.join(OUT, "contrast.txt"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(dark_fail))
+    chk("dark mode text and borders stay at WCAG AA", not dark_fail, dark_fail[:4])
+    qa.close()
 
     browser.close()
 

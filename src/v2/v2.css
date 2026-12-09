@@ -67,6 +67,12 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 h2.sl2-h{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
 #sl2 .sl2-linkish{border:0;background:transparent;color:var(--acc);font-weight:600;font-size:13px;min-height:44px}
 #sl2 .sl2-presets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sl2 [data-preset-sheet]{padding-bottom:8px}
+#sl2 [data-preset-sheet] .sl2-preset{height:auto;min-height:72px;min-width:0;padding:8px 8px;gap:8px;align-items:center}
+#sl2 [data-preset-sheet] .sl2-ico{width:36px;height:36px;border-radius:12px}
+#sl2 [data-preset-sheet] .sl2-ico svg{width:20px;height:20px}
+#sl2 [data-preset-sheet] .sl2-preset > span:last-child{min-width:0;flex:1}
+#sl2 [data-preset-sheet] .sl2-preset b{font-size:12.5px;line-height:1.15;white-space:normal;overflow-wrap:normal}
 #sl2 .sl2-preset{height:76px;min-height:76px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);display:flex;flex-direction:row;align-items:center;gap:12px;padding:0 12px;text-align:left;color:var(--ink)}
 #sl2 .sl2-ico{width:48px;height:48px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:grid;place-items:center;flex:none}
 #sl2 .sl2-preset b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
@@ -828,8 +834,9 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .stp .drop{margin-top:10px;border-radius:16px;border:2px dashed #C9C0F0;background:#FBFAFF;padding:10px;display:grid;gap:8px}
 #sl2 .stp .drop .cta{margin-top:0;cursor:pointer}
 #sl2 .stp .drop small{text-align:center;font-weight:600;font-size:12px;color:var(--mut)}
-#sl2 .stp.off{opacity:.55;box-shadow:none}
-#sl2 .stp.off .h .n{background:#C9C3DD}
+#sl2 .stp.off{opacity:1;box-shadow:none}
+#sl2 .stp.off .h b,#sl2 .stp.off .h small{color:var(--mut)}
+#sl2 .stp.off .h .n{background:#4A4C68;color:#fff}
 #sl2 .stbtn{cursor:pointer}
 #sl2 .what{display:flex;justify-content:center;margin-top:16px}
 #sl2 .infon{margin-top:12px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--mut)}
@@ -961,3 +968,40 @@ html.sl2[data-theme="dark"] #sl2 .sl2-success .card{background:transparent;backg
 html.sl2[data-theme="dark"] #sl2 .sl2-success h2,html.sl2[data-theme="dark"] #sl2 .sl2-success p{color:#fff}
 html.sl2[data-theme="dark"] #sl2 .sl2-success .cta{background:#fff;color:#4F3AD6}
 html.sl2[data-theme="dark"] #sl2 .ub .nt.kit{color:#7DDEA8}
+html.sl2[data-theme="dark"] #sl2{--line:#7A74A6}
+html.sl2[data-theme="dark"] #sl2 :is(.mg button:not(.on),.fb button,.fmt,.cam,.sc,.pk,.stp,.gc,.dia,.sec2 button,.infon,.ed,.bodyw .chg,.prof .open,.sl2-quiz .go,.pick2 .bb button:not(.on),.foryou .ico,.wc .bb .s,.bt.from,.man .fx input,.sl2-recap .panel,.stp .drop,.sl2-sbar .row2 button,.sl2-sbar .row2 label){background:#1C2038;color:#F4F1FA}
+html.sl2[data-theme="dark"] #sl2 :is(.fmt.on,.cam.on,.pk.on,.gc.star,.fb button.on,.segt button.on){background:#2A2458;color:#F4F1FA}
+html.sl2[data-theme="dark"] #sl2 .fb button.on b{color:#F4F1FA}
+html.sl2[data-theme="dark"] #sl2 .fb button.on i,html.sl2[data-theme="dark"] #sl2 .segt button.on{color:#E4DCFF}
+html.sl2[data-theme="dark"] #sl2 .stp .drop{background:#12142C;border-color:#7A74A6}
+html.sl2[data-theme="dark"] #sl2 .stp.off .h .n{background:#4A4C68;color:#fff}
+html.sl2[data-theme="dark"] #sl2 :is(.ed,.recall,.sec2 button,.inv,.gcard.next,.pick2,.fmt.on,.cam.on,.pk.on,.gc.star,.fb button.on,.sl2-preset.on,.chip.on,.mg button.on){border-color:#C4B8FF}
+html.sl2[data-theme="dark"] #sl2 .cta:disabled{opacity:1;background:#3C3A58;color:#F4F1FA;border:1px solid #7A74A6}
+html.sl2[data-theme="dark"] #sl2 .cta.ghost:disabled{opacity:1;background:#1C2038;color:#C8C6DC;border-color:#7A74A6}
+html.sl2[data-theme="dark"] #sl2 textarea.sl2-box,html.sl2[data-theme="dark"] #sl2 .mrow select,html.sl2[data-theme="dark"] #sl2 .tgin{border-color:#7A74A6}
+html.sl2[data-theme="dark"] #sl2 .man{background:#1C2038;color:#F4F1FA;border-color:#7A74A6}
+html.sl2[data-theme="dark"] #sl2 .man .t small{color:#C8C6DC}
+html.sl2[data-theme="dark"] #sl2 .bdone .t small{color:#7DDEA8}
+html.sl2[data-theme="dark"] #sl2 .bdone .ck{background:#143528;color:#7DDEA8}
+html.sl2[data-theme="dark"] #sl2 .bodyw .bp{background:#2A1F6E;color:#F4F1FA}
+html.sl2[data-theme="dark"] #sl2 .bodyw .bp.on{background:#140E3A;color:#fff}
+html.sl2[data-theme="dark"] #sl2 .segw button.on i{background:#160F38;color:#fff}
+html.sl2[data-theme="dark"] #sl2 .prog2 .tm{background:#241C58;color:#fff}
+html.sl2[data-theme="dark"] #sl2 .sl2-sbar a.buy{background:#0E6A3C;color:#fff}
+html.sl2[data-theme="dark"] #sl2 .an.dim{opacity:1;color:#C8C6DC}
+html.sl2[data-theme="dark"] #sl2 .an.ok{background:#143528;color:#F4F1FA;border-color:#7DDEA8}
+html.sl2[data-theme="dark"] #sl2 .an.ok .l{background:#0E6A3C;color:#fff;border-color:#0E6A3C}
+html.sl2[data-theme="dark"] #sl2 .an.bad{background:#3A1C1C;color:#F4F1FA;border-color:#FFD4D0}
+html.sl2[data-theme="dark"] #sl2 .an.bad .l{background:#8E2E2A;color:#fff;border-color:#8E2E2A}
+html.sl2[data-theme="dark"] #sl2 .stp pre{background:#0B1226;color:#E4E2F4}
+html.sl2[data-theme="dark"] #sl2 :is(.sl2-icon.soft,.sl2-steplab b,.sl2-go,.sl2-linkish,.sl2-ico,.sl2-resume .bolt,.bodytag,.tapmore,.lc .h,.g4 .ic,.add,.sl2-badge.soft,.bdx.acc,.segw i,.inv .av,.priv span,a.about-row .ic,.gcard .nx,.kpis span,.sl2-cnt,.sl2-bar .sl2-icon.on,.sl2-top .xp.wish,.tip .ic,.wc .r1 .wp,.gc .ic,.sg .sim:not(.on),.man .ic,.man .okb,.swc .ar,.cam .ico,.recall .ico,.pt .n,.qscore span,.today,.fh .rst,.sec2 button,.ed,.bodyw .chg,.prof .open,.sl2-quiz .go,.pick2 .bb button:not(.on),.wc .bb .s,.dia .ft,.qtop b,.pt em,.qt small,.qt small a,.dup .ic,.sum .ic,.bag .h svg,.pick2 .h svg,.dc .v svg,.two .b b,.sl2-eq b,.wc .eq b,.dc .new,.ub .r i,.g4 .ic){color:#C4B8FF}
+html.sl2[data-theme="dark"] #sl2 .dia .c b,html.sl2[data-theme="dark"] #sl2 .dia .fr.big{color:#E4DCFF}
+html.sl2[data-theme="dark"] #sl2 .donecard .t small,html.sl2[data-theme="dark"] #sl2 .prog3 .ok,html.sl2[data-theme="dark"] #sl2 .fill .pv2 small b{color:#7DDEA8}
+html.sl2[data-theme="dark"] #sl2 .sl2-eq.bad b,html.sl2[data-theme="dark"] #sl2 .sl2-eq.bad span{color:#FFD7A8}
+html.sl2[data-theme="dark"] #sl2 input::placeholder,html.sl2[data-theme="dark"] #sl2 textarea::placeholder,html.sl2[data-theme="dark"] #sl2 .tgin::placeholder{color:#C8C6DC}
+html.sl2[data-theme="dark"] #sl2 .an.ok .tag2{color:#7DDEA8}
+html.sl2[data-theme="dark"] #sl2 .an.bad .tag2{color:#FFD4D0}
+html.sl2[data-theme="dark"] #sl2 .exp b{color:#7DDEA8}
+html.sl2[data-theme="dark"] #sl2 .exp.no b{color:#FFD4D0}
+html.sl2[data-theme="dark"] #sl2 .wm b{color:#E4DCFF}
+html.sl2[data-theme="dark"] #sl2 .sl2-icon.badge[data-n]:not([data-n="0"])::after{border-color:#1C2038}

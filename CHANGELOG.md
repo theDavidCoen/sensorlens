@@ -43,6 +43,10 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 - Corredo can remove the active body with Elimina, the same kind of action as Rimuovi on a lens. That clears the saved body and the screens that name it.
 - Copertura focale with no owned lenses shows Aggiungi un obiettivo per vedere la copertura instead of a filled middle and a gap count. The bar reads the owned lenses and the current body's crop, not the wishlist or EXIF matches.
 - Esplora Corpi chips are one per brand in the body catalogue, in alphabetical order, with none selected from the active body. The format tiles list every sensor format in that catalogue, largest diagonal first, including medium format. Their counts follow the whole catalogue, or the selected brand, and the heading no longer says su plus the body name.
+- The result share says what the lens equals on full frame, with the same rounding as the result, then Scarica SensorLens and the site link. A format-only result names the format.
+- Step 2 lists the cameras that can take the chosen lens, including the same lens on another mount. Search and the mount chips filter that list. A search that only hits other mounts says which mount the lens is, once. Attacco diverso stays on the recall card.
+- Tutti i preset opens the full list in a sheet. The four home cards stay, and a tap there selects the preset the same way.
+- Dark mode keeps text and control borders at WCAG AA. Filter chips, focal bands, and the EXIF steps no longer put light text on a white tile.
 
 ## [2.2.0] - 2026-12-04
 
