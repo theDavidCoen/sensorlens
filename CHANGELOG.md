@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.3.0] - 2026-12-08
 
-Phone QA. `site/index.html` sha256 `7e10247a064a0fcd568f0ac2fb517dafb95ff97007e23ccfe079deaee9457c6a`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
+Phone QA. `site/index.html` sha256 `26dae2734e7b58aa85eaba41aa577a6aeccc67e2b5004a699823ee5afb46141e`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
 
 ### Added
 
@@ -50,6 +50,8 @@ Phone QA. `site/index.html` sha256 `7e10247a064a0fcd568f0ac2fb517dafb95ff97007e2
 - Calcola step 1 can set millimetres and an aperture with no lens. Imposta mm e diaframma opens the focal ring and the aperture barrel in the step card. A number in the search offers the same panel, and a preset fills both rings. A zoom preset keeps its range and leaves the focal ring on the long end. The result, the share sentence and Ripeti keep that aperture.
 - Moving either ring updates the value in place. The page no longer jumps when the ring snaps, because that snap does not rebuild the screen or focus an element in a way that scrolls.
 - A zoom with no catalogue lens keeps its range on the result heading and on Ripeti l'ultimo calcolo. Viaggio reads 24-70 mm f/2,8 and Sport reads 70-200 mm f/2,8, the same as step 2, the equivalent focal and the share sentence. A prime still shows one focal length.
+- Step 2 drops a camera once a mount chip or a search hides it. The format tile turns off and Vedi il risultato stays disabled. A camera that is still in the list stays selected.
+- A bare focal or a range in the search opens the millimetre panel instead of reusing an earlier f-number. After Ritratto, 35 and 24-70 stay on the panel, and 24-70 keeps its range. The panel uses f/1,8 when the typed text has no aperture. 85 f/1.4, 85 f/1.8 and 85 f/1,8 still open step 2, and 85 1.8 still opens the panel with both values.
 
 ## [2.2.0] - 2026-12-04
 

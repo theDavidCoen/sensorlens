@@ -523,12 +523,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function parseTyped(q) {
     var t = String(q || "").trim().replace(",", ".");
     var m = t.match(/^(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?(?:\s*(?:f\s*\/?\s*)(\d+(?:\.\d+)?))?$/i);
-    if (!m) return false;
-    S.calc.f1 = Number(m[1]);
-    S.calc.f2 = m[2] ? Number(m[2]) : Number(m[1]);
-    if (m[3]) S.calc.a1 = Number(m[3]);
-    S.calc.lensU = null;
-    return true;
+    if (!m) return null;
+    var f1 = Number(m[1]);
+    var f2 = m[2] ? Number(m[2]) : f1;
+    var a1 = m[3] ? Number(m[3]) : null;
+    if (!(f1 > 0) || !(f2 > 0) || (a1 != null && !(a1 > 0))) return null;
+    return { f1: f1, f2: f2, a1: a1 };
   }
   function pickLens(u) {
     var lens = lensByU[u];
@@ -849,10 +849,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function handSummary() {
     var f1, f2, a;
+    var ranged = S.calc && !S.calc.lensU && S.calc.f1 > 0 && safeF2(S.calc.f1, S.calc.f2) !== Number(S.calc.f1);
     if (S.presetId && S.calc && S.calc.f1 > 0) {
       f1 = Number(S.calc.f1);
       f2 = safeF2(f1, S.calc.f2);
       a = S.calc.a1;
+    } else if (ranged && Math.abs(Number(S.handF) - safeF2(S.calc.f1, S.calc.f2)) < 0.05) {
+      f1 = Number(S.calc.f1);
+      f2 = safeF2(f1, S.calc.f2);
+      a = S.handA || S.calc.a1 || 1.8;
     } else {
       f1 = Number(S.handF) || 50;
       f2 = f1;
@@ -890,13 +895,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function freeQuery(q) {
     var t = String(q || "").trim().toLowerCase().replace(/,/g, ".");
     t = t.replace(/mm\b/g, " ").replace(/\s+/g, " ").trim();
-    var m = t.match(/^(\d+(?:\.\d+)?)(?:\s*(?:f\s*\/?\s*)?(\d+(?:\.\d+)?))?$/);
+    var m = t.match(/^(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?(?:\s*(?:f\s*\/?\s*)?(\d+(?:\.\d+)?))?$/);
     if (!m) return null;
     var f = Number(m[1]);
     if (!(f > 0)) return null;
-    var a = m[2] != null && m[2] !== "" ? Number(m[2]) : null;
+    var f2 = m[2] != null && m[2] !== "" ? Number(m[2]) : null;
+    if (f2 != null && !(f2 > f)) f2 = null;
+    var a = m[3] != null && m[3] !== "" ? Number(m[3]) : null;
     if (a != null && !(a > 0)) return null;
-    return { f: f, a: a };
+    return { f: f, f2: f2, a: a };
   }
   function focalHeading(n) {
     var rounded = Math.round(Number(n) * 10) / 10;
@@ -946,13 +953,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.handOpen = true;
     scrollHand = true;
   }
-  function openHandFromFree(free) {
+  function openHandFromFree(free, freshAperture) {
     var f = clampF(free.f);
-    var a = free.a != null ? clampA(free.a) : (S.handA > 0 ? S.handA : (S.calc && S.calc.a1 > 0 ? S.calc.a1 : 1.8));
+    var hi = free.f2 != null ? clampF(free.f2) : f;
+    if (!(hi >= f)) hi = f;
+    var a = free.a != null ? clampA(free.a) : (freshAperture ? 1.8 : (S.handA > 0 ? S.handA : (S.calc && S.calc.a1 > 0 ? S.calc.a1 : 1.8)));
     S.presetId = "";
-    S.handF = f;
+    S.handF = hi;
     S.handA = a;
-    S.calc = { f1: f, f2: f, a1: a, lensU: null };
+    S.calc = { f1: f, f2: hi, a1: a, lensU: null };
     S.q = "";
     S.homeLimit = 8;
     S.handOpen = true;
@@ -965,8 +974,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function handFreeRow(free) {
     var n = Number(free.f);
-    var whole = Math.abs(n - Math.round(n)) < 0.05;
-    var label = (whole ? String(Math.round(n)) : L.formatIt(n, 1)) + " mm · scegli il diaframma";
+    var hi = free.f2 != null ? Number(free.f2) : n;
+    if (!(hi > n)) hi = n;
+    function num(v) {
+      return Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : L.formatIt(v, 1);
+    }
+    var label = (hi !== n ? num(n) + "-" + num(hi) : num(n)) + " mm · scegli il diaframma";
     return '<button type="button" class="hand-hit" data-act="hand-prefill" data-hand-hit="1"><span class="ic">' + icon(I.sliders) + '</span><span class="tx"><b>' + esc(label) + '</b><small>Focale libera, senza obiettivo</small></span><span class="go">' + icon(I.chev) + "</span></button>";
   }
   function handPanel() {
@@ -1304,7 +1317,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function camQueryMatch(c, q) {
     return L.normalizeName(c.n + " " + c.b).indexOf(q) >= 0;
   }
-  function sensorStep() {
+  function step2Rows() {
     var q = L.normalizeName(S.camQ);
     var lens = currentLens();
     var chip = S.scMount || "";
@@ -1331,6 +1344,23 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return (lensFits(lens, b) ? 1 : 0) - (lensFits(lens, a) ? 1 : 0);
     });
     list = list.slice(0, q ? 8 : 5);
+    var shown = false;
+    for (var i = 0; i < list.length; i++) if (pickedCam && list[i].id === pickedCam.id) shown = true;
+    if (!shown) pickedCam = null;
+    return { q: q, lens: lens, chip: chip, list: list, rejected: rejected, pickedCam: pickedCam };
+  }
+  function dropHiddenPick() {
+    if (S.pickBody && !step2Rows().pickedCam) S.pickBody = null;
+  }
+  function sensorStep() {
+    dropHiddenPick();
+    var rows = step2Rows();
+    var q = rows.q;
+    var lens = rows.lens;
+    var chip = rows.chip;
+    var list = rows.list;
+    var rejected = rows.rejected;
+    var pickedCam = rows.pickedCam;
     var kindId = pickedCam ? { "Full frame": "ff", "APS-C": "apsc", "Micro 4/3": "m43" }[sensorKind(camCrop(pickedCam))] : (S.sensor && S.sensor.id);
     var focalHi = safeF2(S.calc.f1, S.calc.f2);
     var title = lens ? lens.n : (Math.round(Number(S.calc.f1)) + (focalHi !== Number(S.calc.f1) ? "-" + Math.round(focalHi) : "") + " mm " + L.formatF(S.calc.a1));
@@ -2675,16 +2705,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     reader.readAsText(file);
   }
   function goSearch() {
-    if (parseTyped(S.q) && S.calc.a1) {
+    var typed = parseTyped(S.q);
+    if (typed && typed.a1) {
+      S.calc = { f1: typed.f1, f2: typed.f2, a1: typed.a1, lensU: null };
       S.handOpen = false;
-      S.handF = safeF2(S.calc.f1, S.calc.f2);
-      S.handA = S.calc.a1;
+      S.handF = safeF2(typed.f1, typed.f2);
+      S.handA = typed.a1;
       S.presetId = "";
       openStep2(kit.bodyId, null);
       return;
     }
     var free = freeQuery(S.q);
-    if (free) { openHandFromFree(free); return; }
+    if (free) { openHandFromFree(free, true); return; }
     render();
   }
   var GUIDE_POINT = {
@@ -3242,7 +3274,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         var going = presetById(S.presetId);
         if (going) S.calc = { f1: going.f1, f2: going.f2, a1: going.a1, lensU: null };
       } else {
-        S.calc = { f1: S.handF, f2: S.handF, a1: S.handA, lensU: null };
+        var lo = Number(S.calc && S.calc.f1);
+        var hi = S.calc ? safeF2(lo, S.calc.f2) : Number(S.handF);
+        var keepRange = S.calc && !S.calc.lensU && hi !== lo && Math.abs(Number(S.handF) - hi) < 0.05;
+        S.calc = keepRange
+          ? { f1: lo, f2: hi, a1: S.handA, lensU: null }
+          : { f1: S.handF, f2: S.handF, a1: S.handA, lensU: null };
       }
       S.handOpen = true;
       S.handReturn = true;
@@ -3359,6 +3396,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (act === "sc-mount") {
       S.scMount = btn.getAttribute("data-sys") || "";
       S.camQ = "";
+      dropHiddenPick();
       render();
       return;
     }
@@ -3395,6 +3433,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "scelta-go") {
       var goLens = currentLens();
+      dropHiddenPick();
       if (S.pickBody && knownBody(S.pickBody)) {
         var goCam = knownBody(S.pickBody);
         if (goLens && !lensFits(goLens, goCam)) {
@@ -3811,6 +3850,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (el.id === "sl2-q" || el.id === "sl2-find" || el.id === "sl2-add") S.q = el.value;
     if (el.id === "sl2-cam" || el.id === "sl2-bodyq" || el.id === "sl2-simq") S.camQ = el.value;
+    if (el.id === "sl2-cam") dropHiddenPick();
     if (el.id === "sl2-gq") S.gq = el.value;
     if (el.id === "sl2-q" || el.id === "sl2-find" || el.id === "sl2-add" || el.id === "sl2-cam" || el.id === "sl2-bodyq" || el.id === "sl2-simq" || el.id === "sl2-gq") schedule();
   }

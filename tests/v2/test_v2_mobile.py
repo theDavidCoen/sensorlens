@@ -4044,6 +4044,114 @@ with sync_playwright() as p:
     zp.close()
     hand.close()
 
+    rev = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    rv = rev.new_page()
+
+    def step2_choice(page):
+        return {
+            "on": page.locator("#sl2 .cam.on").count(),
+            "fmt": page.locator("#sl2 .fmt.on").count(),
+            "go": page.locator("[data-act='scelta-go']").is_enabled(),
+        }
+
+    def pick_visible_body(page, query, body_id):
+        set_cam_query(page, query)
+        page.wait_for_selector("[data-act='scelta-pick'][data-id='%s']" % body_id)
+        page.locator("[data-act='scelta-pick'][data-id='%s']" % body_id).click()
+        page.wait_for_selector("#sl2 .cam.on[data-id='%s']" % body_id)
+
+    open_mobile(rv)
+    rv.locator("#sl2-q").fill("85mm f/1.4 GM II")
+    rv.wait_for_selector("[data-act='pick-lens']")
+    rv.locator("[data-act='pick-lens']", has_text="GM II").first.click()
+    rv.wait_for_selector("#sl2-cam")
+    pick_visible_body(rv, "A1", "sony-a1")
+    held = step2_choice(rv)
+    chk("a selected Sony body lights its row, its format tile and Vedi il risultato",
+        held["on"] == 1 and held["fmt"] == 1 and held["go"] is True
+        and rv.locator("#sl2 .fmt.on[data-id='ff']").count() == 1, held)
+    rv.locator("[data-act='sc-mount'][data-sys='fuji-x']").click()
+    rv.wait_for_function("() => document.querySelectorAll('#sl2 .cam.on').length === 0")
+    hidden_chip = step2_choice(rv)
+    chk("a mount chip that hides the selected body clears the row, the format tile and the result button",
+        hidden_chip["on"] == 0 and hidden_chip["fmt"] == 0 and hidden_chip["go"] is False, hidden_chip)
+    rv.locator("[data-act='sc-mount'][data-sys='sony-e']").click()
+    pick_visible_body(rv, "A1", "sony-a1")
+    set_cam_query(rv, "A6700")
+    rv.wait_for_function("() => document.querySelectorAll('#sl2 .cam.on').length === 0")
+    hidden_search = step2_choice(rv)
+    chk("a camera search that hides the selected body clears the row, the format tile and the result button",
+        hidden_search["on"] == 0 and hidden_search["fmt"] == 0 and hidden_search["go"] is False, hidden_search)
+    pick_visible_body(rv, "A1", "sony-a1")
+    set_cam_query(rv, "Sony A1")
+    still = step2_choice(rv)
+    chk("a search that still lists the selected body keeps it selected",
+        still["on"] == 1 and rv.locator("#sl2 .cam.on[data-id='sony-a1']").count() == 1
+        and still["fmt"] == 1 and still["go"] is True, still)
+    rv.locator("[data-act='sc-mount'][data-sys='sony-e']").click()
+    kept = step2_choice(rv)
+    chk("a mount chip that still lists the selected body keeps it selected",
+        kept["on"] == 1 and rv.locator("#sl2 .cam.on[data-id='sony-a1']").count() == 1
+        and kept["go"] is True, kept)
+
+    def search_arrow(page, text):
+        set_home_query(page, text)
+        page.locator("[data-act='search-go']").click()
+
+    open_mobile(rv)
+    rv.locator("[data-preset='ritratto']").click()
+    rv.wait_for_selector("[data-preset='ritratto'][aria-pressed='true']")
+    search_arrow(rv, "35")
+    rv.wait_for_selector(".hand-wrap.open")
+    bare = rv.locator("[data-hand-sum]").inner_text()
+    chk("35 after Ritratto opens the panel and drops the old f-number",
+        rv.locator("#sl2 [data-step='2']").count() == 0
+        and bare == "35 mm · f/1,8"
+        and rv.locator("#sl2-focal").get_attribute("aria-valuenow") == "35"
+        and "f/1,4" not in bare, bare)
+    rv.locator("[data-preset='ritratto']").click()
+    rv.wait_for_selector("[data-preset='ritratto'][aria-pressed='true']")
+    search_arrow(rv, "24-70")
+    rv.wait_for_selector(".hand-wrap.open")
+    ranged = rv.locator("[data-hand-sum]").inner_text()
+    chk("24-70 after Ritratto opens the panel with the range and no leftover f-number",
+        rv.locator("#sl2 [data-step='2']").count() == 0
+        and ranged == "24-70 mm · f/1,8"
+        and rv.locator("#sl2-focal").get_attribute("aria-valuenow") == "70", ranged)
+    rv.locator("[data-act='hand-go']").click()
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    kept_range = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("Avanti keeps the typed 24-70 range", kept_range == "24-70 mm f/1,8", kept_range)
+    rv.locator("[data-act='back']").click()
+    rv.wait_for_selector("#sl2-q")
+    search_arrow(rv, "85 f/1.4")
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    typed_ap = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("85 f/1.4 still opens step 2 with the typed aperture", typed_ap == "85 mm f/1,4", typed_ap)
+    rv.locator("[data-act='back']").click()
+    rv.wait_for_selector("#sl2-q")
+    search_arrow(rv, "85 1.8")
+    rv.wait_for_selector(".hand-wrap.open")
+    pair = rv.locator("#sl2-focal").get_attribute("aria-valuetext") + " " + rv.locator("#sl2-aperture").get_attribute("aria-valuetext")
+    chk("85 1.8 still opens the panel with both values",
+        pair == "85 millimetri f/1,8" and rv.locator("#sl2 [data-step='2']").count() == 0, pair)
+    search_arrow(rv, "85 f/1.8")
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    arrow_f = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("85 f/1.8 with the arrow still opens step 2", arrow_f == "85 mm f/1,8", arrow_f)
+    rv.locator("[data-act='back']").click()
+    rv.wait_for_selector("#sl2-q")
+    set_home_query(rv, "85 f/1.8")
+    rv.locator("[data-hand-hit='1']").click()
+    rv.wait_for_selector(".hand-wrap.open")
+    row_f = rv.locator("#sl2-focal").get_attribute("aria-valuetext") + " " + rv.locator("#sl2-aperture").get_attribute("aria-valuetext")
+    chk("85 f/1.8 from the row still opens the panel", row_f == "85 millimetri f/1,8", row_f)
+    search_arrow(rv, "85 f/1,8")
+    rv.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+    comma_f = rv.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+    chk("85 f/1,8 with the arrow still opens step 2", comma_f == "85 mm f/1,8", comma_f)
+    rev.close()
+
     browser.close()
 
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
