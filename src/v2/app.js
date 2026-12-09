@@ -584,6 +584,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var focal = Math.round(lens.f1) === Math.round(hi) ? Math.round(lens.f1) + " mm" : Math.round(lens.f1) + "-" + Math.round(hi) + " mm";
     return focal + " " + L.formatF(lens.a1);
   }
+  function focalRangeLabel(f1, f2, a1) {
+    var lo = Number(f1);
+    var hi = safeF2(lo, f2);
+    return Math.round(lo) + (hi !== lo ? "-" + Math.round(hi) : "") + " mm " + L.formatF(a1);
+  }
   function shortLens(lens) {
     var n = String((lens && lens.n) || "");
     var first = n.split(/\s+/)[0];
@@ -1210,7 +1215,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<div class="sl2-presets" data-home-presets="1">' + homePresetCards() + "</div>" +
       (S.presetId ? '<div class="preset-go"><button type="button" class="cta" data-act="preset-go"><span>Avanti</span> ' + icon(I.fwd) + "</button></div>" : "") +
       (resume ? '<div class="sl2-resume"><span class="bolt">' + icon(I.bolt) + '</span><p><b>Ripeti l\'ultimo calcolo</b><small>' +
-        esc((resumeBody ? shortName(resumeBody) + " · " : (resumeFmt ? resumeFmt.name + " · " : "")) + Math.round(resume.f1) + " mm " + L.formatF(resume.a1)) +
+        esc((resumeBody ? shortName(resumeBody) + " · " : (resumeFmt ? resumeFmt.name + " · " : "")) + focalRangeLabel(resume.f1, resume.f2, resume.a1)) +
         '</small></p><button type="button" class="tap" data-act="resume">1 tap ' + icon(I.fwd) + "</button></div>" : "") +
       "</div>";
   }
@@ -1418,7 +1423,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var who = b ? b.n : (fmt ? fmt.name : "Full frame");
     var kind = b ? sensorKind(n.crop) : (fmt ? fmt.name : "Full frame");
     var eye = who + " · " + kind + " crop " + L.formatIt(n.crop, 3) + "×";
-    var title = lens ? shortLens(lens) : (Math.round(S.calc.f1) + " mm " + L.formatF(S.calc.a1));
+    var title = lens ? shortLens(lens) : focalRangeLabel(S.calc.f1, S.calc.f2, S.calc.a1);
     return resultHead() + '<section class="sl2-result" data-step="3" id="sl2-result">' + mtn() +
       '<p class="eyebrow">' + esc(eye) + "</p><h4>" + esc(title) + "</h4>" +
       '<div class="row"><div class="met"><div class="m"><b class="big">' + esc(focal) + '</b><span>focale equivalente</span></div>' +

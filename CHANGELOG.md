@@ -10,7 +10,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.3.0] - 2026-12-08
 
-Phone QA. `site/index.html` sha256 `eb5dba03db9b0dc8453b43c7bbe8a4b6216562038b9dedf2398ab9425d749029`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
+Phone QA. `site/index.html` sha256 `7e10247a064a0fcd568f0ac2fb517dafb95ff97007e23ccfe079deaee9457c6a`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
 
 ### Added
 
@@ -49,6 +49,7 @@ Phone QA. `site/index.html` sha256 `eb5dba03db9b0dc8453b43c7bbe8a4b6216562038b9d
 - Dark mode keeps text and control borders at WCAG AA. Filter chips, focal bands, and the EXIF steps no longer put light text on a white tile.
 - Calcola step 1 can set millimetres and an aperture with no lens. Imposta mm e diaframma opens the focal ring and the aperture barrel in the step card. A number in the search offers the same panel, and a preset fills both rings. A zoom preset keeps its range and leaves the focal ring on the long end. The result, the share sentence and Ripeti keep that aperture.
 - Moving either ring updates the value in place. The page no longer jumps when the ring snaps, because that snap does not rebuild the screen or focus an element in a way that scrolls.
+- A zoom with no catalogue lens keeps its range on the result heading and on Ripeti l'ultimo calcolo. Viaggio reads 24-70 mm f/2,8 and Sport reads 70-200 mm f/2,8, the same as step 2, the equivalent focal and the share sentence. A prime still shows one focal length.
 
 ## [2.2.0] - 2026-12-04
 

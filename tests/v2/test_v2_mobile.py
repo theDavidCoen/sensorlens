@@ -3584,15 +3584,23 @@ with sync_playwright() as p:
     audit("result")
     qp.evaluate("""() => {
       const fail = () => Promise.reject(new Error('no'));
-      try { navigator.share = fail; } catch (e) {}
-      try { navigator.clipboard = { writeText: fail }; } catch (e2) {}
-      try { document.execCommand = () => false; } catch (e3) {}
+      const define = (obj, key, value) => {
+        try { Object.defineProperty(obj, key, { configurable: true, writable: true, value: value }); }
+        catch (e) {}
+      };
+      define(navigator, 'share', fail);
+      define(navigator, 'clipboard', { writeText: fail });
+      define(Document.prototype, 'execCommand', () => false);
     }""")
     qp.locator("[data-act='share-result']").click()
-    qp.wait_for_selector("[data-sheet-name='share']")
-    audit("share sheet")
-    qp.locator("[data-sheet-name='share'] .cta").click()
-    qp.wait_for_selector("[data-sheet-name='share']", state="detached")
+    qp.wait_for_selector("[data-sheet-name='share'], #sl2 .toast")
+    if qp.locator("[data-sheet-name='share']").count():
+        audit("share sheet")
+        qp.locator("[data-sheet-name='share'] .cta").click()
+        qp.wait_for_selector("[data-sheet-name='share']", state="detached")
+    else:
+        chk("a dark-mode share that the browser copies still continues",
+            "Copiato" in qp.locator("#sl2 .toast").inner_text())
     go_home()
     qp.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
     qp.wait_for_selector("[data-catalog-switch='1']")
@@ -3978,6 +3986,62 @@ with sync_playwright() as p:
             before = scroll_now(hp)
             hold_scroll(hp, before, "an aperture arrow key at %d px from %s does not scroll" % (width, place), key_ring(hp, "#sl2-aperture", "ArrowLeft"))
     hp.set_viewport_size(MOBILE)
+
+    def zoom_result(page, preset, spec):
+        open_mobile(page)
+        home_card = page.locator("[data-home-presets='1'] [data-preset='%s']" % preset)
+        if home_card.count() == 0:
+            page.locator("[data-act='sheet'][data-sheet='presets']").click()
+            page.wait_for_selector("[data-preset-sheet='1'] [data-preset='%s']" % preset)
+            page.locator("[data-preset-sheet='1'] [data-preset='%s']" % preset).click()
+            page.wait_for_selector("[data-sheet-name='presets']", state="detached")
+        else:
+            home_card.click()
+        page.wait_for_selector("[data-preset='%s'][aria-pressed='true']" % preset)
+        page.locator("[data-act='preset-go']").click()
+        page.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+        step2 = page.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+        page.locator("[data-act='sensor'][data-id='ff']").click()
+        page.locator("[data-act='scelta-go']").click()
+        page.wait_for_selector("#sl2-result h4")
+        heading = page.locator("#sl2-result h4").inner_text().strip()
+        equiv = page.locator("#sl2-result .m").first.inner_text()
+        page.evaluate("""() => {
+          const fail = () => Promise.reject(new Error('no'));
+          const define = (obj, key, value) => {
+            try { Object.defineProperty(obj, key, { configurable: true, writable: true, value: value }); }
+            catch (e) {}
+          };
+          define(navigator, 'share', fail);
+          define(navigator, 'clipboard', { writeText: fail });
+          define(Document.prototype, 'execCommand', () => false);
+        }""")
+        page.locator("[data-act='share-result']").click()
+        page.wait_for_selector("[data-share-fallback='1']")
+        shared = page.locator("[data-share-fallback='1']").input_value()
+        page.locator("[data-sheet-name='share'] .cta").click()
+        page.wait_for_selector("[data-sheet-name='share']", state="detached")
+        page.locator("[data-act='back']").click()
+        page.wait_for_selector("#sl2-cam")
+        page.locator("[data-act='back']").click()
+        page.wait_for_selector(".sl2-resume")
+        ripeti = page.locator(".sl2-resume").inner_text()
+        page.locator("[data-act='resume']").click()
+        page.wait_for_selector("#sl2 [data-step='2'] .donecard b")
+        again = page.locator("#sl2 [data-step='2'] .donecard b").inner_text()
+        sentence = "La focale %s su Full frame corrisponde a un %s su full frame." % (spec, spec)
+        chk("%s names %s on the result, the share and Ripeti" % (preset, spec),
+            step2 == spec and heading == spec and spec.split(" f/")[0] in equiv
+            and shared.startswith(sentence) and shared.endswith("https://www.sensorlens.it/")
+            and spec in ripeti and again == spec
+            and page.locator("#sl2 .cam.on").count() == 0
+            and page.locator("[data-act='scelta-go']").is_disabled(),
+            {"step2": step2, "heading": heading, "equiv": equiv, "share": shared, "ripeti": ripeti, "again": again})
+
+    zp = hand.new_page()
+    zoom_result(zp, "viaggio", "24-70 mm f/2,8")
+    zoom_result(zp, "sport", "70-200 mm f/2,8")
+    zp.close()
     hand.close()
 
     browser.close()
