@@ -10,11 +10,10 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [2.3.0] - 2026-12-08
 
-Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html` and `site/sw.js` is written after the device gate, once the temporary readout is removed.
+Phone QA. `site/index.html` sha256 `eb5dba03db9b0dc8453b43c7bbe8a4b6216562038b9dedf2398ab9425d749029`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
 
 ### Added
 
-- A temporary readout for the device gate. Open it with `?debug=insets`, or with a long-press on the version line in the About sheet. It measures the screen, the safe area and the tab bar, and it is removed before the release.
 - A share sheet for Si parte and the end of the mini quiz. It can copy text, copy the recap image, or hand the image to other apps. The image has no link.
 
 ### Changed
@@ -30,6 +29,7 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 ### Removed
 
 - Saved calculations, saved guide cards, and the Provalo nel calcolatore button. Values already stored on the device are left in place and are not shown. New backups omit them.
+- The temporary screen readout. `?debug=insets` and a long-press on the About version line no longer open it.
 
 ### Fixed
 
@@ -43,7 +43,7 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 - Corredo can remove the active body with Elimina, the same kind of action as Rimuovi on a lens. That clears the saved body and the screens that name it.
 - Copertura focale with no owned lenses shows Aggiungi un obiettivo per vedere la copertura instead of a filled middle and a gap count. The bar reads the owned lenses and the current body's crop, not the wishlist or EXIF matches.
 - Esplora Corpi chips are one per brand in the body catalogue, in alphabetical order, with none selected from the active body. The format tiles list every sensor format in that catalogue, largest diagonal first, including medium format. Their counts follow the whole catalogue, or the selected brand, and the heading no longer says su plus the body name.
-- The result share says what the lens equals on full frame, with the same rounding as the result, then Scarica SensorLens and the site link. A format-only result names the format.
+- The result share says what the lens equals on full frame, with the same rounding as the result, then Scarica SensorLens and the site link. A lens result starts with L'obiettivo. A result with no lens starts with La focale. A format-only result names the format.
 - Step 2 lists the cameras that can take the chosen lens, including the same lens on another mount. Search and the mount chips filter that list. A search that only hits other mounts says which mount the lens is, once. Attacco diverso stays on the recall card.
 - Tutti i preset opens the full list in a sheet. The four home cards stay, and a tap there selects the preset the same way.
 - Dark mode keeps text and control borders at WCAG AA. Filter chips, focal bands, and the EXIF steps no longer put light text on a white tile.

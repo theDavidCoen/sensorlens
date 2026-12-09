@@ -2,9 +2,7 @@
    Tokens and component geometry follow the reference prototypes. */
 #sl2{display:none}
 html.sl2 #sl2{display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding-bottom:0}
-html.sl2 body>*:not(#sl2):not(#sl2-insets){display:none!important}
-#sl2-insets{display:block;position:fixed;top:0;left:8px;right:8px;z-index:90;max-height:46vh;overflow:auto;background:rgba(18,20,44,.92);color:#fff;border-radius:0 0 14px 14px;padding:8px 10px 10px;font:600 11px/1.35 ui-monospace,monospace;pointer-events:auto}
-#sl2-insets button{margin-top:6px;min-height:36px;border:0;border-radius:999px;background:#fff;color:#12142C;font-weight:700;padding:0 12px}
+html.sl2 body>*:not(#sl2){display:none!important}
 html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;touch-action:manipulation}
 #sl2{
   --night:#0B1226;--bg:#F4F1FA;--ivory:#F7F5FC;--ink:#12142C;--mut:#4A4C68;--line:#E4DFF0;

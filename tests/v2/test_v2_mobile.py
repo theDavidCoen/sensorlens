@@ -2357,42 +2357,41 @@ with sync_playwright() as p:
     chk("escape closes a sheet and focus returns to the trigger", returned == "about", returned)
     fresh.close()
 
-    def storage_dump(pg):
-        return pg.evaluate("""async () => {
-          const ls = {};
-          for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            ls[k] = localStorage.getItem(k);
-          }
-          return {ls: ls, ss: sessionStorage.length};
-        }""")
+    def readout_count(page):
+        return page.evaluate("""() => document.querySelectorAll('#sl2-insets, #sl2-insets-text, #sl2-insets-copy, [data-insets], [data-version-line]').length""")
 
     plain = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
     ip = plain.new_page()
-    open_mobile(ip)
-    ip.wait_for_timeout(200)
-    after = storage_dump(ip)
-    chk("without debug=insets the readout is absent", ip.locator("#sl2-insets").count() == 0)
+    for query, label in (
+        ("mobile=1", "no debug param"),
+        ("mobile=1&debug=insets", "?debug=insets"),
+        ("mobile=1&debug=1", "?debug=1"),
+        ("mobile=1&debug=true", "?debug=true"),
+        ("mobile=1&debug=", "an empty debug param"),
+        ("mobile=1&debug=foo&other=1", "another debug value"),
+    ):
+        open_mobile(ip, query)
+        ip.wait_for_timeout(150)
+        n = readout_count(ip)
+        chk("no debug panel renders with %s" % label, n == 0, {"query": query, "nodes": n})
+    ip.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    ip.locator("[data-act='sheet'][data-sheet='about']").click()
+    ip.wait_for_selector("[data-about='1']")
+    ip.evaluate("""() => new Promise((resolve) => {
+      const line = document.querySelector('.sl2-sheet .shh small');
+      const r = line.getBoundingClientRect();
+      const fire = (type, buttons) => line.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true,
+        clientX: r.left + 4, clientY: r.top + 4, button: 0, buttons: buttons
+      }));
+      fire('pointerdown', 1);
+      setTimeout(() => { fire('pointerup', 0); resolve(true); }, 800);
+    })""")
+    chk("a long-press on the version line does not open a debug panel", readout_count(ip) == 0)
+    built_page = open(os.path.join(REPO, "site", "index.html"), encoding="utf-8").read()
+    chk("the built site contains no debug=insets string",
+        "debug=insets" not in built_page and "sl2-insets" not in built_page and "debugInsets" not in built_page and "data-version-line" not in built_page)
     plain.close()
-
-    flagged = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1)
-    fp = flagged.new_page()
-    open_mobile(fp, "mobile=1&debug=insets")
-    fp.wait_for_selector("#sl2-insets")
-    outside = fp.evaluate("""() => {
-      const box = document.getElementById('sl2-insets');
-      const root = document.getElementById('sl2');
-      return !!(box && root && !root.contains(box));
-    }""")
-    text = fp.locator("#sl2-insets-text").inner_text()
-    sw_name = re.search(r'const VERSION = "([^"]+)"', open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()).group(1)
-    chk("debug=insets readout sits outside the shell and reports the screen",
-        outside and "innerHeight" in text and "safe-area-inset-bottom" in text and "APP_VERSION" in text and sw_name in text and "build " in text, text[:400])
-    after_f = storage_dump(fp)
-    def own_keys(dump):
-        return [k for k in dump["ls"] if "inset" in k.lower() or k.startswith("sensorlens.debug")]
-    chk("debug=insets writes nothing to storage", after["ss"] == 0 and after_f["ss"] == 0 and not own_keys(after) and not own_keys(after_f), (after, after_f))
-    flagged.close()
 
     def nav_box(page):
         return page.evaluate("""() => {
@@ -3252,12 +3251,11 @@ with sync_playwright() as p:
         nginx.wait(timeout=5)
 
     app_src = open(os.path.join(REPO, "src", "v2", "app.js"), encoding="utf-8").read()
+    css_src = open(os.path.join(REPO, "src", "v2", "v2.css"), encoding="utf-8").read()
     built = open(os.path.join(REPO, "site", "index.html"), encoding="utf-8").read()
-    if "debugInsetsWanted" in app_src or "sl2-insets" in built:
-        print("SKIP final head has no readout code (commit 3, after the device gate)")
-    else:
-        chk("final head has no readout code",
-            "debugInsetsWanted" not in app_src and "sl2-insets" not in built and "debug=insets" not in app_src)
+    chk("final head has no readout code",
+        "debugInsetsWanted" not in app_src and "debug=insets" not in app_src and "sl2-insets" not in app_src
+        and "sl2-insets" not in css_src and "debug=insets" not in built and "sl2-insets" not in built)
 
     # 9 Dec phone check: share sentence, step 2 mounts, dark contrast, preset sheet.
     LENS_XF200 = "/scheda-prodotto/fujifilm-xf-200mm-f2-r-lm-ois-wr/"
@@ -3331,7 +3329,7 @@ with sync_playwright() as p:
             return acc;
           }
           function shown(el) {
-            if (!el || el.closest('#sl2-insets, svg')) return false;
+            if (!el || el.closest('svg')) return false;
             const cs = getComputedStyle(el);
             if (cs.display === 'none' || cs.visibility === 'hidden') return false;
             const r = el.getBoundingClientRect();
