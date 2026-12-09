@@ -48,6 +48,7 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 - Tutti i preset opens the full list in a sheet. The four home cards stay, and a tap there selects the preset the same way.
 - Dark mode keeps text and control borders at WCAG AA. Filter chips, focal bands, and the EXIF steps no longer put light text on a white tile.
 - Calcola step 1 can set millimetres and an aperture with no lens. Imposta mm e diaframma opens the focal ring and the aperture barrel in the step card. A number in the search offers the same panel, and a preset fills both rings. A zoom preset keeps its range and leaves the focal ring on the long end. The result, the share sentence and Ripeti keep that aperture.
+- Moving either ring updates the value in place. The page no longer jumps when the ring snaps, because that snap does not rebuild the screen or focus an element in a way that scrolls.
 
 ## [2.2.0] - 2026-12-04
 

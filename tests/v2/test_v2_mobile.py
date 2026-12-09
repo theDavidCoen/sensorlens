@@ -3879,6 +3879,107 @@ with sync_playwright() as p:
     })""")
     chk("the manual panel fits a 360 px light screen", not light360["page"] and not light360["card"], light360)
     hp.set_viewport_size(MOBILE)
+
+    def scroll_now(page):
+        return page.evaluate("""() => ({
+          y: window.scrollY || 0,
+          top: document.querySelector('.sl2-scroll').scrollTop
+        })""")
+
+    def wait_scroll_settled(page):
+        page.evaluate("() => { window.__sl2scroll = null }")
+        page.wait_for_function("""() => {
+          const s = document.querySelector('.sl2-scroll');
+          const now = {y: window.scrollY || 0, top: s ? s.scrollTop : 0};
+          const prev = window.__sl2scroll;
+          if (!prev || prev.y !== now.y || Math.abs(prev.top - now.top) > 0.5) {
+            window.__sl2scroll = {y: now.y, top: now.top, t: performance.now()};
+            return false;
+          }
+          return performance.now() - prev.t > 160;
+        }""")
+
+    def park_scroll(page, top):
+        page.evaluate("""(top) => {
+          window.scrollTo(0, 0);
+          const s = document.querySelector('.sl2-scroll');
+          s.scrollTop = top;
+        }""", top)
+        page.wait_for_timeout(40)
+
+    def hold_scroll(page, before, name, result):
+        changed = result["changed"] if isinstance(result, dict) else result
+        wait_scroll_settled(page)
+        after = scroll_now(page)
+        chk(name,
+            changed and abs(after["y"] - before["y"]) < 1 and abs(after["top"] - before["top"]) < 1.5,
+            (before, after, result))
+
+    def touch_drag(page, sel, dx):
+        return page.evaluate("""([sel, dx]) => {
+          const ring = document.querySelector(sel);
+          const before = ring.getAttribute('aria-valuenow');
+          const r = ring.getBoundingClientRect();
+          const x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const fire = (type, cx, buttons) => ring.dispatchEvent(new PointerEvent(type, {
+            bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch',
+            clientX: cx, clientY: y, button: 0, buttons: buttons, isPrimary: true
+          }));
+          fire('pointerdown', x, 1);
+          fire('pointermove', x + dx, 1);
+          fire('pointerup', x + dx, 0);
+          return {changed: before !== ring.getAttribute('aria-valuenow'), y: Math.round(r.top), h: Math.round(r.height), val: ring.getAttribute('aria-valuetext')};
+        }""", [sel, dx])
+
+    def type_field(page, field_id):
+        return page.evaluate("""(id) => {
+          const el = document.getElementById(id);
+          const ring = document.getElementById(id === 'sl2-hand-f' ? 'sl2-focal' : 'sl2-aperture');
+          const before = parseFloat(ring.getAttribute('aria-valuenow'));
+          const options = id === 'sl2-hand-f' ? ['48', '62', '35'] : ['4', '2,8', '8'];
+          const value = options.find((v) => Math.abs(parseFloat(v.replace(',', '.')) - before) > 0.05) || options[0];
+          el.focus({preventScroll: true});
+          el.value = value;
+          el.dispatchEvent(new Event('input', {bubbles: true}));
+          el.blur();
+          return before !== parseFloat(ring.getAttribute('aria-valuenow'));
+        }""", field_id)
+
+    def key_ring(page, sel, key):
+        return page.evaluate("""([sel, key]) => {
+          const ring = document.querySelector(sel);
+          const before = ring.getAttribute('aria-valuenow');
+          ring.focus({preventScroll: true});
+          ring.dispatchEvent(new KeyboardEvent('keydown', {key: key, bubbles: true, cancelable: true}));
+          return before !== ring.getAttribute('aria-valuenow');
+        }""", [sel, key])
+
+    for width, height in ((390, 844), (360, 800)):
+        hp.set_viewport_size({"width": width, "height": height})
+        hp.wait_for_timeout(60)
+        if hp.locator(".hand-wrap.open").count() == 0:
+            hp.locator("[data-act='hand-toggle']").click()
+            hp.wait_for_selector(".hand-wrap.open")
+        for top, place in ((0, "the top"), (120, "a mid position")):
+            park_scroll(hp, top)
+            before = scroll_now(hp)
+            hold_scroll(hp, before, "a focal touch drag at %d px from %s does not scroll" % (width, place), touch_drag(hp, "#sl2-focal", -160))
+            park_scroll(hp, top)
+            before = scroll_now(hp)
+            hold_scroll(hp, before, "an aperture touch drag at %d px from %s does not scroll" % (width, place), touch_drag(hp, "#sl2-aperture", -160))
+            park_scroll(hp, top)
+            before = scroll_now(hp)
+            hold_scroll(hp, before, "a typed focal length at %d px from %s does not scroll" % (width, place), type_field(hp, "sl2-hand-f"))
+            park_scroll(hp, top)
+            before = scroll_now(hp)
+            hold_scroll(hp, before, "a typed aperture at %d px from %s does not scroll" % (width, place), type_field(hp, "sl2-hand-a"))
+            park_scroll(hp, top)
+            before = scroll_now(hp)
+            hold_scroll(hp, before, "a focal arrow key at %d px from %s does not scroll" % (width, place), key_ring(hp, "#sl2-focal", "ArrowRight"))
+            park_scroll(hp, top)
+            before = scroll_now(hp)
+            hold_scroll(hp, before, "an aperture arrow key at %d px from %s does not scroll" % (width, place), key_ring(hp, "#sl2-aperture", "ArrowLeft"))
+    hp.set_viewport_size(MOBILE)
     hand.close()
 
     browser.close()

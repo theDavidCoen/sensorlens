@@ -7790,6 +7790,28 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     scroller.scrollTop = Math.max(0, top);
   }
+  function focusStill(el) {
+    if (!el || !el.focus) return;
+    var scroller = root.querySelector(".sl2-scroll");
+    var top = scroller ? scroller.scrollTop : 0;
+    var y = window.scrollY || 0;
+    try { el.focus({ preventScroll: true }); }
+    catch (err) { try { el.focus(); } catch (err2) {} }
+    if (scroller && Math.abs(scroller.scrollTop - top) > 0.5) scroller.scrollTop = top;
+    if ((window.scrollY || 0) !== y) window.scrollTo(0, y);
+  }
+  function syncPresetChrome() {
+    var nodes = root.querySelectorAll(".sl2-preset");
+    for (var i = 0; i < nodes.length; i++) {
+      var on = !!S.presetId && nodes[i].getAttribute("data-preset") === S.presetId;
+      nodes[i].classList.toggle("on", on);
+      nodes[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    if (!S.presetId) {
+      var go = root.querySelector(".preset-go");
+      if (go) go.remove();
+    }
+  }
   function paintHand() {
     var sum = root.querySelector("[data-hand-sum]");
     if (sum) sum.textContent = handSummary();
@@ -7865,7 +7887,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         handDrag = { kind: kind, id: e.pointerId, x: e.clientX, f: S.handF, a: S.handA, moved: false };
         ring.classList.add("drag");
         try { ring.setPointerCapture(e.pointerId); } catch (err) {}
-        try { ring.focus({ preventScroll: true }); } catch (err2) {}
+        focusStill(ring);
       });
       ring.addEventListener("pointermove", function (e) {
         if (!handDrag || handDrag.kind !== kind || e.pointerId !== handDrag.id) return;
@@ -7892,7 +7914,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         else adoptHand(S.handF, AP_STOPS[nearAp(S.handA)], true);
         S.presetId = "";
         S.calc = { f1: S.handF, f2: S.handF, a1: S.handA, lensU: null };
-        render();
+        paintHand();
+        syncPresetChrome();
       }
       ring.addEventListener("pointerup", end);
       ring.addEventListener("pointercancel", end);
@@ -7919,7 +7942,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         if (!hit) return;
         e.preventDefault();
         adoptHand(nextF, nextA, true);
-        render();
+        paintHand();
+        syncPresetChrome();
       });
     }
     watch(focal, "f");
@@ -7937,8 +7961,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         var focalField = field.id === "sl2-hand-f";
         var hadPreset = !!S.presetId;
         adoptHand(focalField ? num : S.handF, focalField ? S.handA : num, true);
-        if (hadPreset && !S.presetId) render();
-        else paintHand();
+        paintHand();
+        if (hadPreset && !S.presetId) syncPresetChrome();
       });
     });
   }
@@ -9302,6 +9326,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var focusId = document.activeElement && document.activeElement.id;
     var caret = document.activeElement && document.activeElement.selectionStart;
     var prevScroll = root.querySelector(".sl2-scroll");
+    var handWasOpen = !!root.querySelector(".hand-wrap.open");
+    var savedTop = prevScroll ? prevScroll.scrollTop : 0;
     var keepY = S.holdScroll && prevScroll ? prevScroll.scrollTop : null;
     S.holdScroll = false;
     var html;
@@ -9319,13 +9345,17 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     root.removeAttribute("data-render-error");
     root.innerHTML = html;
+    if (handWasOpen && !scrollHand) {
+      var openNow = root.querySelector(".hand-wrap");
+      if (openNow) openNow.classList.add("open");
+    }
     root.setAttribute("data-ready", "1");
     root.setAttribute("data-tab", S.tab);
     root.classList.toggle("nonav", !!offNav);
     if (focusId) {
       var el = document.getElementById(focusId);
       if (el) {
-        el.focus();
+        focusStill(el);
         try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {}
       }
     }
@@ -9347,7 +9377,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     bindHands();
     var handWrap = root.querySelector(".hand-wrap");
-    if (handWrap) {
+    if (handWrap && handWasOpen && !scrollHand) {
+      handWrap.classList.add("open");
+      var keptScroll = root.querySelector(".sl2-scroll");
+      if (keptScroll) keptScroll.scrollTop = savedTop;
+      scrollHand = false;
+    } else if (handWrap) {
       var revealHand = function () {
         if (handWrap.isConnected) handWrap.classList.add("open");
         if (!scrollHand) return;
@@ -10560,8 +10595,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       if (under && !over) return;
       var hadPreset = !!S.presetId;
       adoptHand(focalField ? num : S.handF, focalField ? S.handA : num, true);
-      if (over || (hadPreset && !S.presetId)) render();
-      else paintHand();
+      if (over && document.activeElement === el) el.value = focalField ? handShownF(S.handF) : handShownA(S.handA);
+      paintHand();
+      if (hadPreset && !S.presetId) syncPresetChrome();
       return;
     }
     if (el.id === "sl2-q" || el.id === "sl2-find" || el.id === "sl2-add") S.q = el.value;
