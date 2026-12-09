@@ -76,7 +76,8 @@
     fromEsplora: null, olU: null, copiedFor: "", exifInfo: false, gq: "", gsearch: false,
     calc: { f1: null, f2: null, a1: null, lensU: null },
     sensor: null, quiz: false, quizStep: 0, quizScore: 0, quizPick: -1, quizIds: [], quizLog: [],
-    presetId: "", homeLimit: 8, guideAcc: -1, guideMore: false, notice: "", toast: "", shareText: "", holdScroll: false,
+    presetId: "", handOpen: false, handF: 0, handA: 0, handReturn: false,
+    homeLimit: 8, guideAcc: -1, guideMore: false, notice: "", toast: "", shareText: "", holdScroll: false,
     exifDraft: null, exifErrors: [], backupError: "", copied: "", simId: null, gapId: null,
     pickU: null, detailU: null, holdAsk: ""
   };
@@ -515,6 +516,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function usePreset(p) {
     S.calc = { f1: p.f1, f2: p.f2, a1: p.a1, lensU: null };
+    S.handF = p.f2;
+    S.handA = p.a1;
     openStep2(kit.bodyId, null);
   }
   function parseTyped(q) {
@@ -535,6 +538,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.calc.f2 = lens.f2 || lens.f1;
     S.calc.a1 = lens.a1;
     S.q = "";
+    S.presetId = "";
+    S.handOpen = false;
+    S.handReturn = false;
+    S.handF = lens.f2 || lens.f1;
+    S.handA = lens.a1;
   }
   function currentLens() {
     return S.calc.lensU ? lensByU[S.calc.lensU] : null;
@@ -772,6 +780,374 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     return ranked.map(function (x) { return x[2]; });
   }
+  var HAND_F_MIN = 14, HAND_F_MAX = 600, HAND_A_MIN = 0.7, HAND_A_MAX = 32;
+  var FOCAL_STOPS = [14, 18, 24, 28, 35, 50, 85, 105, 135, 200, 300, 400, 600];
+  var FOCAL_ZK = 230;
+  var AP_STOPS = [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22, 25, 29, 32];
+  var AP_FULL = { 0.7: 1, 1: 1, 1.4: 1, 2: 1, 2.8: 1, 4: 1, 5.6: 1, 8: 1, 11: 1, 16: 1, 22: 1, 32: 1 };
+  var AP_BS = 40, AP_PAD = 520, AP_H = 82;
+  var handObs = null, handDrag = null, scrollHand = false;
+  function motionOk() {
+    try { return !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; }
+  }
+  function clampF(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return HAND_F_MIN;
+    if (n < HAND_F_MIN) return HAND_F_MIN;
+    if (n > HAND_F_MAX) return HAND_F_MAX;
+    return Math.round(n * 10) / 10;
+  }
+  function clampA(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return HAND_A_MIN;
+    if (n < HAND_A_MIN) return HAND_A_MIN;
+    if (n > HAND_A_MAX) return HAND_A_MAX;
+    return Math.round(n * 1000) / 1000;
+  }
+  function nearAp(v) {
+    var b = 0, bd = 1e9, n = Number(v);
+    if (!(n > 0)) n = 1.8;
+    for (var i = 0; i < AP_STOPS.length; i++) {
+      var d = Math.abs(Math.log(n / AP_STOPS[i]));
+      if (d < bd) { bd = d; b = i; }
+    }
+    return b;
+  }
+  function nearestFocal(v) {
+    var best = FOCAL_STOPS[0], bd = 1e9, n = Number(v);
+    if (!(n > 0)) n = 50;
+    for (var i = 0; i < FOCAL_STOPS.length; i++) {
+      var d = Math.abs(Math.log(n / FOCAL_STOPS[i]));
+      if (d < bd) { bd = d; best = FOCAL_STOPS[i]; }
+    }
+    return best;
+  }
+  function focalStep(dir) {
+    var v = Number(S.handF) || 50;
+    if (dir > 0) {
+      for (var i = 0; i < FOCAL_STOPS.length; i++) if (FOCAL_STOPS[i] > v + 0.05) return FOCAL_STOPS[i];
+      return FOCAL_STOPS[FOCAL_STOPS.length - 1];
+    }
+    for (var j = FOCAL_STOPS.length - 1; j >= 0; j--) if (FOCAL_STOPS[j] < v - 0.05) return FOCAL_STOPS[j];
+    return FOCAL_STOPS[0];
+  }
+  function handShownF(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return "";
+    if (Math.abs(n - Math.round(n)) < 0.001) return String(Math.round(n));
+    return L.formatIt(n, 1);
+  }
+  function handShownA(v) {
+    var n = Math.round(Number(v) * 10) / 10;
+    if (!isFinite(n)) return "";
+    return L.formatIt(n, 1);
+  }
+  function handSummary() {
+    var f1, f2, a;
+    if (S.presetId && S.calc && S.calc.f1 > 0) {
+      f1 = Number(S.calc.f1);
+      f2 = safeF2(f1, S.calc.f2);
+      a = S.calc.a1;
+    } else {
+      f1 = Number(S.handF) || 50;
+      f2 = f1;
+      a = S.handA || 1.8;
+    }
+    var focal = Math.round(f1) === Math.round(f2) ? Math.round(f1) + " mm" : Math.round(f1) + "-" + Math.round(f2) + " mm";
+    return focal + " · " + L.formatF(a);
+  }
+  function apEngrave(v) { return String(v).replace(".", ","); }
+  function apertureStrip() {
+    if (apertureStrip.svg) return apertureStrip.svg;
+    var n = AP_STOPS.length;
+    var W = (n - 1) * AP_BS + 2 * AP_PAD;
+    var st = ['<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + AP_H + '" viewBox="0 0 ' + W + " " + AP_H + '" aria-hidden="true" focusable="false"><defs>',
+      '<pattern id="sl2kn" width="6" height="34" patternUnits="userSpaceOnUse"><rect width="6" height="34" fill="#1c1d23"/><rect x="1" width="2.8" height="34" fill="#4c4e5a"/><rect x="1.3" width="1" height="34" fill="#8a8c9a" opacity=".55"/></pattern>',
+      '<linearGradient id="sl2kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>',
+      '<linearGradient id="sl2sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22232a"/><stop offset=".35" stop-color="#17181d"/><stop offset="1" stop-color="#0d0d11"/></linearGradient></defs>',
+      '<rect width="' + W + '" height="34" fill="url(#sl2kn)"/><rect width="' + W + '" height="34" fill="url(#sl2kg)"/>',
+      '<rect y="34" width="' + W + '" height="2.5" fill="#050507"/><rect y="36.5" width="' + W + '" height="' + (AP_H - 36.5) + '" fill="url(#sl2sg)"/>',
+      '<rect y="36.5" width="' + W + '" height=".8" fill="#fff" opacity=".12"/>'];
+    for (var i = 0; i < n; i++) {
+      var v = AP_STOPS[i];
+      var x = AP_PAD + i * AP_BS;
+      if (AP_FULL[v]) {
+        st.push('<rect x="' + (x - 1) + '" y="38" width="2" height="12" rx="1" fill="#ececf2"/>');
+        st.push('<text x="' + x + '" y="70" text-anchor="middle" font-family="ui-sans-serif,system-ui,Arial,sans-serif" font-size="17" font-weight="650" fill="' + (v === 0.7 ? "#ff9d5c" : "#f3f3f7") + '">' + apEngrave(v) + "</text>");
+      } else {
+        st.push('<rect x="' + (x - 0.7) + '" y="38" width="1.4" height="7" fill="#8d8e9a"/><circle cx="' + x + '" cy="64" r="1.3" fill="#6d6e7a"/>');
+      }
+    }
+    st.push("</svg>");
+    apertureStrip.svg = st.join("");
+    return apertureStrip.svg;
+  }
+  function freeQuery(q) {
+    var t = String(q || "").trim().toLowerCase().replace(/,/g, ".");
+    t = t.replace(/mm\b/g, " ").replace(/\s+/g, " ").trim();
+    var m = t.match(/^(\d+(?:\.\d+)?)(?:\s*(?:f\s*\/?\s*)?(\d+(?:\.\d+)?))?$/);
+    if (!m) return null;
+    var f = Number(m[1]);
+    if (!(f > 0)) return null;
+    var a = m[2] != null && m[2] !== "" ? Number(m[2]) : null;
+    if (a != null && !(a > 0)) return null;
+    return { f: f, a: a };
+  }
+  function focalHeading(n) {
+    var rounded = Math.round(Number(n) * 10) / 10;
+    var label = Math.abs(rounded - Math.round(rounded)) < 0.05 ? String(Math.round(rounded)) : L.formatIt(rounded, 1);
+    return "Obiettivi da " + label + " mm";
+  }
+  function parseHandField(raw) {
+    var t = String(raw || "").trim().replace(",", ".");
+    t = t.replace(/mm/ig, "").replace(/f\s*\/?/ig, "").trim();
+    if (!t || t === "." || t === "-") return null;
+    var n = parseFloat(t);
+    return isFinite(n) ? n : null;
+  }
+  function commitHandFields() {
+    var fIn = document.getElementById("sl2-hand-f");
+    var aIn = document.getElementById("sl2-hand-a");
+    var nf = fIn ? parseHandField(fIn.value) : null;
+    var na = aIn ? parseHandField(aIn.value) : null;
+    if (nf == null && na == null) return;
+    adoptHand(nf == null ? S.handF : nf, na == null ? S.handA : na, true);
+  }
+  function ensureHand() {
+    if (!(S.handF > 0)) S.handF = (S.calc && S.calc.f1 > 0) ? safeF2(S.calc.f1, S.calc.f2) : 50;
+    if (!(S.handA > 0)) S.handA = (S.calc && S.calc.a1 > 0) ? S.calc.a1 : 1.8;
+    S.handF = clampF(S.handF);
+    S.handA = clampA(S.handA);
+  }
+  function adoptHand(f, a, user) {
+    var nextF = clampF(f);
+    var nextA = clampA(a);
+    var changed = Math.abs(nextF - (Number(S.handF) || 0)) > 1e-6 || Math.abs(nextA - (Number(S.handA) || 0)) > 1e-6;
+    S.handF = nextF;
+    S.handA = nextA;
+    if (user && changed) {
+      S.presetId = "";
+      S.calc = { f1: nextF, f2: nextF, a1: nextA, lensU: null };
+      S.handReturn = true;
+    }
+    return changed;
+  }
+  function openHandFresh() {
+    ensureHand();
+    if (!(S.calc && S.calc.f1 > 0) || S.calc.lensU) {
+      if (!(S.calc && S.calc.f1 > 0)) { S.handF = 50; S.handA = 1.8; }
+      if (!S.presetId) S.calc = { f1: S.handF, f2: S.handF, a1: S.handA, lensU: null };
+    }
+    S.handOpen = true;
+    scrollHand = true;
+  }
+  function openHandFromFree(free) {
+    var f = clampF(free.f);
+    var a = free.a != null ? clampA(free.a) : (S.handA > 0 ? S.handA : (S.calc && S.calc.a1 > 0 ? S.calc.a1 : 1.8));
+    S.presetId = "";
+    S.handF = f;
+    S.handA = a;
+    S.calc = { f1: f, f2: f, a1: a, lensU: null };
+    S.q = "";
+    S.homeLimit = 8;
+    S.handOpen = true;
+    S.handReturn = true;
+    scrollHand = true;
+    render();
+  }
+  function handPill() {
+    return '<button type="button" class="hand-pill" data-act="hand-toggle" aria-expanded="false"><span class="ic">' + icon(I.sliders) + '</span><span>Imposta mm e diaframma</span><span class="chev">' + icon(I.chev) + "</span></button>";
+  }
+  function handFreeRow(free) {
+    var n = Number(free.f);
+    var whole = Math.abs(n - Math.round(n)) < 0.05;
+    var label = (whole ? String(Math.round(n)) : L.formatIt(n, 1)) + " mm · scegli il diaframma";
+    return '<button type="button" class="hand-hit" data-act="hand-prefill" data-hand-hit="1"><span class="ic">' + icon(I.sliders) + '</span><span class="tx"><b>' + esc(label) + '</b><small>Focale libera, senza obiettivo</small></span><span class="go">' + icon(I.chev) + "</span></button>";
+  }
+  function handPanel() {
+    ensureHand();
+    var fNow = String(S.handF);
+    var aNow = String(Math.round(S.handA * 1000) / 1000);
+    return '<div class="hand-wrap" data-manual="1"><div class="hand-inn"><div class="hand-card">' +
+      '<div class="hand-hd"><span class="ic">' + icon(I.sliders) + '</span><span class="t"><b>Imposta a mano</b><small>Senza obiettivo</small></span>' +
+      '<b class="hand-sum" data-hand-sum="1">' + esc(handSummary()) + '</b>' +
+      '<button type="button" class="hand-x" data-act="hand-toggle" aria-expanded="true" aria-label="Chiudi">' + icon(I.chev) + "</button></div>" +
+      '<div class="hand-lab"><label for="sl2-hand-f">Focale</label><span class="hand-field"><input id="sl2-hand-f" inputmode="decimal" autocomplete="off" aria-label="Focale in millimetri" value="' + esc(handShownF(S.handF)) + '"><span class="suf">mm</span><span class="pn" aria-hidden="true">' + icon(I.edit) + "</span></span></div>" +
+      '<div class="zring" id="sl2-focal" tabindex="0" role="slider" aria-label="Ghiera della focale" aria-valuemin="' + HAND_F_MIN + '" aria-valuemax="' + HAND_F_MAX + '" aria-valuenow="' + esc(fNow) + '" aria-valuetext="' + esc(handShownF(S.handF) + " millimetri") + '"><div class="zr-knurl"></div><div class="zr-strip" id="sl2-focal-strip"></div><div class="zr-shade"></div><div class="bar-idx"></div></div>' +
+      '<div class="hand-lab"><label for="sl2-hand-a">Diaframma</label><span class="hand-field"><span class="pre">f/</span><input id="sl2-hand-a" inputmode="decimal" autocomplete="off" aria-label="Diaframma" value="' + esc(handShownA(S.handA)) + '"><span class="pn" aria-hidden="true">' + icon(I.edit) + "</span></span></div>" +
+      '<div class="barrel" id="sl2-aperture" tabindex="0" role="slider" aria-label="Ghiera dei diaframmi" aria-valuemin="' + HAND_A_MIN + '" aria-valuemax="' + HAND_A_MAX + '" aria-valuenow="' + esc(aNow) + '" aria-valuetext="' + esc("f/" + handShownA(S.handA)) + '"><div class="bar-body">SensorLens · 1:0,7–32</div><div class="bar-strip" id="sl2-ap-strip">' + apertureStrip() + '</div><div class="bar-shade"></div><div class="bar-idx"></div></div>' +
+      '<button type="button" class="cta" data-act="hand-go"><span>Avanti</span> ' + icon(I.fwd) + "</button></div></div></div>";
+  }
+  function scrollManualCard(lastH, tries) {
+    var scroller = root.querySelector(".sl2-scroll");
+    var card = root.querySelector(".card.start");
+    var btn = root.querySelector("[data-act='hand-go']");
+    if (!scroller || !card || !card.isConnected) return;
+    var h = card.getBoundingClientRect().height;
+    if ((tries || 0) < 40 && (lastH == null || Math.abs(h - lastH) > 0.5)) {
+      requestAnimationFrame(function () { scrollManualCard(h, (tries || 0) + 1); });
+      return;
+    }
+    var sBox = scroller.getBoundingClientRect();
+    var top = card.getBoundingClientRect().top - sBox.top + scroller.scrollTop - 8;
+    if (btn) {
+      var btnBottom = btn.getBoundingClientRect().bottom - sBox.top + scroller.scrollTop;
+      if (btnBottom - top > scroller.clientHeight - 8) top = btnBottom - scroller.clientHeight + 12;
+    }
+    scroller.scrollTop = Math.max(0, top);
+  }
+  function paintHand() {
+    var sum = root.querySelector("[data-hand-sum]");
+    if (sum) sum.textContent = handSummary();
+    var fEl = document.getElementById("sl2-focal");
+    var aEl = document.getElementById("sl2-aperture");
+    var fIn = document.getElementById("sl2-hand-f");
+    var aIn = document.getElementById("sl2-hand-a");
+    if (fIn && document.activeElement !== fIn) fIn.value = handShownF(S.handF);
+    if (aIn && document.activeElement !== aIn) aIn.value = handShownA(S.handA);
+    if (fEl) {
+      fEl.setAttribute("aria-valuenow", String(S.handF));
+      fEl.setAttribute("aria-valuetext", handShownF(S.handF) + " millimetri");
+      layoutFocal(false);
+    }
+    if (aEl) {
+      aEl.setAttribute("aria-valuenow", String(S.handA));
+      aEl.setAttribute("aria-valuetext", "f/" + handShownA(S.handA));
+      layoutAp(false);
+    }
+  }
+  function layoutFocal(snap) {
+    var ring = document.getElementById("sl2-focal");
+    var strip = document.getElementById("sl2-focal-strip");
+    if (!ring || !strip) return;
+    var zw = ring.clientWidth || 280;
+    var min = FOCAL_STOPS[0];
+    var max = FOCAL_STOPS[FOCAL_STOPS.length - 1];
+    var zx = function (v) { return FOCAL_ZK * Math.log(v / min); };
+    var pad = zw / 2 + 30;
+    if (strip._builtW !== zw) {
+      var W = Math.ceil(zx(max) + 2 * pad);
+      var h = "";
+      for (var i = 0; i < FOCAL_STOPS.length; i++) {
+        var x = pad + zx(FOCAL_STOPS[i]);
+        h += '<span class="t" style="left:' + x.toFixed(1) + 'px"></span>';
+        h += '<span class="n" style="left:' + x.toFixed(1) + 'px">' + FOCAL_STOPS[i] + "</span>";
+      }
+      for (var j = 0; j < FOCAL_STOPS.length - 1; j++) {
+        var mid = pad + (zx(FOCAL_STOPS[j]) + zx(FOCAL_STOPS[j + 1])) / 2;
+        h += '<span class="t m" style="left:' + mid.toFixed(1) + 'px"></span>';
+      }
+      strip.style.width = W + "px";
+      strip.innerHTML = h;
+      strip._builtW = zw;
+      strip._pad = pad;
+    }
+    var v = clampF(S.handF || 50);
+    var xAt = (strip._pad || pad) + FOCAL_ZK * Math.log(v / min);
+    strip.classList.toggle("snap", !!snap && motionOk());
+    strip.style.transform = "translate3d(" + ((zw / 2) - xAt).toFixed(1) + "px,0,0)";
+  }
+  function layoutAp(mode) {
+    var ring = document.getElementById("sl2-aperture");
+    var strip = document.getElementById("sl2-ap-strip");
+    if (!ring || !strip) return;
+    var cw = ring.clientWidth || 280;
+    var pos = nearAp(S.handA || 1.8);
+    strip.classList.toggle("snap", mode === "snap" && motionOk());
+    strip.classList.toggle("slide", mode === "slide" && motionOk());
+    strip.style.transform = "translate3d(" + (cw / 2 - AP_PAD - pos * AP_BS).toFixed(1) + "px,0,0)";
+  }
+  function bindHands() {
+    if (handObs) { handObs.disconnect(); handObs = null; }
+    var focal = document.getElementById("sl2-focal");
+    var ap = document.getElementById("sl2-aperture");
+    if (!focal && !ap) return;
+    layoutFocal(false);
+    layoutAp(motionOk() ? "slide" : null);
+    function watch(ring, kind) {
+      if (!ring) return;
+      ring.addEventListener("pointerdown", function (e) {
+        if (e.button != null && e.button !== 0) return;
+        handDrag = { kind: kind, id: e.pointerId, x: e.clientX, f: S.handF, a: S.handA, moved: false };
+        ring.classList.add("drag");
+        try { ring.setPointerCapture(e.pointerId); } catch (err) {}
+        try { ring.focus({ preventScroll: true }); } catch (err2) {}
+      });
+      ring.addEventListener("pointermove", function (e) {
+        if (!handDrag || handDrag.kind !== kind || e.pointerId !== handDrag.id) return;
+        var dx = e.clientX - handDrag.x;
+        if (Math.abs(dx) > 3) handDrag.moved = true;
+        if (kind === "f") {
+          var v = handDrag.f * Math.exp(-dx / FOCAL_ZK);
+          adoptHand(v, S.handA, false);
+          paintHand();
+        } else {
+          var np = nearAp(handDrag.a) - dx / AP_BS;
+          var i = Math.round(Math.max(0, Math.min(AP_STOPS.length - 1, np)));
+          adoptHand(S.handF, AP_STOPS[i], false);
+          paintHand();
+        }
+      });
+      function end(e) {
+        if (!handDrag || handDrag.kind !== kind || (e && e.pointerId != null && e.pointerId !== handDrag.id)) return;
+        var moved = handDrag.moved;
+        handDrag = null;
+        ring.classList.remove("drag");
+        if (!moved) { paintHand(); return; }
+        if (kind === "f") adoptHand(nearestFocal(S.handF), S.handA, true);
+        else adoptHand(S.handF, AP_STOPS[nearAp(S.handA)], true);
+        S.presetId = "";
+        S.calc = { f1: S.handF, f2: S.handF, a1: S.handA, lensU: null };
+        render();
+      }
+      ring.addEventListener("pointerup", end);
+      ring.addEventListener("pointercancel", end);
+      ring.addEventListener("lostpointercapture", function (e) {
+        if (e && e.buttons) return;
+        end(e);
+      });
+      ring.addEventListener("keydown", function (e) {
+        var k = e.key;
+        var nextF = S.handF, nextA = S.handA, hit = false;
+        if (kind === "f") {
+          if (k === "ArrowRight" || k === "ArrowUp") { nextF = focalStep(1); hit = true; }
+          else if (k === "ArrowLeft" || k === "ArrowDown") { nextF = focalStep(-1); hit = true; }
+          else if (k === "Home") { nextF = HAND_F_MIN; hit = true; }
+          else if (k === "End") { nextF = HAND_F_MAX; hit = true; }
+        } else {
+          var i = nearAp(S.handA);
+          if (k === "ArrowRight" || k === "ArrowUp") { i = Math.min(AP_STOPS.length - 1, i + 1); hit = true; }
+          else if (k === "ArrowLeft" || k === "ArrowDown") { i = Math.max(0, i - 1); hit = true; }
+          else if (k === "Home") { i = 0; hit = true; }
+          else if (k === "End") { i = AP_STOPS.length - 1; hit = true; }
+          if (hit) nextA = AP_STOPS[i];
+        }
+        if (!hit) return;
+        e.preventDefault();
+        adoptHand(nextF, nextA, true);
+        render();
+      });
+    }
+    watch(focal, "f");
+    watch(ap, "a");
+    if (window.ResizeObserver) {
+      handObs = new ResizeObserver(function () { layoutFocal(false); layoutAp(false); });
+      if (focal) handObs.observe(focal);
+      if (ap) handObs.observe(ap);
+    }
+    [document.getElementById("sl2-hand-f"), document.getElementById("sl2-hand-a")].forEach(function (field) {
+      if (!field) return;
+      field.addEventListener("blur", function () {
+        var num = parseHandField(field.value);
+        if (num == null) { paintHand(); return; }
+        var focalField = field.id === "sl2-hand-f";
+        var hadPreset = !!S.presetId;
+        adoptHand(focalField ? num : S.handF, focalField ? S.handA : num, true);
+        if (hadPreset && !S.presetId) render();
+        else paintHand();
+      });
+    });
+  }
   function home() {
     var hits = homeHits();
     var shown = hits.slice(0, S.homeLimit || 8);
@@ -794,9 +1170,17 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<form class="sl2-search"><span aria-hidden="true">' + icon(I.search) + '</span>' +
       '<input id="sl2-q" inputmode="search" autocomplete="off" placeholder="Cerca obiettivo o scrivi «85»" value="' + esc(S.q) + '" aria-label="Cerca obiettivo o scrivi una focale">' +
       '<button class="sl2-go" type="button" data-act="search-go" aria-label="Avanti">' + icon(I.fwd) + "</button></form>" +
-      (shown.length ? '<div id="sl2-hits">' + shown.map(function (lens) {
-        return '<button type="button" class="sl2-row" data-act="pick-lens" data-u="' + esc(lens.u) + '">' + lensThumb(lens) + '<span class="tx"><b>' + esc(shortLens(lens)) + '</b><span class="meta"><span class="mount">' + esc(lens.m) + "</span></span></span></button>";
-      }).join("") + (hits.length > shown.length ? '<button type="button" class="tapmore" data-act="home-more">Vedi tutti i ' + hits.length + " " + icon(I.chev) + "</button>" : "") + "</div>" : "") +
+      (function () {
+        var free = freeQuery(S.q);
+        if (!shown.length && !free) return S.handOpen ? handPanel() : handPill();
+        return '<div id="sl2-hits">' +
+          (free ? handFreeRow(free) + '<p class="hit-kicker">' + esc(focalHeading(free.f)) + "</p>" : "") +
+          shown.map(function (lens) {
+            return '<button type="button" class="sl2-row" data-act="pick-lens" data-u="' + esc(lens.u) + '">' + lensThumb(lens) + '<span class="tx"><b>' + esc(shortLens(lens)) + '</b><span class="meta"><span class="mount">' + esc(lens.m) + "</span></span></span></button>";
+          }).join("") +
+          (hits.length > shown.length ? '<button type="button" class="tapmore" data-act="home-more">Vedi tutti i ' + hits.length + " " + icon(I.chev) + "</button>" : "") +
+          "</div>";
+      })() +
       "</section>" +
       '<div class="sl2-hrow"><h2 class="sl2-h">Che foto vuoi fare oggi?</h2><button type="button" class="sl2-linkish" data-act="sheet" data-sheet="presets">Tutti i preset</button></div>' +
       '<div class="sl2-presets" data-home-presets="1">' + homePresetCards() + "</div>" +
@@ -2167,6 +2551,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       var nextScroll = root.querySelector(".sl2-scroll");
       if (nextScroll) nextScroll.scrollTop = keepY;
     }
+    bindHands();
+    var handWrap = root.querySelector(".hand-wrap");
+    if (handWrap) {
+      var revealHand = function () {
+        if (handWrap.isConnected) handWrap.classList.add("open");
+        if (!scrollHand) return;
+        scrollHand = false;
+        requestAnimationFrame(function () { scrollManualCard(); });
+      };
+      if (motionOk()) requestAnimationFrame(revealHand);
+      else revealHand();
+    } else scrollHand = false;
     refreshInsets();
     if (S.success) {
       var okBtn = root.querySelector("[data-act='success-close']");
@@ -2240,8 +2636,17 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     reader.readAsText(file);
   }
   function goSearch() {
-    if (parseTyped(S.q) && S.calc.a1) openStep2(kit.bodyId, null);
-    else render();
+    if (parseTyped(S.q) && S.calc.a1) {
+      S.handOpen = false;
+      S.handF = safeF2(S.calc.f1, S.calc.f2);
+      S.handA = S.calc.a1;
+      S.presetId = "";
+      openStep2(kit.bodyId, null);
+      return;
+    }
+    var free = freeQuery(S.q);
+    if (free) { openHandFromFree(free); return; }
+    render();
   }
   var GUIDE_POINT = {
     crop: [
@@ -2767,10 +3172,42 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       return;
     }
     if (act === "preset") {
-      S.presetId = btn.getAttribute("data-preset") || "";
+      var picked = presetById(btn.getAttribute("data-preset") || "");
+      S.presetId = picked ? picked.id : "";
+      if (picked) {
+        S.calc = { f1: picked.f1, f2: picked.f2, a1: picked.a1, lensU: null };
+        S.handF = picked.f2;
+        S.handA = picked.a1;
+      }
       S.holdScroll = true;
       if (S.sheet === "presets") { closeSheet(); return; }
       render();
+      return;
+    }
+    if (act === "hand-toggle") {
+      if (S.handOpen) { S.handOpen = false; render(); return; }
+      openHandFresh();
+      render();
+      return;
+    }
+    if (act === "hand-prefill") {
+      var typed = freeQuery(S.q);
+      if (typed) openHandFromFree(typed);
+      else { openHandFresh(); render(); }
+      return;
+    }
+    if (act === "hand-go") {
+      commitHandFields();
+      ensureHand();
+      if (S.presetId) {
+        var going = presetById(S.presetId);
+        if (going) S.calc = { f1: going.f1, f2: going.f2, a1: going.a1, lensU: null };
+      } else {
+        S.calc = { f1: S.handF, f2: S.handF, a1: S.handA, lensU: null };
+      }
+      S.handOpen = true;
+      S.handReturn = true;
+      openStep2(kit.bodyId, null);
       return;
     }
     if (act === "preset-go") {
@@ -3320,6 +3757,19 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       saveExtra();
       return;
     }
+    if (el.id === "sl2-hand-f" || el.id === "sl2-hand-a") {
+      var num = parseHandField(el.value);
+      if (num == null) return;
+      var focalField = el.id === "sl2-hand-f";
+      var over = focalField ? num > HAND_F_MAX : num > HAND_A_MAX;
+      var under = focalField ? num < HAND_F_MIN : num < HAND_A_MIN;
+      if (under && !over) return;
+      var hadPreset = !!S.presetId;
+      adoptHand(focalField ? num : S.handF, focalField ? S.handA : num, true);
+      if (over || (hadPreset && !S.presetId)) render();
+      else paintHand();
+      return;
+    }
     if (el.id === "sl2-q" || el.id === "sl2-find" || el.id === "sl2-add") S.q = el.value;
     if (el.id === "sl2-cam" || el.id === "sl2-bodyq" || el.id === "sl2-simq") S.camQ = el.value;
     if (el.id === "sl2-gq") S.gq = el.value;
@@ -3596,7 +4046,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     var n = resultNumbers();
     var who = cam ? cam.n : (fmt ? fmt.name : "full frame");
     var focal = Math.round(n.f1) === Math.round(n.f2) ? L.formatMm(n.f1) : Math.round(n.f1) + "-" + Math.round(n.f2) + " mm";
-    return "L'obiettivo " + shareLensLabel() + " su " + who + " corrisponde a un " + focal + " " + L.formatF(n.a) + " su full frame.";
+    var tail = " su " + who + " corrisponde a un " + focal + " " + L.formatF(n.a) + " su full frame.";
+    if (!currentLens()) return "La focale " + shareLensLabel() + tail;
+    return "L'obiettivo " + shareLensLabel() + tail;
   }
   function shareResult() {
     var text = resultShareSentence() + "\n" + SHARE_CTA + "\n" + APP_URL;

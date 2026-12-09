@@ -2657,7 +2657,7 @@ with sync_playwright() as p:
     sp.wait_for_timeout(200)
     shared = sp.evaluate("() => (window.__texts || [])[0] || ''")
     expected = "\n".join([
-        "L'obiettivo 85 mm f/1,4 su APS-C corrisponde a un 130 mm f/2,1 su full frame.",
+        "La focale 85 mm f/1,4 su APS-C corrisponde a un 130 mm f/2,1 su full frame.",
         "Scarica SensorLens",
         "https://www.sensorlens.it/",
     ])
@@ -3676,7 +3676,210 @@ with sync_playwright() as p:
         with open(os.path.join(OUT, "contrast.txt"), "w", encoding="utf-8") as fh:
             fh.write("\n".join(dark_fail))
     chk("dark mode text and borders stay at WCAG AA", not dark_fail, dark_fail[:4])
+
+    def open_hand(page):
+        page.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+        page.wait_for_selector("#sl2-q")
+        if page.locator(".sl2-sheet").count():
+            dismiss_sheet(page)
+        for _ in range(4):
+            if page.locator("[data-act='hand-toggle'], #sl2-q").count() and page.locator("#sl2-cam").count() == 0 and page.locator("#sl2-result").count() == 0:
+                break
+            if page.locator("[data-act='back']").count():
+                page.locator("[data-act='back']").first.click()
+                page.wait_for_timeout(80)
+        page.wait_for_selector("[data-act='hand-toggle']")
+        if page.locator("[data-manual='1']").count() == 0:
+            page.locator("[data-act='hand-toggle']").click()
+        page.wait_for_selector(".hand-wrap.open")
+        page.wait_for_function("""() => {
+          const c = document.querySelector('.hand-card');
+          const s = document.querySelector('.sl2-scroll');
+          const b = document.querySelector("[data-act='hand-go']");
+          if (!c || !s || !b || c.getBoundingClientRect().height < 180) return false;
+          const sb = s.getBoundingClientRect();
+          const bb = b.getBoundingClientRect();
+          return bb.bottom <= sb.bottom + 1 && bb.top >= sb.top;
+        }""")
+
+    arm_dark(qp)
+    open_hand(qp)
+    audit("manual panel")
+    shot(qp, "e-hand-390-dark")
+    qp.set_viewport_size({"width": 360, "height": 800})
+    qp.wait_for_timeout(80)
+    shot(qp, "e-hand-360-dark")
+    wide360 = qp.evaluate("""() => ({
+      page: document.documentElement.scrollWidth > window.innerWidth + 1,
+      card: document.querySelector('.card.start').scrollWidth > document.querySelector('.card.start').clientWidth + 1
+    })""")
+    chk("the manual panel fits a 360 px dark screen", not wide360["page"] and not wide360["card"], wide360)
+    qp.set_viewport_size(MOBILE)
+    set_home_query(qp, "85")
+    qp.wait_for_selector("[data-hand-hit='1']")
+    audit("manual search row")
+    shot(qp, "e-search-390-dark")
+    if dark_fail:
+        with open(os.path.join(OUT, "contrast.txt"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(dark_fail))
+    chk("dark mode still passes WCAG AA with the manual panel open", not dark_fail, dark_fail[:6])
     qa.close()
+
+    hand = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    hp = hand.new_page()
+    open_mobile(hp)
+    seed_reload(hp, kit_for("sony-a1"))
+    hp.wait_for_selector("[data-act='hand-toggle']")
+    chk("step 1 offers Imposta mm e diaframma under the search", "Imposta mm e diaframma" in hp.locator(".hand-pill").inner_text())
+    hp.locator("[data-act='hand-toggle']").click()
+    hp.wait_for_selector(".hand-wrap.open [data-hand-sum]")
+    hp.wait_for_function("""() => {
+      const s = document.querySelector('.sl2-scroll');
+      const b = document.querySelector("[data-act='hand-go']");
+      if (!s || !b) return false;
+      const sb = s.getBoundingClientRect();
+      const bb = b.getBoundingClientRect();
+      return bb.bottom <= sb.bottom + 1 && bb.top >= sb.top;
+    }""")
+    opened = hp.locator("[data-hand-sum]").inner_text()
+    chk("the panel opens on 50 mm f/1,8 with both rings",
+        opened == "50 mm · f/1,8"
+        and hp.locator("#sl2-focal").get_attribute("aria-valuetext") == "50 millimetri"
+        and hp.locator("#sl2-aperture").get_attribute("aria-valuetext") == "f/1,8"
+        and hp.locator(".hand-pill").count() == 0, opened)
+    shot(hp, "e-hand-390-light")
+    hp.set_viewport_size({"width": 360, "height": 800})
+    hp.wait_for_timeout(80)
+    shot(hp, "e-hand-360-light")
+    header360 = hp.evaluate("""() => {
+      const b = document.querySelector('.hand-hd .t b').getBoundingClientRect();
+      const suf = getComputedStyle(document.querySelector('.hand-field .suf'));
+      const pre = getComputedStyle(document.querySelector('.hand-field .pre'));
+      return {titleH: b.height, suf: suf.textTransform, pre: pre.textTransform};
+    }""")
+    chk("the manual title stays on one line and the fields keep mm and f/",
+        header360["titleH"] < 22 and header360["suf"] == "none" and header360["pre"] == "none", header360)
+    hp.set_viewport_size(MOBILE)
+    hp.locator("#sl2-focal").focus()
+    hp.keyboard.press("ArrowRight")
+    hp.wait_for_function("() => (document.querySelector('[data-hand-sum]') || {}).textContent === '85 mm · f/1,8'")
+    chk("ArrowRight on the focal ring moves the summary to 85 mm", hp.locator("[data-hand-sum]").inner_text() == "85 mm · f/1,8")
+    hp.locator("#sl2-aperture").focus()
+    hp.keyboard.press("ArrowRight")
+    hp.wait_for_function("() => (document.querySelector('[data-hand-sum]') || {}).textContent === '85 mm · f/2,0'")
+    chk("ArrowRight on the aperture ring steps to the next third", hp.locator("[data-hand-sum]").inner_text() == "85 mm · f/2,0")
+    hp.locator("#sl2-aperture").scroll_into_view_if_needed()
+    box = hp.locator("#sl2-aperture").bounding_box()
+    hp.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    hp.mouse.down()
+    hp.mouse.move(box["x"] + box["width"] / 2 - 120, box["y"] + box["height"] / 2, steps=12)
+    hp.mouse.up()
+    hp.wait_for_timeout(80)
+    dragged = hp.locator("#sl2-aperture").get_attribute("aria-valuetext")
+    chk("dragging the aperture ring changes the summary", dragged != "f/2,0" and dragged.startswith("f/"), dragged)
+    hp.locator("#sl2-hand-f").fill("8")
+    hp.locator("#sl2-hand-f").blur()
+    hp.wait_for_function("() => (document.querySelector('#sl2-focal') || {}).getAttribute('aria-valuenow') === '14'")
+    hp.locator("#sl2-hand-f").fill("900")
+    hp.wait_for_function("() => (document.querySelector('#sl2-focal') || {}).getAttribute('aria-valuenow') === '600'")
+    hp.locator("#sl2-hand-a").fill("0,2")
+    hp.locator("#sl2-hand-a").blur()
+    hp.wait_for_function("() => (document.querySelector('#sl2-aperture') || {}).getAttribute('aria-valuetext') === 'f/0,7'")
+    hp.locator("#sl2-hand-a").fill("40")
+    hp.wait_for_function("() => (document.querySelector('#sl2-aperture') || {}).getAttribute('aria-valuetext') === 'f/32,0'")
+    chk("typed focal and aperture values clamp to the ring range",
+        hp.locator("#sl2-focal").get_attribute("aria-valuenow") == "600"
+        and hp.locator("#sl2-aperture").get_attribute("aria-valuetext") == "f/32,0")
+    hp.locator("[data-act='hand-toggle']").last.click()
+    hp.wait_for_selector(".hand-pill")
+    kept = hp.locator(".hand-pill").count() == 1
+    hp.locator("[data-act='hand-toggle']").click()
+    hp.wait_for_selector("[data-hand-sum]")
+    chk("closing the panel keeps the values", kept and hp.locator("#sl2-focal").get_attribute("aria-valuenow") == "600")
+    set_home_query(hp, "85")
+    hp.wait_for_selector("[data-hand-hit='1']")
+    hit85 = hp.locator("[data-hand-hit='1']").inner_text()
+    chk("typing 85 offers a free-focal row above the lenses",
+        "85 mm · scegli il diaframma" in hit85 and "Focale libera" in hit85
+        and "OBIETTIVI DA 85 MM" in hp.locator("#sl2-hits").inner_text().upper()
+        and hp.locator("#sl2-hits [data-act='pick-lens']").count() > 0, hit85)
+    hp.locator("[data-hand-hit='1']").click()
+    hp.wait_for_selector(".hand-wrap.open")
+    chk("the 85 row opens the panel with 85 preselected",
+        hp.locator("#sl2-focal").get_attribute("aria-valuetext") == "85 millimetri"
+        and hp.locator("#sl2-hits").count() == 0)
+    set_home_query(hp, "85 1.8")
+    hp.locator("[data-hand-hit='1']").click()
+    hp.wait_for_selector(".hand-wrap.open")
+    both = hp.locator("#sl2-focal").get_attribute("aria-valuetext") + " " + hp.locator("#sl2-aperture").get_attribute("aria-valuetext")
+    set_home_query(hp, "85 f/1.8")
+    hp.locator("[data-hand-hit='1']").click()
+    hp.wait_for_selector(".hand-wrap.open")
+    both_f = hp.locator("#sl2-focal").get_attribute("aria-valuetext") + " " + hp.locator("#sl2-aperture").get_attribute("aria-valuetext")
+    chk("85 1.8 and 85 f/1.8 preselect focal and aperture", both == "85 millimetri f/1,8" and both_f == "85 millimetri f/1,8", (both, both_f))
+    hp.locator("[data-preset='viaggio']").click()
+    hp.wait_for_selector("[data-preset='viaggio'][aria-pressed='true']")
+    if hp.locator("[data-manual='1']").count() == 0:
+        hp.locator("[data-act='hand-toggle']").click()
+        hp.wait_for_selector(".hand-wrap.open")
+    viaggio = hp.locator("[data-hand-sum]").inner_text()
+    chk("a zoom preset keeps the range and parks the focal ring on the long end",
+        viaggio == "24-70 mm · f/2,8" and hp.locator("#sl2-focal").get_attribute("aria-valuenow") == "70", viaggio)
+    hp.locator("#sl2-focal").focus()
+    hp.keyboard.press("ArrowRight")
+    hp.wait_for_function("() => document.querySelector('[data-preset=viaggio][aria-pressed=true]') == null")
+    chk("moving the focal ring deselects the preset",
+        hp.locator("[data-preset='viaggio'][aria-pressed='true']").count() == 0
+        and "24-70" not in hp.locator("[data-hand-sum]").inner_text())
+    hp.locator("[data-preset='ritratto']").click()
+    hp.wait_for_selector("[data-hand-sum]")
+    hp.locator("#sl2-hand-f").fill("58")
+    hp.wait_for_function("() => document.querySelector('[data-preset=ritratto][aria-pressed=true]') == null")
+    chk("typing a focal length deselects the preset and fills the ring",
+        hp.locator("#sl2-focal").get_attribute("aria-valuenow") == "58")
+    hp.locator("#sl2-hand-f").fill("50")
+    hp.locator("#sl2-hand-a").fill("1,8")
+    hp.locator("#sl2-hand-a").blur()
+    hp.locator("[data-act='hand-go']").click()
+    hp.wait_for_selector("#sl2 [data-step='2']")
+    step2 = hp.locator(".donecard").inner_text()
+    chk("Avanti from the panel opens step 2 with the free focal and no camera",
+        "50 mm" in step2 and "f/1,8" in step2
+        and hp.locator("#sl2 .cam.on").count() == 0
+        and hp.locator("[data-act='scelta-go']").is_disabled()
+        and hp.locator("[data-act='recall']").count() == 1, step2[:180])
+    finish_step2(hp)
+    hp.wait_for_selector("#sl2-result")
+    result = hp.locator("#sl2-result").inner_text()
+    chk("the result carries the chosen aperture", "f/1,8" in result and "50" in result, result[:220])
+    hp.evaluate("""() => {
+      window.__texts = [];
+      const write = (t) => { window.__texts.push(String(t)); return Promise.resolve(); };
+      try { navigator.clipboard.writeText = write; } catch (e) { navigator.clipboard = { writeText: write }; }
+      try { navigator.share = () => Promise.reject(new Error('blocked')); } catch (e2) {}
+    }""")
+    hp.locator("[data-act='share-result']").click()
+    hp.wait_for_timeout(250)
+    shared = hp.evaluate("() => (window.__texts || [])[0] || ''")
+    chk("a no-lens share names the focal and the aperture",
+        shared.startswith("La focale 50 mm f/1,8 su ") and "corrisponde a un " in shared and shared.endswith("https://www.sensorlens.it/"), shared)
+    hp.locator("[data-act='back']").click()
+    hp.wait_for_selector("#sl2-cam")
+    hp.locator("[data-act='back']").click()
+    hp.wait_for_selector(".hand-wrap.open")
+    chk("back from step 2 reopens the panel with the same values",
+        hp.locator("#sl2-focal").get_attribute("aria-valuetext") == "50 millimetri"
+        and hp.locator("#sl2-aperture").get_attribute("aria-valuetext") == "f/1,8"
+        and "f/1,8" in hp.locator(".sl2-resume").inner_text())
+    hp.set_viewport_size({"width": 360, "height": 800})
+    hp.wait_for_timeout(100)
+    light360 = hp.evaluate("""() => ({
+      page: document.documentElement.scrollWidth > window.innerWidth + 1,
+      card: document.querySelector('.card.start').scrollWidth > document.querySelector('.card.start').clientWidth + 1
+    })""")
+    chk("the manual panel fits a 360 px light screen", not light360["page"] and not light360["card"], light360)
+    hp.set_viewport_size(MOBILE)
+    hand.close()
 
     browser.close()
 

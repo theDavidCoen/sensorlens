@@ -47,6 +47,7 @@ Minor release. Phone QA. Cache `sensorlens-v2-4`. The sha256 of `site/index.html
 - Step 2 lists the cameras that can take the chosen lens, including the same lens on another mount. Search and the mount chips filter that list. A search that only hits other mounts says which mount the lens is, once. Attacco diverso stays on the recall card.
 - Tutti i preset opens the full list in a sheet. The four home cards stay, and a tap there selects the preset the same way.
 - Dark mode keeps text and control borders at WCAG AA. Filter chips, focal bands, and the EXIF steps no longer put light text on a white tile.
+- Calcola step 1 can set millimetres and an aperture with no lens. Imposta mm e diaframma opens the focal ring and the aperture barrel in the step card. A number in the search offers the same panel, and a preset fills both rings. A zoom preset keeps its range and leaves the focal ring on the long end. The result, the share sentence and Ripeti keep that aperture.
 
 ## [2.2.0] - 2026-12-04
 
