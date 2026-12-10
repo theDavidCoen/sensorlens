@@ -220,12 +220,22 @@ for needle in (
     "keytool -genkeypair -alias sensorlens -keyalg RSA -keysize 2048 -validity 10000",
     "-keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore",
     "keytool -list -v -alias sensorlens",
-    "The absolute path passed to `--signingKeyPath` must not contain spaces or shell characters",
+    "The absolute path passed to `--signingKeyPath` may contain only letters, digits, `/`, `.`, `_`, and `-`.",
     "Answer Yes to the terms",
     "Quoting the path in the shell does not fix",
     "The default is No",
     "Terms and Conditions was not signed.",
     "first and last name",
+    "Press Enter to keep Unknown",
+    "A single dot is stored as a dot.",
+    "Do not type a dot to leave a field empty.",
+    "Type `yes` to create the key.",
+    "JDK 17 does not ask for a key password.",
+    "key associated with sensorlens not a private key",
+    "Use a password made only of letters and digits.",
+    "At least 16 characters is the length to use.",
+    "Generate it in Vaultwarden with symbols turned off.",
+    "a double quote, and a backslash are altered by the shell.",
     "Do not copy the `SHA256:` label.",
     "BUBBLEWRAP_KEYSTORE_PASSWORD",
     "BUBBLEWRAP_KEY_PASSWORD",
@@ -246,6 +256,25 @@ for needle in (
     "Purpose: App functionality only.",
 ):
     chk(f"recipe contains {needle}", needle in recipe)
+_ONE_PASSWORD = (
+    "There is one password. At Bubblewrap's two prompts "
+    "(the keystore password and the key password), and in "
+    "`BUBBLEWRAP_KEYSTORE_PASSWORD` and `BUBBLEWRAP_KEY_PASSWORD`, "
+    "enter the same store password."
+)
+chk(
+    "recipe states the one store password in both places",
+    recipe.count(_ONE_PASSWORD) >= 2,
+    recipe.count(_ONE_PASSWORD),
+)
+# JDK 21 prints these. JDK 17, which this recipe requires, does not.
+# The path rule is an allowlist, so the old blacklist sentence stays out.
+for banned in (
+    "to leave one of those fields empty",
+    "reuse the store password",
+    "must not contain spaces or shell characters",
+):
+    chk(f"recipe omits outdated signing claim: {banned}", banned not in recipe)
 chk(
     "recipe does not tell David to collect no server data",
     "no data collected on a server" not in recipe.lower(),
@@ -270,11 +299,16 @@ chk(
 )
 chk("build note has no recorded sha256 yet", re.search(r"\b[0-9a-fA-F]{64}\b", builds) is None)
 # The warning sentence contains the words "keystore path" and "password".
-# A real path (*.keystore, *.jks, or an absolute path) or a password value still fails.
-_PASSWORD_OK = {
+# A keystore path, an absolute path, a quoted password, or a password after
+# a short word such as "is" still fails. The warning's own words do not.
+_PASSWORD_STOP = {
     "in", "or", "and", "the", "a", "an", "this", "file", "manager",
     "stay", "stays", "out", "of", "never", "not", "do", "write",
+    "is", "are", "was", "be", "to", "for", "on", "at", "by", "with",
+    "key", "keystore", "both", "either", "that", "those", "these",
+    "your", "it", "its", "from", "into", "no", "yes",
 }
+_PASSWORD_WORD = r"(?:password|passwd|storepass|keypass)"
 
 
 def build_note_secret_hits(text):
@@ -282,13 +316,25 @@ def build_note_secret_hits(text):
     hits.extend(re.findall(r"\S+\.(?:keystore|jks)\b", text))
     hits.extend(re.findall(r"(?<![\w./])(/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)+)", text))
     for match in re.finditer(
-        r"(?i)\b(?:password|passwd|storepass|keypass)\b\s*[:=]?\s*(\S+)",
+        rf'(?i)\b{_PASSWORD_WORD}\b\s*[:=]?\s*(["\'])(.*?)\1',
         text,
     ):
-        value = match.group(1).strip(".,;:`'\"")
-        if len(value) < 3 or value.lower() in _PASSWORD_OK:
+        hits.append("password " + match.group(2))
+    for match in re.finditer(rf"(?i)\b{_PASSWORD_WORD}\b", text):
+        rest = text[match.end():].split("\n", 1)[0]
+        if re.match(r'\s*[:=]?\s*["\']', rest):
             continue
-        hits.append("password " + value)
+        for raw in re.findall(r"[A-Za-z0-9_./@+-]+", rest):
+            token = raw.strip(".,;:")
+            if not token:
+                continue
+            low = token.lower()
+            if low in _PASSWORD_STOP:
+                continue
+            if low in {"password", "passwd", "storepass", "keypass"}:
+                break
+            hits.append("password " + token)
+            break
     return hits
 
 

@@ -31,13 +31,13 @@ keytool -genkeypair -alias sensorlens -keyalg RSA -keysize 2048 -validity 10000 
   -keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore
 ```
 
-Do not pass `-storepass` or `-keypass`. `keytool` asks for the store password and then asks for it again. Each password is at least 6 characters. It then asks for a distinguished name: first and last name, organizational unit, organization, city or locality, state or province, and a two-letter country code. Enter a single dot (`.`) to leave one of those fields empty. It then asks for the key password. Press Enter there to reuse the store password. Put both passwords in the password manager and keep one encrypted backup. The keystore and the passwords stay out of git, GitHub Actions, agent transcripts, and the docroot.
+Do not pass `-storepass` or `-keypass`. On JDK 17, `keytool` asks for the store password and then asks for it again. The store password is at least 6 characters. Use a password made only of letters and digits. It then asks for a distinguished name, in this order: first and last name, organizational unit, organization, city or locality, state or province, and a two-letter country code. Each prompt shows `[Unknown]`. Press Enter to keep Unknown, or type the value you want. A single dot is stored as a dot. Do not type a dot to leave a field empty. The next prompt is `Is CN=..., OU=..., O=..., L=..., ST=..., C=... correct?` and the default is `no`. Pressing Enter answers no, starts again at `What is your first and last name?`, and writes no keystore. Type `yes` to create the key. JDK 17 does not ask for a key password. The store is PKCS12. A different key password is ignored, and `jarsigner` then fails with `key associated with sensorlens not a private key`. There is one password. At Bubblewrap's two prompts (the keystore password and the key password), and in `BUBBLEWRAP_KEYSTORE_PASSWORD` and `BUBBLEWRAP_KEY_PASSWORD`, enter the same store password. Put that password in the password manager and keep one encrypted backup. The keystore and the password stay out of git, GitHub Actions, agent transcripts, and the docroot.
 
 `validity` 10000 is 10000 days, which is more than 25 years. The alias is `sensorlens`. The algorithm is RSA 2048.
 
 That same absolute path is the only `--signingKeyPath`, and it is the only `signingKey.path` written into the `twa-build` copy. A `keytool` command without `-keystore` uses `~/.keystore` and can modify that file. Do not omit `-keystore`.
 
-The absolute path passed to `--signingKeyPath` must not contain spaces or shell characters (`$`, a backtick, quotes, `;`, `&`, `|`). The example path above is safe. A path under a folder whose name contains a space is not. Quoting the path in the shell does not fix the later `jarsigner` command. `@bubblewrap/cli@1.28.1` replaces the quoted manifest path with the raw `--signingKeyPath` value, then runs `jarsigner` through `child_process.execFile` with `shell: true`. Bubblewrap does not put quotes back around that flag.
+The absolute path passed to `--signingKeyPath` may contain only letters, digits, `/`, `.`, `_`, and `-`. The example path above is safe. Quoting the path in the shell does not fix the later `jarsigner` command. `@bubblewrap/cli@1.28.1` replaces the quoted manifest path with the raw `--signingKeyPath` value, then runs `jarsigner` through `child_process.execFile` with `shell: true`. Bubblewrap does not put quotes back around that flag.
 
 ## 2. Build the AAB
 
@@ -75,7 +75,7 @@ sha256sum app-release-bundle.aab
 
 `update` needs network because it fetches `iconUrl`.
 
-Passwords are typed at the prompt, or taken from the environment when both `BUBBLEWRAP_KEYSTORE_PASSWORD` and `BUBBLEWRAP_KEY_PASSWORD` are set. If only one of them is set, the CLI asks at the prompt. The prompt rejects a password shorter than 6 characters. Keep both passwords at least 6 characters when using the environment as well. Do not commit either variable.
+There is one password. At Bubblewrap's two prompts (the keystore password and the key password), and in `BUBBLEWRAP_KEYSTORE_PASSWORD` and `BUBBLEWRAP_KEY_PASSWORD`, enter the same store password. If only one of the variables is set, the CLI asks at the prompt. Use a password made only of letters and digits. At least 16 characters is the length to use. Generate it in Vaultwarden with symbols turned off. Bubblewrap passes each password to `jarsigner` inside double quotes and runs that command with `shell: true`, without escaping the password, so `$`, a backtick, a double quote, and a backslash are altered by the shell. The prompt rejects a password shorter than 6 characters. Do not commit either variable.
 
 The signed bundle is `twa-build/app-release-bundle.aab`. Hash that file. `twa-build/app/build/outputs/bundle/release/app-release.aab` is unsigned. Do not upload the unsigned file.
 

@@ -16,7 +16,8 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 - `.gitignore` ignores `/twa-build/`, everything under `/android/` except `twa-manifest.json`, and `*.jks`, `*.keystore`, `*.aab`, `*.apk`.
 - `docs/DEPLOY.md` points the assetlinks copy at the Play TWA recipe. The nginx vhost is unchanged.
-- The Play TWA recipe says the path passed to `--signingKeyPath` must not contain spaces or shell characters, says to answer Yes to the Android SDK terms, records the other Bubblewrap first-run prompts, and says to copy the SHA-256 hex without the `SHA256:` label.
+- The Play TWA recipe limits the `--signingKeyPath` value to letters, digits, `/`, `.`, `_`, and `-`, says to answer Yes to the Android SDK terms, records the other Bubblewrap first-run prompts, and says to copy the SHA-256 hex without the `SHA256:` label.
+- The Play TWA recipe matches the JDK 17 `keytool -genkeypair` dialogue: press Enter to keep Unknown, a dot is stored as a dot, and the subject confirmation requires `yes`. There is one store password for both Bubblewrap prompts and both password variables. That password is letters and digits only, because `jarsigner` receives it through an unescaped double-quoted shell command.
 
 ## [2.3.0] - 2026-12-08
 
