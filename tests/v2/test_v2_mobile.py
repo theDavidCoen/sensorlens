@@ -2950,7 +2950,17 @@ with sync_playwright() as p:
         sq.set_viewport_size({"width": width, "height": height})
         for query in ("Fu", "23", "Sirui Anamorphic"):
             sq.locator("#sl2-q").fill(query)
-            sq.wait_for_function("() => document.querySelectorAll('#sl2-hits .sl2-row').length > 0")
+            # Search paints on the next animation frame. Rows from the previous
+            # query are still in the document until that frame, so wait until
+            # the field value and the hit text both match this query.
+            sq.wait_for_function("""(query) => {
+              const q = document.querySelector('#sl2-q');
+              if (!q || q.value !== query) return false;
+              const rows = [...document.querySelectorAll('#sl2-hits .sl2-row')];
+              if (!rows.length) return false;
+              const blob = rows.map((row) => row.innerText || '').join('\\n').toLowerCase();
+              return query.toLowerCase().split(/\\s+/).filter(Boolean).every((word) => blob.includes(word));
+            }""", arg=query)
             boxes = hit_boxes(sq)
             chk("Calcola %r stays inside the step card at %dx%d" % (query, width, height),
                 boxes["n"] >= 1 and boxes["bad"] == [] and not boxes["pageWide"] and not boxes["cardWide"], boxes)
