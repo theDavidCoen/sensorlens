@@ -172,7 +172,8 @@ chk(
 
 
 def ignored(path):
-    return git("check-ignore", "-q", "--", path).returncode == 0
+    # --no-index applies the gitignore rules even when the path is tracked.
+    return git("check-ignore", "-q", "--no-index", "--", path).returncode == 0
 
 
 chk("twa-build copy is ignored", ignored("twa-build/twa-manifest.json"))
@@ -298,50 +299,14 @@ chk(
     ),
 )
 chk("build note has no recorded sha256 yet", re.search(r"\b[0-9a-fA-F]{64}\b", builds) is None)
-# The template warning is the only password sentence that is allowed.
-# Every other "password" (any case) that is followed by a value is a hit:
-# quoted, unquoted, a missing closing quote, or the next non-empty line.
+# The template warning is the only allowed password sentence.
+# After that sentence is removed, any remaining password, passwd,
+# storepass, or keypass is a hit, in any case, including inside a
+# longer name such as BUBBLEWRAP_KEYSTORE_PASSWORD or the plural passwords.
 _BUILD_NOTE_WARNING = (
     "Do not write the keystore path, the keystore password, or the key password in this file."
 )
-_PASSWORD_WORD = re.compile(r"(?i)\b(?:password|passwd|storepass|keypass)\b")
-
-
-def _password_value(rest):
-    i = 0
-    while i < len(rest) and rest[i] in " \t":
-        i += 1
-    if i < len(rest) and rest[i] in ":=":
-        i += 1
-        while i < len(rest) and rest[i] in " \t":
-            i += 1
-    if i >= len(rest):
-        return None
-    if rest[i] in "\"'":
-        quote = rest[i]
-        i += 1
-        end = i
-        while end < len(rest) and rest[end] not in (quote, "\n"):
-            end += 1
-        value = rest[i:end].strip()
-        return value or None
-    line_end = rest.find("\n", i)
-    if line_end == -1:
-        line_end = len(rest)
-    line = rest[i:line_end].strip()
-    if line:
-        return line
-    for nxt in rest[line_end:].splitlines():
-        nxt = nxt.strip()
-        if not nxt:
-            continue
-        if nxt[0] in "\"'":
-            body = nxt[1:]
-            if body.endswith(nxt[0]):
-                body = body[:-1]
-            nxt = body.strip()
-        return nxt or None
-    return None
+_SECRET_WORD = re.compile(r"password|passwd|storepass|keypass", re.IGNORECASE)
 
 
 def build_note_secret_hits(text):
@@ -349,10 +314,7 @@ def build_note_secret_hits(text):
     scanned = text.replace(_BUILD_NOTE_WARNING, "\n")
     hits.extend(re.findall(r"\S+\.(?:keystore|jks)\b", scanned))
     hits.extend(re.findall(r"(?<![\w./])(/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)+)", scanned))
-    for match in _PASSWORD_WORD.finditer(scanned):
-        value = _password_value(scanned[match.end():])
-        if value:
-            hits.append("password " + value)
+    hits.extend(match.group(0) for match in _SECRET_WORD.finditer(scanned))
     return hits
 
 
