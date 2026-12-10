@@ -210,8 +210,8 @@ sudo install -m 644 -o <SERVICE_USER> -g <SERVICE_USER> \
 ```
 
 For the Play TWA, copy that file only after the fingerprint commit is on `feat/play-twa` and David has
-said OK. The scaffolding commit still contains the single placeholder
-`REPLACE_WITH_SHA256_FINGERPRINT_FROM_BUBBLEWRAP`. Deploying that placeholder cannot verify the app.
+said OK. That commit replaces the placeholder
+`REPLACE_WITH_SHA256_FINGERPRINT_FROM_BUBBLEWRAP` with the two public SHA-256 strings. Copying the placeholder cannot verify the app.
 The vhost location `location = /.well-known/assetlinks.json` is already committed in
 `deploy/nginx/sensorlens`. This task does not edit nginx. The file in the docroot and that location
 are both required. Do not commit a keystore or a password. Verification commands are in

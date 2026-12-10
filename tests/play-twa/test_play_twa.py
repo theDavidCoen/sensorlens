@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Play TWA scaffolding (commit 1). No Android SDK and no network.
+"""Play TWA scaffolding plus the fingerprint commit. No Android SDK and no network.
 
-Commit 2, on the same branch, replaces the assetlinks placeholder with David's
-two public SHA-256 strings and tightens the fingerprint assertion below.
-A head that still allows the placeholder has not had that commit. QA reviews
-this assertion before PASS.
+The fingerprint commit replaces the assetlinks placeholder with the two public
+SHA-256 strings and records the internal-track build row. QA reviews this
+assertion before PASS.
 """
 import json
 import os
@@ -17,6 +16,21 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OK, FAIL = [], []
 
 PLACEHOLDER = "REPLACE_WITH_SHA256_FINGERPRINT_FROM_BUBBLEWRAP"
+FP_RE = re.compile(r"^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$")
+APP_SIGNING_FP = (
+    "6D:11:41:00:3C:E2:8E:5D:DC:4F:D4:B2:F9:52:77:51:"
+    "07:11:87:B7:A7:3E:DE:CD:0F:13:98:84:95:22:A1:FD"
+)
+UPLOAD_KEY_FP = (
+    "4E:B6:7D:6E:A1:9F:D0:F9:21:B2:A3:0B:A3:BC:EB:07:"
+    "84:AA:99:67:79:FD:E6:B2:62:DC:36:6C:D3:2B:BE:16"
+)
+AAB_SHA256 = "f815cf23d4ab6d822c483ebca5942d4cec631649a454b8d71ff3fd4615f80b8d"
+BUILD_ROW = (
+    "| 2026-12-10 | 1.28.1 | 1.28.1 | "
+    "OpenJDK Runtime Environment Temurin-17.0.11+9 (build 17.0.11+9) | "
+    "2.3.0 | 1 | " + AAB_SHA256 + " | internal |"
+)
 KEYSTORE_PLACEHOLDER = "/nonexistent/sensorlens-upload.keystore"
 ICON = "https://www.sensorlens.it/icon-192.png"
 SHORTCUTS = [
@@ -119,12 +133,24 @@ chk(
     target.get("package_name"),
 )
 fps = target.get("sha256_cert_fingerprints")
-# Commit 2 replaces this check with: exactly two values matching
-# ^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$, and the placeholder string is absent.
 chk(
-    "commit 1 allows only the single placeholder fingerprint",
-    fps == [PLACEHOLDER],
+    "assetlinks fingerprints are the app-signing key then the upload key",
+    fps == [APP_SIGNING_FP, UPLOAD_KEY_FP],
     fps,
+)
+chk(
+    "fingerprints are 32 colon-separated uppercase hex bytes",
+    isinstance(fps, list) and len(fps) == 2 and all(FP_RE.fullmatch(fp or "") for fp in fps),
+    fps,
+)
+chk(
+    "fingerprints are not duplicated",
+    isinstance(fps, list) and len(fps) == len(set(fps)),
+    fps,
+)
+chk(
+    "placeholder fingerprint is absent",
+    PLACEHOLDER not in open(os.path.join(REPO, "site/.well-known/assetlinks.json"), encoding="utf-8").read(),
 )
 
 tracked = git("ls-files").stdout.splitlines()
@@ -347,7 +373,12 @@ chk(
         )
     ),
 )
-chk("build note has no recorded sha256 yet", re.search(r"\b[0-9a-fA-F]{64}\b", builds) is None)
+chk("build note has the internal upload row", BUILD_ROW in builds, BUILD_ROW)
+chk(
+    "build note records only that AAB sha256",
+    re.findall(r"\b[0-9a-fA-F]{64}\b", builds) == [AAB_SHA256],
+    re.findall(r"\b[0-9a-fA-F]{64}\b", builds),
+)
 # The template warning is the only allowed password sentence.
 # After that sentence is removed, any remaining password, passwd,
 # storepass, or keypass is a hit, in any case, including inside a

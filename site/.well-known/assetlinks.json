@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "it.sensorlens.app",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_SHA256_FINGERPRINT_FROM_BUBBLEWRAP"
+        "6D:11:41:00:3C:E2:8E:5D:DC:4F:D4:B2:F9:52:77:51:07:11:87:B7:A7:3E:DE:CD:0F:13:98:84:95:22:A1:FD",
+        "4E:B6:7D:6E:A1:9F:D0:F9:21:B2:A3:0B:A3:BC:EB:07:84:AA:99:67:79:FD:E6:B2:62:DC:36:6C:D3:2B:BE:16"
       ]
     }
   }

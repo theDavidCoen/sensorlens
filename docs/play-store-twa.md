@@ -4,13 +4,13 @@ SensorLens on Android is a Trusted Web Activity built with Bubblewrap 1.28.1. Wh
 
 CI does not sign and does not upload. David builds the AAB and uploads it to the Play internal track. Production is a later, separate OK.
 
-This pull request stays a draft across two commits. This commit is the scaffolding. The next commit, on `feat/play-twa`, replaces the assetlinks placeholder with the two public SHA-256 strings and records the build row in `docs/play-builds.md`. Merge waits for that commit, the operator deploy, the human proof, QA `PASS`, review `APPROVE`, and David's written `co-review ok`.
+This pull request stays a draft. The fingerprint commit on `feat/play-twa` puts the two public SHA-256 strings in `site/.well-known/assetlinks.json` and the build row in `docs/play-builds.md`. Merge waits for the operator deploy, the human proof, QA `PASS`, review `APPROVE`, and David's written `co-review ok`.
 
 ## What this repository holds
 
 - `android/twa-manifest.json` is the only tracked Bubblewrap manifest. `signingKey.path` is the placeholder `/nonexistent/sensorlens-upload.keystore`. The alias is `sensorlens`.
 - `twa-build/` is gitignored. The copy whose `signingKey.path` is the real absolute path lives only there.
-- On this commit, `site/.well-known/assetlinks.json` has one statement and the placeholder `REPLACE_WITH_SHA256_FINGERPRINT_FROM_BUBBLEWRAP`.
+- `site/.well-known/assetlinks.json` has one statement. `sha256_cert_fingerprints` holds the app-signing SHA-256, then the upload-key SHA-256.
 - `deploy/nginx/sensorlens` already has `location = /.well-known/assetlinks.json`. This task does not edit nginx.
 - `SHARE_CTA` and `shareCard()` in `src/v2/app.js` stay as they are. Do not add a store URL.
 - `APP_VERSION`, `site/index.html`, `site/sw.js`, `site/privacy-cookie.html`, the web manifest, and the icons stay as they are. About keeps showing the site `APP_VERSION`. `2.3.1` is reserved for the Firefox navigation fix.
@@ -119,7 +119,7 @@ Read the SHA-256 line. `keytool -list -v` prints a label and then the fingerprin
 
 App-signing key: Play Console, App integrity. Copy that SHA-256.
 
-Send both public strings to the lead. The executor puts them in the existing statement in `site/.well-known/assetlinks.json`: relation `delegate_permission/common.handle_all_urls`, namespace `android_app`, package name `it.sensorlens.app`, both values in `sha256_cert_fingerprints`. That commit goes through CI and QA again. This scaffolding commit does not write real fingerprints.
+Send both public strings to the lead. The executor puts them in the existing statement in `site/.well-known/assetlinks.json`: relation `delegate_permission/common.handle_all_urls`, namespace `android_app`, package name `it.sensorlens.app`, both values in `sha256_cert_fingerprints`. That commit goes through CI and QA again. The fingerprint commit stores those two strings and does not change `signingKey.path`.
 
 Claim only `https://www.sensorlens.it/`. `handle_all_urls` is for that host. There are no extra trusted origins. `https://sensorlens.it/` stays a Cloudflare 301 to www. `https://sensorlens.davidcoen.it/` stays unverified.
 

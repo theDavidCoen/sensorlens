@@ -10,7 +10,8 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ### Added
 
-- Play Store Trusted Web Activity scaffolding for Bubblewrap 1.28.1. `android/twa-manifest.json` sets package `it.sensorlens.app`, `appVersion` `2.3.0`, and `appVersionCode` 1. `docs/play-store-twa.md` is the build and upload recipe. `docs/play-builds.md` is the build-note template. The upload keystore stays outside the checkout. `site/.well-known/assetlinks.json` keeps the single placeholder fingerprint until a later commit on the same branch.
+- Play Store Trusted Web Activity scaffolding for Bubblewrap 1.28.1. `android/twa-manifest.json` sets package `it.sensorlens.app`, `appVersion` `2.3.0`, and `appVersionCode` 1. `docs/play-store-twa.md` is the build and upload recipe. `docs/play-builds.md` records each uploaded AAB. The upload keystore stays outside the checkout.
+- `site/.well-known/assetlinks.json` has the app-signing SHA-256 and the upload-key SHA-256 for `it.sensorlens.app`. `docs/play-builds.md` records the 2026-12-10 internal-track upload: CLI `1.28.1`, core `1.28.1`, `appVersion` `2.3.0`, `appVersionCode` 1.
 
 ### Changed
 
