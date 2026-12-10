@@ -298,50 +298,68 @@ chk(
     ),
 )
 chk("build note has no recorded sha256 yet", re.search(r"\b[0-9a-fA-F]{64}\b", builds) is None)
-# The warning sentence contains the words "keystore path" and "password".
-# A keystore path, an absolute path, a quoted password, or a password after
-# a short word such as "is" still fails. The warning's own words do not.
-_PASSWORD_STOP = {
-    "in", "or", "and", "the", "a", "an", "this", "file", "manager",
-    "stay", "stays", "out", "of", "never", "not", "do", "write",
-    "is", "are", "was", "be", "to", "for", "on", "at", "by", "with",
-    "key", "keystore", "both", "either", "that", "those", "these",
-    "your", "it", "its", "from", "into", "no", "yes",
-}
-_PASSWORD_WORD = r"(?:password|passwd|storepass|keypass)"
+# The template warning is the only password sentence that is allowed.
+# Every other "password" (any case) that is followed by a value is a hit:
+# quoted, unquoted, a missing closing quote, or the next non-empty line.
+_BUILD_NOTE_WARNING = (
+    "Do not write the keystore path, the keystore password, or the key password in this file."
+)
+_PASSWORD_WORD = re.compile(r"(?i)\b(?:password|passwd|storepass|keypass)\b")
+
+
+def _password_value(rest):
+    i = 0
+    while i < len(rest) and rest[i] in " \t":
+        i += 1
+    if i < len(rest) and rest[i] in ":=":
+        i += 1
+        while i < len(rest) and rest[i] in " \t":
+            i += 1
+    if i >= len(rest):
+        return None
+    if rest[i] in "\"'":
+        quote = rest[i]
+        i += 1
+        end = i
+        while end < len(rest) and rest[end] not in (quote, "\n"):
+            end += 1
+        value = rest[i:end].strip()
+        return value or None
+    line_end = rest.find("\n", i)
+    if line_end == -1:
+        line_end = len(rest)
+    line = rest[i:line_end].strip()
+    if line:
+        return line
+    for nxt in rest[line_end:].splitlines():
+        nxt = nxt.strip()
+        if not nxt:
+            continue
+        if nxt[0] in "\"'":
+            body = nxt[1:]
+            if body.endswith(nxt[0]):
+                body = body[:-1]
+            nxt = body.strip()
+        return nxt or None
+    return None
 
 
 def build_note_secret_hits(text):
     hits = []
-    hits.extend(re.findall(r"\S+\.(?:keystore|jks)\b", text))
-    hits.extend(re.findall(r"(?<![\w./])(/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)+)", text))
-    for match in re.finditer(
-        rf'(?i)\b{_PASSWORD_WORD}\b\s*[:=]?\s*(["\'])(.*?)\1',
-        text,
-    ):
-        hits.append("password " + match.group(2))
-    for match in re.finditer(rf"(?i)\b{_PASSWORD_WORD}\b", text):
-        rest = text[match.end():].split("\n", 1)[0]
-        if re.match(r'\s*[:=]?\s*["\']', rest):
-            continue
-        for raw in re.findall(r"[A-Za-z0-9_./@+-]+", rest):
-            token = raw.strip(".,;:")
-            if not token:
-                continue
-            low = token.lower()
-            if low in _PASSWORD_STOP:
-                continue
-            if low in {"password", "passwd", "storepass", "keypass"}:
-                break
-            hits.append("password " + token)
-            break
+    scanned = text.replace(_BUILD_NOTE_WARNING, "\n")
+    hits.extend(re.findall(r"\S+\.(?:keystore|jks)\b", scanned))
+    hits.extend(re.findall(r"(?<![\w./])(/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)+)", scanned))
+    for match in _PASSWORD_WORD.finditer(scanned):
+        value = _password_value(scanned[match.end():])
+        if value:
+            hits.append("password " + value)
     return hits
 
 
 _secret_hits = build_note_secret_hits(builds)
 chk(
     "build note excludes the keystore path and passwords",
-    "keystore path" in builds and "password" in builds and not _secret_hits,
+    _BUILD_NOTE_WARNING in builds and not _secret_hits,
     _secret_hits,
 )
 
