@@ -13,6 +13,9 @@ trap cleanup EXIT
 RC=0
 run(){ local name="$1"; shift; echo "== $name"; if "$@" > "$OUT/$name.log" 2>&1; then echo "   OK   ($(tail -n 1 "$OUT/$name.log"))"; else echo "   FAIL (see $OUT/$name.log)"; tail -5 "$OUT/$name.log"; RC=1; fi; }
 
+# 0) Play TWA scaffolding (no Android SDK, no network)
+run test_play_twa python3 "$REPO/tests/play-twa/test_play_twa.py"
+
 # 1) static site, as in development
 python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$REPO/site" >/dev/null 2>&1 & PIDS+=($!)
 sleep 1

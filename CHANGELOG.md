@@ -8,6 +8,18 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+### Added
+
+- Play Store Trusted Web Activity scaffolding for Bubblewrap 1.28.1. `android/twa-manifest.json` sets package `it.sensorlens.app`, `appVersion` `2.3.0`, and `appVersionCode` 1. `docs/play-store-twa.md` is the build and upload recipe. `docs/play-builds.md` records each uploaded AAB. The upload keystore stays outside the checkout.
+- `site/.well-known/assetlinks.json` has the app-signing SHA-256 and the upload-key SHA-256 for `it.sensorlens.app`. `docs/play-builds.md` records the 2026-12-10 internal-track upload: CLI `1.28.1`, core `1.28.1`, `appVersion` `2.3.0`, `appVersionCode` 1.
+
+### Changed
+
+- `.gitignore` ignores `/twa-build/`, everything under `/android/` except `twa-manifest.json`, and `*.jks`, `*.keystore`, `*.aab`, `*.apk`.
+- `docs/DEPLOY.md` points the assetlinks copy at the Play TWA recipe. The nginx vhost is unchanged.
+- The Play TWA recipe limits the `--signingKeyPath` value to letters, digits, `/`, `.`, `_`, and `-`, says to answer Yes to the Android SDK terms, records the other Bubblewrap first-run prompts, and says to copy the SHA-256 hex without the `SHA256:` label.
+- The Play TWA recipe matches the JDK 17 `keytool -genkeypair` dialogue: press Enter to keep Unknown, a dot is stored as a dot, and the subject confirmation requires `yes`. There is one store password for both Bubblewrap prompts and both password variables. That password is letters and digits only, because `jarsigner` receives it through an unescaped double-quoted shell command.
+
 ## [2.3.0] - 2026-12-08
 
 Phone QA. `site/index.html` sha256 `efba6347271ee77e1b2a3a383d82fc1f51af7496eddfb36a1afe7ea5e7db2d65`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.
