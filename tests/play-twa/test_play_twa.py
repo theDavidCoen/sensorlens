@@ -201,15 +201,64 @@ def continued_command(text, start):
     return "\n".join(block)
 
 
+def fenced_blocks(text):
+    """Bodies of markdown fences. A fence opens with ``` or ~~~."""
+    blocks = []
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        opener = re.match(r"^[ ]{0,3}(```+|~~~+)", lines[i])
+        if opener:
+            marker = opener.group(1)
+            body = []
+            i += 1
+            close = re.compile(r"^[ ]{0,3}%s\s*$" % re.escape(marker))
+            while i < len(lines) and not close.match(lines[i]):
+                body.append(lines[i])
+                i += 1
+            blocks.append("\n".join(body))
+        i += 1
+    return blocks
+
+
+# Any fenced command, not only keytool -list. -storepass: is covered by
+# -storepass. Prose may still name the Bubblewrap variables.
+_FENCE_LEAK = re.compile(
+    r"-storepass|-keypass|"
+    r"(?<![\w.])(?:export\s+|env\s+)?BUBBLEWRAP_KEYSTORE_PASSWORD\s*=|"
+    r"(?<![\w.])(?:export\s+|env\s+)?BUBBLEWRAP_KEY_PASSWORD\s*=",
+    re.IGNORECASE,
+)
+
+
+def recipe_code_secret_hits(text):
+    hits = []
+    for block in fenced_blocks(text):
+        hits.extend(match.group(0) for match in _FENCE_LEAK.finditer(block))
+    return hits
+
+
 recipe = open(os.path.join(REPO, "docs", "play-store-twa.md"), encoding="utf-8").read()
 list_cmd = continued_command(recipe, "keytool -list -v -alias sensorlens")
 chk(
     "keytool -list carries -keystore on the same command",
     list_cmd.startswith("keytool -list -v -alias sensorlens")
-    and "-keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore" in list_cmd
-    and "-storepass" not in list_cmd
-    and "-keypass" not in list_cmd,
+    and "-keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore" in list_cmd,
     list_cmd,
+)
+_recipe_blocks = fenced_blocks(recipe)
+chk(
+    "recipe fences include the keytool and bubblewrap commands",
+    "keytool -genkeypair" in "\n".join(_recipe_blocks)
+    and "npx --yes @bubblewrap/cli@1.28.1 build" in "\n".join(_recipe_blocks)
+    and "keytool -list" in "\n".join(_recipe_blocks),
+    len(_recipe_blocks),
+)
+_recipe_leaks = recipe_code_secret_hits(recipe)
+chk(
+    "recipe code blocks omit storepass, keypass, and password assignments",
+    not _recipe_leaks,
+    _recipe_leaks,
 )
 for needle in (
     "command -v bubblewrap",
