@@ -192,13 +192,14 @@ The 2.0.0 page has none of this.
 
 ## 4. Deploying 2.0.0
 
-2.0.0 adds the phone interface on the same page, `site/.well-known/assetlinks.json` (a template until you
-fill the signing fingerprint), and one nginx location for that file. The calculation engine is unchanged.
-Do this on a checkout of the release, after `sha256sum -c SHA256SUMS`.
+2.0.0 adds the phone interface on the same page, `site/.well-known/assetlinks.json`, and one nginx
+location for that file. The calculation engine is unchanged. Copy the site from a checkout of the
+release, after `sha256sum -c SHA256SUMS`. The Play TWA recipe, including when this file may be
+deployed, is `docs/play-store-twa.md`.
 
 ### 4.1 Copy the well-known file
 
-The Digital Asset Links file must be reachable at `https://<SERVER_NAME>/.well-known/assetlinks.json`.
+The Digital Asset Links file must be reachable at `https://www.sensorlens.it/.well-known/assetlinks.json`.
 `sudo cp -a site/. <DOCROOT>/obiettivi/` already copies `site/.well-known/` when you copy the whole tree.
 If you copy files one by one, include the directory:
 
@@ -208,7 +209,12 @@ sudo install -m 644 -o <SERVICE_USER> -g <SERVICE_USER> \
   site/.well-known/assetlinks.json <DOCROOT>/obiettivi/.well-known/assetlinks.json
 ```
 
-Replace the placeholder fingerprint before the Play review. Do not commit a real keystore. See
+For the Play TWA, copy that file only after the fingerprint commit is on `feat/play-twa` and David has
+said OK. The scaffolding commit still contains the single placeholder
+`REPLACE_WITH_SHA256_FINGERPRINT_FROM_BUBBLEWRAP`. Deploying that placeholder cannot verify the app.
+The vhost location `location = /.well-known/assetlinks.json` is already committed in
+`deploy/nginx/sensorlens`. This task does not edit nginx. The file in the docroot and that location
+are both required. Do not commit a keystore or a password. Verification commands are in
 `docs/play-store-twa.md`.
 
 ### 4.2 nginx vhost

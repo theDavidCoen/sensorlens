@@ -1,0 +1,53 @@
+{
+  "packageId": "it.sensorlens.app",
+  "host": "www.sensorlens.it",
+  "name": "SensorLens",
+  "launcherName": "SensorLens",
+  "startUrl": "/",
+  "display": "standalone",
+  "orientation": "natural",
+  "themeColor": "#4F3AD6",
+  "themeColorDark": "#4F3AD6",
+  "navigationColor": "#0B1226",
+  "navigationColorDark": "#0B1226",
+  "backgroundColor": "#0B1226",
+  "iconUrl": "https://www.sensorlens.it/icon-512.png",
+  "maskableIconUrl": "https://www.sensorlens.it/icon-maskable-512.png",
+  "webManifestUrl": "https://www.sensorlens.it/manifest.webmanifest",
+  "appVersion": "2.3.0",
+  "appVersionCode": 1,
+  "minSdkVersion": 24,
+  "fallbackType": "customtabs",
+  "enableNotifications": false,
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "/nonexistent/sensorlens-upload.keystore",
+    "alias": "sensorlens"
+  },
+  "shortcuts": [
+    {
+      "name": "Calcola",
+      "shortName": "Calcola",
+      "url": "https://www.sensorlens.it/?mobile=1&tab=calcola",
+      "chosenIconUrl": "https://www.sensorlens.it/icon-192.png"
+    },
+    {
+      "name": "Esplora",
+      "shortName": "Esplora",
+      "url": "https://www.sensorlens.it/?mobile=1&tab=esplora",
+      "chosenIconUrl": "https://www.sensorlens.it/icon-192.png"
+    },
+    {
+      "name": "Il mio corredo",
+      "shortName": "Corredo",
+      "url": "https://www.sensorlens.it/?mobile=1&tab=corredo",
+      "chosenIconUrl": "https://www.sensorlens.it/icon-192.png"
+    },
+    {
+      "name": "Guida",
+      "shortName": "Guida",
+      "url": "https://www.sensorlens.it/?mobile=1&tab=guida",
+      "chosenIconUrl": "https://www.sensorlens.it/icon-192.png"
+    }
+  ]
+}
