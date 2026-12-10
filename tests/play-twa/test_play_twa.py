@@ -220,7 +220,8 @@ for needle in (
     "keytool -genkeypair -alias sensorlens -keyalg RSA -keysize 2048 -validity 10000",
     "-keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore",
     "keytool -list -v -alias sensorlens",
-    "must not contain a space",
+    "The absolute path passed to `--signingKeyPath` must not contain spaces or shell characters",
+    "Answer Yes to the terms",
     "Quoting the path in the shell does not fix",
     "The default is No",
     "Terms and Conditions was not signed.",
@@ -268,7 +269,35 @@ chk(
     ),
 )
 chk("build note has no recorded sha256 yet", re.search(r"\b[0-9a-fA-F]{64}\b", builds) is None)
-chk("build note excludes the keystore path and passwords", "keystore path" in builds and "password" in builds)
+# The warning sentence contains the words "keystore path" and "password".
+# A real path (*.keystore, *.jks, or an absolute path) or a password value still fails.
+_PASSWORD_OK = {
+    "in", "or", "and", "the", "a", "an", "this", "file", "manager",
+    "stay", "stays", "out", "of", "never", "not", "do", "write",
+}
+
+
+def build_note_secret_hits(text):
+    hits = []
+    hits.extend(re.findall(r"\S+\.(?:keystore|jks)\b", text))
+    hits.extend(re.findall(r"(?<![\w./])(/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)+)", text))
+    for match in re.finditer(
+        r"(?i)\b(?:password|passwd|storepass|keypass)\b\s*[:=]?\s*(\S+)",
+        text,
+    ):
+        value = match.group(1).strip(".,;:`'\"")
+        if len(value) < 3 or value.lower() in _PASSWORD_OK:
+            continue
+        hits.append("password " + value)
+    return hits
+
+
+_secret_hits = build_note_secret_hits(builds)
+chk(
+    "build note excludes the keystore path and passwords",
+    "keystore path" in builds and "password" in builds and not _secret_hits,
+    _secret_hits,
+)
 
 deploy = open(os.path.join(REPO, "docs", "DEPLOY.md"), encoding="utf-8").read()
 chk("DEPLOY points at the recipe", "docs/play-store-twa.md" in deploy)

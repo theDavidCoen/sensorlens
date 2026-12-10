@@ -37,7 +37,7 @@ Do not pass `-storepass` or `-keypass`. `keytool` asks for the store password an
 
 That same absolute path is the only `--signingKeyPath`, and it is the only `signingKey.path` written into the `twa-build` copy. A `keytool` command without `-keystore` uses `~/.keystore` and can modify that file. Do not omit `-keystore`.
 
-The absolute path must not contain a space or a shell metacharacter. That includes `$`, a backtick, quotes, `;`, `&`, and `|`. The example path above is safe. A path under a folder whose name contains a space is not. Quoting the path in the shell does not fix the later `jarsigner` command. `@bubblewrap/cli@1.28.1` replaces the quoted manifest path with the raw `--signingKeyPath` value, then runs `jarsigner` through `child_process.execFile` with `shell: true`. Bubblewrap does not put quotes back around that flag.
+The absolute path passed to `--signingKeyPath` must not contain spaces or shell characters (`$`, a backtick, quotes, `;`, `&`, `|`). The example path above is safe. A path under a folder whose name contains a space is not. Quoting the path in the shell does not fix the later `jarsigner` command. `@bubblewrap/cli@1.28.1` replaces the quoted manifest path with the raw `--signingKeyPath` value, then runs `jarsigner` through `child_process.execFile` with `shell: true`. Bubblewrap does not put quotes back around that flag.
 
 ## 2. Build the AAB
 
@@ -62,7 +62,7 @@ The first Bubblewrap command below is `update`. Before that command runs, `@bubb
 
 - Install the JDK? The default is Yes, and that download is JDK 17. Yes matches this recipe. No asks for a path to a JDK 17 you already have.
 - Install the Android SDK? The default is Yes. No asks for a path to an SDK you already have.
-- Agree to the Android SDK terms at https://developer.android.com/studio/terms.html ? The default is No. Pressing Enter rejects the terms. The CLI then exits 1 with `Downloading Android SDK failed because Terms and Conditions was not signed.` and `update` does not run. Read the terms. Answer Yes only if you agree.
+- Agree to the Android SDK terms at https://developer.android.com/studio/terms.html ? The default is No. Pressing Enter rejects the terms. The CLI then exits 1 with `Downloading Android SDK failed because Terms and Conditions was not signed.` and `update` does not run. Answer Yes to the terms.
 
 ```bash
 cd twa-build
