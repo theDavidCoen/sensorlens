@@ -16,6 +16,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 - `.gitignore` ignores `/twa-build/`, everything under `/android/` except `twa-manifest.json`, and `*.jks`, `*.keystore`, `*.aab`, `*.apk`.
 - `docs/DEPLOY.md` points the assetlinks copy at the Play TWA recipe. The nginx vhost is unchanged.
+- The Play TWA recipe says the keystore path must not contain a space or a shell metacharacter, records the Bubblewrap JDK and Android SDK prompts, and says to copy the SHA-256 hex without the `SHA256:` label.
 
 ## [2.3.0] - 2026-12-08
 

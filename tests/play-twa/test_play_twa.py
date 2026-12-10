@@ -185,7 +185,31 @@ chk("an .apk file is ignored", ignored("app-release.apk"))
 chk("generated android/app is ignored", ignored("android/app/build.gradle"))
 chk("tracked manifest is not ignored", not ignored("android/twa-manifest.json"))
 
+def continued_command(text, start):
+    """The command that begins at start, including backslash continuations."""
+    idx = text.find(start)
+    if idx < 0:
+        return ""
+    lines = text[idx:].splitlines()
+    block = [lines[0]]
+    if lines[0].rstrip().endswith("\\"):
+        for line in lines[1:]:
+            block.append(line)
+            if not line.rstrip().endswith("\\"):
+                break
+    return "\n".join(block)
+
+
 recipe = open(os.path.join(REPO, "docs", "play-store-twa.md"), encoding="utf-8").read()
+list_cmd = continued_command(recipe, "keytool -list -v -alias sensorlens")
+chk(
+    "keytool -list carries -keystore on the same command",
+    list_cmd.startswith("keytool -list -v -alias sensorlens")
+    and "-keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore" in list_cmd
+    and "-storepass" not in list_cmd
+    and "-keypass" not in list_cmd,
+    list_cmd,
+)
 for needle in (
     "command -v bubblewrap",
     "mkdir -p twa-build",
@@ -196,6 +220,12 @@ for needle in (
     "keytool -genkeypair -alias sensorlens -keyalg RSA -keysize 2048 -validity 10000",
     "-keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore",
     "keytool -list -v -alias sensorlens",
+    "must not contain a space",
+    "Quoting the path in the shell does not fix",
+    "The default is No",
+    "Terms and Conditions was not signed.",
+    "first and last name",
+    "Do not copy the `SHA256:` label.",
     "BUBBLEWRAP_KEYSTORE_PASSWORD",
     "BUBBLEWRAP_KEY_PASSWORD",
     "compileSdkVersion 36",

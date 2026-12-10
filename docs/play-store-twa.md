@@ -31,11 +31,13 @@ keytool -genkeypair -alias sensorlens -keyalg RSA -keysize 2048 -validity 10000 
   -keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore
 ```
 
-Do not pass `-storepass` or `-keypass`. `keytool` asks for both passwords. Each password is at least 6 characters. Put both passwords in the password manager and keep one encrypted backup. The keystore and the passwords stay out of git, GitHub Actions, agent transcripts, and the docroot.
+Do not pass `-storepass` or `-keypass`. `keytool` asks for the store password and then asks for it again. Each password is at least 6 characters. It then asks for a distinguished name: first and last name, organizational unit, organization, city or locality, state or province, and a two-letter country code. Enter a single dot (`.`) to leave one of those fields empty. It then asks for the key password. Press Enter there to reuse the store password. Put both passwords in the password manager and keep one encrypted backup. The keystore and the passwords stay out of git, GitHub Actions, agent transcripts, and the docroot.
 
 `validity` 10000 is 10000 days, which is more than 25 years. The alias is `sensorlens`. The algorithm is RSA 2048.
 
-That same absolute path is the only `--signingKeyPath`. A `keytool` command without `-keystore` uses `~/.keystore` and can modify that file. Do not omit `-keystore`.
+That same absolute path is the only `--signingKeyPath`, and it is the only `signingKey.path` written into the `twa-build` copy. A `keytool` command without `-keystore` uses `~/.keystore` and can modify that file. Do not omit `-keystore`.
+
+The absolute path must not contain a space or a shell metacharacter. That includes `$`, a backtick, quotes, `;`, `&`, and `|`. The example path above is safe. A path under a folder whose name contains a space is not. Quoting the path in the shell does not fix the later `jarsigner` command. `@bubblewrap/cli@1.28.1` replaces the quoted manifest path with the raw `--signingKeyPath` value, then runs `jarsigner` through `child_process.execFile` with `shell: true`. Bubblewrap does not put quotes back around that flag.
 
 ## 2. Build the AAB
 
@@ -55,6 +57,12 @@ npm exec --yes --package=@bubblewrap/cli@1.28.1 -- bash -c 'BIN=$(command -v bub
 ```
 
 Then build from inside `twa-build`. Do not pass `--directory` or `--manifest`. Gradle, `zipalign`, and `jarsigner` run in the current directory. From the repository root, `./gradlew` is not the generated project.
+
+The first Bubblewrap command below is `update`. Before that command runs, `@bubblewrap/cli@1.28.1` loads `~/.bubblewrap/config.json`. When that file has no `jdkPath` or no `androidSdkPath`, the CLI asks three questions and saves the answers. Later commands reuse them.
+
+- Install the JDK? The default is Yes, and that download is JDK 17. Yes matches this recipe. No asks for a path to a JDK 17 you already have.
+- Install the Android SDK? The default is Yes. No asks for a path to an SDK you already have.
+- Agree to the Android SDK terms at https://developer.android.com/studio/terms.html ? The default is No. Pressing Enter rejects the terms. The CLI then exits 1 with `Downloading Android SDK failed because Terms and Conditions was not signed.` and `update` does not run. Read the terms. Answer Yes only if you agree.
 
 ```bash
 cd twa-build
@@ -107,7 +115,7 @@ keytool -list -v -alias sensorlens \
   -keystore /absolute/path/outside/the/checkout/sensorlens-upload.keystore
 ```
 
-Read the SHA-256 line. Keep the colon-separated form.
+Read the SHA-256 line. `keytool -list -v` prints a label and then the fingerprint, in the form `SHA256:` followed by colon-separated hex groups. Copy the hex groups only. Do not copy the `SHA256:` label. Use uppercase letters. Do the same for the app-signing value from Play Console. Commit 2 stores those two strings and nothing else.
 
 App-signing key: Play Console, App integrity. Copy that SHA-256.
 
