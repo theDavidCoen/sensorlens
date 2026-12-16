@@ -17,6 +17,8 @@ run(){ local name="$1"; shift; echo "== $name"; if "$@" > "$OUT/$name.log" 2>&1;
 python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$REPO/site" >/dev/null 2>&1 & PIDS+=($!)
 sleep 1
 export URL="http://127.0.0.1:$PORT/index.html?mobile=0"
+run test_deploy_text_rule python3 "$REPO/tests/deploy/test_deploy_text_rule.py"
+run test_deploy_safety    python3 "$REPO/tests/deploy/test_deploy_safety.py"
 run test_v9g          python3 "$REPO/tests/v9g/test_v9g.py"
 run test_v9g_ui       python3 "$REPO/tests/v9g/test_v9g_ui.py"
 run test_v9i_frames   python3 "$REPO/tests/v9i/test_v9i_frames.py"
@@ -32,8 +34,10 @@ run test_v9m_favicon  python3 "$REPO/tests/v9m/test_v9m_favicon.py"    # 0.14.2:
 run test_v9m_canonical python3 "$REPO/tests/v9m/test_v9m_canonical.py"   # 0.15.0: canonical https://www.sensorlens.it/
 run test_v9n          python3 "$REPO/tests/v9n/test_v9n.py"             # 0.16.0: OpticalLimits judgement on the lens card
 run test_v9o          python3 "$REPO/tests/v9o/test_v9o.py"             # 0.17.0: judgement in the quick result, APS-C logos by mount
-run test_v2_logic     python3 "$REPO/tests/v2/test_v2_logic.py"         # 2.3.0: crop, coverage, EXIF match, kit persistence
-run test_v2_mobile    python3 "$REPO/tests/v2/test_v2_mobile.py"        # 2.3.0: mobile PWA at 390x844, desktop regression
+run test_v2_logic     python3 "$REPO/tests/v2/test_v2_logic.py"         # 2.4.0: crop, coverage, EXIF match, kit persistence
+run test_v2_bodies_store python3 "$REPO/tests/v2/test_v2_bodies_store.py"
+run test_v2_bodies_ui python3 "$REPO/tests/v2/test_v2_bodies_ui.py"
+run test_v2_mobile    python3 "$REPO/tests/v2/test_v2_mobile.py"        # 2.4.0: mobile PWA at 390x844, desktop regression
 
 # 2) PWA behind the simulated nginx vhost (allowlist + headers from deploy/nginx) on local HTTPS.
 #    The public host comes from site/manifest.webmanifest "id" (or SITE_ORIGIN).

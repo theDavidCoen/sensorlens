@@ -18,7 +18,26 @@ sudo install -m 644 tools/updater/sensorlens_web_server.py tools/updater/sensorl
      tools/updater/conta-foto.py tools/updater/sensorlens_cameras_update.py \
      tools/updater/camera-specs.json <INSTALL_DIR>/
 sudo install -m 644 tools/resolving-power/*.py <INSTALL_DIR>/resolving-power/
-sudo cp -a site/. <DOCROOT>/obiettivi/
+```
+
+Now copy the site with the shared block of section 2.1 (its backup and snapshot lines can be skipped on a first
+setup, because nothing exists yet), then run the seed block below. The seed block is for a FIRST SETUP
+ONLY, never on an update. `--ignore-existing` means: a file that already exists is never replaced, and a file
+that does not exist yet IS created. So on a first setup it creates the starter catalogue and the starter
+photos, and it would also add every new photo of the repository to the live photo folders if it were run on an
+update, which is one more reason not to run it then.
+
+<!-- deploy-first-install-begin -->
+```bash
+sudo rsync -a --ignore-existing site/lenses.json site/fotocamere.json site/update-status.json site/resolving-power.json <DOCROOT>/obiettivi/
+sudo rsync -a --ignore-existing site/lens-img/ <DOCROOT>/obiettivi/lens-img/
+sudo rsync -a --ignore-existing site/cam-img/ <DOCROOT>/obiettivi/cam-img/
+```
+<!-- deploy-first-install-end -->
+
+Then give the service user the folder:
+
+```bash
 sudo chown -R <SERVICE_USER>:<SERVICE_USER> <DOCROOT>/obiettivi
 ```
 
@@ -42,7 +61,7 @@ systemctl status sensorlens-web.service --no-pager
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8099/obiettivi/        # 200
 ```
 
-(The `sed` values are examples; use your own.) `sensorlens-web.service` uses `ProtectHome=true`, so keep
+(The substitution values are examples; use your own.) `sensorlens-web.service` uses `ProtectHome=true`, so keep
 `<DOCROOT>`, `<CACHE_DIR>` and `<INSTALL_DIR>` outside `/home`, or drop that line.
 
 If the origin runs on a different machine from nginx, bind it to an address reachable only from the proxy
@@ -77,12 +96,11 @@ update URL ("webcall").
 
 ```bash
 sudo install -m 755 deploy/ddns/sensorlens-ddns.sh <INSTALL_DIR>/
-sudo -u <SERVICE_USER> -H sh -c 'mkdir -p ~/.config/sensorlens-ddns ~/.cache/sensorlens-ddns && \
-  chmod 700 ~/.config/sensorlens-ddns ~/.cache/sensorlens-ddns'
+sudo -u <SERVICE_USER> -H sh -c 'mkdir -p ~/.config/sensorlens-ddns ~/.cache/sensorlens-ddns && chmod 700 ~/.config/sensorlens-ddns ~/.cache/sensorlens-ddns'
 sudo -u <SERVICE_USER> -H cp deploy/ddns/env.example ~<SERVICE_USER>/.config/sensorlens-ddns/env
 sudo -u <SERVICE_USER> -H chmod 600 ~<SERVICE_USER>/.config/sensorlens-ddns/env
 # edit the env file and put the real webcall URL in SENSORLENS_DDNS_URL (never commit it)
-# install sensorlens-ddns.service and .timer like the other units, then:
+# set up sensorlens-ddns.service and .timer like the other units, then:
 sudo systemctl enable --now sensorlens-ddns.timer
 journalctl -u sensorlens-ddns.service -n 20 --no-pager   # never shows the URL
 ```
@@ -101,13 +119,18 @@ curl -so /dev/null -w '%{http_code}\n' -X POST $B/                   # 405
 ```
 
 If `sw.js` does not arrive as JavaScript, add `proxy_hide_header Content-Type;` and
-`add_header Content-Type "text/javascript; charset=utf-8" always;` to `location = /sw.js`. A service worker
+`add_header Content-Type "text/javascript; charset=utf-8" always;` to the `sw.js` location block. A service worker
 served as `text/html` does not register (the page still works).
 
 ## 2. Updating to a new version
 
 Prepare a package with the changed files and a `SHA256SUMS` file. Order: **nginx first, then new files,
 `index.html` last.** If any checksum does not match, stop without overwriting anything.
+
+> **Server-generated files.** The live docroot holds files that the server itself writes and refreshes:
+> the lens catalogue, the camera catalogue, the status file, the resolving-power file, the two photo folders
+> and the Digital Asset Links file in the well-known folder. An update never copies, replaces or restores any of
+> them from a package or from this repository. They are not part of an update package.
 
 ```bash
 cd <package> && sha256sum -c SHA256SUMS
@@ -120,32 +143,70 @@ sudo cp -a /etc/nginx/snippets/sensorlens-security-headers.conf \
 sudo patch --dry-run /etc/nginx/sites-available/sensorlens < nginx/sensorlens-vhost.diff   # must be clean
 sudo patch /etc/nginx/sites-available/sensorlens < nginx/sensorlens-vhost.diff
 sudo nginx -t && sudo systemctl reload nginx     # if nginx -t fails: restore the .bak files and stop
-
-# site files, as <SERVICE_USER>
-cd <DOCROOT>/obiettivi
-cp -p index.html index.v<prev>.html
-cp -p manifest.webmanifest manifest.v<prev>.webmanifest
-# copy new files; index.html and manifest.webmanifest as *.new, check their sha256, then:
-mv manifest.webmanifest.new manifest.webmanifest
-mv index.html.new index.html      # last
 ```
 
-Upgrading from 0.9.0 to 0.10.0: add the two new vhost locations (`location = /fotocamere.json` and
-`location ~* ^/cam-img/...`, see `deploy/nginx/sensorlens`), copy `fotocamere.json` and `cam-img/` before
-`sw.js` and `index.html`, install `sensorlens_cameras_update.py`, `camera-specs.json` and the
-`sensorlens-cameras` units, then `sudo systemctl daemon-reload && sudo systemctl enable --now
-sensorlens-cameras.timer`. Do not run the camera updater with `--force` right away if you want to keep the
-shipped `fotocamere.json` until the first nightly run.
+### 2.1 Copying the site files (shared block, first and every update)
 
-Upgrading from 0.10.0 to 0.11.0: install the camera updater 1.3 (`sensorlens_cameras_update.py`) and the new
-`camera-specs.json` **before** the next nightly run, otherwise the old updater rewrites `fotocamere.json` with
-the old format table. Then copy `fotocamere.json`, `privacy-cookie.html`, `sw.js` and `index.html` (last).
-If the first 0.11.0 cut (v9j.3, camera updater 1.2) is installed, the same steps apply; the page migrates the
-removed format id `mf48` to `mf49` by itself. No new units, no
-`daemon-reload`. Optional vhost change: `location = /fotocamere.json` now sends `Cache-Control: no-cache`
-(see `deploy/nginx/sensorlens`); apply it with the usual backup, `nginx -t` and reload. The public
-`update-status.json` now carries a generic `last_error` for the camera updater; the detailed error stays in
-`<CACHE_DIR>/sensorlens/cameras-state.json` and in the journal.
+Run this from a checkout of the release (its site folder). Order: back up, snapshot, the shared block
+(`sw.js` before `index.html`, which goes last), snapshot again, compare.
+
+```bash
+sudo install -d <BACKUP_DIR>
+sudo cp -a <DOCROOT>/obiettivi/lenses.json <DOCROOT>/obiettivi/fotocamere.json <DOCROOT>/obiettivi/update-status.json <DOCROOT>/obiettivi/resolving-power.json <BACKUP_DIR>/
+sudo cp -a <DOCROOT>/obiettivi/lens-img <DOCROOT>/obiettivi/cam-img <BACKUP_DIR>/
+sudo cp -p <DOCROOT>/obiettivi/index.html <DOCROOT>/obiettivi/index.v<prev>.html
+sudo cp -p <DOCROOT>/obiettivi/sw.js <DOCROOT>/obiettivi/sw.v<prev>.js
+sudo cp -p <DOCROOT>/obiettivi/manifest.webmanifest <DOCROOT>/obiettivi/manifest.v<prev>.webmanifest
+python3 scripts/check-live-catalogue.py snapshot https://<SERVER_NAME> > before.json
+```
+
+<!-- deploy-site-begin -->
+```bash
+sudo rsync -a -i --dry-run --chown=<SERVICE_USER>:<SERVICE_USER> --exclude='/.well-known/' --exclude='/lenses.json' --exclude='/fotocamere.json' --exclude='/update-status.json' --exclude='/resolving-power.json' --exclude='/lens-img/' --exclude='/cam-img/' --exclude='/index.html' --exclude='/sw.js' site/ <DOCROOT>/obiettivi/
+sudo rsync -a --chown=<SERVICE_USER>:<SERVICE_USER> --exclude='/.well-known/' --exclude='/lenses.json' --exclude='/fotocamere.json' --exclude='/update-status.json' --exclude='/resolving-power.json' --exclude='/lens-img/' --exclude='/cam-img/' --exclude='/index.html' --exclude='/sw.js' site/ <DOCROOT>/obiettivi/
+sudo install -m 644 -o <SERVICE_USER> -g <SERVICE_USER> site/sw.js <DOCROOT>/obiettivi/sw.js
+sudo install -m 644 -o <SERVICE_USER> -g <SERVICE_USER> site/index.html <DOCROOT>/obiettivi/index.html
+```
+<!-- deploy-site-end -->
+
+The first line is a dry run: its output must not list any of the server-generated files. Then:
+
+```bash
+python3 scripts/check-live-catalogue.py snapshot https://<SERVER_NAME> > after.json
+python3 scripts/check-live-catalogue.py compare before.json after.json
+```
+
+The compare must exit 0. If it does not, stop. Put the backed up generated files back by hand from the backup
+folder of the first block of this section, with a copy that keeps the modification time (the freshness of the
+lens catalogue is its file modification time). Then let the server refresh itself with its own one-shot
+services. They carry the right user, the cache folder, the site folder and the shared lock, so no updater is
+ever started by hand:
+
+```bash
+sudo systemctl start sensorlens-cameras.service
+sudo systemctl start sensorlens-catalog.service
+```
+
+These start exactly what the nightly timers start, and nothing is forced. The camera service refreshes
+`fotocamere.json` when its `updated_at` is older than 20 hours, which is the case for the copy in this
+repository, and it keeps the old file when it fails. The lens service refreshes `lenses.json` only when the
+file is older than 36 hours by modification time and the server is not in its 15 minute error backoff; for a
+file that looks fresh it does nothing and exits 0, and during the backoff it exits 1 without scraping. There is
+no documented way to force a lens refresh: wait for the next scheduled run (`sensorlens-catalog.timer` runs at
+03:17 plus up to 30 minutes, `sensorlens-cameras.timer` at 03:57 plus up to 15 minutes) or for the backoff to
+end. Then compare the snapshots again with the two snapshot lines above.
+
+Historical notes for installs that still run 0.9.x to 0.11.x. The 0.10.0 release added two vhost locations for
+the camera catalogue and its photos (see `deploy/nginx/sensorlens`), the camera updater
+(the camera updater script with `camera-specs.json`) and the `sensorlens-cameras` units; run
+a systemd daemon reload and enable `sensorlens-cameras.timer`. The 0.11.0 release needs camera updater
+1.3 and the new `camera-specs.json` installed BEFORE the next nightly run, otherwise the old updater rewrites
+the camera catalogue with the old format table. The camera catalogue, the camera photos and the lens catalogue
+are generated by the updaters on the server and are NEVER copied from a package or from this repository; to get
+them at once, use the two service lines of section 2.1. The page migrates the removed format id
+`mf48` to `mf49` by itself. The public status file carries a generic `last_error` for the camera updater; the
+detail stays in `<CACHE_DIR>/sensorlens/cameras-state.json` and in the journal. For these versions the page
+files to copy are `privacy-cookie.html`, `sw.js` and `index.html` (last).
 
 Upgrading from 0.11.0 to 0.12.0: copy the 13 `hero/dof-*.webp` files first (already covered by the
 `^/hero/` vhost location), then `sw.js` and `privacy-cookie.html`, then `index.html` (last). Back up
@@ -155,7 +216,7 @@ Upgrading from 0.11.0 to 0.12.0: copy the 13 `hero/dof-*.webp` files first (alre
 restore the backups; the 0.11.0 service worker clears the 0.12.0 caches in turn.
 
 If the first 0.12.0 cut (v9l) is installed: copy `hero/dof-scene-person.webp`, `sw.js`, `privacy-cookie.html`
-and `index.html` (last), then make the old `hero/dof-scene-subject.webp` unreachable (delete it, or rename it
+and `index.html` (last), then render the old `hero/dof-scene-subject.webp` unreachable (delete it, or give it a name
 without the `.webp` extension so the vhost no longer serves it). Files in `hero/` are served as immutable, which
 is why the new subject has a new name.
 
@@ -167,18 +228,27 @@ Then repeat the checks of section 1.5.
 ## 3. Rollback
 
 ```bash
-cd <DOCROOT>/obiettivi
-cp -p index.v<prev>.html index.html
-cp -p manifest.v<prev>.webmanifest manifest.webmanifest
-# to remove the service worker from browsers that installed it, copy rollback/sw.js to obiettivi/sw.js:
-# it unregisters itself and clears its caches. Keep it for a few weeks, then delete sw.js.
+sudo cp -p <DOCROOT>/obiettivi/sw.v<prev>.js <DOCROOT>/obiettivi/sw.js
+sudo cp -p <DOCROOT>/obiettivi/manifest.v<prev>.webmanifest <DOCROOT>/obiettivi/manifest.webmanifest
+sudo cp -p <DOCROOT>/obiettivi/index.v<prev>.html <DOCROOT>/obiettivi/index.html
 # nginx, with the STAMP of the update:
 sudo cp -a /etc/nginx/sites-available/.sensorlens.bak-<prev>-$STAMP /etc/nginx/sites-available/sensorlens
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-If you roll nginx back to a version without `location = /sw.js`, the rollback service worker is no longer
+The fence puts the previous service worker back first, then the manifest, and the page last, in the same order
+as section 4.4 does for 0.17.0 (the backups `sw.v<prev>.js` and `index.v<prev>.html` are made in section 2.1). Keep the `sw.js`
+location block in the restored vhost so browsers can fetch it.
+
+To remove the service worker from browsers that installed it, put `rollback/sw.js` in place as the live
+`sw.js`: it unregisters itself and clears its caches. Keep it for a few weeks, then delete `sw.js`.
+
+If you roll nginx back to a version without the `sw.js` location block, the rollback service worker is no longer
 served. Keep that location until the rollback service worker has taken effect.
+
+Rolling the page back from 2.4.0 to 2.3.0 loses nothing: the body lists of 2.4.0 live in the separate
+`localStorage` key `sensorlens.v2.bodies`, which the 2.3.0 page never reads or writes, so they are there again
+when 2.4.0 is back.
 
 Rolling the page back from 2.1.0 to 2.0.0 can wipe the phone kit. Export a backup first. A 2.1.0 kit is
 version 2 and includes `kits`, `activeKitId`, and `theme`. The 2.0.0 page cannot read that document. On
@@ -196,20 +266,20 @@ The 2.0.0 page has none of this.
 fill the signing fingerprint), and one nginx location for that file. The calculation engine is unchanged.
 Do this on a checkout of the release, after `sha256sum -c SHA256SUMS`.
 
-### 4.1 Copy the well-known file
+### 4.1 The well-known file (manual, never copied)
 
-The Digital Asset Links file must be reachable at `https://<SERVER_NAME>/.well-known/assetlinks.json`.
-`sudo cp -a site/. <DOCROOT>/obiettivi/` already copies `site/.well-known/` when you copy the whole tree.
-If you copy files one by one, include the directory:
+The Digital Asset Links file must be reachable at `https://<SERVER_NAME>/.well-known/assetlinks.json`. The
+file in the repository is a template. It is NEVER copied to the server, by a tree copy or by a single command:
+the live file is created or edited by hand on the server, with an editor, as the service user, and holds only
+the SHA-256 fingerprints of the signing certificates of the Android app (see `docs/play-store-twa.md`).
+
+Before editing, back the live file up:
 
 ```bash
-sudo install -d -o <SERVICE_USER> -g <SERVICE_USER> <DOCROOT>/obiettivi/.well-known
-sudo install -m 644 -o <SERVICE_USER> -g <SERVICE_USER> \
-  site/.well-known/assetlinks.json <DOCROOT>/obiettivi/.well-known/assetlinks.json
+sudo cp -a <DOCROOT>/obiettivi/.well-known/assetlinks.json <BACKUP_DIR>/
 ```
 
-Replace the placeholder fingerprint before the Play review. Do not commit a real keystore. See
-`docs/play-store-twa.md`.
+Do not commit a real keystore. See `docs/play-store-twa.md`.
 
 ### 4.2 nginx vhost
 
@@ -236,20 +306,9 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### 4.3 Site files, service worker first
 
-Back up the page and the service worker outside the allowlist, then copy everything except `index.html`.
-Copy `sw.js` before `index.html`. Move `index.html` into place last, so a reload never pairs a new page
-with the previous service worker.
-
-```bash
-cd <DOCROOT>/obiettivi
-cp -p index.html index.v0.17.0.html
-cp -p sw.js sw.v0.17.0.js
-cp -p manifest.webmanifest manifest.v0.17.0.webmanifest
-# copy the new tree (icons, hero, json, privacy-cookie.html, manifest, .well-known, sw.js)
-# leave index.html as index.html.new until its sha256 matches the package
-sudo -u <SERVICE_USER> install -m 644 <package>/sw.js sw.js
-sudo -u <SERVICE_USER> mv index.html.new index.html
-```
+Copy the site files with the shared block of section 2.1: it backs up the page and the service worker, copies
+everything except the server-generated files and `index.html`, then installs `sw.js` before `index.html`, so a
+reload never pairs a new page with the previous service worker. Nothing else is copied by hand.
 
 Check from outside:
 
@@ -259,19 +318,18 @@ curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/.well-known/assetli
 curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/                              # 200
 ```
 
-The service worker cache for 2.3.0 is `sensorlens-v2-4`. Activation deletes older `sensorlens-*` caches, including `sensorlens-v2-3` from 2.2.0.
-No unit, updater, or `daemon-reload` change is required for 2.2.0. 2.0.0 used `sensorlens-v2-1`.
+The service worker cache for 2.4.0 is `sensorlens-v2-5`. Older releases used `sensorlens-v2-4` (2.3.0), `sensorlens-v2-3` (2.2.0) and `sensorlens-v2-1` (2.0.0); activation deletes older `sensorlens-*` caches.
+No unit, updater, or `daemon-reload` change is required for 2.4.0.
 
 ### 4.4 Rollback to 0.17.0
 
 Restore the three backups, then the nginx backup from the same `STAMP`. `nginx -t` before the reload.
-Keep `location = /sw.js` in the restored vhost so browsers can fetch the old worker.
+Keep the `sw.js` location block in the restored vhost so browsers can fetch the old worker.
 
 ```bash
-cd <DOCROOT>/obiettivi
-cp -p sw.v0.17.0.js sw.js
-cp -p manifest.v0.17.0.webmanifest manifest.webmanifest
-cp -p index.v0.17.0.html index.html
+sudo cp -p <DOCROOT>/obiettivi/sw.v0.17.0.js <DOCROOT>/obiettivi/sw.js
+sudo cp -p <DOCROOT>/obiettivi/manifest.v0.17.0.webmanifest <DOCROOT>/obiettivi/manifest.webmanifest
+sudo cp -p <DOCROOT>/obiettivi/index.v0.17.0.html <DOCROOT>/obiettivi/index.html
 sudo cp -a /etc/nginx/sites-available/.sensorlens.bak-0.17.0-$STAMP /etc/nginx/sites-available/sensorlens
 sudo nginx -t && sudo systemctl reload nginx
 ```

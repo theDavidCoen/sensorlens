@@ -1,0 +1,23 @@
+# Reviewed exceptions of the allowlist lint (deploy_guard.py v9 lint_file). Each entry must also be an allowlist entry.
+# Judgement on what each line does stays with human and code review; keep this list short.
+[docs/DEPLOY.md]
+# prose about a repository file
++ 2.0.0 adds the phone interface on the same page, `site/.well-known/assetlinks.json` (a template until you
+# prose that explains the first-setup option; it is not a command
++ ONLY, never on an update. `--ignore-existing` means: a file that already exists is never replaced, and a file
+# a Python 3 script of the repository, run as given (scripts/ of this repository)
++ python3 scripts/check-live-catalogue.py compare before.json after.json
+# a Python 3 script of the repository, run as given (scripts/ of this repository)
++ python3 scripts/check-live-catalogue.py snapshot https://<SERVER_NAME> > after.json
+# a Python 3 script of the repository, run as given (scripts/ of this repository)
++ python3 scripts/check-live-catalogue.py snapshot https://<SERVER_NAME> > before.json
+# a Python 3 script of the repository, run as given (scripts/ of this repository)
++ python3 scripts/set-site-url.py https://<SERVER_NAME>/ # your public URL (see README)
+# discards tee output; the target is the vhost or a unit file written by the reviewed tee line
++ sed -e 's#<SERVER_NAME>#sensorlens.example.org#g' -e 's#<UPSTREAM_HOST>#127.0.0.1#g' -e 's#<PORT>#8099#g' \ deploy/nginx/sensorlens | sudo tee /etc/nginx/sites-available/sensorlens >/dev/null
+# discards tee output; the target is the vhost or a unit file written by the reviewed tee line
++ sed -e 's#<SERVICE_USER>#sensorlens#g' -e 's#<INSTALL_DIR>#/opt/sensorlens#g' \ -e 's#<DOCROOT>#/srv/sensorlens#g' -e 's#<CACHE_DIR>#/var/cache/sensorlens#g' \ -e 's#<BIND_ADDR>#127.0.0.1#g' -e 's#<PORT>#8099#g' "$f" \ | sudo tee /etc/systemd/system/$(basename "$f") >/dev/null
+# creates the DDNS folders of the service user, as the service user
++ sudo -u <SERVICE_USER> -H sh -c 'mkdir -p ~/.config/sensorlens-ddns ~/.cache/sensorlens-ddns && chmod 700 ~/.config/sensorlens-ddns ~/.cache/sensorlens-ddns'
+# first setup only: installs the updater files; no updater is started
++ sudo install -m 644 tools/updater/sensorlens_web_server.py tools/updater/sensorlens_update.py \ tools/updater/conta-foto.py tools/updater/sensorlens_cameras_update.py \ tools/updater/camera-specs.json <INSTALL_DIR>/
