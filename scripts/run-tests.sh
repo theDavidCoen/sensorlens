@@ -17,6 +17,8 @@ run(){ local name="$1"; shift; echo "== $name"; if "$@" > "$OUT/$name.log" 2>&1;
 python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$REPO/site" >/dev/null 2>&1 & PIDS+=($!)
 sleep 1
 export URL="http://127.0.0.1:$PORT/index.html?mobile=0"
+run test_deploy_text_rule python3 "$REPO/tests/deploy/test_deploy_text_rule.py"
+run test_deploy_safety    python3 "$REPO/tests/deploy/test_deploy_safety.py"
 run test_v9g          python3 "$REPO/tests/v9g/test_v9g.py"
 run test_v9g_ui       python3 "$REPO/tests/v9g/test_v9g_ui.py"
 run test_v9i_frames   python3 "$REPO/tests/v9i/test_v9i_frames.py"

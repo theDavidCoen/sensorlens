@@ -1,0 +1,52 @@
+{
+ "catalog": {
+  "updated_at": "2026-12-14T12:27:49+01:00",
+  "count": 1832,
+  "state": "ok"
+ },
+ "photos": {
+  "updated_at": "2026-12-14T12:32:04+01:00",
+  "count": 1825,
+  "state": "ok"
+ },
+ "resolving_power": {
+  "updated_at": null,
+  "version": null,
+  "matched": null,
+  "state": "awaiting",
+  "last_match": {
+   "at": "2026-12-14T12:32:04+01:00",
+   "matched": 64,
+   "unmatched": 1768,
+   "rp_version": "1.0.0"
+  },
+  "last_source_check": "2026-12-14T05:00:04+01:00",
+  "pending_candidates": 40,
+  "pending_safe_fuji": 0,
+  "check_exit": 0
+ },
+ "last_run": {
+  "at": "2026-12-14T12:32:04+01:00",
+  "ok": true,
+  "error": null,
+  "kind": "catalog"
+ },
+ "cameras": {
+  "updated_at": "2026-12-15T04:07:20+01:00",
+  "count": 313,
+  "with_data": 302,
+  "other_format": 1,
+  "without_data": 10,
+  "state": "ok"
+ },
+ "camera_specs": {
+  "updated_at": "2026-11-18",
+  "version": "1.2.0",
+  "models": 314
+ },
+ "cameras_photos": {
+  "updated_at": "2026-12-15T04:07:27+01:00",
+  "count": 312,
+  "state": "partial"
+ }
+}
