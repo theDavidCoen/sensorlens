@@ -8,6 +8,22 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-15
+
+### Added
+
+- Camera bodies are stored in their own localStorage key `sensorlens.v2.bodies` (owned and wishlist ids only). The key is written only when a list is not empty. A backup file includes that document last, and only then.
+- `scripts/check-live-catalogue.py` reads catalogue stamps and counts, and fails when a stamp or a count goes backward.
+- A deploy guard pins every line of `docs/DEPLOY.md` so a command cannot be added without an allowlist change.
+
+### Changed
+
+- `docs/DEPLOY.md` no longer tells an operator to copy the whole site tree, the catalogues, the photo folders or `.well-known` over the live server. A rollback to 2.3.0 restores `sw.js` first (section 4.4).
+
+### Fixed
+
+- The deploy notes could overwrite the live catalogue, the status file, the photo folders and `.well-known`.
+
 ## [2.3.0] - 2026-12-08
 
 Phone QA. `site/index.html` sha256 `efba6347271ee77e1b2a3a383d82fc1f51af7496eddfb36a1afe7ea5e7db2d65`, `site/sw.js` sha256 `fb3d4c7eb628f70218b1b8177f0e34b1e551b23c56fff285d591dabc6698d37b` (cache `sensorlens-v2-4`). The desktop page and the calculation engine are unchanged.

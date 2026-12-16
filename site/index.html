@@ -6025,7 +6025,7 @@ window.v9oAfterLogos=lensBrandFilter;
   if (typeof module === "object" && module.exports) module.exports = api;
   root.SL2 = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  var APP_VERSION = "2.3.0";
+  var APP_VERSION = "2.4.0";
   var STORAGE_KEY = "sensorlens.v2";
   var IDB_NAME = "sensorlens-v2";
   var RCE_ORIGIN = "https://www.rcefoto.com";
@@ -6481,6 +6481,67 @@ window.v9oAfterLogos=lensBrandFilter;
     return id;
   }
 
+
+  var BODIES_KEY = "sensorlens.v2.bodies";
+  var BODIES_MAX = 40;
+
+  function emptyBodies() {
+    return { v: 1, owned: [], wish: [] };
+  }
+
+  function cleanBodyList(arr) {
+    var out = [], seen = Object.create(null);
+    for (var i = 0; i < arr.length; i++) {
+      var id = cleanBodyId(arr[i]);
+      if (!id || seen[id]) continue;
+      seen[id] = 1;
+      out.push(id);
+    }
+    return out;
+  }
+
+  function parseBodies(raw) {
+    var obj = raw;
+    if (typeof raw === "string") {
+      try { obj = JSON.parse(raw); } catch (e) { return emptyBodies(); }
+    }
+    if (!plainObject(obj) || obj.v !== 1) return emptyBodies();
+    var keys = Object.keys(obj);
+    for (var k = 0; k < keys.length; k++) {
+      if (keys[k] === "__proto__" || keys[k] === "constructor" || keys[k] === "prototype") return emptyBodies();
+    }
+    if (!Array.isArray(obj.owned) || !Array.isArray(obj.wish)) return emptyBodies();
+    var ownedAll = cleanBodyList(obj.owned);
+    var have = Object.create(null);
+    for (var i = 0; i < ownedAll.length; i++) have[ownedAll[i]] = 1;
+    var wishAll = cleanBodyList(obj.wish).filter(function (id) { return !have[id]; });
+    return { v: 1, owned: ownedAll.slice(0, BODIES_MAX), wish: wishAll.slice(0, BODIES_MAX) };
+  }
+
+  function isValidBodiesSection(raw) {
+    try {
+      if (!plainObject(raw)) return false;
+      var keys = Object.keys(raw);
+      if (keys.length !== 3 || keys.indexOf("v") < 0 || keys.indexOf("owned") < 0 || keys.indexOf("wish") < 0) return false;
+      if (raw.v !== 1 || !Array.isArray(raw.owned) || !Array.isArray(raw.wish)) return false;
+      var lists = [raw.owned, raw.wish];
+      for (var a = 0; a < lists.length; a++) {
+        for (var i = 0; i < lists[a].length; i++) {
+          if (cleanBodyId(lists[a][i]) !== lists[a][i]) return false;
+        }
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function serializeBodies(b) {
+    var clean = parseBodies(b);
+    if (!clean.owned.length && !clean.wish.length) return "";
+    return JSON.stringify({ v: 1, owned: clean.owned, wish: clean.wish });
+  }
+
   function parseKit(raw) {
     if (!plainObject(raw)) return null;
     if (raw.v !== 1 && raw.v !== 2) return null;
@@ -6715,7 +6776,13 @@ window.v9oAfterLogos=lensBrandFilter;
     slugOf: slugOf,
     priceLabel: priceLabel,
     rceUrl: rceUrl,
-    gapFillers: gapFillers
+    gapFillers: gapFillers,
+    BODIES_KEY: BODIES_KEY,
+    BODIES_MAX: BODIES_MAX,
+    emptyBodies: emptyBodies,
+    parseBodies: parseBodies,
+    isValidBodiesSection: isValidBodiesSection,
+    serializeBodies: serializeBodies
   };
 });
 </script>
@@ -6857,6 +6924,7 @@ window.v9oAfterLogos=lensBrandFilter;
   var lensByU = Object.create(null);
   var camById = Object.create(null);
   var kit = L.emptyKit();
+  var bodies = L.emptyBodies();
   var holdStores = false;
   var depth = 0;
   var S = {
@@ -6973,6 +7041,17 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function storageSet(key, value) {
     try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
   }
+  function storageRemove(key) {
+    try { window.localStorage.removeItem(key); return true; } catch (e) { return false; }
+  }
+  function loadBodies() {
+    bodies = L.parseBodies(storageGet(L.BODIES_KEY));
+  }
+  function saveBodies() {
+    var text = L.serializeBodies(bodies);
+    if (text) storageSet(L.BODIES_KEY, text);
+    else storageRemove(L.BODIES_KEY);
+  }
   function ownGet(map, key) {
     if (typeof key !== "string" || !Object.prototype.hasOwnProperty.call(map, key)) return null;
     return map[key];
@@ -7058,6 +7137,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   var copyFailed = false;
   var pendingImport = null;
   var pendingExtra = null;
+  var pendingBodies = null;
   var sheetTrigger = "";
   var focusSheetNext = false;
   var toastTimer = 0;
@@ -7166,27 +7246,46 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function applyImport(parsed) {
     var extra = pendingExtra;
+    var nextBodies = pendingBodies;
     pendingImport = null;
     pendingExtra = null;
+    pendingBodies = null;
     holdStores = false;
     S.holdAsk = "";
     S.backupError = "";
     kit = parsed;
     save();
     applyPendingExtra(extra);
+    if (nextBodies !== null) {
+      bodies = nextBodies;
+      saveBodies();
+    }
     applyThemeColor(kit.theme === "dark" ? "dark" : "light");
     S.sheet = null;
     render();
   }
-  function resetKit() {
+  function clearActiveBody() {
+    kit.bodyId = null;
+    var ak = (kit.kits || []).filter(function (k) { return k.id === kit.activeKitId; })[0];
+    if (ak) ak.bodyId = null;
+    S.sensor = null;
+    save();
+  }
+  function resetKit(confirmed) {
+    var held = holdStores;
     pendingImport = null;
     pendingExtra = null;
+    pendingBodies = null;
     holdStores = false;
     S.holdAsk = "";
     var keepTheme = kit.theme === "dark" ? "dark" : "light";
     kit = L.emptyKit();
     kit.theme = keepTheme;
     save();
+    if (!(held && !confirmed)) {
+      bodies = L.emptyBodies();
+      saveBodies();
+    }
     applyThemeColor(keepTheme);
     S.sheet = null;
     S.sub = null;
@@ -9143,6 +9242,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     Object.keys(ex.targets).forEach(function (k) { targets[k] = ex.targets[k]; });
     doc.targets = targets;
     if (ex.streak && ex.streak.last) doc.streak = { last: ex.streak.last, n: ex.streak.n };
+    var bodyText = L.serializeBodies(bodies);
+    if (bodyText) doc.bodies = JSON.parse(bodyText);
     return JSON.stringify(doc);
   }
   function backupSheet() {
@@ -10111,11 +10212,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "share-result") { shareResult(); return; }
     if (act === "body-clear") {
-      kit.bodyId = null;
-      var ak = (kit.kits || []).filter(function (k) { return k.id === kit.activeKitId; })[0];
-      if (ak) ak.bodyId = null;
-      S.sensor = null;
-      save();
+      clearActiveBody();
       S.sheet = null;
       render();
       return;
@@ -10498,10 +10595,10 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (act === "example") { loadExample(); return; }
     if (act === "export-unreadable") { exportUnreadable(); return; }
     if (act === "restart-hold") { pendingImport = null; S.holdAsk = "restart"; render(); return; }
-    if (act === "hold-no") { pendingImport = null; pendingExtra = null; S.holdAsk = ""; render(); return; }
+    if (act === "hold-no") { pendingImport = null; pendingExtra = null; pendingBodies = null; S.holdAsk = ""; render(); return; }
     if (act === "hold-yes") {
       if (S.holdAsk === "import" && pendingImport) { applyImport(pendingImport); return; }
-      resetKit();
+      resetKit(true);
       return;
     }
     if (act === "reset") {
@@ -10707,6 +10804,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           return;
         }
         pendingExtra = extraFromBackup(data);
+        pendingBodies = L.isValidBodiesSection(data.bodies) ? L.parseBodies(data.bodies) : null;
         if (holdStores && !copyIsSafe()) {
           pendingImport = parsed;
           S.backupError = "";
@@ -11028,6 +11126,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       kit = L.emptyKit();
       holdStores = false;
     }
+    loadBodies();
     replaceNav();
     root.addEventListener("click", onClick);
     document.addEventListener("keydown", function (ev) {

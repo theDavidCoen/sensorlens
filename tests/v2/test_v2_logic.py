@@ -295,6 +295,8 @@ chk("privacy page states no account, on-device stores, hosting and the repo",
     and "contatore di visite" in priv and "Non viene salvato nessun contatore di visite" not in priv
     and "La condivisione parte solo se la tocchi tu" in priv
     and "user agent" in priv and "server di origine" in priv
-    and "formato combined" in priv and "Cloudflare" in priv and "non lo user agent" in priv)
+    and "formato combined" in priv and "Cloudflare" in priv and "non lo user agent" in priv
+    and "sensorlens.v2.bodies" in priv and "15 dicembre 2026" in priv
+    and "le fotocamere che possiedi o desideri, solo gli identificativi, sul telefono" in priv)
 print(f"{len(OK)} PASS, {len(FAIL)} FAIL")
 sys.exit(1 if FAIL else 0)

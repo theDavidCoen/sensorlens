@@ -65,6 +65,7 @@
   var lensByU = Object.create(null);
   var camById = Object.create(null);
   var kit = L.emptyKit();
+  var bodies = L.emptyBodies();
   var holdStores = false;
   var depth = 0;
   var S = {
@@ -181,6 +182,17 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function storageSet(key, value) {
     try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
   }
+  function storageRemove(key) {
+    try { window.localStorage.removeItem(key); return true; } catch (e) { return false; }
+  }
+  function loadBodies() {
+    bodies = L.parseBodies(storageGet(L.BODIES_KEY));
+  }
+  function saveBodies() {
+    var text = L.serializeBodies(bodies);
+    if (text) storageSet(L.BODIES_KEY, text);
+    else storageRemove(L.BODIES_KEY);
+  }
   function ownGet(map, key) {
     if (typeof key !== "string" || !Object.prototype.hasOwnProperty.call(map, key)) return null;
     return map[key];
@@ -266,6 +278,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   var copyFailed = false;
   var pendingImport = null;
   var pendingExtra = null;
+  var pendingBodies = null;
   var sheetTrigger = "";
   var focusSheetNext = false;
   var toastTimer = 0;
@@ -374,27 +387,46 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   }
   function applyImport(parsed) {
     var extra = pendingExtra;
+    var nextBodies = pendingBodies;
     pendingImport = null;
     pendingExtra = null;
+    pendingBodies = null;
     holdStores = false;
     S.holdAsk = "";
     S.backupError = "";
     kit = parsed;
     save();
     applyPendingExtra(extra);
+    if (nextBodies !== null) {
+      bodies = nextBodies;
+      saveBodies();
+    }
     applyThemeColor(kit.theme === "dark" ? "dark" : "light");
     S.sheet = null;
     render();
   }
-  function resetKit() {
+  function clearActiveBody() {
+    kit.bodyId = null;
+    var ak = (kit.kits || []).filter(function (k) { return k.id === kit.activeKitId; })[0];
+    if (ak) ak.bodyId = null;
+    S.sensor = null;
+    save();
+  }
+  function resetKit(confirmed) {
+    var held = holdStores;
     pendingImport = null;
     pendingExtra = null;
+    pendingBodies = null;
     holdStores = false;
     S.holdAsk = "";
     var keepTheme = kit.theme === "dark" ? "dark" : "light";
     kit = L.emptyKit();
     kit.theme = keepTheme;
     save();
+    if (!(held && !confirmed)) {
+      bodies = L.emptyBodies();
+      saveBodies();
+    }
     applyThemeColor(keepTheme);
     S.sheet = null;
     S.sub = null;
@@ -2351,6 +2383,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     Object.keys(ex.targets).forEach(function (k) { targets[k] = ex.targets[k]; });
     doc.targets = targets;
     if (ex.streak && ex.streak.last) doc.streak = { last: ex.streak.last, n: ex.streak.n };
+    var bodyText = L.serializeBodies(bodies);
+    if (bodyText) doc.bodies = JSON.parse(bodyText);
     return JSON.stringify(doc);
   }
   function backupSheet() {
@@ -3319,11 +3353,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "share-result") { shareResult(); return; }
     if (act === "body-clear") {
-      kit.bodyId = null;
-      var ak = (kit.kits || []).filter(function (k) { return k.id === kit.activeKitId; })[0];
-      if (ak) ak.bodyId = null;
-      S.sensor = null;
-      save();
+      clearActiveBody();
       S.sheet = null;
       render();
       return;
@@ -3706,10 +3736,10 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (act === "example") { loadExample(); return; }
     if (act === "export-unreadable") { exportUnreadable(); return; }
     if (act === "restart-hold") { pendingImport = null; S.holdAsk = "restart"; render(); return; }
-    if (act === "hold-no") { pendingImport = null; pendingExtra = null; S.holdAsk = ""; render(); return; }
+    if (act === "hold-no") { pendingImport = null; pendingExtra = null; pendingBodies = null; S.holdAsk = ""; render(); return; }
     if (act === "hold-yes") {
       if (S.holdAsk === "import" && pendingImport) { applyImport(pendingImport); return; }
-      resetKit();
+      resetKit(true);
       return;
     }
     if (act === "reset") {
@@ -3915,6 +3945,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           return;
         }
         pendingExtra = extraFromBackup(data);
+        pendingBodies = L.isValidBodiesSection(data.bodies) ? L.parseBodies(data.bodies) : null;
         if (holdStores && !copyIsSafe()) {
           pendingImport = parsed;
           S.backupError = "";
@@ -4236,6 +4267,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       kit = L.emptyKit();
       holdStores = false;
     }
+    loadBodies();
     replaceNav();
     root.addEventListener("click", onClick);
     document.addEventListener("keydown", function (ev) {

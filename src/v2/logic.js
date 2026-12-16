@@ -4,7 +4,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   root.SL2 = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  var APP_VERSION = "2.3.0";
+  var APP_VERSION = "2.4.0";
   var STORAGE_KEY = "sensorlens.v2";
   var IDB_NAME = "sensorlens-v2";
   var RCE_ORIGIN = "https://www.rcefoto.com";
@@ -460,6 +460,67 @@
     return id;
   }
 
+
+  var BODIES_KEY = "sensorlens.v2.bodies";
+  var BODIES_MAX = 40;
+
+  function emptyBodies() {
+    return { v: 1, owned: [], wish: [] };
+  }
+
+  function cleanBodyList(arr) {
+    var out = [], seen = Object.create(null);
+    for (var i = 0; i < arr.length; i++) {
+      var id = cleanBodyId(arr[i]);
+      if (!id || seen[id]) continue;
+      seen[id] = 1;
+      out.push(id);
+    }
+    return out;
+  }
+
+  function parseBodies(raw) {
+    var obj = raw;
+    if (typeof raw === "string") {
+      try { obj = JSON.parse(raw); } catch (e) { return emptyBodies(); }
+    }
+    if (!plainObject(obj) || obj.v !== 1) return emptyBodies();
+    var keys = Object.keys(obj);
+    for (var k = 0; k < keys.length; k++) {
+      if (keys[k] === "__proto__" || keys[k] === "constructor" || keys[k] === "prototype") return emptyBodies();
+    }
+    if (!Array.isArray(obj.owned) || !Array.isArray(obj.wish)) return emptyBodies();
+    var ownedAll = cleanBodyList(obj.owned);
+    var have = Object.create(null);
+    for (var i = 0; i < ownedAll.length; i++) have[ownedAll[i]] = 1;
+    var wishAll = cleanBodyList(obj.wish).filter(function (id) { return !have[id]; });
+    return { v: 1, owned: ownedAll.slice(0, BODIES_MAX), wish: wishAll.slice(0, BODIES_MAX) };
+  }
+
+  function isValidBodiesSection(raw) {
+    try {
+      if (!plainObject(raw)) return false;
+      var keys = Object.keys(raw);
+      if (keys.length !== 3 || keys.indexOf("v") < 0 || keys.indexOf("owned") < 0 || keys.indexOf("wish") < 0) return false;
+      if (raw.v !== 1 || !Array.isArray(raw.owned) || !Array.isArray(raw.wish)) return false;
+      var lists = [raw.owned, raw.wish];
+      for (var a = 0; a < lists.length; a++) {
+        for (var i = 0; i < lists[a].length; i++) {
+          if (cleanBodyId(lists[a][i]) !== lists[a][i]) return false;
+        }
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function serializeBodies(b) {
+    var clean = parseBodies(b);
+    if (!clean.owned.length && !clean.wish.length) return "";
+    return JSON.stringify({ v: 1, owned: clean.owned, wish: clean.wish });
+  }
+
   function parseKit(raw) {
     if (!plainObject(raw)) return null;
     if (raw.v !== 1 && raw.v !== 2) return null;
@@ -694,6 +755,12 @@
     slugOf: slugOf,
     priceLabel: priceLabel,
     rceUrl: rceUrl,
-    gapFillers: gapFillers
+    gapFillers: gapFillers,
+    BODIES_KEY: BODIES_KEY,
+    BODIES_MAX: BODIES_MAX,
+    emptyBodies: emptyBodies,
+    parseBodies: parseBodies,
+    isValidBodiesSection: isValidBodiesSection,
+    serializeBodies: serializeBodies
   };
 });
