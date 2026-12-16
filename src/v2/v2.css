@@ -197,6 +197,13 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .sl2-eq span{display:block;font-weight:700;font-size:12.5px;color:var(--ink)}
 #sl2 .add{width:48px;height:48px;border-radius:50%;background:var(--accSoft);color:var(--acc);display:grid;place-items:center;flex:none}
 #sl2 .add.in{background:#E9F7EF;color:#1E8E5A}
+#sl2 .add.wi{background:var(--accSoft);color:var(--acc)}
+#sl2 .bodies{display:grid;gap:8px;margin-top:14px}
+#sl2 .bhd{display:flex;align-items:center;gap:8px;min-height:44px}
+#sl2 .bhd b{font-weight:750;font-size:15px}
+#sl2 .bhd i{font-style:normal;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--accSoft);color:var(--acc);font-weight:800;font-size:12px;line-height:24px;text-align:center}
+#sl2 .bhd button{margin-left:auto;height:40px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--accSoft);color:var(--acc);font-weight:700}
+#sl2 .bodywcard{margin-top:8px}
 #sl2 .add svg{stroke-width:2.4}
 #sl2 .go{width:36px;height:48px;display:grid;place-items:center;color:#A8A3C2;flex:none}
 #sl2 .olp{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;background:#12142C;color:#fff;font-weight:700;font-size:11.5px;white-space:nowrap}
@@ -1048,7 +1055,8 @@ html.sl2[data-theme="dark"] #sl2 .an.ok .l{background:#0E6A3C;color:#fff;border-
 html.sl2[data-theme="dark"] #sl2 .an.bad{background:#3A1C1C;color:#F4F1FA;border-color:#FFD4D0}
 html.sl2[data-theme="dark"] #sl2 .an.bad .l{background:#8E2E2A;color:#fff;border-color:#8E2E2A}
 html.sl2[data-theme="dark"] #sl2 .stp pre{background:#0B1226;color:#E4E2F4}
-html.sl2[data-theme="dark"] #sl2 :is(.sl2-icon.soft,.sl2-steplab b,.sl2-go,.sl2-linkish,.sl2-ico,.sl2-resume .bolt,.bodytag,.tapmore,.lc .h,.g4 .ic,.add,.sl2-badge.soft,.bdx.acc,.segw i,.inv .av,.priv span,a.about-row .ic,.gcard .nx,.kpis span,.sl2-cnt,.sl2-bar .sl2-icon.on,.sl2-top .xp.wish,.tip .ic,.wc .r1 .wp,.gc .ic,.sg .sim:not(.on),.man .ic,.man .okb,.swc .ar,.cam .ico,.recall .ico,.pt .n,.qscore span,.today,.fh .rst,.sec2 button,.ed,.bodyw .chg,.prof .open,.sl2-quiz .go,.pick2 .bb button:not(.on),.wc .bb .s,.dia .ft,.qtop b,.pt em,.qt small,.qt small a,.dup .ic,.sum .ic,.bag .h svg,.pick2 .h svg,.dc .v svg,.two .b b,.sl2-eq b,.wc .eq b,.dc .new,.ub .r i,.g4 .ic){color:#C4B8FF}
+html.sl2[data-theme="dark"] #sl2 :is(.sl2-icon.soft,.sl2-steplab b,.sl2-go,.sl2-linkish,.sl2-ico,.sl2-resume .bolt,.bodytag,.tapmore,.lc .h,.g4 .ic,.add,.sl2-badge.soft,.bdx.acc,.segw i,.bhd i,.bhd button,.inv .av,.priv span,a.about-row .ic,.gcard .nx,.kpis span,.sl2-cnt,.sl2-bar .sl2-icon.on,.sl2-top .xp.wish,.tip .ic,.wc .r1 .wp,.gc .ic,.sg .sim:not(.on),.man .ic,.man .okb,.swc .ar,.cam .ico,.recall .ico,.pt .n,.qscore span,.today,.fh .rst,.sec2 button,.ed,.bodyw .chg,.prof .open,.sl2-quiz .go,.pick2 .bb button:not(.on),.wc .bb .s,.dia .ft,.qtop b,.pt em,.qt small,.qt small a,.dup .ic,.sum .ic,.bag .h svg,.pick2 .h svg,.dc .v svg,.two .b b,.sl2-eq b,.wc .eq b,.dc .new,.ub .r i,.g4 .ic){color:#C4B8FF}
+html.sl2[data-theme="dark"] #sl2 .pick2 .bb button.on{border-color:#C4B8FF}
 html.sl2[data-theme="dark"] #sl2 .dia .c b,html.sl2[data-theme="dark"] #sl2 .dia .fr.big{color:#E4DCFF}
 html.sl2[data-theme="dark"] #sl2 .donecard .t small,html.sl2[data-theme="dark"] #sl2 .prog3 .ok,html.sl2[data-theme="dark"] #sl2 .fill .pv2 small b{color:#7DDEA8}
 html.sl2[data-theme="dark"] #sl2 .sl2-eq.bad b,html.sl2[data-theme="dark"] #sl2 .sl2-eq.bad span{color:#FFD7A8}

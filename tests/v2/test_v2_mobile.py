@@ -2193,23 +2193,26 @@ with sync_playwright() as p:
     fp.wait_for_function("() => { const t = document.querySelector('.bodytag'); return t && t.textContent.indexOf('A7 IV') >= 0; }")
     chk("a body card can become the current camera", "A7 IV" in fp.locator(".bodytag").inner_text())
     buy = fp.locator(".sl2-sheet [data-buy='1']")
-    chk("the body sheet keeps Imposta come corpo and shows Compra su RCE with the price",
+    sheet_txt = fp.locator(".sl2-sheet").inner_text()
+    chk("the active body not in a list keeps Corpo attivo and offers Aggiungi al corredo, Wishlist and Cerca su RCE",
         fp.locator(".sl2-sheet [data-act='body-use']").inner_text() == "Corpo attivo"
-        and buy.count() == 1 and "Compra su RCE" in buy.inner_text() and "€" in buy.inner_text()
+        and buy.count() == 1 and "Cerca su RCE" in buy.inner_text() and "RCE oggi" in buy.inner_text() and "€" in buy.inner_text()
         and "scheda-prodotto" in (buy.get_attribute("href") or "")
-        and "Wishlist" not in fp.locator(".sl2-sheet").inner_text()
+        and "Wishlist" in sheet_txt and "Aggiungi al corredo" in sheet_txt
         and fp.locator(".sl2-sheet .sub3").count() == 1 and fp.locator(".sl2-sheet .cmp").count() == 1)
     kit_now = json.loads(fp.evaluate("() => localStorage.getItem('sensorlens.v2')"))
     chk("setting the active body does not put it in owned or wish",
         kit_now.get("bodyId") == "sony-a7-iv"
         and not any("sony-a7-iv" in json.dumps(row) for row in kit_now.get("owned") or [])
-        and not any("sony-a7-iv" in json.dumps(row) for row in kit_now.get("wish") or []))
+        and not any("sony-a7-iv" in json.dumps(row) for row in kit_now.get("wish") or [])
+        and fp.evaluate("() => localStorage.getItem('sensorlens.v2.bodies')") in (None, ""))
     fp.locator(".sl2-sheet [data-act='close-x']").click()
     fp.wait_for_selector(".sl2-sheet", state="detached")
     a7 = fp.locator("[data-body-card='sony-a7-iv']")
-    chk("a body card matches a lens card: thumb, chip, spec and a round check",
+    chk("a body card matches a lens card: thumb, chip, spec and an attivo mark",
         a7.locator(".lth img").count() == 1 and a7.locator(".sl2-badge").count() == 1
-        and a7.locator(".sl2-eq b").count() == 1 and a7.locator(".add.in").count() == 1
+        and a7.locator(".sl2-eq b").count() == 1 and a7.locator("[data-active-mark]").count() == 1
+        and a7.locator(".add.in").count() == 0
         and "Full frame" in a7.inner_text() and "MP" in a7.inner_text())
     body_bits = {
         "format_chips": fp.locator("[data-body-chips] [data-fmt]").count(),
@@ -2739,9 +2742,9 @@ with sync_playwright() as p:
     npage.locator("[data-body-card='canon-1000d']").click()
     npage.wait_for_selector(".sl2-sheet [data-act='body-use']")
     sheet_html = npage.locator(".sl2-sheet").inner_html()
-    chk("a camera with no RCE path has no Cerca su RCE link and no wishlist",
+    chk("a camera with no RCE path has no Cerca su RCE link and still has Wishlist",
         "Cerca su RCE" not in npage.locator(".sl2-sheet").inner_text()
-        and "data-rce" not in sheet_html and "Wishlist" not in npage.locator(".sl2-sheet").inner_text()
+        and "data-rce" not in sheet_html and "Wishlist" in npage.locator(".sl2-sheet").inner_text()
         and npage.locator(".sl2-sheet [data-act='body-use']").inner_text() == "Imposta come corpo", sheet_html[:240])
     npage.keyboard.press("Escape")
     npage.wait_for_selector(".sl2-sheet", state="detached")
@@ -3051,7 +3054,7 @@ with sync_playwright() as p:
     chk("removing the lens restores the empty coverage",
         "Aggiungi un obiettivo per vedere la copertura" in cv.locator("[data-coverage='1']").inner_text()
         and cv.locator("[data-coverage='1'] .cv-m").count() == 0)
-    cv.locator("[data-act='body-clear']").click()
+    cv.locator("[data-act='body-delete']").click()
     cv.wait_for_selector("[data-empty='1']")
     cleared = cv.evaluate("() => JSON.parse(localStorage.getItem('sensorlens.v2'))")
     chk("Elimina clears the body and shows the empty corredo",
@@ -3067,7 +3070,7 @@ with sync_playwright() as p:
     cv.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
     cv.wait_for_selector("[data-coverage='1'] .cv-m")
     chk("a reload with the 25 mm lens draws 50 mm again", cv.locator("[data-coverage='1'] .cv-m b").inner_text() == "50")
-    cv.locator("[data-act='body-clear']").click()
+    cv.locator("[data-act='body-delete']").click()
     cv.wait_for_function("() => { const b = document.querySelector('[data-coverage=\"1\"] .cv-m b'); return !!(b && b.textContent === '25'); }")
     cv.locator("#sl2 .sl2-nav [data-tab='esplora']").click()
     cv.wait_for_selector(".bodytag")
@@ -3147,9 +3150,10 @@ with sync_playwright() as p:
     chk("a medium-format card uses its catalogue format",
         "MF 49×37" in first_card and "Full frame" not in first_card, first_card[:180])
     bp.locator("#sl2-find").fill("X-E1")
-    bp.wait_for_selector("[data-body-card='fujifilm-x-e1'] .add.in")
+    bp.wait_for_selector("[data-body-card='fujifilm-x-e1'] [data-active-mark]")
     chk("the active body stays marked on its card and does not select a brand",
-        bp.locator("[data-body-card='fujifilm-x-e1'] .add.in").count() == 1
+        bp.locator("[data-body-card='fujifilm-x-e1'] [data-active-mark]").count() == 1
+        and bp.locator("[data-body-card='fujifilm-x-e1'] .add.in").count() == 0
         and bp.locator("[data-body-chips] .chip.on").count() == 0)
     bp.locator("#sl2-find").fill("")
     bp.wait_for_function("() => document.querySelector('[data-count]') && document.querySelector('[data-count]').getAttribute('data-count') === '%s'" % len(ok_bodies))
