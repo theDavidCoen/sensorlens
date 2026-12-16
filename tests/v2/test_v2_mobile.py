@@ -2647,7 +2647,7 @@ with sync_playwright() as p:
     result_txt = sp.locator("#sl2-result").inner_text()
     chk("an APS-C result keeps the remembered body and names the format",
         eye.strip() == "APS-C · APS-C crop 1,534×" and "130 mm" in result_txt and body_id == "sony-a1"
-        and "Formato APS-C" in sp.locator("#sl2").inner_text() and "A1" not in sp.locator("#sl2").inner_text(),
+        and "Formato APS-C" not in sp.locator("#sl2").inner_text() and "A1" not in sp.locator("#sl2").inner_text(),
         (eye, body_id, result_txt[:180]))
     sp.evaluate("""() => {
       window.__texts = [];

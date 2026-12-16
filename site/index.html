@@ -1471,7 +1471,8 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .tools .cta{width:auto;min-height:48px;height:48px;font-size:14px}
 
 /* Result */
-#sl2 .sl2-result{position:relative;margin:12px 14px 0;border-radius:24px;padding:18px 16px 16px;color:#fff;overflow:hidden;background-color:#4C38D4;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);box-shadow:0 12px 32px #4F3AD640}
+#sl2 .sl2-result,#sl2 .sl2-cta{margin:12px 14px 0;border-radius:24px;padding:18px 16px 16px;color:#fff;background-color:#4C38D4;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);box-shadow:0 12px 32px #4F3AD640}
+#sl2 .sl2-result{position:relative;overflow:hidden}
 #sl2 .mtn{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px;opacity:.35;pointer-events:none}
 #sl2 .sl2-result .eyebrow{position:relative;margin:0;font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#E4DCFF}
 #sl2 .sl2-result h4{position:relative;margin:4px 0 0;font-weight:700;font-size:17px;letter-spacing:-.01em}
@@ -1480,6 +1481,23 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .sl2-result .m{background:#5A48DC;border-radius:16px;padding:10px 12px;min-width:0}
 #sl2 .sl2-result .big{display:block;margin:0;font-weight:750;font-size:34px;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
 #sl2 .sl2-result .m span{display:block;font-weight:500;font-size:12.5px;color:#EDE9FF;margin-top:3px;white-space:nowrap}
+#sl2 .sl2-cta .eyebrow{margin:0 0 12px;font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#E4DCFF}
+#sl2 .sl2-cta .ctr{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;row-gap:8px;align-items:center}
+#sl2 .sl2-cta .ctr + .ctr{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)}
+#sl2 .sl2-cta .lth{width:44px;height:44px;border-radius:12px}
+#sl2 .sl2-cta .lth img{width:100%;height:100%;object-fit:cover}
+#sl2 .sl2-cta .nm{min-width:0}
+#sl2 .sl2-cta .nm button{display:block;width:100%;max-width:100%;margin:0;padding:0;border:0;background:transparent;color:#fff;font-weight:700;font-size:16px;line-height:1.2;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sl2 .sl2-cta .price{margin:2px 0 0;font-size:12.5px;font-weight:600;color:#EDE9FF}
+#sl2 .sl2-cta .acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sl2 .sl2-cta .cta.on-card{height:44px;min-height:44px;font-size:14px;padding:0 10px;gap:6px;white-space:nowrap;width:calc(50% - 4px);background:#fff;color:#4F3AD6;box-shadow:none}
+#sl2 .sl2-cta .cta.on-card:only-child{width:100%}
+#sl2 .sl2-cta .cta.on-card svg.i{width:18px;height:18px}
+#sl2 .sl2-cta a.cta{text-decoration:none}
+#sl2 .sl2-cta .cta-state{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#fff;font-weight:700;font-size:14px;width:calc(50% - 4px)}
+@media (max-width:340px){
+  #sl2 .sl2-cta .cta.on-card,#sl2 .sl2-cta .cta-state{width:100%}
+}
 #sl2 .pv{position:relative;border-radius:14px;overflow:hidden;height:100%;min-height:150px;background:#8EC9FF}
 #sl2 .pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #sl2 .pv .apsc{position:absolute;border:2.5px solid #fff;border-radius:4px;overflow:hidden;box-shadow:0 0 0 999px #0B122655}
@@ -2372,7 +2390,7 @@ html.sl2[data-theme="dark"] #sl2 .ins{background:#2B2418;border-color:#6A4E22;co
 html.sl2[data-theme="dark"] #sl2 .sl2-banner{background:#2B2418;color:#FFE7C2}
 html.sl2[data-theme="dark"] #sl2 .sl2-banner.hold button{background:#3A2E1C;color:#FFE7C2}
 html.sl2[data-theme="dark"] #sl2 .sl2-banner.ok{background:#143528;color:#E8FFF2}
-html.sl2[data-theme="dark"] #sl2 .qq,html.sl2[data-theme="dark"] #sl2 .sl2-result,html.sl2[data-theme="dark"] #sl2 .pf{color:#fff}
+html.sl2[data-theme="dark"] #sl2 .qq,html.sl2[data-theme="dark"] #sl2 .sl2-result,html.sl2[data-theme="dark"] #sl2 .sl2-cta,html.sl2[data-theme="dark"] #sl2 .pf{color:#fff}
 html.sl2[data-theme="dark"] #sl2 .sl2-success{background-color:#4F3AD6;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);color:#fff}
 html.sl2[data-theme="dark"] #sl2 .sl2-success .card{background:transparent;background-image:none;color:#fff;box-shadow:none;border:0}
 html.sl2[data-theme="dark"] #sl2 .sl2-success h2,html.sl2[data-theme="dark"] #sl2 .sl2-success p{color:#fff}
@@ -8422,6 +8440,33 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function olBadge(logoSrc) {
     return '<span class="ollogo">' + (logoSrc ? '<img alt="OpticalLimits" src="' + esc(logoSrc) + '">' : '<span class="olw">Optical<i>Limits</i></span>') + "</span>";
   }
+  function ctaWishControl(kind, id, owned, wished) {
+    if (owned) return '<span class="cta-state" data-cta-state="owned">' + icon(I.check) + "Nel corredo</span>";
+    if (wished) return '<span class="cta-state" data-cta-state="wish">' + icon(I.heart) + "Già in wishlist</span>";
+    return '<button type="button" class="cta on-card" data-act="cta-wish" data-kind="' + kind + '" data-id="' + esc(id) + '">' + icon(I.heart) + "Wishlist</button>";
+  }
+  function ctaRow(kind, item) {
+    var id = kind === "lens" ? item.u : item.id;
+    var owned = kind === "lens" ? hasRef(kit.owned, item) : bodyOwned(id);
+    var wished = kind === "lens" ? hasRef(kit.wish, item) : bodyWished(id);
+    var price = L.priceLabel(item.p);
+    var name = kind === "lens" ? shortLens(item) : item.n;
+    var thumb = kind === "lens" ? lensThumb(item) : (item.img ? '<span class="lth"><img alt="" src="' + esc(item.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>");
+    var rce = item.u && String(item.u).indexOf("/scheda-prodotto/") === 0
+      ? '<a class="cta on-card" data-rce="1" href="' + esc(L.rceUrl(item.u)) + '" target="_blank" rel="noopener noreferrer">' + icon(I.ext) + "Cerca su RCE</a>"
+      : "";
+    return '<div class="ctr" data-cta-kind="' + kind + '" data-id="' + esc(id) + '">' + thumb +
+      '<div class="nm"><button type="button" data-act="cta-open" data-kind="' + kind + '" data-id="' + esc(id) + '">' + esc(name) + "</button>" +
+      (price ? '<p class="price">' + esc(price) + "</p>" : "") + "</div>" +
+      '<div class="acts">' + ctaWishControl(kind, id, owned, wished) + rce + "</div></div>";
+  }
+  function ctaCard(lens, cam) {
+    var rows = "";
+    if (lens && lens.u) rows += ctaRow("lens", lens);
+    if (cam) rows += ctaRow("body", cam);
+    if (!rows) return "";
+    return '<section class="sl2-cta" data-cta-card="1"><p class="eyebrow">Acquisto e wishlist</p>' + rows + "</section>";
+  }
   function resultStep() {
     var lens = currentLens();
     var b = calcCam();
@@ -8455,7 +8500,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         '<div class="hd">' + olBadge(logoSrc) + '<span class="olt">Giudizio</span></div><div class="bars">' + bars + "</div></div>" +
         '<div class="more">' + (v.label ? '<span class="chip">' + icon(I.star) + esc(v.label) + "</span>" : "<span></span>") +
         '<button type="button" class="tapmore" data-act="sheet" data-sheet="ol">Approfondisci ' + icon(I.chev) + "</button></div></section>" : "") +
-      (b ? '<section class="card comp"><span class="t"><small>Attacco ' + esc(mountName()) + '</small><b>' + icon(I.check) + "Compatibile con " + esc(shortName(b)) + '</b></span><span class="brandpill">' + brandMark(b.b, 13) + "</span></section>" : (fmt ? '<section class="card comp"><span class="t"><small>Formato</small><b>' + icon(I.check) + "Formato " + esc(fmt.name) + "</b></span></section>" : "")) +
+      ctaCard(lens, b) +
       '<div class="learn"><button type="button" class="lc" data-act="guide" data-guide="blur"><span class="h">' + icon(I.blur) + icon(I.chev) + "</span><b>Perché cambia lo sfocato?</b></button>" +
       '<button type="button" class="lc" data-act="guide" data-guide="crop"><span class="h">' + icon(I.frames) + icon(I.chev) + "</span><b>Cos'è il crop factor?</b></button></div>";
   }
@@ -10730,6 +10775,34 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       S.genre = "";
       if (S.tab === "esplora" && !S.sheet && !S.sub) render();
       else goTab("esplora");
+      return;
+    }
+    if (act === "cta-open") {
+      var ctaKind = btn.getAttribute("data-kind");
+      var ctaId = btn.getAttribute("data-id");
+      if (ctaKind === "lens") {
+        S.detailU = ctaId;
+        openSheet("detail");
+      } else if (ctaKind === "body" && knownBody(ctaId)) {
+        S.bodyInfo = ctaId;
+        openSheet("bodyinfo");
+      }
+      return;
+    }
+    if (act === "cta-wish") {
+      var wishKind = btn.getAttribute("data-kind");
+      var wishId = btn.getAttribute("data-id");
+      if (wishKind === "body") {
+        var wishRes = addWishBody(wishId);
+        if (wishRes === "full") { showToast("Lista piena: massimo 40 corpi"); return; }
+        if (wishRes === "added") showToast("Aggiunto alla wishlist");
+        else render();
+        return;
+      }
+      var wishLens = ownGet(lensByU, wishId);
+      if (!wishLens || hasRef(kit.owned, wishLens) || hasRef(kit.wish, wishLens)) { render(); return; }
+      addWish(wishId);
+      showToast("Aggiunto alla wishlist");
       return;
     }
     if (act === "body-use") {

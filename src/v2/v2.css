@@ -122,7 +122,8 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .tools .cta{width:auto;min-height:48px;height:48px;font-size:14px}
 
 /* Result */
-#sl2 .sl2-result{position:relative;margin:12px 14px 0;border-radius:24px;padding:18px 16px 16px;color:#fff;overflow:hidden;background-color:#4C38D4;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);box-shadow:0 12px 32px #4F3AD640}
+#sl2 .sl2-result,#sl2 .sl2-cta{margin:12px 14px 0;border-radius:24px;padding:18px 16px 16px;color:#fff;background-color:#4C38D4;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);box-shadow:0 12px 32px #4F3AD640}
+#sl2 .sl2-result{position:relative;overflow:hidden}
 #sl2 .mtn{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px;opacity:.35;pointer-events:none}
 #sl2 .sl2-result .eyebrow{position:relative;margin:0;font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#E4DCFF}
 #sl2 .sl2-result h4{position:relative;margin:4px 0 0;font-weight:700;font-size:17px;letter-spacing:-.01em}
@@ -131,6 +132,23 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .sl2-result .m{background:#5A48DC;border-radius:16px;padding:10px 12px;min-width:0}
 #sl2 .sl2-result .big{display:block;margin:0;font-weight:750;font-size:34px;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
 #sl2 .sl2-result .m span{display:block;font-weight:500;font-size:12.5px;color:#EDE9FF;margin-top:3px;white-space:nowrap}
+#sl2 .sl2-cta .eyebrow{margin:0 0 12px;font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#E4DCFF}
+#sl2 .sl2-cta .ctr{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;row-gap:8px;align-items:center}
+#sl2 .sl2-cta .ctr + .ctr{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)}
+#sl2 .sl2-cta .lth{width:44px;height:44px;border-radius:12px}
+#sl2 .sl2-cta .lth img{width:100%;height:100%;object-fit:cover}
+#sl2 .sl2-cta .nm{min-width:0}
+#sl2 .sl2-cta .nm button{display:block;width:100%;max-width:100%;margin:0;padding:0;border:0;background:transparent;color:#fff;font-weight:700;font-size:16px;line-height:1.2;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sl2 .sl2-cta .price{margin:2px 0 0;font-size:12.5px;font-weight:600;color:#EDE9FF}
+#sl2 .sl2-cta .acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sl2 .sl2-cta .cta.on-card{height:44px;min-height:44px;font-size:14px;padding:0 10px;gap:6px;white-space:nowrap;width:calc(50% - 4px);background:#fff;color:#4F3AD6;box-shadow:none}
+#sl2 .sl2-cta .cta.on-card:only-child{width:100%}
+#sl2 .sl2-cta .cta.on-card svg.i{width:18px;height:18px}
+#sl2 .sl2-cta a.cta{text-decoration:none}
+#sl2 .sl2-cta .cta-state{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#fff;font-weight:700;font-size:14px;width:calc(50% - 4px)}
+@media (max-width:340px){
+  #sl2 .sl2-cta .cta.on-card,#sl2 .sl2-cta .cta-state{width:100%}
+}
 #sl2 .pv{position:relative;border-radius:14px;overflow:hidden;height:100%;min-height:150px;background:#8EC9FF}
 #sl2 .pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #sl2 .pv .apsc{position:absolute;border:2.5px solid #fff;border-radius:4px;overflow:hidden;box-shadow:0 0 0 999px #0B122655}
@@ -1023,7 +1041,7 @@ html.sl2[data-theme="dark"] #sl2 .ins{background:#2B2418;border-color:#6A4E22;co
 html.sl2[data-theme="dark"] #sl2 .sl2-banner{background:#2B2418;color:#FFE7C2}
 html.sl2[data-theme="dark"] #sl2 .sl2-banner.hold button{background:#3A2E1C;color:#FFE7C2}
 html.sl2[data-theme="dark"] #sl2 .sl2-banner.ok{background:#143528;color:#E8FFF2}
-html.sl2[data-theme="dark"] #sl2 .qq,html.sl2[data-theme="dark"] #sl2 .sl2-result,html.sl2[data-theme="dark"] #sl2 .pf{color:#fff}
+html.sl2[data-theme="dark"] #sl2 .qq,html.sl2[data-theme="dark"] #sl2 .sl2-result,html.sl2[data-theme="dark"] #sl2 .sl2-cta,html.sl2[data-theme="dark"] #sl2 .pf{color:#fff}
 html.sl2[data-theme="dark"] #sl2 .sl2-success{background-color:#4F3AD6;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);color:#fff}
 html.sl2[data-theme="dark"] #sl2 .sl2-success .card{background:transparent;background-image:none;color:#fff;box-shadow:none;border:0}
 html.sl2[data-theme="dark"] #sl2 .sl2-success h2,html.sl2[data-theme="dark"] #sl2 .sl2-success p{color:#fff}

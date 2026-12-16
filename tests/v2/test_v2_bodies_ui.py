@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Body sections, the body sheet, Esplora marks and the dock (WMSE-26 commit 3).
+"""Body sections, the body sheet, Esplora marks, the dock and the Result card (WMSE-26).
 
-U6 to U12 and U14. The Result card tests arrive in the next commit.
+U1 to U14.
 """
 import json
 import os
@@ -144,6 +144,12 @@ def main():
         u11(browser, ids)
         u12(browser)
         layout(browser)
+        u1(browser)
+        u2(browser)
+        u3(browser)
+        u4(browser)
+        u5(browser)
+        u13(browser, ids)
         browser.close()
     print("%d PASS, %d FAIL" % (len(OK), len(FAIL)))
     raise SystemExit(1 if FAIL else 0)
@@ -695,6 +701,353 @@ def layout(browser):
         overflow = page.evaluate("""() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1""")
         chk("U6 layout %s: the body sheet does not overflow" % name, overflow)
         ctx.close()
+
+
+LENS = "/scheda-prodotto/fujifilm-xf-90mm-f2-r-lm-wr/"
+NO_OL = "/scheda-prodotto/7artisans-4mm-f2-8/"
+XE3 = "fujifilm-x-e3"
+
+
+def cam_named(part):
+    part = part.lower()
+    for c in camera_rows():
+        if part in c["n"].lower():
+            return c
+    raise KeyError(part)
+
+
+def seed_kit(theme="light", owned=None, wish=None, body_id=None):
+    return json.dumps({
+        "v": 2, "bodyId": body_id, "owned": owned or [], "wish": wish or [], "manual": [],
+        "lastCalc": None, "guideRead": [], "exif": None, "example": False,
+        "showWish": True, "kits": [], "activeKitId": None, "theme": theme,
+    }, separators=(",", ":"))
+
+
+def go_calcola(page):
+    page.locator("#sl2 .sl2-nav [data-tab='calcola']").click()
+    page.wait_for_selector("#sl2-q")
+
+
+def pick_lens(page, query, u):
+    go_calcola(page)
+    page.locator("#sl2-q").fill(query)
+    page.wait_for_selector("[data-act='pick-lens'][data-u='%s']" % u)
+    page.locator("[data-act='pick-lens'][data-u='%s']" % u).click()
+    page.wait_for_selector("#sl2-cam")
+
+
+def pick_body(page, query, body_id):
+    page.locator("#sl2-cam").fill(query)
+    page.wait_for_selector("[data-act='scelta-pick'][data-id='%s']" % body_id)
+    page.locator("[data-act='scelta-pick'][data-id='%s']" % body_id).click()
+
+
+def see_result(page):
+    page.locator("[data-act='scelta-go']").click()
+    page.wait_for_selector("#sl2-result")
+
+
+def manual_step2(page):
+    go_calcola(page)
+    page.locator("#sl2-q").fill("40 f/2")
+    page.locator("[data-act='search-go']").click()
+    page.wait_for_selector("#sl2-cam")
+
+
+def result_text(page):
+    return page.locator("#sl2").inner_text()
+
+
+def no_old_cards(page):
+    text = result_text(page)
+    return "Compatibile con" not in text and "Formato APS-C" not in text
+
+
+def u1(browser):
+    src = open(os.path.join(REPO, "src", "v2", "app.js"), encoding="utf-8").read()
+    fn = src.split("function resultStep()", 1)[1].split("function activeFilterCount()", 1)[0]
+    early = fn.split("return resultHead()", 1)[1].split("var n = resultNumbers()", 1)[0]
+    chk("U1 the incompatible branch still says Attacco diverso and has no CTA card",
+        "Attacco diverso" in early and "sl2-cta" not in early and 'data-fit="0"' in early)
+
+    ctx, page = open_phone(browser)
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    text = page.locator("[data-cta-card='1']").inner_text()
+    eyebrow = page.locator("[data-cta-card='1'] .eyebrow").text_content()
+    chk("U1 a catalogue lens and a body show both rows, Wishlist and RCE, and no mount card",
+        page.locator("[data-cta-kind='lens']").count() == 1
+        and page.locator("[data-cta-kind='body']").count() == 1
+        and page.locator("[data-cta-kind='lens'] [data-act='cta-wish']").count() == 1
+        and page.locator("[data-cta-kind='body'] [data-act='cta-wish']").count() == 1
+        and page.locator("[data-cta-card='1'] a[data-rce='1']").count() == 2
+        and eyebrow.strip() == "Acquisto e wishlist" and "Cerca su RCE" in text
+        and page.locator("[data-ol-card='1']").count() == 1
+        and no_old_cards(page)
+        and "Aggiungi al corredo" not in text, eyebrow)
+    ctx.close()
+
+    ctx, page = open_phone(browser)
+    manual_step2(page)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    chk("U1 a manual focal with a body shows only the body row",
+        page.locator("[data-cta-card='1']").count() == 1
+        and page.locator("[data-cta-kind='lens']").count() == 0
+        and page.locator("[data-cta-kind='body']").count() == 1
+        and no_old_cards(page))
+    ctx.close()
+
+    ctx, page = open_phone(browser)
+    pick_lens(page, "xf 90", LENS)
+    page.locator("[data-act='sensor'][data-id='apsc']").click()
+    see_result(page)
+    chk("U1 a catalogue lens with only a format shows the lens row and no format card",
+        page.locator("[data-cta-kind='lens']").count() == 1
+        and page.locator("[data-cta-kind='body']").count() == 0
+        and no_old_cards(page))
+    ctx.close()
+
+    owned = {"sensorlens.v2": seed_kit(owned=[{"u": LENS}])}
+    ctx, page = open_phone(browser, seed=owned)
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    chk("U1 an owned lens reads Nel corredo and keeps the shop link",
+        page.locator("[data-cta-kind='lens'] [data-cta-state='owned']").inner_text().strip().endswith("Nel corredo")
+        and page.locator("[data-cta-kind='lens'] [data-act='cta-wish']").count() == 0
+        and page.locator("[data-cta-kind='lens'] a[data-rce='1']").count() == 1)
+    ctx.close()
+
+    wished = {"sensorlens.v2": seed_kit(wish=[{"u": LENS}])}
+    ctx, page = open_phone(browser, seed=wished)
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    chk("U1 a wished lens reads Già in wishlist",
+        "Già in wishlist" in page.locator("[data-cta-kind='lens']").inner_text()
+        and page.locator("[data-cta-kind='lens'] [data-act='cta-wish']").count() == 0)
+    ctx.close()
+
+    owned_body = {"sensorlens.v2": seed_kit(), "sensorlens.v2.bodies": bodies_doc([XE3], [])}
+    ctx, page = open_phone(browser, seed=owned_body)
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    chk("U1 an owned body reads Nel corredo and the active body is not treated as wished",
+        page.locator("[data-cta-kind='body'] [data-cta-state='owned']").count() == 1
+        and page.locator("[data-cta-kind='body'] [data-act='cta-wish']").count() == 0
+        and page.locator("[data-cta-kind='body'] a[data-rce='1']").count() == 1)
+    ctx.close()
+
+    wished_body = {"sensorlens.v2": seed_kit(), "sensorlens.v2.bodies": bodies_doc([], [XE3])}
+    ctx, page = open_phone(browser, seed=wished_body)
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    chk("U1 a wished body reads Già in wishlist",
+        "Già in wishlist" in page.locator("[data-cta-kind='body']").inner_text()
+        and page.locator("[data-cta-kind='body'] [data-act='cta-wish']").count() == 0)
+    ctx.close()
+
+    ctx, page = open_phone(browser)
+    manual_step2(page)
+    page.locator("[data-act='sensor'][data-id='apsc']").click()
+    see_result(page)
+    chk("U1 a manual focal with only a format shows no card",
+        page.locator("[data-cta-card='1']").count() == 0 and no_old_cards(page))
+    ctx.close()
+
+    ctx, page = open_phone(browser)
+    pick_lens(page, "7artisans", NO_OL)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    chk("U1 a lens without an OpticalLimits verdict still has the card and no verdict",
+        page.locator("[data-cta-card='1']").count() == 1
+        and page.locator("[data-ol-card='1']").count() == 0
+        and no_old_cards(page))
+    ctx.close()
+
+    ctx, page = open_phone(browser)
+    pick_lens(page, "xf 90", LENS)
+    page.locator("#sl2-cam").fill("A1")
+    page.wait_for_timeout(400)
+    if page.locator("[data-act='scelta-pick']").count():
+        page.locator("[data-act='scelta-pick']").first.click()
+        if page.locator("[data-act='scelta-go']").is_enabled():
+            page.locator("[data-act='scelta-go']").click()
+            page.wait_for_timeout(500)
+    chk("U1 the phone never opens the incompatible result, and that result would have no CTA card",
+        page.locator("#sl2-result[data-fit='0']").count() == 0)
+    ctx.close()
+
+
+def u2(browser):
+    ctx, page = open_phone(browser, seed={"sensorlens.v2": seed_kit(body_id="sony-a7-iv")})
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    before = page.evaluate("() => history.length")
+    body_before = stored_kit(page)["bodyId"]
+    page.locator("[data-cta-kind='lens'] [data-act='cta-wish']").click()
+    page.wait_for_selector("[data-toast='1']")
+    link = page.locator("[data-cta-kind='lens'] a[data-rce='1']")
+    chk("U2 a lens wishlist tap toasts, stays on the result and does not change the active body",
+        "Aggiunto alla wishlist" in page.locator("[data-toast='1']").inner_text()
+        and page.evaluate("() => history.length") == before
+        and page.locator("#sl2-result").count() == 1
+        and stored_kit(page)["bodyId"] == body_before == XE3
+        and "Già in wishlist" in page.locator("[data-cta-kind='lens']").inner_text()
+        and link.get_attribute("target") == "_blank"
+        and "noopener" in (link.get_attribute("rel") or "")
+        and "/scheda-prodotto/" in (link.get_attribute("href") or ""))
+    page.locator("[data-cta-kind='body'] [data-act='cta-wish']").click()
+    page.wait_for_selector("[data-cta-kind='body'] [data-cta-state='wish']")
+    chk("U2 a body wishlist tap adds the body and leaves the active body alone",
+        stored_kit(page)["bodyId"] == XE3
+        and json.loads(stored_bodies(page))["wish"] == [XE3]
+        and page.locator("#sl2-result").count() == 1)
+    ctx.close()
+
+    owned = {"sensorlens.v2": seed_kit(owned=[{"u": LENS}]), "sensorlens.v2.bodies": bodies_doc([XE3], [])}
+    ctx, page = open_phone(browser, seed=owned)
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    chk("U2 the shop link stays when the lens and the body are already saved",
+        page.locator("[data-cta-kind='lens'] a[data-rce='1']").count() == 1
+        and page.locator("[data-cta-kind='body'] a[data-rce='1']").count() == 1)
+    ctx.close()
+
+    ctx = browser.new_context(viewport=PHONE, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers="block")
+    page = ctx.new_page()
+
+    def strip_rce(route):
+        if route.request.resource_type != "document":
+            route.continue_()
+            return
+        body = route.fetch().text()
+        old = '"id":"canon-1000d","b":"Canon","n":"Canon EOS 1000D","u":"/scheda-prodotto/canon-1000d/"'
+        route.fulfill(status=200, content_type="text/html; charset=utf-8", body=body.replace(old, old.replace('"/scheda-prodotto/canon-1000d/"', '""'), 1))
+
+    page.route("**/index.html*", strip_rce)
+    page.goto(ORIGIN + "/index.html?mobile=1", wait_until="load", timeout=30000)
+    page.wait_for_selector("#sl2[data-ready='1']", timeout=20000)
+    manual_step2(page)
+    pick_body(page, "1000D", "canon-1000d")
+    see_result(page)
+    chk("U2 a camera without an RCE path has Wishlist and no shop link",
+        page.locator("[data-cta-kind='body'] [data-act='cta-wish']").count() == 1
+        and page.locator("[data-cta-card='1'] a[data-rce='1']").count() == 0)
+    ctx.close()
+
+
+def colors_of(page):
+    return page.evaluate("""() => {
+      const btn = document.querySelector('#sl2 .sl2-cta .cta.on-card');
+      const card = document.querySelector('#sl2 .sl2-cta');
+      const hero = document.querySelector('#sl2 .sl2-result');
+      const cs = getComputedStyle(btn);
+      return {bg: cs.backgroundColor, color: cs.color, card: getComputedStyle(card).backgroundImage, hero: getComputedStyle(hero).backgroundImage};
+    }""")
+
+
+def u3(browser):
+    for theme in ("light", "dark"):
+        ctx, page = open_phone(browser, seed={"sensorlens.v2": seed_kit(theme=theme)}, dark=(theme == "dark"))
+        pick_lens(page, "xf 90", LENS)
+        pick_body(page, "X-E3", XE3)
+        see_result(page)
+        got = colors_of(page)
+        chk("U3 %s: the controls are white with purple text and the card matches the hero" % theme,
+            got["bg"] == "rgb(255, 255, 255)" and got["color"] == "rgb(79, 58, 214)" and got["card"] == got["hero"], got)
+        ctx.close()
+
+
+def measure_card(page):
+    return page.evaluate("""() => {
+      const card = document.querySelector('#sl2 .sl2-cta');
+      const acts = card.querySelector('.acts');
+      const controls = [...card.querySelectorAll('.cta.on-card')].map(el => {
+        const r = el.getBoundingClientRect();
+        const svg = el.querySelector('svg.i');
+        const sr = svg ? svg.getBoundingClientRect() : null;
+        return {top: r.top, width: r.width, height: r.height, sw: el.scrollWidth, cw: el.clientWidth,
+          icon: sr ? Math.round(sr.width) : null, deco: getComputedStyle(el).textDecorationLine};
+      });
+      return {controls: controls, acts: acts.getBoundingClientRect().width,
+        pageWide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1};
+    }""")
+
+
+def u4(browser):
+    # The repo catalogue has no "Panasonic Lumix DC-S5M2X". The longest body name on the phone is used with the Hasselblad.
+    bodies = [cam_named("H3DII-39"), cam_named("Rebel T5")]
+    for width, viewport in ((390, PHONE), (320, NARROW)):
+        for theme in ("light", "dark"):
+            ctx, page = open_phone(browser, seed={"sensorlens.v2": seed_kit(theme=theme)}, viewport=viewport, dark=(theme == "dark"))
+            manual_step2(page)
+            for cam in bodies:
+                pick_body(page, cam["n"].split()[-1], cam["id"])
+                see_result(page)
+                got = measure_card(page)
+                controls = got["controls"]
+                inside = all(c["sw"] <= c["cw"] + 1 and abs(c["height"] - 44) < 1 and c["icon"] == 18 for c in controls)
+                link = [c for c in controls if c["deco"] == "none"]
+                if width == 390:
+                    laid = len(controls) == 2 and abs(controls[0]["top"] - controls[1]["top"]) < 2 and all(0.4 * got["acts"] < c["width"] < 0.6 * got["acts"] for c in controls)
+                else:
+                    laid = len(controls) == 2 and controls[1]["top"] > controls[0]["top"] + 20 and all(c["width"] > 0.9 * got["acts"] for c in controls)
+                chk("U4 %s %s %s: the controls fit, stay 44px and follow the row" % (width, theme, cam["n"]),
+                    inside and laid and not got["pageWide"] and len(link) == len(controls), got)
+                page.locator("[data-act='back']").click()
+                page.wait_for_selector("#sl2-cam")
+            ctx.close()
+
+
+def u5(browser):
+    ctx, page = open_phone(browser)
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    lens_name = page.locator("[data-cta-kind='lens'] [data-act='cta-open']").inner_text().strip()
+    page.locator("[data-cta-kind='lens'] [data-act='cta-open']").click()
+    page.wait_for_selector(".sl2-sheet[data-sheet-name='detail']")
+    chk("U5 the lens name opens the lens sheet", lens_name in page.locator(".sl2-sheet").inner_text())
+    page.go_back()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    chk("U5 Back closes the lens sheet and the result stays",
+        page.locator("#sl2-result").count() == 1 and page.locator("[data-cta-card='1']").count() == 1)
+    body_name = page.locator("[data-cta-kind='body'] [data-act='cta-open']").inner_text().strip()
+    page.locator("[data-cta-kind='body'] [data-act='cta-open']").click()
+    page.wait_for_selector(".sl2-sheet[data-sheet-name='bodyinfo']")
+    chk("U5 the body name opens the body sheet", body_name in page.locator(".sl2-sheet").inner_text())
+    page.go_back()
+    page.wait_for_selector(".sl2-sheet", state="detached")
+    chk("U5 Back closes the body sheet and the result stays", page.locator("#sl2-result").count() == 1)
+    ctx.close()
+
+
+def u13(browser, ids):
+    extra = XE3
+    wish = [i for i in ids if i != extra][:40]
+    seeded = bodies_doc([], wish)
+    ctx, page = open_phone(browser, seed={"sensorlens.v2": seed_kit(), "sensorlens.v2.bodies": seeded})
+    pick_lens(page, "xf 90", LENS)
+    pick_body(page, "X-E3", XE3)
+    see_result(page)
+    before = page.evaluate("() => history.length")
+    page.locator("[data-cta-kind='body'] [data-act='cta-wish']").click()
+    page.wait_for_selector("[data-toast='1']")
+    chk("U13 a full body wishlist refuses the Result button and changes nothing",
+        "Lista piena: massimo 40 corpi" in page.locator("[data-toast='1']").inner_text()
+        and page.evaluate("() => history.length") == before
+        and page.locator("#sl2-result").count() == 1
+        and stored_bodies(page) == seeded
+        and page.locator("[data-cta-kind='body'] [data-act='cta-wish']").count() == 1)
+    ctx.close()
 
 
 if __name__ == "__main__":

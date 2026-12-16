@@ -12,6 +12,8 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ### Added
 
+- The Result page has one card, Acquisto e wishlist, with a Wishlist control and a Cerca su RCE link for the chosen lens and the chosen body.
+- Camera bodies appear in their own sections of the kit and the wishlist, above the lenses. The body sheet has the same actions as a lens sheet.
 - Camera bodies are stored in their own localStorage key `sensorlens.v2.bodies` (owned and wishlist ids only). The key is written only when a list is not empty. A backup file includes that document last, and only then.
 - `scripts/check-live-catalogue.py` reads catalogue stamps and counts, and fails when a stamp or a count goes backward.
 - A deploy guard pins every line of `docs/DEPLOY.md` so a command cannot be added without an allowlist change.
@@ -19,6 +21,8 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 ### Changed
 
 - `docs/DEPLOY.md` no longer tells an operator to copy the whole site tree, the catalogues, the photo folders or `.well-known` over the live server. A rollback to 2.3.0 restores `sw.js` first (section 4.4).
+- The body sheet says Cerca su RCE, and the price reads RCE oggi. Elimina on the active body card removes that body from the owned list and clears it as the active body.
+- The Result page no longer shows the mount card or the format card.
 
 ### Fixed
 

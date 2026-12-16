@@ -1555,6 +1555,33 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function olBadge(logoSrc) {
     return '<span class="ollogo">' + (logoSrc ? '<img alt="OpticalLimits" src="' + esc(logoSrc) + '">' : '<span class="olw">Optical<i>Limits</i></span>') + "</span>";
   }
+  function ctaWishControl(kind, id, owned, wished) {
+    if (owned) return '<span class="cta-state" data-cta-state="owned">' + icon(I.check) + "Nel corredo</span>";
+    if (wished) return '<span class="cta-state" data-cta-state="wish">' + icon(I.heart) + "Già in wishlist</span>";
+    return '<button type="button" class="cta on-card" data-act="cta-wish" data-kind="' + kind + '" data-id="' + esc(id) + '">' + icon(I.heart) + "Wishlist</button>";
+  }
+  function ctaRow(kind, item) {
+    var id = kind === "lens" ? item.u : item.id;
+    var owned = kind === "lens" ? hasRef(kit.owned, item) : bodyOwned(id);
+    var wished = kind === "lens" ? hasRef(kit.wish, item) : bodyWished(id);
+    var price = L.priceLabel(item.p);
+    var name = kind === "lens" ? shortLens(item) : item.n;
+    var thumb = kind === "lens" ? lensThumb(item) : (item.img ? '<span class="lth"><img alt="" src="' + esc(item.img) + '"></span>' : '<span class="lth ic">' + icon(I.cam) + "</span>");
+    var rce = item.u && String(item.u).indexOf("/scheda-prodotto/") === 0
+      ? '<a class="cta on-card" data-rce="1" href="' + esc(L.rceUrl(item.u)) + '" target="_blank" rel="noopener noreferrer">' + icon(I.ext) + "Cerca su RCE</a>"
+      : "";
+    return '<div class="ctr" data-cta-kind="' + kind + '" data-id="' + esc(id) + '">' + thumb +
+      '<div class="nm"><button type="button" data-act="cta-open" data-kind="' + kind + '" data-id="' + esc(id) + '">' + esc(name) + "</button>" +
+      (price ? '<p class="price">' + esc(price) + "</p>" : "") + "</div>" +
+      '<div class="acts">' + ctaWishControl(kind, id, owned, wished) + rce + "</div></div>";
+  }
+  function ctaCard(lens, cam) {
+    var rows = "";
+    if (lens && lens.u) rows += ctaRow("lens", lens);
+    if (cam) rows += ctaRow("body", cam);
+    if (!rows) return "";
+    return '<section class="sl2-cta" data-cta-card="1"><p class="eyebrow">Acquisto e wishlist</p>' + rows + "</section>";
+  }
   function resultStep() {
     var lens = currentLens();
     var b = calcCam();
@@ -1588,7 +1615,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         '<div class="hd">' + olBadge(logoSrc) + '<span class="olt">Giudizio</span></div><div class="bars">' + bars + "</div></div>" +
         '<div class="more">' + (v.label ? '<span class="chip">' + icon(I.star) + esc(v.label) + "</span>" : "<span></span>") +
         '<button type="button" class="tapmore" data-act="sheet" data-sheet="ol">Approfondisci ' + icon(I.chev) + "</button></div></section>" : "") +
-      (b ? '<section class="card comp"><span class="t"><small>Attacco ' + esc(mountName()) + '</small><b>' + icon(I.check) + "Compatibile con " + esc(shortName(b)) + '</b></span><span class="brandpill">' + brandMark(b.b, 13) + "</span></section>" : (fmt ? '<section class="card comp"><span class="t"><small>Formato</small><b>' + icon(I.check) + "Formato " + esc(fmt.name) + "</b></span></section>" : "")) +
+      ctaCard(lens, b) +
       '<div class="learn"><button type="button" class="lc" data-act="guide" data-guide="blur"><span class="h">' + icon(I.blur) + icon(I.chev) + "</span><b>Perché cambia lo sfocato?</b></button>" +
       '<button type="button" class="lc" data-act="guide" data-guide="crop"><span class="h">' + icon(I.frames) + icon(I.chev) + "</span><b>Cos'è il crop factor?</b></button></div>";
   }
@@ -3863,6 +3890,34 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       S.genre = "";
       if (S.tab === "esplora" && !S.sheet && !S.sub) render();
       else goTab("esplora");
+      return;
+    }
+    if (act === "cta-open") {
+      var ctaKind = btn.getAttribute("data-kind");
+      var ctaId = btn.getAttribute("data-id");
+      if (ctaKind === "lens") {
+        S.detailU = ctaId;
+        openSheet("detail");
+      } else if (ctaKind === "body" && knownBody(ctaId)) {
+        S.bodyInfo = ctaId;
+        openSheet("bodyinfo");
+      }
+      return;
+    }
+    if (act === "cta-wish") {
+      var wishKind = btn.getAttribute("data-kind");
+      var wishId = btn.getAttribute("data-id");
+      if (wishKind === "body") {
+        var wishRes = addWishBody(wishId);
+        if (wishRes === "full") { showToast("Lista piena: massimo 40 corpi"); return; }
+        if (wishRes === "added") showToast("Aggiunto alla wishlist");
+        else render();
+        return;
+      }
+      var wishLens = ownGet(lensByU, wishId);
+      if (!wishLens || hasRef(kit.owned, wishLens) || hasRef(kit.wish, wishLens)) { render(); return; }
+      addWish(wishId);
+      showToast("Aggiunto alla wishlist");
       return;
     }
     if (act === "body-use") {
