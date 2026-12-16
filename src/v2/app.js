@@ -435,6 +435,25 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     } catch (e) {}
     render();
   }
+  function downloadText(text, filename) {
+    try {
+      var blob = new Blob([text], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+    } catch (e) {}
+  }
+  function backupFileName() {
+    var now = new Date();
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    return "sensorlens-corredo-" + now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate()) + ".json";
+  }
   function holdPrompt() {
     if (copyIsSafe()) return "Ricominciare con un corredo vuoto? La copia illeggibile resta sul telefono.";
     return "Hai salvato il file esportato? L'originale verrà cancellato.";
@@ -2572,6 +2591,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       (S.backupError ? '<div class="sl2-warn" data-backup-error="1">' + esc(S.backupError) + "</div>" : "") +
       "<textarea class=\"sl2-box\" id=\"sl2-backup\" readonly>" + esc(backupJson()) + "</textarea>" +
       '<div class="sl2-sbar"><button type="button" class="cta" data-act="copy-backup">' + (S.copied === "json" ? "Copiato!" : "Copia JSON") + "</button>" +
+      '<button type="button" class="cta ghost" data-act="save-backup">' + icon(I.down) + "Salva file</button>" +
       '<div class="row2"><label>' + icon(I.up) + 'Importa backup<input id="sl2-kit-file" type="file" accept="application/json,.json" hidden></label>' +
       '<button type="button" data-act="reset">' + icon(I.x) + "Azzera corredo</button></div></div>";
   }
@@ -4096,6 +4116,11 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           if (S.copied === "json") { S.copied = ""; render(); }
         }, 1600);
       });
+      return;
+    }
+    if (act === "save-backup") {
+      var saved = holdStores && heldRaw ? heldRaw : backupJson();
+      downloadText(saved, backupFileName());
       return;
     }
     if (act === "ignore") {
