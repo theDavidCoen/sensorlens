@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2.4.0 phone UI at 390x844, plus a desktop regression of the classic page.
+"""2.5.0 phone UI at 390x844, plus a desktop regression of the classic page.
 
 The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
 This file derives the origin from that URL and opts in with ?mobile=1.
@@ -1559,11 +1559,11 @@ with sync_playwright() as p:
     chk("the about sheet shows the name, the claim and the shared version",
         "SensorLens" in about_text and "3 tocchi" in about_text and ("Versione " + ver) in about_text, about_text[:240])
     sw_src = open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()
-    chk("the about version matches sw.js, the cache is sensorlens-v2-5, and the 2.2.0 comment is gone",
+    chk("the about version matches sw.js, the cache is sensorlens-v2-6, and the 2.2.0 comment is gone",
         ('const APP_VERSION = "%s";' % ver) in sw_src
-        and 'const VERSION = "sensorlens-v2-5";' in sw_src
+        and 'const VERSION = "sensorlens-v2-6";' in sw_src
         and "(2.2.0)" not in sw_src
-        and ver == "2.4.0", ver)
+        and ver == "2.5.0", ver)
     link_info = ap.evaluate("""() => [...document.querySelectorAll('[data-about] a')].map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target')}))""")
     chk("about links use rel=noopener",
         link_info[0]["href"] == "https://github.com/theDavidCoen/sensorlens"

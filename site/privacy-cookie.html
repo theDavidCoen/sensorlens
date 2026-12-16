@@ -134,6 +134,9 @@ footer{max-width:68ch;margin:0 auto;padding:0 22px 48px;color:var(--mut);font-si
     lo stesso indirizzo già indicato su <a href="https://davidcoen.it/">davidcoen.it</a>.
     Per il codice e le segnalazioni: <a href="https://github.com/theDavidCoen/sensorlens">github.com/theDavidCoen/sensorlens</a>.</p>
 
+  <h2>App Android</h2>
+  <p>App Android, dalla versione 2.5.0 (16 dicembre 2026). L'app tiene il corredo e le preferenze solo sul telefono e li esclude dal backup di Google. Chiede al server di SensorLens gli elenchi pubblici di obiettivi e fotocamere e le foto, con richieste HTTPS semplici che non portano cookie, account, identificativo pubblicitario né dati personali. Come per ogni visita, il server web (nginx) annota quelle richieste nel formato combined, con indirizzo IP, orario, percorso, stato, byte, referer e user agent (per l'app lo user agent è SensorLensApp/2.5.0), e il server di origine dietro nginx non registra lo user agent. Se la richiesta passa da Cloudflare, l'indirizzo del visitatore può restare nascosto dietro il nodo. I registri di nginx ruotano ogni giorno e restano per circa 15 giorni. Non ci sono cookie, pubblicità né analisi. L'app funziona anche senza rete, dall'ultima copia scaricata. Le statistiche del sito, ricavate dagli stessi registri, usano indirizzi IP resi anonimi (l'ultima parte è azzerata), anche per i dati passati.</p>
+
   <p class="upd">Ultimo aggiornamento: 25 novembre 2026. Integrazione del 4 dicembre 2026: nessun account, corredo sul telefono, copie illeggibili, hosting e collegamento al codice. Integrazione dell'8 dicembre 2026: condivisione senza link allo store, corpo o formato nel calcolo, immagine di riepilogo per la borsa e per il quiz. Integrazione del 15 dicembre 2026: la chiave sensorlens.v2.bodies non lascia il telefono ed è nel file di backup.</p>
 </main>
 <footer>
