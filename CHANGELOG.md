@@ -8,6 +8,18 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-16
+
+### Added
+
+- Standalone Android app, package `it.sensorlens.app`, versionCode 2. It shows the bundled site in the system WebView and works offline. A kit stored by the previous Chrome packaging is not migrated.
+
+### Changed
+
+- Page version 2.5.0. Service worker cache `sensorlens-v2-6`.
+- Privacy page: one paragraph on what the Android app requests and what the server log keeps.
+- Play packaging notes move from the Trusted Web Activity checklist to the Android app runbook.
+
 ## [2.4.0] - 2026-12-15
 
 ### Added

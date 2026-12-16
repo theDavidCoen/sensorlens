@@ -44,3 +44,12 @@ tools/resolving-power/coverage.json
 tools/resolving-power/uncovered.json
 tools/resolving-power/uncovered-snapshot.json
 /.build/
+
+# Android app (WMSE-25). The Gradle project itself stays tracked.
+*.jks
+*.keystore
+*.aab
+*.apk
+/android/.gradle/
+/android/**/build/
+/android/local.properties
