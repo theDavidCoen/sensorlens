@@ -40,6 +40,7 @@ run test_v2_bodies_ui python3 "$REPO/tests/v2/test_v2_bodies_ui.py"
 run test_v2_mobile    python3 "$REPO/tests/v2/test_v2_mobile.py"        # 2.5.0: mobile PWA at 390x844, desktop regression
 run test_v2_live_catalogue python3 "$REPO/tests/v2/test_v2_live_catalogue.py" # 2.5.0: phone UI observes the classic catalogue fetches
 run test_v2_backup_file python3 "$REPO/tests/v2/test_v2_backup_file.py" # 2.5.0: Salva file writes the backup text
+run test_android_assets python3 "$REPO/tests/android/test_android_assets.py" # 2.5.0: Android bundle allowlist
 
 # 2) PWA behind the simulated nginx vhost (allowlist + headers from deploy/nginx) on local HTTPS.
 #    The public host comes from site/manifest.webmanifest "id" (or SITE_ORIGIN).
