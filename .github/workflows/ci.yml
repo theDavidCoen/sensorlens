@@ -9,7 +9,9 @@ permissions:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is Ubuntu 26.04. Playwright 1.65 install-deps still asks
+    # for font packages that image does not ship, so the job stays on 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
