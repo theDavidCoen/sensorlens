@@ -3,6 +3,7 @@
 import os
 import re
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,6 +47,10 @@ def android_attr(el, name):
     return el.get("{%s}%s" % (NS["a"], name))
 
 
+def removed(el):
+    return el.get("{http://schemas.android.com/tools}node") == "remove"
+
+
 def read(rel):
     with open(os.path.join(REPO, rel), encoding="utf-8") as fh:
         return fh.read()
@@ -63,7 +68,7 @@ def gradle_text():
 
 def main():
     manifest = ET.parse(os.path.join(ANDROID, "app/src/main/AndroidManifest.xml")).getroot()
-    perms = [android_attr(el, "name") for el in manifest.findall("uses-permission")]
+    perms = [android_attr(el, "name") for el in manifest.findall("uses-permission") if not removed(el)]
     chk("only INTERNET permission", perms == ["android.permission.INTERNET"], perms)
     chk("no queries element", manifest.find("queries") is None and "QUERY_ALL_PACKAGES" not in ET.tostring(manifest, encoding="unicode"))
     app = manifest.find("application")
@@ -75,8 +80,8 @@ def main():
         if android_attr(el, "name") == "android.webkit.WebView.EnableSafeBrowsing"
     ]
     chk("Safe Browsing meta-data is false", len(safe) == 1 and android_attr(safe[0], "value") == "false", safe)
-    activities = app.findall("activity")
-    exported = [el for el in list(app) if android_attr(el, "exported") == "true"]
+    activities = [el for el in app.findall("activity") if not removed(el)]
+    exported = [el for el in list(app) if android_attr(el, "exported") == "true" and not removed(el)]
     chk("one exported component and it is MainActivity",
         len(exported) == 1 and exported[0].tag == "activity" and android_attr(exported[0], "name") == ".MainActivity")
     filters = []
@@ -87,10 +92,13 @@ def main():
             filters.append((actions, cats))
     chk("only the launcher filter",
         filters == [(["android.intent.action.MAIN"], ["android.intent.category.LAUNCHER"])], filters)
-    names = [android_attr(el, "name") for el in list(app) if el.tag in ("activity", "receiver", "provider", "service")]
+    names = [
+        android_attr(el, "name") for el in list(app)
+        if el.tag in ("activity", "receiver", "provider", "service") and not removed(el)
+    ]
     chk("components are the activity, the receiver and the provider",
         names == [".MainActivity", ".ShareResultReceiver", "androidx.core.content.FileProvider"], names)
-    recv = app.find("receiver")
+    recv = next(el for el in app.findall("receiver") if not removed(el))
     chk("share receiver is not exported", android_attr(recv, "exported") == "false" and android_attr(recv, "name") == ".ShareResultReceiver")
     prov = app.find("provider")
     chk("provider is not exported and grants uri permissions",
@@ -210,6 +218,65 @@ def main():
         chk("privacy still says %s" % phrase, phrase in privacy)
     chk("privacy has the Android paragraph", "App Android" in privacy and "circa 15 giorni" in privacy and "SensorLensApp/2.5.0" in privacy)
     chk("privacy date sentence stays", "Ultimo aggiornamento: 25 novembre 2026." in privacy)
+
+    smoke_dir = os.path.join(ANDROID, "app/src/androidTest/java/it/sensorlens/app/smoke")
+    full_dir = os.path.join(ANDROID, "app/src/androidTest/java/it/sensorlens/app/full")
+    smoke_files = []
+    full_files = []
+    for base, bucket in ((smoke_dir, smoke_files), (full_dir, full_files)):
+        for dirpath, _, filenames in os.walk(base):
+            for name in filenames:
+                if name.endswith(".kt"):
+                    bucket.append(os.path.join(dirpath, name))
+    chk("smoke and full androidTest packages exist", bool(smoke_files) and bool(full_files), (smoke_files, full_files))
+    import_re = re.compile(r"^\s*import\s+it\.sensorlens\.app\.(\S+)")
+    bad_imports = []
+    for path in smoke_files:
+        for lineno, line in enumerate(open(path, encoding="utf-8"), 1):
+            match = import_re.match(line)
+            if not match:
+                continue
+            top = match.group(1).split(".")[0]
+            if top not in ("R", "BuildConfig"):
+                bad_imports.append("%s:%s %s" % (os.path.basename(path), lineno, line.strip()))
+    chk("smoke imports only R or BuildConfig from the app", bad_imports == [], bad_imports)
+    declared = []
+    for path in full_files:
+        if re.search(r"package\s+it\.sensorlens\.app\.smoke\b", open(path, encoding="utf-8").read()):
+            declared.append(path)
+    chk("full does not declare the smoke package", declared == [], declared)
+    chk("runner argument selects the smoke package", 'testInstrumentationRunnerArguments["package"] = "it.sensorlens.app.smoke"' in gradle)
+    chk("runner argument excludes the smoke package", 'testInstrumentationRunnerArguments["notPackage"] = "it.sensorlens.app.smoke"' in gradle)
+    origin = "https://127.0.0.1:" + "8443"
+    origin_hits = []
+    android_test = os.path.join(ANDROID, "app/src/androidTest")
+    for dirpath, _, filenames in os.walk(android_test):
+        for name in filenames:
+            full = os.path.join(dirpath, name)
+            try:
+                text = open(full, encoding="utf-8").read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            if origin in text and (os.sep + "full" + os.sep) not in full:
+                origin_hits.append(os.path.relpath(full, REPO))
+    chk("loopback origin literal stays inside the full androidTest package", origin_hits == [], origin_hits)
+
+    cert_proc = subprocess.run([sys.executable, os.path.join(HERE, "filter_sockets.py"), "--self-test"], cwd=REPO)
+    chk("socket filter self-test", cert_proc.returncode == 0, cert_proc.returncode)
+    server_proc = subprocess.run([sys.executable, os.path.join(HERE, "catalogue_test_server.py"), "--self-test"], cwd=REPO)
+    chk("catalogue server self-test", server_proc.returncode == 0, server_proc.returncode)
+    ci = read(".github/workflows/ci.yml")
+    chk("android-build and android-emulator jobs", "\n  android-build:" in ci and "\n  android-emulator:" in ci)
+    chk("unsigned bundle artifact name", "sensorlens-2.5.0-unsigned-aab" in ci)
+    for action in (
+        "actions/setup-java@",
+        "gradle/actions/wrapper-validation@",
+        "gradle/actions/setup-gradle@",
+        "reactivecircus/android-emulator-runner@",
+        "actions/upload-artifact@",
+    ):
+        pins = re.findall(re.escape(action) + r"([0-9a-f]{40})", ci)
+        chk("sha pin %s" % action, bool(pins), action)
 
     print("\n%d PASS, %d FAIL" % (len(OK), len(FAIL)))
     return 1 if FAIL else 0
