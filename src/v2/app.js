@@ -2867,6 +2867,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       var recapBtn = root.querySelector(".sl2-recap [data-act='recap-copy-text']");
       if (recapBtn) recapBtn.focus();
     }
+    if (!applyingCat && (pendingLens || pendingCam) && catalogueIdle()) applyPending();
   }
   function refFrom(el) {
     var u = el.getAttribute("data-u");
@@ -4518,6 +4519,102 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     S.sheet = null;
     render();
   }
+
+  var catMeta = { lens: { upd: "", n: 0 }, cam: { upd: "", n: 0 } };
+  var pendingLens = null;
+  var pendingCam = null;
+  var applyingCat = false;
+  function ingestLenses(db) {
+    var next = (db && db.lenses) || [];
+    var map = Object.create(null);
+    next.forEach(function (lens) {
+      if (lens && typeof lens.u === "string" && lens.u !== "__proto__") map[lens.u] = lens;
+    });
+    lenses = next;
+    lensByU = map;
+    catMeta.lens = { upd: db && typeof db.updated_at === "string" ? db.updated_at : "", n: next.length };
+  }
+  function ingestCameras(db) {
+    var raw = (db && db.cameras) || [];
+    var next = raw.filter(function (c) {
+      return c && c.st === "ok" && c.sw && c.sh && typeof c.id === "string" && typeof c.n === "string";
+    });
+    var map = Object.create(null);
+    next.forEach(function (c) {
+      if (/^[a-z0-9-]{1,60}$/.test(c.id)) map[c.id] = c;
+    });
+    cameras = next;
+    camById = map;
+    catMeta.cam = { upd: db && typeof db.updated_at === "string" ? db.updated_at : "", n: raw.length };
+  }
+  function stampMs(s) {
+    if (typeof s !== "string" || !s) return NaN;
+    return Date.parse(s);
+  }
+  function acceptLenses(d) {
+    if (!d || !Array.isArray(d.lenses) || d.lenses.length < 100) return false;
+    var upd = typeof d.updated_at === "string" ? d.updated_at : "";
+    if (upd === catMeta.lens.upd && d.lenses.length === catMeta.lens.n) return false;
+    var a = stampMs(catMeta.lens.upd);
+    var b = stampMs(upd);
+    if (a === a && b === b && b < a) return false;
+    return true;
+  }
+  function acceptCameras(d) {
+    if (!d || !Array.isArray(d.cameras) || d.cameras.length < 20) return false;
+    var upd = typeof d.updated_at === "string" ? d.updated_at : "";
+    if (upd === catMeta.cam.upd) return false;
+    var a = stampMs(catMeta.cam.upd);
+    var b = stampMs(upd);
+    if (a === a && b === b && b < a) return false;
+    return true;
+  }
+  function catalogueIdle() {
+    var ae = document.activeElement;
+    var handFocus = !!(ae && (ae.id === "sl2-hand-f" || ae.id === "sl2-hand-a"));
+    return !S.sheet && !S.quiz && !S.success && !S.recap && !S.shareText && !S.holdAsk &&
+      !S.handOpen && handDrag === null && S.sub !== "match" && !handFocus &&
+      !(S.tab === "calcola" && S.step >= 2);
+  }
+  function applyPending() {
+    if (applyingCat) return;
+    if (!pendingLens && !pendingCam) return;
+    if (!catalogueIdle()) return;
+    applyingCat = true;
+    var lensDoc = pendingLens;
+    var camDoc = pendingCam;
+    pendingLens = null;
+    pendingCam = null;
+    if (lensDoc) ingestLenses(lensDoc);
+    if (camDoc) ingestCameras(camDoc);
+    if (kit && kit.bodyId && !knownBody(kit.bodyId)) kit.bodyId = null;
+    if (S.calc && S.calc.lensU && !lensByU[S.calc.lensU]) S.calc.lensU = null;
+    S.holdScroll = true;
+    render();
+    applyingCat = false;
+  }
+  function takeCatalogue(item) {
+    if (!item || !item.body) return;
+    if (item.file === "lenses") {
+      if (acceptLenses(item.body)) pendingLens = item.body;
+    } else if (item.file === "cameras") {
+      if (acceptCameras(item.body)) pendingCam = item.body;
+    }
+  }
+  function bindCatalogue() {
+    var box = window.__sl2cat;
+    if (!box) return;
+    var draining = true;
+    box.on = function (item) {
+      takeCatalogue(item);
+      if (!draining) applyPending();
+    };
+    var queued = box.q.splice(0, box.q.length);
+    for (var qi = 0; qi < queued.length; qi++) takeCatalogue(queued[qi]);
+    draining = false;
+    applyPending();
+  }
+
   function boot() {
     var dbL = readJson("lensdb");
     var dbC = readJson("camdb");
@@ -4526,14 +4623,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     Object.keys(rawVerdicts).forEach(function (k) {
       if (k && k !== "__proto__" && k !== "constructor" && k !== "prototype") verdicts[k] = rawVerdicts[k];
     });
-    lenses = (dbL && dbL.lenses) || [];
-    cameras = ((dbC && dbC.cameras) || []).filter(function (c) { return c && c.st === "ok" && c.sw && c.sh && typeof c.id === "string" && typeof c.n === "string"; });
-    lenses.forEach(function (lens) {
-      if (lens && typeof lens.u === "string" && lens.u !== "__proto__") lensByU[lens.u] = lens;
-    });
-    cameras.forEach(function (c) {
-      if (/^[a-z0-9-]{1,60}$/.test(c.id)) camById[c.id] = c;
-    });
+    ingestLenses(dbL);
+    ingestCameras(dbC);
     var params = new URLSearchParams(location.search);
     var tab = params.get("tab");
     if (tab === "calcola" || tab === "esplora" || tab === "corredo" || tab === "guida") S.tab = tab;
@@ -4633,6 +4724,8 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       render();
     });
     render();
+    if (window.__sl2holdBind) window.__sl2releaseBind = bindCatalogue;
+    else bindCatalogue();
     if (!parsedOk) {
       loadIdb().then(function (fromDb) {
         if (!fromDb) return;
