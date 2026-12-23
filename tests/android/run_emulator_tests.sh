@@ -3,6 +3,9 @@
 # adb reverse. Smoke tests run afterwards, in airplane mode, and take no socket sample.
 set -uo pipefail
 cd "${GITHUB_WORKSPACE:-$(pwd)}"
+if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/platform-tools/adb" ]; then
+  export PATH="$ANDROID_HOME/platform-tools:$PATH"
+fi
 EVIDENCE="${EVIDENCE_DIR:-$RUNNER_TEMP/emulator-evidence}"
 mkdir -p "$EVIDENCE"
 STATUS=0

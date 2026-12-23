@@ -142,9 +142,10 @@ jobs:
         run: |
           # AGP 9.5.3 default build-tools for compileSdk 36 is 36.0.0.
           if [ -z "${ANDROID_HOME:-}" ] && [ -d /usr/local/lib/android/sdk ]; then
-            echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
             ANDROID_HOME=/usr/local/lib/android/sdk
           fi
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKM" ]; then
             SDKM=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort | tail -1)
@@ -161,14 +162,20 @@ jobs:
       - name: Test certificates and catalogue server
         run: |
           bash tests/android/make_test_certs.sh "$RUNNER_TEMP/certs"
-          echo "TEST_CA_PEM=$RUNNER_TEMP/certs/ca.pem" >> "$GITHUB_ENV"
-          echo "CATALOGUE_CERT=$RUNNER_TEMP/certs/cert.pem" >> "$GITHUB_ENV"
-          echo "CATALOGUE_KEY=$RUNNER_TEMP/certs/key.pem" >> "$GITHUB_ENV"
-          echo "CATALOGUE_LOG=$RUNNER_TEMP/catalogue-requests.log" >> "$GITHUB_ENV"
-          echo "EVIDENCE_DIR=$RUNNER_TEMP/emulator-evidence" >> "$GITHUB_ENV"
+          # GITHUB_ENV is visible only to later steps. Export here so this shell can start the server.
+          export TEST_CA_PEM="$RUNNER_TEMP/certs/ca.pem"
+          export CATALOGUE_CERT="$RUNNER_TEMP/certs/cert.pem"
+          export CATALOGUE_KEY="$RUNNER_TEMP/certs/key.pem"
+          export CATALOGUE_LOG="$RUNNER_TEMP/catalogue-requests.log"
+          export EVIDENCE_DIR="$RUNNER_TEMP/emulator-evidence"
+          echo "TEST_CA_PEM=$TEST_CA_PEM" >> "$GITHUB_ENV"
+          echo "CATALOGUE_CERT=$CATALOGUE_CERT" >> "$GITHUB_ENV"
+          echo "CATALOGUE_KEY=$CATALOGUE_KEY" >> "$GITHUB_ENV"
+          echo "CATALOGUE_LOG=$CATALOGUE_LOG" >> "$GITHUB_ENV"
+          echo "EVIDENCE_DIR=$EVIDENCE_DIR" >> "$GITHUB_ENV"
           python3 tests/android/catalogue_test_server.py > "$RUNNER_TEMP/catalogue-server.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/catalogue.pid"
-          python3 - <<'PY'
+          if ! python3 - <<'PY'
           import time, urllib.request
           last = None
           for _ in range(20):
@@ -181,6 +188,11 @@ jobs:
           else:
               raise SystemExit("catalogue control port did not answer: %s" % last)
           PY
+          then
+            echo "catalogue-server.log:"
+            cat "$RUNNER_TEMP/catalogue-server.log" || true
+            exit 1
+          fi
 
       # reactivecircus/android-emulator-runner v2.38.0
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
@@ -204,7 +216,13 @@ jobs:
           if [ -d android/app/build/reports/androidTests/connected ]; then
             cp -a android/app/build/reports/androidTests/connected "$RUNNER_TEMP/emulator-evidence/reports"
           fi
-          adb logcat -d > "$RUNNER_TEMP/emulator-evidence/logcat.txt" || true
+          if [ -f "$RUNNER_TEMP/catalogue-server.log" ]; then
+            cp -f "$RUNNER_TEMP/catalogue-server.log" "$RUNNER_TEMP/emulator-evidence/catalogue-server.log"
+          fi
+          ADB="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools/adb"
+          if [ -x "$ADB" ]; then
+            "$ADB" logcat -d > "$RUNNER_TEMP/emulator-evidence/logcat.txt" || true
+          fi
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
