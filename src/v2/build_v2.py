@@ -36,6 +36,46 @@ BOOT = """(function(){
     }
     if(!on)return;
     document.documentElement.classList.add("sl2");
+    window.__sl2cat={q:[],on:null,etag:{}};
+    var sl2note=function(url,res){
+      try{
+        if(!res||!res.ok||typeof res.clone!=="function")return;
+        var u=new URL(url,location.href);
+        if(u.origin!==location.origin)return;
+        var path=u.pathname;
+        var file=null;
+        if(path.slice(-12)==="/lenses.json")file="lenses";
+        else if(path.slice(-16)==="/fotocamere.json")file="cameras";
+        if(!file)return;
+        var tag="";
+        try{tag=res.headers&&res.headers.get?(res.headers.get("ETag")||""):"";}catch(e){tag="";}
+        var box=window.__sl2cat;
+        if(box.etag[file]===tag)return;
+        box.etag[file]=tag;
+        res.clone().json().then(function(body){
+          var item={file:file,body:body};
+          box.q.push(item);
+          if(typeof box.on!=="function")window.__sl2queued=(window.__sl2queued||0)+1;
+          if(typeof box.on==="function")box.on(item);
+        },function(){});
+      }catch(e){}
+    };
+    if(typeof window.fetch==="function"){
+      var sl2fetch=window.fetch;
+      window.fetch=function(){
+        var args=arguments;
+        var url="";
+        try{url=(args[0]&&args[0].url)?String(args[0].url):String(args[0]||"");}catch(e){url="";}
+        var pending;
+        try{pending=sl2fetch.apply(this,args);}catch(e){return Promise.reject(e);}
+        try{
+          if(pending&&typeof pending.then==="function"){
+            pending.then(function(res){try{sl2note(url,res);}catch(e2){}},function(){});
+          }
+        }catch(e3){}
+        return pending;
+      };
+    }
     var theme="light";
     try{
       var raw=localStorage.getItem("sensorlens.v2");

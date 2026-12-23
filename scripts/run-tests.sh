@@ -34,10 +34,15 @@ run test_v9m_favicon  python3 "$REPO/tests/v9m/test_v9m_favicon.py"    # 0.14.2:
 run test_v9m_canonical python3 "$REPO/tests/v9m/test_v9m_canonical.py"   # 0.15.0: canonical https://www.sensorlens.it/
 run test_v9n          python3 "$REPO/tests/v9n/test_v9n.py"             # 0.16.0: OpticalLimits judgement on the lens card
 run test_v9o          python3 "$REPO/tests/v9o/test_v9o.py"             # 0.17.0: judgement in the quick result, APS-C logos by mount
-run test_v2_logic     python3 "$REPO/tests/v2/test_v2_logic.py"         # 2.4.0: crop, coverage, EXIF match, kit persistence
+run test_v2_logic     python3 "$REPO/tests/v2/test_v2_logic.py"         # 2.5.0: crop, coverage, EXIF match, kit persistence
 run test_v2_bodies_store python3 "$REPO/tests/v2/test_v2_bodies_store.py"
 run test_v2_bodies_ui python3 "$REPO/tests/v2/test_v2_bodies_ui.py"
-run test_v2_mobile    python3 "$REPO/tests/v2/test_v2_mobile.py"        # 2.4.0: mobile PWA at 390x844, desktop regression
+run test_v2_mobile    python3 "$REPO/tests/v2/test_v2_mobile.py"        # 2.5.0: mobile PWA at 390x844, desktop regression
+run test_v2_live_catalogue python3 "$REPO/tests/v2/test_v2_live_catalogue.py" # 2.5.0: phone UI observes the classic catalogue fetches
+run test_v2_backup_file python3 "$REPO/tests/v2/test_v2_backup_file.py" # 2.5.0: Salva file writes the backup text
+run test_android_static python3 "$REPO/tests/android/test_android_static.py" # 2.5.0: manifest, versions, cache gate
+run test_android_assets python3 "$REPO/tests/android/test_android_assets.py" # 2.5.0: Android bundle allowlist
+run test_android_web    python3 "$REPO/tests/android/test_android_web.py"    # 2.5.0: page under the shell conditions
 
 # 2) PWA behind the simulated nginx vhost (allowlist + headers from deploy/nginx) on local HTTPS.
 #    The public host comes from site/manifest.webmanifest "id" (or SITE_ORIGIN).
