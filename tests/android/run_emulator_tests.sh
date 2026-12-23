@@ -16,12 +16,34 @@ adb reverse tcp:8444 tcp:8444
 # executeShellCommand runs the first word directly. The control helper is a script.
 adb push tests/android/catalogue_control.sh /data/local/tmp/sensorlens-catalogue-control.sh
 adb shell chmod 755 /data/local/tmp/sensorlens-catalogue-control.sh
-adb shell rm -f /data/local/tmp/sensorlens-control.log
+adb shell rm -f /data/local/tmp/sensorlens-control.log /data/local/tmp/sensorlens-control-trace.txt
 adb reverse --list || true
+# The host must still answer before the device probe. A dead server and a
+# broken reverse both look like an empty device response.
+python3 - <<'PY' > "$EVIDENCE/control-host.txt" 2>&1 || true
+import urllib.request
+print(urllib.request.urlopen("http://127.0.0.1:8444/status", timeout=2).read().decode())
+PY
+adb shell echo probe-ok > "$EVIDENCE/shell-echo.txt" 2> "$EVIDENCE/shell-echo.err" || true
 # Prove the shell uid can reach the control port before the long Gradle run.
-PROBE=$(adb shell /system/bin/sh /data/local/tmp/sensorlens-catalogue-control.sh /status || true)
-printf '%s\n' "$PROBE" | tee "$EVIDENCE/control-probe.txt"
-if ! printf '%s\n' "$PROBE" | grep -q '"listening"'; then
+set +e
+adb shell /system/bin/sh /data/local/tmp/sensorlens-catalogue-control.sh /status \
+  > "$EVIDENCE/control-probe.txt" 2> "$EVIDENCE/control-probe.err"
+PROBE_RC=$?
+adb pull /data/local/tmp/sensorlens-control-trace.txt "$EVIDENCE/control-trace.txt" >/dev/null 2>&1 || true
+adb pull /data/local/tmp/sensorlens-control.log "$EVIDENCE/control-argv.log" >/dev/null 2>&1 || true
+printf 'probe exit %s\n' "$PROBE_RC"
+echo "shell echo:"
+cat "$EVIDENCE/shell-echo.txt" || true
+echo "host status:"
+cat "$EVIDENCE/control-host.txt" || true
+echo "probe stdout:"
+cat "$EVIDENCE/control-probe.txt" || true
+echo "probe stderr:"
+cat "$EVIDENCE/control-probe.err" || true
+echo "control trace:"
+cat "$EVIDENCE/control-trace.txt" || true
+if ! grep -q '"listening"' "$EVIDENCE/control-probe.txt"; then
   echo "catalogue control probe failed"
   exit 1
 fi

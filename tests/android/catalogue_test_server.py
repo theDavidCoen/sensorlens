@@ -299,7 +299,10 @@ class ControlHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.0"
 
     def log_message(self, fmt, *args):
-        return
+        # The data port writes CATALOGUE_LOG. Control hits are otherwise invisible,
+        # so a device probe that never arrives cannot be told from a lost reply.
+        sys.stderr.write("control " + (fmt % args) + "\n")
+        sys.stderr.flush()
 
     def do_GET(self):
         parts = urlsplit(self.path)
