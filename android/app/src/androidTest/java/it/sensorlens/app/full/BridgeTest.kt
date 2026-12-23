@@ -212,25 +212,23 @@ private val TITLE = Regex("sensorlens-corredo-\\d{4}-\\d{2}-\\d{2}\\.json")
 private fun openRecap(activity: Activity) {
     until(activity, """
         (function(){
-          if (document.querySelector("[data-act='bag-recap']")) return {ok:true};
+          var close = document.querySelector("[data-act='success-close']");
+          if (close) { close.click(); return {ok:false, step:"success"}; }
+          var recap = document.querySelector("[data-act='bag-recap']");
+          if (recap && !document.querySelector("[data-act='recap-more']")) { recap.click(); }
+          var more = document.querySelector("[data-act='recap-more']");
+          if (more && !more.disabled) return {ok:true};
           var tab = document.querySelector("#sl2 .sl2-nav [data-tab='corredo']");
           if (tab && tab.getAttribute("aria-current") !== "page") tab.click();
-          if (!document.querySelector("[data-act='bag-go']")) {
+          if (!document.querySelector("[data-act='bag-go']") && !document.querySelector("[data-act='bag-recap']")) {
             var open = document.querySelector("[data-act='sheet'][data-sheet='bag']");
             if (open) open.click();
           }
           var go = document.querySelector("[data-act='bag-go']");
           if (go && !go.disabled) go.click();
-          return {ok:!!document.querySelector("[data-act='bag-recap']")};
+          return {ok:false, step:"recap", bag:!!document.querySelector("[data-act='bag-go']"), disabled: !!(go && go.disabled)};
         })()
-    """.trimIndent(), 15000)
-    eval(webView(activity), "(function(){ var el=document.querySelector(\"[data-act='bag-recap']\"); if(el) el.click(); return {ok:true}; })()")
-    until(activity, """
-        (function(){
-          var more = document.querySelector("[data-act='recap-more']");
-          return {ok: !!(more && !more.disabled)};
-        })()
-    """.trimIndent(), 15000)
+    """.trimIndent(), 20000)
 }
 
 private fun waitForChooser(): Boolean {

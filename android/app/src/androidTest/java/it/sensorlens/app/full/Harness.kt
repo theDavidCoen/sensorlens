@@ -201,9 +201,8 @@ internal fun status(): JSONObject = JSONObject(httpGet("/status"))
 
 private fun httpGet(path: String): String {
     // Shell uid, not the app. The socket sample of S23 only keeps the app uid.
-    val request = "GET $path HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n"
-    val cmd = "print -r -- \$'$request' | (toybox nc -w 5 127.0.0.1 8444 || nc -w 5 127.0.0.1 8444)"
-    val raw = shell(cmd)
+    // executeShellCommand does not run a shell, so the pipeline lives in the helper.
+    val raw = shell("sh /data/local/tmp/sensorlens-catalogue-control.sh $path")
     val start = raw.indexOf('{')
     val end = raw.lastIndexOf('}')
     if (start < 0 || end < start) throw AssertionError(raw.take(500))
@@ -235,7 +234,25 @@ internal fun imeBottom(activity: Activity): Int {
 
 internal fun shell(command: String): String {
     val stream = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
-    return ParcelFileDescriptor.AutoCloseInputStream(stream).bufferedReader().readText()
+    val input = ParcelFileDescriptor.AutoCloseInputStream(stream)
+    val holder = arrayOfNulls<String>(1)
+    val error = arrayOfNulls<Exception>(1)
+    val reader = Thread {
+        try {
+            holder[0] = input.bufferedReader().readText()
+        } catch (err: Exception) {
+            error[0] = err
+        }
+    }
+    reader.start()
+    reader.join(8000)
+    if (reader.isAlive) {
+        input.close()
+        reader.join(1000)
+        throw AssertionError("shell timed out: $command")
+    }
+    error[0]?.let { throw it }
+    return holder[0] ?: ""
 }
 
 internal fun withIntents(block: () -> Unit) {
@@ -284,8 +301,12 @@ internal fun openBackup(activity: Activity) {
 }
 
 internal fun seedKit(activity: Activity) {
+    // Click in the same turn that finds the row. A later click can miss a node
+    // that the search render has already replaced.
     until(activity, """
         (function(){
+          if (document.querySelector("[data-act='add-owned']")) return {ok:true};
+          if (document.querySelector(".sl2-sheet")) return {ok:false, step:"sheet"};
           var tab = document.querySelector("#sl2 .sl2-nav [data-tab='esplora']");
           if (tab && tab.getAttribute("aria-current") !== "page") tab.click();
           var find = document.querySelector("#sl2-find");
@@ -294,14 +315,22 @@ internal fun seedKit(activity: Activity) {
             find.focus();
             find.value = "85mm";
             find.dispatchEvent(new Event("input", {bubbles:true}));
+            return {ok:false, step:"search"};
           }
-          return {ok:!!document.querySelector("[data-act='detail']"), step:"detail"};
+          var detail = document.querySelector("[data-act='detail']");
+          if (!detail) return {ok:false, step:"detail"};
+          detail.click();
+          return {ok:!!document.querySelector("[data-act='add-owned']"), step:"open"};
         })()
-    """.trimIndent(), 15000)
-    eval(webView(activity), "(function(){var el=document.querySelector(\"[data-act='detail']\"); if(el) el.click(); return {ok:true};})()")
-    until(activity, "(function(){return {ok:!!document.querySelector(\"[data-act='add-owned']\")};})()", 10000)
-    eval(webView(activity), "(function(){var el=document.querySelector(\"[data-act='add-owned']\"); if(el) el.click(); return {ok:true};})()")
-    SystemClock.sleep(400)
+    """.trimIndent(), 20000)
+    eval(webView(activity), "(function(){var el=document.querySelector(\"[data-act='add-owned']\"); if(el) el.click(); return {ok:!!el};})()")
+    until(activity, """
+        (function(){
+          var close = document.querySelector("[data-act='success-close']");
+          if (close) { close.click(); return {ok:false, step:"success"}; }
+          return {ok:!document.querySelector("[data-act='add-owned']") && !document.querySelector(".sl2-success")};
+        })()
+    """.trimIndent(), 10000)
 }
 
 internal fun seeLens(activity: Activity, name: String, timeoutMs: Long): Boolean {

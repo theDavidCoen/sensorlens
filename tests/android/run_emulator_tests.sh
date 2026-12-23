@@ -13,6 +13,9 @@ STATUS=0
 adb wait-for-device
 adb reverse tcp:8443 tcp:8443
 adb reverse tcp:8444 tcp:8444
+# executeShellCommand runs the first word directly. The control helper is a script.
+adb push tests/android/catalogue_control.sh /data/local/tmp/sensorlens-catalogue-control.sh
+adb shell chmod 755 /data/local/tmp/sensorlens-catalogue-control.sh
 adb shell settings put secure show_ime_with_hard_keyboard 1 || true
 
 SAMPLE="$EVIDENCE/socket-sample.txt"
