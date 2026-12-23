@@ -147,14 +147,10 @@ private fun openLens(activity: Activity) {
           if (document.querySelector("a[data-rce='1']")) return {ok:true};
           var tab = document.querySelector("#sl2 .sl2-nav [data-tab='esplora']");
           if (tab && tab.getAttribute("aria-current") !== "page") tab.click();
-          var find = document.querySelector("#sl2-find");
-          if (!find) return {ok:false};
-          if (find.value !== "85mm") {
-            find.value = "85mm";
-            find.dispatchEvent(new Event("input", {bubbles:true}));
-          }
-          var detail = document.querySelector("[data-act='detail']");
-          if (detail && !document.querySelector("a[data-rce='1']")) detail.click();
+          var cat = document.querySelector("[data-act='catalog'][data-cat='bodies']");
+          if (cat && !document.querySelector(".sl2-main[data-catalog='bodies']")) cat.click();
+          var card = document.querySelector("[data-body-card]");
+          if (card && !document.querySelector("a[data-rce='1']")) card.click();
           return {ok:!!document.querySelector("a[data-rce='1']")};
         })()
     """.trimIndent(), 15000)
@@ -171,7 +167,8 @@ private fun inject(activity: Activity, id: String, body: String) {
           b.textContent = "apri";
           b.style.cssText = "position:fixed;left:8px;top:96px;z-index:99999;width:160px;height:48px";
           b.addEventListener("click", function(){ $body });
-          document.body.appendChild(b);
+          var host = document.getElementById("sl2") || document.body;
+          host.appendChild(b);
           return {ok:true};
         })()
     """.trimIndent())

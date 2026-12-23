@@ -126,11 +126,19 @@ class ShellUiTest {
             awaitReady(nested)
             until(nested, """
                 (function(){
-                  var before = history.length;
                   var tab = document.querySelector("#sl2 .sl2-nav [data-tab='esplora']");
-                  if (tab) tab.click();
+                  if (!tab) return {ok:false};
+                  var r = tab.getBoundingClientRect();
+                  return {ok: r.width > 0 && r.height > 0};
+                })()
+            """.trimIndent(), 10000)
+            // A real tap is a user gesture. WebView records that pushState in
+            // canGoBack(); a script click is not always recorded.
+            tap(nested, "#sl2 .sl2-nav [data-tab='esplora']")
+            until(nested, """
+                (function(){
                   var current = document.querySelector("#sl2 .sl2-nav [data-tab='esplora']");
-                  return {ok: !!(current && current.getAttribute("aria-current") === "page") && history.length >= before};
+                  return {ok: !!(current && current.getAttribute("aria-current") === "page")};
                 })()
             """.trimIndent(), 10000)
             pressBack()

@@ -16,12 +16,32 @@ adb reverse tcp:8444 tcp:8444
 # executeShellCommand runs the first word directly. The control helper is a script.
 adb push tests/android/catalogue_control.sh /data/local/tmp/sensorlens-catalogue-control.sh
 adb shell chmod 755 /data/local/tmp/sensorlens-catalogue-control.sh
+adb shell rm -f /data/local/tmp/sensorlens-control.log
+adb reverse --list || true
+# Prove the shell uid can reach the control port before the long Gradle run.
+PROBE=$(adb shell /system/bin/sh /data/local/tmp/sensorlens-catalogue-control.sh /status || true)
+printf '%s\n' "$PROBE" | tee "$EVIDENCE/control-probe.txt"
+if ! printf '%s\n' "$PROBE" | grep -q '"listening"'; then
+  echo "catalogue control probe failed"
+  exit 1
+fi
 adb shell settings put secure show_ime_with_hard_keyboard 1 || true
 
 SAMPLE="$EVIDENCE/socket-sample.txt"
+UID_FILE="$EVIDENCE/app-uid.txt"
 : > "$SAMPLE"
+: > "$UID_FILE"
 (
   while true; do
+    # Gradle uninstalls the debug package when the test task ends. Record the
+    # uid while the package is still installed.
+    if [ ! -s "$UID_FILE" ]; then
+      UID_LINE=$(adb shell pm list packages -U it.sensorlens.app | tr -d '\r')
+      APP_UID_NOW=$(printf '%s\n' "$UID_LINE" | sed -n 's/.*uid:\([0-9][0-9]*\).*/\1/p')
+      if [ -n "$APP_UID_NOW" ]; then
+        printf '%s\n' "$APP_UID_NOW" > "$UID_FILE"
+      fi
+    fi
     adb shell cat /proc/net/tcp /proc/net/tcp6 >> "$SAMPLE" 2>/dev/null || true
     sleep 0.2
   done
@@ -35,8 +55,8 @@ set -e
 kill "$SAMPLER" 2>/dev/null || true
 wait "$SAMPLER" 2>/dev/null || true
 
-UID_LINE=$(adb shell pm list packages -U it.sensorlens.app | tr -d '\r')
-APP_UID=$(printf '%s\n' "$UID_LINE" | sed -n 's/.*uid:\([0-9][0-9]*\).*/\1/p')
+adb pull /data/local/tmp/sensorlens-control.log "$EVIDENCE/control-argv.log" >/dev/null 2>&1 || true
+APP_UID=$(tr -d '\r\n' < "$UID_FILE")
 if [ -z "$APP_UID" ]; then
   echo "missing uid for it.sensorlens.app" | tee "$EVIDENCE/socket-filtered.txt"
   STATUS=1

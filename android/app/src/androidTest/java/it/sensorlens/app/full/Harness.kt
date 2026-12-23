@@ -202,7 +202,7 @@ internal fun status(): JSONObject = JSONObject(httpGet("/status"))
 private fun httpGet(path: String): String {
     // Shell uid, not the app. The socket sample of S23 only keeps the app uid.
     // executeShellCommand does not run a shell, so the pipeline lives in the helper.
-    val raw = shell("sh /data/local/tmp/sensorlens-catalogue-control.sh $path")
+    val raw = shell("/system/bin/sh /data/local/tmp/sensorlens-catalogue-control.sh $path")
     val start = raw.indexOf('{')
     val end = raw.lastIndexOf('}')
     if (start < 0 || end < start) throw AssertionError(raw.take(500))
@@ -302,11 +302,18 @@ internal fun openBackup(activity: Activity) {
 
 internal fun seedKit(activity: Activity) {
     // Click in the same turn that finds the row. A later click can miss a node
-    // that the search render has already replaced.
+    // that the search render has already replaced. An owned lens opens a sheet
+    // with no add-owned button, so the next unowned row is the one to open.
+    // The bag control is drawn only after a body is selected.
     until(activity, """
         (function(){
           if (document.querySelector("[data-act='add-owned']")) return {ok:true};
-          if (document.querySelector(".sl2-sheet")) return {ok:false, step:"sheet"};
+          var sheet = document.querySelector(".sl2-sheet");
+          if (sheet) {
+            var close = sheet.querySelector("[data-act='close-x']");
+            if (close) close.click();
+            return {ok:false, step:"sheet"};
+          }
           var tab = document.querySelector("#sl2 .sl2-nav [data-tab='esplora']");
           if (tab && tab.getAttribute("aria-current") !== "page") tab.click();
           var find = document.querySelector("#sl2-find");
@@ -317,7 +324,11 @@ internal fun seedKit(activity: Activity) {
             find.dispatchEvent(new Event("input", {bubbles:true}));
             return {ok:false, step:"search"};
           }
-          var detail = document.querySelector("[data-act='detail']");
+          var rows = document.querySelectorAll("[data-act='detail']");
+          var detail = null;
+          for (var i = 0; i < rows.length; i += 1) {
+            if (!rows[i].querySelector(".add.in")) { detail = rows[i]; break; }
+          }
           if (!detail) return {ok:false, step:"detail"};
           detail.click();
           return {ok:!!document.querySelector("[data-act='add-owned']"), step:"open"};
@@ -331,6 +342,25 @@ internal fun seedKit(activity: Activity) {
           return {ok:!document.querySelector("[data-act='add-owned']") && !document.querySelector(".sl2-success")};
         })()
     """.trimIndent(), 10000)
+    until(activity, """
+        (function(){
+          if (document.querySelector("[data-act='sheet'][data-sheet='bag']")) return {ok:true};
+          var tab = document.querySelector("#sl2 .sl2-nav [data-tab='corredo']");
+          if (tab && tab.getAttribute("aria-current") !== "page") tab.click();
+          if (document.querySelector("[data-act='sheet'][data-sheet='bag']")) return {ok:true};
+          var sheet = document.querySelector(".sl2-sheet");
+          if (sheet && !sheet.querySelector("[data-act='body']")) {
+            var close = sheet.querySelector("[data-act='close-x']");
+            if (close) close.click();
+            return {ok:false, step:"sheet"};
+          }
+          var pick = document.querySelector("[data-act='body']");
+          if (pick) { pick.click(); return {ok:false, step:"picked"}; }
+          var open = document.querySelector("[data-act='sheet'][data-sheet='body']");
+          if (open) { open.click(); return {ok:false, step:"body-sheet"}; }
+          return {ok:false, step:"body"};
+        })()
+    """.trimIndent(), 15000)
 }
 
 internal fun seeLens(activity: Activity, name: String, timeoutMs: Long): Boolean {
