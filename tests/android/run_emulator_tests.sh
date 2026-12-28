@@ -58,6 +58,13 @@ if ! grep -q '"listening"' "$EVIDENCE/control-host.txt"; then
   exit 1
 fi
 adb shell settings put secure show_ime_with_hard_keyboard 1 || true
+# The API 34 image is userdebug, so WebView reads this file at startup.
+# Chromium's autofill server request is made by the WebView itself, bypasses
+# shouldInterceptRequest, and shows up as the app uid. The socket sample stays
+# limited to port 8443. The first token is ignored.
+adb shell "echo '_ --disable-features=AutofillServerCommunication' > /data/local/tmp/webview-command-line"
+adb shell chmod 644 /data/local/tmp/webview-command-line
+adb shell cat /data/local/tmp/webview-command-line
 
 SAMPLE="$EVIDENCE/socket-sample.txt"
 UID_FILE="$EVIDENCE/app-uid.txt"
@@ -69,7 +76,7 @@ UID_FILE="$EVIDENCE/app-uid.txt"
     # uid while the package is still installed.
     if [ ! -s "$UID_FILE" ]; then
       UID_LINE=$(adb shell pm list packages -U it.sensorlens.app | tr -d '\r')
-      APP_UID_NOW=$(printf '%s\n' "$UID_LINE" | sed -n 's/.*uid:\([0-9][0-9]*\).*/\1/p')
+      APP_UID_NOW=$(printf '%s\n' "$UID_LINE" | sed -n 's/^package:it\.sensorlens\.app uid:\([0-9][0-9]*\)$/\1/p')
       if [ -n "$APP_UID_NOW" ]; then
         printf '%s\n' "$APP_UID_NOW" > "$UID_FILE"
       fi

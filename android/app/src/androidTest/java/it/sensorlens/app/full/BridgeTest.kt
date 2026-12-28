@@ -70,6 +70,7 @@ class BridgeTest {
                     Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(uri)),
                 )
                 tap(activity, "label:has(#sl2-kit-file)")
+                waitForIntent(Intent.ACTION_OPEN_DOCUMENT)
             }
             val restored = until(activity, """
                 (function(){
@@ -99,6 +100,7 @@ class BridgeTest {
                 withIntents {
                     Intents.intending(hasAction(Intent.ACTION_CREATE_DOCUMENT)).respondWith(cancelled())
                     tap(activity, "[data-act='save-backup']")
+                    waitForIntent(Intent.ACTION_CREATE_DOCUMENT)
                 }
             }
             assertFalse(saved)
@@ -110,6 +112,7 @@ class BridgeTest {
                         Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.parse("content://it.sensorlens.app.missing/item"))),
                     )
                     tap(activity, "[data-act='save-backup']")
+                    waitForIntent(Intent.ACTION_CREATE_DOCUMENT)
                 }
             }
             assertTrue(failed)
@@ -131,6 +134,7 @@ class BridgeTest {
                     Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(badUri)),
                 )
                 tap(activity, "label:has(#sl2-kit-file)")
+                waitForIntent(Intent.ACTION_OPEN_DOCUMENT)
             }
             val unread = until(activity, """
                 (function(){
@@ -146,6 +150,7 @@ class BridgeTest {
                     Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(bigUri)),
                 )
                 tap(activity, "label:has(#sl2-kit-file)")
+                waitForIntent(Intent.ACTION_OPEN_DOCUMENT)
             }
             val huge = until(activity, """
                 (function(){
@@ -183,8 +188,10 @@ class BridgeTest {
                 assertNotNull(stream)
                 assertNotNull(chooser.clipData)
                 val inst = InstrumentationRegistry.getInstrumentation()
-                inst.callActivityOnPause(activity)
-                inst.callActivityOnResume(activity)
+                inst.runOnMainSync {
+                    inst.callActivityOnPause(activity)
+                    inst.callActivityOnResume(activity)
+                }
                 SystemClock.sleep(800)
                 val open = until(activity, "(function(){ return {ok:!!document.querySelector('.sl2-recap')}; })()", 5000)
                 assertTrue(open.optBoolean("ok"))

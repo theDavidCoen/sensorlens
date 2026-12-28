@@ -16,6 +16,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.intent.Intents
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import it.sensorlens.app.MainActivity
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -31,7 +34,49 @@ internal fun launch(tab: String? = null): Activity {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (tab != null) putExtra("tab", tab)
     }
+    // MainActivity is singleTask. startActivitySync waits for a new instance,
+    // and a relaunch of the live activity only delivers onNewIntent.
+    val live = liveMainActivity()
+    if (live != null) {
+        inst.runOnMainSync { live.startActivity(intent) }
+        awaitLaunchUrl(live, tab)
+        return live
+    }
     return inst.startActivitySync(intent)
+}
+
+private fun liveMainActivity(): Activity? {
+    val found = arrayOfNulls<Activity>(1)
+    InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+        val stages = arrayOf(Stage.RESUMED, Stage.STARTED, Stage.PAUSED, Stage.CREATED)
+        for (stage in stages) {
+            val match = monitor.getActivitiesInStage(stage).firstOrNull {
+                it is MainActivity && !it.isDestroyed && !it.isFinishing
+            }
+            if (match != null) {
+                found[0] = match
+                break
+            }
+        }
+    }
+    return found[0]
+}
+
+private fun awaitLaunchUrl(activity: Activity, tab: String?) {
+    val deadline = SystemClock.uptimeMillis() + 15000
+    var last = ""
+    while (SystemClock.uptimeMillis() < deadline) {
+        last = try {
+            pageUrl(activity)
+        } catch (_: AssertionError) {
+            ""
+        }
+        val tabOk = if (tab == null) !last.contains("tab=") else last.contains("tab=$tab")
+        if (last.contains("index.html?mobile=1") && tabOk) return
+        SystemClock.sleep(50)
+    }
+    throw AssertionError("relaunch did not open tab $tab: $last")
 }
 
 internal fun finish(activity: Activity) {
@@ -137,7 +182,9 @@ internal fun tap(activity: Activity, selector: String) {
         })()
     """.trimIndent())
     val obj = JSONObject(raw)
-    if (!obj.optBoolean("ok")) throw AssertionError("no tap target $selector $raw")
+    if (!obj.optBoolean("ok")) {
+        throw AssertionError("no tap target $selector $raw finishing=${activity.isFinishing} destroyed=${activity.isDestroyed}")
+    }
     val loc = IntArray(2)
     InstrumentationRegistry.getInstrumentation().runOnMainSync { web.getLocationOnScreen(loc) }
     val css = obj.getDouble("css").toFloat().coerceAtLeast(1f)
@@ -264,6 +311,15 @@ internal fun withIntents(block: () -> Unit) {
     } finally {
         Intents.release()
     }
+}
+
+internal fun waitForIntent(action: String, timeoutMs: Long = 8000) {
+    val deadline = SystemClock.uptimeMillis() + timeoutMs
+    while (SystemClock.uptimeMillis() < deadline) {
+        if (Intents.getIntents().any { it.action == action }) return
+        SystemClock.sleep(50)
+    }
+    throw AssertionError("intent $action was not delivered while the stub was registered")
 }
 
 internal fun cancelled(): Instrumentation.ActivityResult {
