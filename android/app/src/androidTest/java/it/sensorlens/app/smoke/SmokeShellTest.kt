@@ -81,7 +81,7 @@ class SmokeShellTest {
                   b.textContent = "condividi";
                   b.style.cssText = "position:fixed;left:8px;top:96px;z-index:99999;width:160px;height:48px";
                   b.addEventListener("click", function(){ navigator.share({text:"SensorLens"}); });
-                  document.body.appendChild(b);
+                  document.documentElement.appendChild(b);
                   return {ok:true};
                 })()
             """.trimIndent())

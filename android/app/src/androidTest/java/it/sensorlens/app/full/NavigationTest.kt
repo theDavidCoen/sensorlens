@@ -167,11 +167,20 @@ private fun inject(activity: Activity, id: String, body: String) {
           b.textContent = "apri";
           b.style.cssText = "position:fixed;left:8px;top:96px;z-index:99999;width:160px;height:48px";
           b.addEventListener("click", function(){ $body });
-          var host = document.getElementById("sl2") || document.body;
-          host.appendChild(b);
+          // render() replaces #sl2.innerHTML, and a body child is hidden by
+          // html.sl2 body>*:not(#sl2). The gesture button has to live outside both.
+          document.documentElement.appendChild(b);
           return {ok:true};
         })()
     """.trimIndent())
+    until(activity, """
+        (function(){
+          var el = document.getElementById("$id");
+          if (!el) return {ok:false};
+          var r = el.getBoundingClientRect();
+          return {ok: r.width > 0 && r.height > 0};
+        })()
+    """.trimIndent(), 5000)
 }
 
 private fun assertEqualsCount(expected: Int, actual: Int) {

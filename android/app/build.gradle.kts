@@ -74,6 +74,7 @@ android {
             buildConfigField("String", "CATALOGUE_ORIGIN", "\"https://127.0.0.1:8443\"")
             buildConfigField("boolean", "WEBVIEW_DEBUGGING", "false")
             matchingFallbacks += listOf("release")
+            testProguardFiles("test-proguard-rules.pro")
         }
     }
 

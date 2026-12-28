@@ -195,17 +195,24 @@ class ShellUiTest {
 
     @Test(timeout = 120000)
     fun scrollAndTapStillReachThePage() {
+        val lensesBefore = requestPaths().count { it == "/lenses.json" }
         val activity = launch()
         try {
             awaitReady(activity)
             until(activity, """
                 (function(){
                   var tab = document.querySelector("#sl2 .sl2-nav [data-tab='guida']");
-                  if (tab) tab.click();
+                  if (tab && tab.getAttribute("aria-current") !== "page") tab.click();
+                  var current = document.querySelector("#sl2 .sl2-nav [data-tab='guida']");
                   var scroller = document.querySelector(".sl2-scroll");
-                  return {ok:!!scroller, top: scroller ? scroller.scrollTop : 0};
+                  var open = !!(current && current.getAttribute("aria-current") === "page" && scroller && scroller.scrollHeight > scroller.clientHeight + 8);
+                  return {ok: open, top: scroller ? scroller.scrollTop : 0, height: scroller ? scroller.scrollHeight : 0};
                 })()
             """.trimIndent(), 10000)
+            // A catalogue apply replaces .sl2-scroll. Swipe only after that
+            // render has landed, otherwise the gesture is cancelled and the
+            // restored offset is still the pre-swipe top.
+            awaitCatalogueRender(activity, lensesBefore)
             swipe(activity)
             val scrolled = until(activity, """
                 (function(){
@@ -293,6 +300,23 @@ class ShellUiTest {
             finish(activity)
         }
     }
+}
+
+private fun awaitCatalogueRender(activity: android.app.Activity, lensesBefore: Int) {
+    val deadline = android.os.SystemClock.uptimeMillis() + 8000
+    while (android.os.SystemClock.uptimeMillis() < deadline) {
+        if (requestPaths().count { it == "/lenses.json" } > lensesBefore) break
+        android.os.SystemClock.sleep(100)
+    }
+    android.os.SystemClock.sleep(500)
+    until(activity, """
+        (function(){
+          var current = document.querySelector("#sl2 .sl2-nav [data-tab='guida']");
+          var scroller = document.querySelector(".sl2-scroll");
+          var open = !!(current && current.getAttribute("aria-current") === "page" && scroller && scroller.scrollHeight > scroller.clientHeight + 8);
+          return {ok: open, height: scroller ? scroller.scrollHeight : 0};
+        })()
+    """.trimIndent(), 10000)
 }
 
 private fun swipe(activity: android.app.Activity) {
