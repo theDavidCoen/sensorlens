@@ -4341,6 +4341,25 @@ with sync_playwright() as p:
         blob = ((st["html"] or "") + " " + (st["text"] or "")).lower()
         chk("pose card copy has none of the banned profile words (%s)" % theme_name,
             banned_a not in blob and banned_b not in blob, blob[:200])
+        rest = pp.evaluate("""() => {
+          const scroll = document.querySelector('.sl2-scroll');
+          scroll.scrollTop = 0;
+          const cta = document.querySelector('.sl2-pose-cta');
+          const nav = document.querySelector('.sl2-nav');
+          const cb = cta.getBoundingClientRect();
+          const nb = nav.getBoundingClientRect();
+          return {
+            scrollTop: scroll.scrollTop,
+            ctaBottom: cb.bottom,
+            navTop: nb.top,
+            clearance: nb.top - cb.bottom,
+            vw: window.innerWidth,
+            vh: window.innerHeight
+          };
+        }""")
+        chk("pose card sits fully above the bottom nav at rest (%s)" % theme_name,
+            rest["vw"] == 390 and rest["vh"] == 844 and rest["scrollTop"] == 0 and rest["ctaBottom"] <= rest["navTop"] - 4,
+            rest)
         pose.close()
 
     search = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
