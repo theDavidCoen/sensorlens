@@ -49,22 +49,6 @@ import kotlin.math.max
  * The only screen. The page is the bundled site on the permanent origin.
  * Back goes one history step and finishes only from the first entry.
  */
-/** Last intercept answer for a host other than the app origin. */
-object InterceptProbe {
-    @Volatile var host: String? = null
-    @Volatile var status: Int = -1
-
-    fun clear() {
-        host = null
-        status = -1
-    }
-
-    fun note(answeredHost: String?, answeredStatus: Int) {
-        host = answeredHost
-        status = answeredStatus
-    }
-}
-
 class MainActivity : ComponentActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var container: LinearLayout? = null
@@ -546,28 +530,21 @@ class MainActivity : ComponentActivity() {
         private val loader: WebViewAssetLoader,
     ) : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
-            val url = request.url
-            val response = try {
+            return try {
+                val url = request.url
                 if (!pageOrigin(url)) {
-                    errorResponse(403, "Forbidden", "forbidden")
-                } else {
-                    val rawPath = url.encodedPath ?: "/"
-                    val route = SitePolicy.route(request.method, url.host, rawPath)
-                    if (route.status != 200) {
-                        errorResponse(route.status, route.reason, route.body ?: "not found")
-                    } else {
-                        loader.shouldInterceptRequest(url)
-                            ?: errorResponse(404, "Not Found", "not found")
-                    }
+                    return errorResponse(403, "Forbidden", "forbidden")
                 }
+                val rawPath = url.encodedPath ?: "/"
+                val route = SitePolicy.route(request.method, url.host, rawPath)
+                if (route.status != 200) {
+                    return errorResponse(route.status, route.reason, route.body ?: "not found")
+                }
+                loader.shouldInterceptRequest(url)
+                    ?: errorResponse(404, "Not Found", "not found")
             } catch (_: Exception) {
                 errorResponse(404, "Not Found", "not found")
             }
-            val host = url.host
-            if (host.isNullOrEmpty() || !host.equals(SiteConfig.PAGE_HOST, ignoreCase = true)) {
-                InterceptProbe.note(host, response.statusCode)
-            }
-            return response
         }
 
         private fun pageOrigin(url: Uri): Boolean {

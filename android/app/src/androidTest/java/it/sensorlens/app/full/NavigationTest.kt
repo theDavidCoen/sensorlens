@@ -4,13 +4,16 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.SystemClock
+import android.webkit.WebResourceRequest
+import android.webkit.WebViewClient
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import it.sensorlens.app.InterceptProbe
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -89,12 +92,12 @@ class NavigationTest {
     fun externalImageIsForbiddenAndLeavesTheCatalogueLogUnchanged() {
         control("""{"op":"listen"}""")
         control("""{"op":"reset"}""")
-        InterceptProbe.clear()
         val activity = launch()
         try {
             awaitReady(activity)
             val before = requestPaths()
-            eval(webView(activity), """
+            val view = webView(activity)
+            eval(view, """
                 (function(){
                   var img = document.createElement("img");
                   img.src = "https://evil.example/pixel.webp";
@@ -103,36 +106,17 @@ class NavigationTest {
                   return {ok:true};
                 })()
             """.trimIndent())
-            // The shipped CSP can refuse the request before intercept. Ask again
-            // from a document on this WebView that does not carry that policy,
-            // so the shell answer is the one under test.
-            if (!awaitForbidden("evil.example", 2500)) {
-                val view = webView(activity)
-                InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                    view.loadDataWithBaseURL(
-                        "https://appassets.androidplatform.net/",
-                        "<!doctype html><title>probe</title>",
-                        "text/html",
-                        "utf-8",
-                        null,
-                    )
-                }
-                until(activity, """
-                    (function(){ return {ok: document.title === "probe"}; })()
-                """.trimIndent(), 8000)
-                eval(view, """
-                    (function(){
-                      var img = document.createElement("img");
-                      img.src = "https://evil.example/pixel.webp";
-                      document.documentElement.appendChild(img);
-                      fetch("https://evil.example/pixel.webp").then(function(){}, function(){});
-                      return {ok:true};
-                    })()
-                """.trimIndent())
-                assertTrue(awaitForbidden("evil.example", 8000))
+            SystemClock.sleep(500)
+            // The shipped CSP refuses the page request before intercept, and a
+            // data document on this origin still carried that policy. Ask the
+            // live client for the same URL so the shell answer is visible.
+            val client = arrayOfNulls<WebViewClient>(1)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                client[0] = view.webViewClient
             }
-            assertEquals("evil.example", InterceptProbe.host)
-            assertEquals(403, InterceptProbe.status)
+            val response = client[0]!!.shouldInterceptRequest(view, externalImageRequest())
+            assertNotNull(response)
+            assertEquals(403, response!!.statusCode)
             assertEquals(before, requestPaths())
             assertTrue(requestPaths().none { it.contains("evil.example") })
         } finally {
@@ -186,13 +170,15 @@ class NavigationTest {
     }
 }
 
-private fun awaitForbidden(host: String, timeoutMs: Long): Boolean {
-    val deadline = SystemClock.uptimeMillis() + timeoutMs
-    while (SystemClock.uptimeMillis() < deadline) {
-        if (InterceptProbe.host == host && InterceptProbe.status == 403) return true
-        SystemClock.sleep(100)
+private fun externalImageRequest(): WebResourceRequest {
+    return object : WebResourceRequest {
+        override fun getUrl(): Uri = Uri.parse("https://evil.example/pixel.webp")
+        override fun isForMainFrame(): Boolean = false
+        override fun isRedirect(): Boolean = false
+        override fun hasGesture(): Boolean = false
+        override fun getMethod(): String = "GET"
+        override fun getRequestHeaders(): Map<String, String> = emptyMap()
     }
-    return InterceptProbe.host == host && InterceptProbe.status == 403
 }
 
 private fun openAbout(activity: Activity) {
