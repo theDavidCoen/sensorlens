@@ -200,8 +200,10 @@ internal fun control(json: String) {
 internal fun status(): JSONObject = JSONObject(httpGet("/status"))
 
 private fun httpGet(path: String): String {
-    // Shell uid, not the app. The socket sample of S23 only keeps the app uid.
-    // executeShellCommand does not run a shell, so the pipeline lives in the helper.
+    // The test runs in the app process. Cleartext is denied there, and the
+    // socket sample keeps only the app uid on port 8443. The helper runs
+    // HttpURLConnection as the shell uid. executeShellCommand does not start
+    // a shell, so the call lives in that script.
     val raw = shell("/system/bin/sh /data/local/tmp/sensorlens-catalogue-control.sh $path")
     val start = raw.indexOf('{')
     val end = raw.lastIndexOf('}')
@@ -245,7 +247,7 @@ internal fun shell(command: String): String {
         }
     }
     reader.start()
-    reader.join(8000)
+    reader.join(20000)
     if (reader.isAlive) {
         input.close()
         reader.join(1000)

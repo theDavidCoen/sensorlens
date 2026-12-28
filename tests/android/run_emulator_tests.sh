@@ -14,41 +14,47 @@ adb wait-for-device
 adb reverse tcp:8443 tcp:8443
 adb reverse tcp:8444 tcp:8444
 # executeShellCommand runs the first word directly. The control helper is a script.
+# The client is HttpURLConnection, started by app_process as the shell uid.
+SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+D8="$SDK/build-tools/36.0.0/d8"
+if [ ! -x "$D8" ]; then
+  echo "d8 is missing at $D8"
+  exit 1
+fi
+CONTROL_BUILD=$(mktemp -d)
+if ! javac --release 8 -d "$CONTROL_BUILD/classes" tests/android/ControlHttp.java; then
+  echo "control client compile failed"
+  exit 1
+fi
+mkdir -p "$CONTROL_BUILD/dex"
+if ! "$D8" --min-api 24 --output "$CONTROL_BUILD/dex" "$CONTROL_BUILD/classes/ControlHttp.class"; then
+  echo "control client dex failed"
+  exit 1
+fi
+if ! (cd "$CONTROL_BUILD/dex" && jar cf "$CONTROL_BUILD/sensorlens-control.jar" classes.dex); then
+  echo "control client jar failed"
+  exit 1
+fi
+if ! adb push "$CONTROL_BUILD/sensorlens-control.jar" /data/local/tmp/sensorlens-control.jar; then
+  echo "control client push failed"
+  exit 1
+fi
+rm -rf "$CONTROL_BUILD"
 adb push tests/android/catalogue_control.sh /data/local/tmp/sensorlens-catalogue-control.sh
 adb shell chmod 755 /data/local/tmp/sensorlens-catalogue-control.sh
-adb shell rm -f /data/local/tmp/sensorlens-control.log /data/local/tmp/sensorlens-control-trace.txt /data/local/tmp/sensorlens-control-out.txt /data/local/tmp/sensorlens-control-err.txt /data/local/tmp/sensorlens-control-done.txt /data/local/tmp/sensorlens-control-fifo
+adb shell rm -f /data/local/tmp/sensorlens-control.log
 adb reverse --list || true
-# The host must still answer before the device probe. A dead server and a
-# broken reverse both look like an empty device response.
+# The host probe and the reverse list show the server and the forward. The
+# instrumented test calls the same port through the helper. Do not gate Gradle
+# on a device shell probe.
 python3 - <<'PY' > "$EVIDENCE/control-host.txt" 2>&1 || true
 import urllib.request
 print(urllib.request.urlopen("http://127.0.0.1:8444/status", timeout=2).read().decode())
 PY
-adb shell echo probe-ok > "$EVIDENCE/shell-echo.txt" 2> "$EVIDENCE/shell-echo.err" || true
-# Prove the shell uid can reach the control port before the long Gradle run.
-# Bound the probe so a stuck nc cannot hold the emulator step open.
-set +e
-timeout 20 adb shell /system/bin/sh /data/local/tmp/sensorlens-catalogue-control.sh /status \
-  > "$EVIDENCE/control-probe.txt" 2> "$EVIDENCE/control-probe.err"
-PROBE_RC=$?
-adb pull /data/local/tmp/sensorlens-control-trace.txt "$EVIDENCE/control-trace.txt" >/dev/null 2>&1 || true
-adb pull /data/local/tmp/sensorlens-control.log "$EVIDENCE/control-argv.log" >/dev/null 2>&1 || true
-adb pull /data/local/tmp/sensorlens-control-out.txt "$EVIDENCE/control-out.txt" >/dev/null 2>&1 || true
-printf 'probe exit %s\n' "$PROBE_RC"
-echo "shell echo:"
-cat "$EVIDENCE/shell-echo.txt" || true
 echo "host status:"
 cat "$EVIDENCE/control-host.txt" || true
-echo "probe stdout:"
-cat "$EVIDENCE/control-probe.txt" || true
-echo "probe stderr:"
-cat "$EVIDENCE/control-probe.err" || true
-echo "control trace:"
-cat "$EVIDENCE/control-trace.txt" || true
-echo "control out:"
-cat "$EVIDENCE/control-out.txt" || true
-if ! grep -q '"listening"' "$EVIDENCE/control-probe.txt"; then
-  echo "catalogue control probe failed"
+if ! grep -q '"listening"' "$EVIDENCE/control-host.txt"; then
+  echo "catalogue control host probe failed"
   exit 1
 fi
 adb shell settings put secure show_ime_with_hard_keyboard 1 || true

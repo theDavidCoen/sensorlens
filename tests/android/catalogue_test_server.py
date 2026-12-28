@@ -5,9 +5,9 @@ TLS on 127.0.0.1:8443 serves site/ with ETag, 304, X-Lenses-State and switchable
 faults. A cleartext listener on 127.0.0.1:8444 switches those faults. The app
 fetcher accepts only https on the catalogue port, and the debug network config
 forbids cleartext, so the app cannot call the control listener. The on-device
-test drives it with toybox nc from the shell uid, through adb reverse, so those
-sockets are not the app's. Certificates are generated at test time and are never
-committed.
+test drives it with HttpURLConnection from the shell uid, through adb reverse,
+so those sockets are not the app's. Certificates are generated at test time and
+are never committed.
 
 Environment:
   CATALOGUE_CERT, CATALOGUE_KEY   leaf certificate and key (CERT and KEY also work)
@@ -295,7 +295,7 @@ class DataHandler(BaseHTTPRequestHandler):
 
 
 class ControlHandler(BaseHTTPRequestHandler):
-    # HTTP/1.0 so toybox nc sees the server close the socket after one reply.
+    # HTTP/1.0 so the control client sees the server close after one reply.
     protocol_version = "HTTP/1.0"
 
     def log_message(self, fmt, *args):
