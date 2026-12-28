@@ -107,8 +107,9 @@ class NavigationTest {
             // from a document on this WebView that does not carry that policy,
             // so the shell answer is the one under test.
             if (!awaitForbidden("evil.example", 2500)) {
+                val view = webView(activity)
                 InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                    webView(activity).loadDataWithBaseURL(
+                    view.loadDataWithBaseURL(
                         "https://appassets.androidplatform.net/",
                         "<!doctype html><title>probe</title>",
                         "text/html",
@@ -116,8 +117,10 @@ class NavigationTest {
                         null,
                     )
                 }
-                SystemClock.sleep(400)
-                eval(webView(activity), """
+                until(activity, """
+                    (function(){ return {ok: document.title === "probe"}; })()
+                """.trimIndent(), 8000)
+                eval(view, """
                     (function(){
                       var img = document.createElement("img");
                       img.src = "https://evil.example/pixel.webp";
