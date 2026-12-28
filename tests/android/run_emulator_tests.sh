@@ -42,6 +42,9 @@ fi
 rm -rf "$CONTROL_BUILD"
 adb push tests/android/catalogue_control.sh /data/local/tmp/sensorlens-catalogue-control.sh
 adb shell chmod 755 /data/local/tmp/sensorlens-catalogue-control.sh
+adb push tests/android/export_sample_backup.sh /data/local/tmp/sensorlens-export-sample-backup.sh
+adb shell chmod 755 /data/local/tmp/sensorlens-export-sample-backup.sh
+adb shell rm -f /data/local/tmp/sample-backup.json
 adb shell rm -f /data/local/tmp/sensorlens-control.log
 adb reverse --list || true
 # The host probe and the reverse list show the server and the forward. The
@@ -126,6 +129,28 @@ if [ -d "$DEBUG_RESULTS" ]; then
   mv "$DEBUG_RESULTS" "$EVIDENCE/debug-results"
 fi
 
+# Pull the backup while it still sits in /data/local/tmp. Gradle has already
+# uninstalled it.sensorlens.app, so run-as cannot read the app files copy.
+collect_sample_backup() {
+  tmp_backup=$(mktemp)
+  if adb pull /data/local/tmp/sample-backup.json "$tmp_backup" >/dev/null 2>&1 && [ -s "$tmp_backup" ]; then
+    mv -f "$tmp_backup" "$EVIDENCE/sample-backup.json"
+    return 0
+  fi
+  rm -f "$tmp_backup"
+  extra=$(find android/app/build/outputs -name sample-backup.json -print 2>/dev/null | head -n 1 || true)
+  if [ -n "$extra" ] && [ -s "$extra" ]; then
+    cp -f "$extra" "$EVIDENCE/sample-backup.json"
+    return 0
+  fi
+  # Keep a copy collected after the debug tests if the later pull finds nothing.
+  if [ -s "$EVIDENCE/sample-backup.json" ]; then
+    return 0
+  fi
+  rm -f "$EVIDENCE/sample-backup.json"
+}
+collect_sample_backup
+
 if [ "$DEBUG_RC" -ne 0 ]; then
   echo "debug instrumentation failed; smoke is not started"
   adb logcat -d > "$EVIDENCE/logcat.txt" || true
@@ -157,13 +182,10 @@ python3 tests/android/check_instrument_results.py smoke \
   android/app/src/androidTest/java/it/sensorlens/app/smoke \
   "$SMOKE_RESULTS" || STATUS=$?
 
-rm -f "$EVIDENCE/sample-backup.json"
-adb exec-out run-as it.sensorlens.app cat files/sample-backup.json > "$EVIDENCE/sample-backup.json" 2>/dev/null || true
-if [ ! -s "$EVIDENCE/sample-backup.json" ]; then
-  adb exec-out run-as it.sensorlens.app cat cache/shared/sample-backup.json > "$EVIDENCE/sample-backup.json" 2>/dev/null || true
-fi
-if [ ! -s "$EVIDENCE/sample-backup.json" ]; then
-  rm -f "$EVIDENCE/sample-backup.json"
+collect_sample_backup
+if ! python3 tests/android/check_sample_backup.py "$EVIDENCE/sample-backup.json"; then
+  echo "emulator sample-backup.json is missing or is not a SensorLens backup"
+  STATUS=1
 fi
 adb logcat -d > "$EVIDENCE/logcat.txt" || true
 if [ -n "${CATALOGUE_LOG:-}" ] && [ -f "$CATALOGUE_LOG" ]; then

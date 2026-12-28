@@ -51,10 +51,7 @@ class BridgeTest {
             }
             assertTrue(toasted)
             assertEquals(text, file.readText())
-            File(
-                InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
-                "sample-backup.json",
-            ).writeText(text)
+            persistSampleBackup(text)
             eval(webView(activity), "(function(){ var el=document.querySelector(\"[data-act='reset']\"); if(el) el.click(); return {ok:true}; })()")
             SystemClock.sleep(400)
             openBackup(activity)

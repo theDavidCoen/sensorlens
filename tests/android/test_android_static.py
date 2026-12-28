@@ -265,6 +265,14 @@ def main():
     chk("socket filter self-test", cert_proc.returncode == 0, cert_proc.returncode)
     server_proc = subprocess.run([sys.executable, os.path.join(HERE, "catalogue_test_server.py"), "--self-test"], cwd=REPO)
     chk("catalogue server self-test", server_proc.returncode == 0, server_proc.returncode)
+    backup_proc = subprocess.run([sys.executable, os.path.join(HERE, "check_sample_backup.py"), "--self-test"], cwd=REPO)
+    chk("sample backup validator self-test", backup_proc.returncode == 0, backup_proc.returncode)
+    runner = read("tests/android/run_emulator_tests.sh")
+    chk("emulator runner exports the sample backup before uninstall",
+        "sensorlens-export-sample-backup.sh" in runner and "/data/local/tmp/sample-backup.json" in runner)
+    chk("emulator runner validates sample-backup.json", "check_sample_backup.py" in runner)
+    chk("emulator runner does not pull the backup with run-as after uninstall",
+        "run-as it.sensorlens.app cat files/sample-backup.json" not in runner)
     ci = read(".github/workflows/ci.yml")
     chk("android-build and android-emulator jobs", "\n  android-build:" in ci and "\n  android-emulator:" in ci)
     chk("unsigned bundle artifact name", "sensorlens-2.5.0-unsigned-aab" in ci)

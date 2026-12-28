@@ -272,6 +272,28 @@ internal fun sharedFile(name: String): Pair<File, Uri> {
     return file to uri
 }
 
+internal fun persistSampleBackup(text: String) {
+    val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+    File(ctx.filesDir, "sample-backup.json").writeText(text)
+    // Gradle copies additionalTestOutputDir before it uninstalls the package.
+    val extraDir = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
+    if (!extraDir.isNullOrBlank()) {
+        try {
+            val dir = File(extraDir)
+            if (dir.exists() || dir.mkdirs()) {
+                File(dir, "sample-backup.json").writeText(text)
+            }
+        } catch (_: Exception) {
+            // The host still pulls /data/local/tmp/sample-backup.json.
+        }
+    }
+    // /data/local/tmp survives the uninstall. The host pulls that copy.
+    val exported = shell("/system/bin/sh /data/local/tmp/sensorlens-export-sample-backup.sh")
+    if (!exported.contains("ok")) {
+        throw AssertionError("sample backup export failed: ${exported.take(400)}")
+    }
+}
+
 internal fun imeBottom(activity: Activity): Int {
     val holder = intArrayOf(0)
     InstrumentationRegistry.getInstrumentation().runOnMainSync {
