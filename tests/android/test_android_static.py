@@ -157,6 +157,19 @@ def main():
             if name.endswith(".kt"):
                 sources.append(open(os.path.join(root, name), encoding="utf-8").read())
     chk("no addJavascriptInterface", all("addJavascriptInterface" not in text for text in sources))
+    activity = read("android/app/src/main/java/it/sensorlens/app/MainActivity.kt")
+    chk("WebView file and content access stay off",
+        "settings.allowFileAccess = false" in activity and "settings.allowContentAccess = false" in activity)
+    reader = read("android/app/src/main/java/it/sensorlens/app/BackupReader.kt")
+    chk("native backup read uses the content resolver and a 256 KiB cap",
+        "contentResolver.openInputStream" in activity
+        and "readExecutor" in activity
+        and "BackupReader.fromPicker" in activity
+        and "const val CAP = 256 * 1024" in reader
+        and 'arrayOf("application/json", "text/plain", "application/octet-stream")' in activity)
+    chk("bridge accepts the read action", '"read"' in read("android/app/src/main/java/it/sensorlens/app/BridgeValidator.kt"))
+    chk("document-start shim exposes the native file read",
+        "SensorLensReadFile" in read("android/app/src/main/assets/shell/bridge-shim.js"))
 
     ignore = read(".gitignore")
     for line in ("*.jks", "*.keystore", "*.aab", "*.apk", "/android/.gradle/", "/android/**/build/", "/android/local.properties"):

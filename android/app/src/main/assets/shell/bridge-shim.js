@@ -49,18 +49,36 @@
     fn(msg);
   }
 
-  function wait(id) {
+  function wait(id, ms) {
     return new Promise(function (resolve, reject) {
       var timer = setTimeout(function () {
         delete pending[id];
         reject(new Error("timeout"));
-      }, 30000);
+      }, ms || 30000);
       pending[id] = function (msg) {
         clearTimeout(timer);
         if (msg && msg.ok) resolve(msg);
         else if (msg && (msg.error === "cancel" || msg.error === "abort")) {
           reject(new DOMException("aborted", "AbortError"));
         } else reject(new Error((msg && msg.error) || "error"));
+      };
+    });
+  }
+
+  function waitRead(id) {
+    return new Promise(function (resolve) {
+      var timer = setTimeout(function () {
+        delete pending[id];
+        resolve({ id: id, ok: false, reason: "unreadable" });
+      }, 120000);
+      pending[id] = function (msg) {
+        clearTimeout(timer);
+        if (msg && msg.ok) resolve({ id: id, ok: true, text: String(msg.text || "") });
+        else resolve({
+          id: id,
+          ok: false,
+          reason: (msg && msg.reason) || "unreadable"
+        });
       };
     });
   }
@@ -74,6 +92,15 @@
     else take(id, { id: id, ok: false, error: "schema" });
     return promise;
   }
+
+  window.SensorLensReadFile = function () {
+    var id = String(seq++);
+    var promise = waitRead(id);
+    var native = window.SensorLensNative;
+    if (native && native.postMessage) native.postMessage(JSON.stringify({ id: id, type: "read" }));
+    else take(id, { id: id, ok: false, reason: "unreadable" });
+    return promise;
+  };
 
   function onNative(event) {
     var text = "";

@@ -380,8 +380,8 @@ for _line in _main_allow.splitlines():
     elif _scope == "[docs/DEPLOY.md]" and _line.startswith("+ "):
         _main_entries.add(G.norm(_line[2:]))
 _changed = [n for n in G.needed(DOC_PATH).get(None, []) if n not in _main_entries]
-chk("the five changed docs/DEPLOY.md lines fail against main's old allowlist entries",
-    len(_changed) == 5 and bool(G.check(DOC_PATH, "docs/DEPLOY.md", G.load_allow(_main_path.name, "docs/DEPLOY.md"), CANON)),
+chk("the changed docs/DEPLOY.md lines fail against main's old allowlist entries",
+    len(_changed) == 6 and bool(G.check(DOC_PATH, "docs/DEPLOY.md", G.load_allow(_main_path.name, "docs/DEPLOY.md"), CANON)),
     _changed)
 os.unlink(_main_path.name)
 old_bad = run(read(OLD_PATH))

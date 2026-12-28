@@ -119,6 +119,30 @@ class BridgeTest {
     }
 
     @Test(timeout = 120000)
+    fun cancelledImportShowsNoError() {
+        val activity = launch()
+        try {
+            awaitReady(activity)
+            openBackup(activity)
+            withIntents {
+                Intents.intending(hasAction(Intent.ACTION_OPEN_DOCUMENT)).respondWith(cancelled())
+                tap(activity, "label:has(#sl2-kit-file)")
+                waitForIntent(Intent.ACTION_OPEN_DOCUMENT)
+            }
+            SystemClock.sleep(600)
+            val state = until(activity, """
+                (function(){
+                  var err = document.querySelector("[data-backup-error='1']");
+                  return {ok: !err, text: err ? err.textContent : ""};
+                })()
+            """.trimIndent(), 5000)
+            assertTrue(state.toString(), state.optBoolean("ok"))
+        } finally {
+            finish(activity)
+        }
+    }
+
+    @Test(timeout = 120000)
     fun unreadableAndOversizedImportsShowItalianErrors() {
         val activity = launch()
         try {

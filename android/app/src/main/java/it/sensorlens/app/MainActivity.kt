@@ -42,6 +42,7 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.io.File
+import java.util.concurrent.Executors
 import kotlin.math.max
 
 /**
@@ -58,6 +59,8 @@ class MainActivity : ComponentActivity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: BridgeValidator.Decision? = null
     private var saveReply: ShellBridge.Reply? = null
+    private var readReply: ShellBridge.ReadReply? = null
+    private val readExecutor = Executors.newSingleThreadExecutor()
     private var shareSession = ShareSession()
     private var shareReply: ShellBridge.Reply? = null
     private val shareAbort = Runnable {
@@ -73,6 +76,10 @@ class MainActivity : ComponentActivity() {
         val callback = fileCallback
         fileCallback = null
         callback?.onReceiveValue(if (uri == null) null else arrayOf(uri))
+    }
+
+    private val openRead = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        onBackupChosen(uri)
     }
 
     private val createDoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -139,6 +146,9 @@ class MainActivity : ComponentActivity() {
         destroyTransport()
         fileCallback?.onReceiveValue(null)
         fileCallback = null
+        readReply?.send(false, null, "cancelled")
+        readReply = null
+        readExecutor.shutdownNow()
         webView?.destroy()
         webView = null
         store?.shutdown()
@@ -177,6 +187,7 @@ class MainActivity : ComponentActivity() {
                 prefs().edit().putString(PREF_THEME, color).apply()
                 paint(parseColor(color))
             },
+            onRead = { _, reply -> beginRead(reply) },
         )
     }
 
@@ -335,6 +346,40 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
             toast(R.string.toast_save_failed)
             reply.send(false, "io")
+        }
+    }
+
+    private fun beginRead(reply: ShellBridge.ReadReply) {
+        readReply = reply
+        try {
+            openRead.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+        } catch (_: Exception) {
+            readReply = null
+            reply.send(false, null, "unreadable")
+        }
+    }
+
+    private fun onBackupChosen(uri: Uri?) {
+        val reply = readReply ?: return
+        if (uri == null) {
+            readReply = null
+            val cancelled = BackupReader.fromPicker(true, null)
+            reply.send(false, null, cancelled.reason)
+            return
+        }
+        readExecutor.execute {
+            val result = try {
+                contentResolver.openInputStream(uri).use { stream ->
+                    BackupReader.fromPicker(false, stream)
+                }
+            } catch (_: Exception) {
+                BackupReader.Result(false, reason = "unreadable")
+            }
+            mainHandler.post {
+                if (readReply !== reply) return@post
+                readReply = null
+                reply.send(result.ok, result.text, result.reason)
+            }
         }
     }
 

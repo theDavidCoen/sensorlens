@@ -126,7 +126,10 @@ window.SensorLensNative = {
     var msg = {};
     try { msg = JSON.parse(raw); } catch (e) { return; }
     var reply = { id: msg.id, ok: true };
-    if (msg.type !== "save" && msg.type !== "share" && msg.type !== "theme") {
+    if (msg.type === "read") {
+      reply = window.__slReadReply || { id: msg.id, ok: true, text: window.__slReadText || "" };
+      reply.id = msg.id;
+    } else if (msg.type !== "save" && msg.type !== "share" && msg.type !== "theme") {
       reply = { id: msg.id, ok: false, error: "schema" };
     }
     var text = JSON.stringify(reply);
@@ -305,6 +308,54 @@ def main():
                 fresh.evaluate("() => localStorage.getItem('sensorlens.v2')") == backup_text
                 or '"owned"' in (fresh.evaluate("() => localStorage.getItem('sensorlens.v2')") or ""))
             fresh.close()
+
+            native_page = context.new_page()
+            open_ready(native_page)
+            native_page.evaluate("(text) => { window.__slReadText = text; }", backup_text)
+            native_page.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+            native_page.locator("[data-sheet='backup']").click()
+            native_page.locator("label:has(#sl2-kit-file)").click()
+            native_page.wait_for_timeout(500)
+            reads = [m for m in messages(native_page) if m.get("type") == "read"]
+            stored_native = native_page.evaluate("() => localStorage.getItem('sensorlens.v2')") or ""
+            chk("the native import reads the backup through the bridge",
+                len(reads) == 1 and ('"owned"' in stored_native),
+                (reads, stored_native[:120]))
+            native_page.evaluate("() => { window.__slReadReply = { ok: false, reason: 'cancelled' }; }")
+            native_page.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+            native_page.locator("[data-sheet='backup']").click()
+            native_page.locator("label:has(#sl2-kit-file)").click()
+            native_page.wait_for_timeout(400)
+            chk("a cancelled native import shows no error",
+                native_page.locator("[data-backup-error='1']").count() == 0)
+            native_page.evaluate("() => { window.__slReadReply = { ok: false, reason: 'too_large' }; }")
+            native_page.locator("label:has(#sl2-kit-file)").click()
+            native_page.wait_for_timeout(400)
+            huge = native_page.locator("[data-backup-error='1']").inner_text() if native_page.locator("[data-backup-error='1']").count() else ""
+            chk("a native import over 256 KB shows the size error", "troppo grande" in huge, huge)
+            native_page.evaluate("() => { window.__slReadReply = { ok: false, reason: 'unreadable' }; }")
+            native_page.locator("label:has(#sl2-kit-file)").click()
+            native_page.wait_for_timeout(400)
+            unread = native_page.locator("[data-backup-error='1']").inner_text() if native_page.locator("[data-backup-error='1']").count() else ""
+            chk("an unreadable native import shows the read error", "Backup non leggibile." in unread, unread)
+            native_page.close()
+
+            exif_page = context.new_page()
+            open_ready(exif_page)
+            exif_page.locator("#sl2 .sl2-nav [data-tab='corredo']").click()
+            exif_page.locator("[data-act='open-exif']").click()
+            exif_page.wait_for_selector("#sl2-exif-file", state="attached")
+            exif_page.evaluate("() => { window.__slReadReply = { ok: false, reason: 'cancelled' }; }")
+            exif_page.locator("label[for='sl2-exif-file']").click()
+            exif_page.wait_for_timeout(400)
+            chk("a cancelled native EXIF import shows no error",
+                exif_page.locator("[data-exif-error='1']").count() == 0)
+            exif_page.evaluate("() => { window.__slReadReply = { ok: false, reason: 'unreadable' }; }")
+            exif_page.locator("label[for='sl2-exif-file']").click()
+            exif_page.wait_for_timeout(400)
+            exif_unread = exif_page.locator("[data-exif-error='1']").inner_text() if exif_page.locator("[data-exif-error='1']").count() else ""
+            chk("an unreadable native EXIF import shows the read error", "JSON non leggibile." in exif_unread, exif_unread)
+            exif_page.close()
 
             held_context = browser.new_context(viewport={"width": 390, "height": 844}, ignore_https_errors=True)
             held_context.add_init_script(native_script())

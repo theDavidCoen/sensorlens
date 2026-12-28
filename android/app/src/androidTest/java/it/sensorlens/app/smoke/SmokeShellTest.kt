@@ -69,6 +69,30 @@ class SmokeShellTest {
     }
 
     @Test(timeout = 120000)
+    fun importReachesOpenDocument() {
+        val activity = launch()
+        try {
+            awaitReady(activity)
+            openBackup(activity)
+            withIntents {
+                Intents.intending(hasAction(Intent.ACTION_OPEN_DOCUMENT)).respondWith(
+                    Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null),
+                )
+                tap(activity, "label:has(#sl2-kit-file)")
+                SystemClock.sleep(800)
+                val open = Intents.getIntents().lastOrNull { it.action == Intent.ACTION_OPEN_DOCUMENT }
+                assertTrue(open != null)
+                val types = open!!.getStringArrayExtra(Intent.EXTRA_MIME_TYPES)?.toList().orEmpty()
+                assertTrue(types.contains("application/json"))
+                assertTrue(types.contains("text/plain"))
+                assertTrue(types.contains("application/octet-stream"))
+            }
+        } finally {
+            finish(activity)
+        }
+    }
+
+    @Test(timeout = 120000)
     fun shareReachesTheChooser() {
         val activity = launch()
         try {

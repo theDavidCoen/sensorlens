@@ -17,9 +17,14 @@ class ShellBridge(
     private val onSave: (BridgeValidator.Decision, Reply) -> Unit,
     private val onShare: (BridgeValidator.Decision, Reply) -> Unit,
     private val onTheme: (String) -> Unit,
+    private val onRead: (BridgeValidator.Decision, ReadReply) -> Unit,
 ) : WebViewCompat.WebMessageListener {
     fun interface Reply {
         fun send(ok: Boolean, error: String?)
+    }
+
+    fun interface ReadReply {
+        fun send(ok: Boolean, text: String?, reason: String?)
     }
 
     @Volatile
@@ -64,6 +69,15 @@ class ShellBridge(
                     }
                 })
             }
+            "read" -> {
+                dialogPending = true
+                onRead(decision, object : ReadReply {
+                    override fun send(ok: Boolean, text: String?, reason: String?) {
+                        dialogPending = false
+                        postRead(replyProxy, decision.id, ok, text, reason)
+                    }
+                })
+            }
             else -> post(replyProxy, decision.id, false, "schema")
         }
     }
@@ -86,6 +100,31 @@ class ShellBridge(
         try {
             proxy.postMessage(obj.toString())
         } catch (_: Exception) {
+        }
+    }
+
+    private fun postRead(
+        proxy: JavaScriptReplyProxy,
+        id: String?,
+        ok: Boolean,
+        text: String?,
+        reason: String?,
+    ) {
+        if (id.isNullOrEmpty()) return
+        try {
+            proxy.postMessage(readReply(id, ok, text, reason))
+        } catch (_: Exception) {
+        }
+    }
+
+    companion object {
+        fun readReply(id: String, ok: Boolean, text: String?, reason: String?): String {
+            val obj = JSONObject()
+            obj.put("id", id)
+            obj.put("ok", ok)
+            if (ok) obj.put("text", text ?: "")
+            else obj.put("reason", reason ?: "unreadable")
+            return obj.toString()
         }
     }
 }

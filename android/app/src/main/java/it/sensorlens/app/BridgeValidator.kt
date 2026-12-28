@@ -3,8 +3,9 @@ package it.sensorlens.app
 import org.json.JSONObject
 
 /**
- * Pure checks for the three bridge messages. Every rejection has one of the codes
- * schema, size, mime, name, gesture, busy. io and cancel are produced by the shell, not here.
+ * Pure checks for the bridge messages. Every rejection has one of the codes
+ * schema, size, mime, name, gesture, busy. io, cancel, cancelled, too_large and
+ * unreadable are produced by the shell, not here.
  */
 object BridgeValidator {
     val MIMES = setOf("application/json", "image/png", "image/jpeg", "image/webp")
@@ -32,13 +33,18 @@ object BridgeValidator {
         }
         val id = if (obj.has("id")) obj.optString("id", "") else ""
         val type = obj.optString("type", "")
-        if (type != "save" && type != "share" && type != "theme") {
+        if (type != "save" && type != "share" && type != "theme" && type != "read") {
             return Decision(false, "schema", id.ifEmpty { null }, type.ifEmpty { null })
         }
         if (type == "theme") {
             val color = obj.optString("color", "")
             if (!COLOR.matches(color)) return Decision(false, "schema", id.ifEmpty { null }, type)
             return Decision(true, id = id.ifEmpty { null }, type = type, color = color)
+        }
+        if (type == "read") {
+            if (!touchedRecently) return Decision(false, "gesture", id.ifEmpty { null }, type)
+            if (dialogPending) return Decision(false, "busy", id.ifEmpty { null }, type)
+            return Decision(true, id = id.ifEmpty { null }, type = type)
         }
         val mime = if (obj.has("mime")) obj.optString("mime", "") else ""
         val hasFile = obj.has("b64") && obj.optString("b64", "").isNotEmpty()

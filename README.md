@@ -52,7 +52,7 @@ After a calculation or a return visit, Chromium can show an install banner. iOS 
 
 ## Android app
 
-Version 2.5.0 ships a standalone Android app, package `it.sensorlens.app`, versionCode 2. The app shows the bundled page in the system WebView. The page and its scripts come from the package. The lens list, the camera list, and the photos are requested from the SensorLens server when the phone is online, and the last copy is used offline. A kit stored by the previous Chrome packaging is not migrated. The kit of the new app starts empty.
+Version 2.5.0 ships a standalone Android app, package `it.sensorlens.app`, versionCode 3. The app shows the bundled page in the system WebView. The page and its scripts come from the package. The lens list, the camera list, and the photos are requested from the SensorLens server when the phone is online, and the last copy is used offline. A kit stored by the previous Chrome packaging is not migrated. The kit of the new app starts empty.
 
 The unsigned release bundle is built in continuous integration. Signing, the Play upload, and the phone recording are described in [docs/play-android-app.md](docs/play-android-app.md). The earlier Trusted Web Activity checklist is kept only as a historical note in [docs/play-store-twa.md](docs/play-store-twa.md).
 

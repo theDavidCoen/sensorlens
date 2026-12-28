@@ -408,8 +408,8 @@ def lint_entries(allow, canon_all, exceptions, doc="docs/DEPLOY.md"):
                 bad.append(("LINT:--ignore-existing outside first-install", str(scope) + " | " + e[:100]))
             if re.search(r"--exclude='/(lenses|fotocamere)\.json'", e) and scope != "deploy-site":
                 bad.append(("LINT:exclude pair outside deploy-site", str(scope) + " | " + e[:100]))
-            if re.search(r"systemctl\s+start", e) and e not in ("sudo systemctl start sensorlens-cameras.service", "sudo systemctl start sensorlens-catalog.service"):
-                bad.append(("LINT:systemctl start other than the two recovery lines", str(scope) + " | " + e[:100]))
+            if re.search(r"systemctl\s+start", e) and e != "systemctl --user start sensorlens-cameras.service sensorlens-catalog.service":
+                bad.append(("LINT:systemctl start other than the user recovery line", str(scope) + " | " + e[:100]))
     found = [e for e in allow.get(None, []) if e in fo]
     if found != FILE_OPS.get(doc, []):
         bad.append(("LINT:the FILE_OPS lines of the document are not exactly the hard-coded lines in the hard-coded order",

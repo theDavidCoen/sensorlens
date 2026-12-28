@@ -54,6 +54,11 @@ class BridgeValidatorTest {
         val share = BridgeValidator.check("""{"id":"s","type":"share","text":"ciao"}""", true, false)
         assertTrue(share.ok)
         assertEquals("ciao", share.text)
+        val read = BridgeValidator.check("""{"id":"r","type":"read"}""", true, false)
+        assertTrue(read.ok)
+        assertEquals("read", read.type)
+        assertEquals("gesture", BridgeValidator.check("""{"id":"r","type":"read"}""", false, false).error)
+        assertEquals("busy", BridgeValidator.check("""{"id":"r","type":"read"}""", true, true).error)
     }
 
     @Test

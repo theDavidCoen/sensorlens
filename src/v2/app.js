@@ -2945,6 +2945,96 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     reader.onerror = function () { cb(""); };
     reader.readAsText(file);
   }
+  function nativeReadReady() {
+    return typeof window.SensorLensReadFile === "function";
+  }
+  function importTarget(node) {
+    if (!node) return "";
+    if (node.id === "sl2-kit-file" || node.id === "sl2-exif-file") return node.id;
+    var label = node.closest ? node.closest("label") : null;
+    if (!label) return "";
+    var linked = label.getAttribute("for") || "";
+    if (linked === "sl2-kit-file" || linked === "sl2-exif-file") return linked;
+    if (label.querySelector("#sl2-kit-file")) return "sl2-kit-file";
+    if (label.querySelector("#sl2-exif-file")) return "sl2-exif-file";
+    return "";
+  }
+  function applyExifText(text, reason) {
+    if (reason === "cancelled") return;
+    if (reason === "too_large" || (text && text.length > 256 * 1024)) {
+      S.exifErrors = ["Il file è troppo grande (massimo 256 KB)."];
+      S.exifDraft = null;
+      render();
+      return;
+    }
+    if (!text || reason === "unreadable") {
+      S.exifErrors = ["JSON non leggibile."];
+      S.exifDraft = null;
+      render();
+      return;
+    }
+    var data = null;
+    try { data = JSON.parse(text); } catch (err) { data = null; }
+    var checked = data ? L.validateExif(data) : { ok: false, errors: ["JSON non leggibile."] };
+    if (!checked.ok) { S.exifErrors = checked.errors; S.exifDraft = null; render(); return; }
+    var allow = mounts();
+    S.exifErrors = [];
+    S.exifDraft = checked.data;
+    S.exifDraft.lenses = checked.data.lenses.map(function (lens) {
+      var hit = L.matchLens(lens.lensModel, lenses, allow);
+      lens.matchU = hit.lens ? hit.lens.u : null;
+      lens.step = hit.step;
+      lens.candidates = hit.candidates.map(function (c) { return c.u; });
+      lens.ignored = false;
+      return lens;
+    });
+    S.sub = "match";
+    if (S.exifDraft.lenses.every(function (l) { return l.matchU; })) finishExif();
+    else render();
+  }
+  function applyKitText(text, reason) {
+    if (reason === "cancelled") return;
+    if (reason === "too_large" || (text && text.length > 256 * 1024)) {
+      S.backupError = "Il backup è troppo grande (massimo 256 KB).";
+      render();
+      return;
+    }
+    if (!text || reason === "unreadable") {
+      S.backupError = "Backup non leggibile.";
+      render();
+      return;
+    }
+    var data = null;
+    try { data = JSON.parse(text); } catch (err) { data = null; }
+    var parsed = null;
+    try { parsed = data ? adoptKit(data) : null; } catch (err) { parsed = null; }
+    if (!parsed) {
+      S.backupError = "Backup non riconosciuto. Controlla il file e riprova.";
+      render();
+      return;
+    }
+    pendingExtra = extraFromBackup(data);
+    pendingBodies = L.isValidBodiesSection(data.bodies) ? L.parseBodies(data.bodies) : null;
+    if (holdStores && !copyIsSafe()) {
+      pendingImport = parsed;
+      S.backupError = "";
+      S.holdAsk = "import";
+      S.sheet = null;
+      render();
+      return;
+    }
+    applyImport(parsed);
+  }
+  function startNativeRead(kind) {
+    if (!nativeReadReady()) return false;
+    window.SensorLensReadFile().then(function (msg) {
+      var reason = msg && !msg.ok ? (msg.reason || "unreadable") : "";
+      var text = msg && msg.ok ? String(msg.text || "") : "";
+      if (kind === "exif") applyExifText(text, reason);
+      else applyKitText(text, reason);
+    });
+    return true;
+  }
   function goSearch() {
     var typed = parseTyped(S.q);
     if (typed && typed.a1) {
@@ -3464,6 +3554,12 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     else { S.sheet = null; render(); }
   }
   function onClick(e) {
+    var picked = importTarget(e.target);
+    if (picked && nativeReadReady()) {
+      e.preventDefault();
+      startNativeRead(picked === "sl2-exif-file" ? "exif" : "kit");
+      return;
+    }
     var btn = e.target.closest("[data-act]");
     if (!btn || !root.contains(btn)) return;
     if ((btn.classList.contains("sl2-sheet") || btn.classList.contains("sl2-recap")) && e.target.closest("[data-stop]")) return;
@@ -4103,6 +4199,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     }
     if (act === "exif-info") { S.exifInfo = !S.exifInfo; render(); return; }
     if (act === "exif-pick") {
+      if (startNativeRead("exif")) return;
       var fi = document.getElementById("sl2-exif-file");
       if (fi) fi.click();
       return;
@@ -4213,60 +4310,13 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
     if (!el || !root.contains(el)) return;
     if (el.id === "sl2-exif-file") {
       readFile(el.files && el.files[0], function (text) {
-        if (!text || text.length > 256 * 1024) {
-          S.exifErrors = [text ? "Il file è troppo grande (massimo 256 KB)." : "JSON non leggibile."];
-          S.exifDraft = null;
-          render();
-          return;
-        }
-        var data = null;
-        try { data = JSON.parse(text); } catch (err) { data = null; }
-        var checked = data ? L.validateExif(data) : { ok: false, errors: ["JSON non leggibile."] };
-        if (!checked.ok) { S.exifErrors = checked.errors; S.exifDraft = null; render(); return; }
-        var allow = mounts();
-        S.exifErrors = [];
-        S.exifDraft = checked.data;
-        S.exifDraft.lenses = checked.data.lenses.map(function (lens) {
-          var hit = L.matchLens(lens.lensModel, lenses, allow);
-          lens.matchU = hit.lens ? hit.lens.u : null;
-          lens.step = hit.step;
-          lens.candidates = hit.candidates.map(function (c) { return c.u; });
-          lens.ignored = false;
-          return lens;
-        });
-        S.sub = "match";
-        if (S.exifDraft.lenses.every(function (l) { return l.matchU; })) finishExif();
-        else render();
+        applyExifText(text, "");
       });
       return;
     }
     if (el.id === "sl2-kit-file") {
       readFile(el.files && el.files[0], function (text) {
-        if (!text || text.length > 256 * 1024) {
-          S.backupError = text ? "Il backup è troppo grande (massimo 256 KB)." : "Backup non leggibile.";
-          render();
-          return;
-        }
-        var data = null;
-        try { data = JSON.parse(text); } catch (err) { data = null; }
-        var parsed = null;
-        try { parsed = data ? adoptKit(data) : null; } catch (err) { parsed = null; }
-        if (!parsed) {
-          S.backupError = "Backup non riconosciuto. Controlla il file e riprova.";
-          render();
-          return;
-        }
-        pendingExtra = extraFromBackup(data);
-        pendingBodies = L.isValidBodiesSection(data.bodies) ? L.parseBodies(data.bodies) : null;
-        if (holdStores && !copyIsSafe()) {
-          pendingImport = parsed;
-          S.backupError = "";
-          S.holdAsk = "import";
-          S.sheet = null;
-          render();
-          return;
-        }
-        applyImport(parsed);
+        applyKitText(text, "");
       });
       return;
     }
