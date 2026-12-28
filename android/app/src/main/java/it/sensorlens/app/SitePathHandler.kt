@@ -29,13 +29,17 @@ class SitePathHandler(
     }
 
     private fun fromStore(path: String, kind: SitePolicy.Kind): WebResourceResponse {
-        val stored = store.serve(path)
+        val stored = try {
+            store.serve(path)
+        } catch (_: Exception) {
+            return errorResponse(404, "Not Found", "not found")
+        }
         if (stored.status != 200) return errorResponse(404, "Not Found", "not found")
         val headers = responseHeaders(kind)
         for ((key, value) in stored.headers) headers[key] = value
         val text = kind == SitePolicy.Kind.JSON
         return WebResourceResponse(
-            stored.mime.ifEmpty { SitePolicy.mime(path) },
+            SitePolicy.mime(path),
             if (text) "utf-8" else null,
             200,
             "OK",

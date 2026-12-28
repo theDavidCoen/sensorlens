@@ -17,6 +17,18 @@ class ShellBridgeReadTest {
     }
 
     @Test
+    fun backupTextWithMarkupRoundTrips() {
+        val text = "quote \" slash \\ line\n</script>\u2028end"
+        val encoded = ShellBridge.readReply("9", true, text, null)
+        assertFalse(encoded.contains("</script>"))
+        val obj = JSONObject(encoded)
+        assertEquals("9", obj.getString("id"))
+        assertTrue(obj.getBoolean("ok"))
+        assertEquals(text, obj.getString("text"))
+        assertFalse(obj.has("reason"))
+    }
+
+    @Test
     fun failureCarriesTheReason() {
         for (reason in listOf("cancelled", "too_large", "unreadable")) {
             val obj = JSONObject(ShellBridge.readReply("5", false, null, reason))

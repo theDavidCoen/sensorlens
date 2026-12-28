@@ -9,7 +9,7 @@ All repo paths below were checked against the main branch of theDavidCoen/sensor
 |---|---|---|
 | D1 | Test = Chrome app disabled, Android System WebView enabled | Acceptance A3. The shell shows a native "update WebView" screen when WebView or its features are missing. |
 | D2 | Small Kotlin shell, no Capacitor | Section 3. Dependencies limited to AndroidX core, activity, webkit and the Kotlin stdlib. |
-| D3 | Same upload keystore, versionName 2.5.0, versionCode 3, minSdk 24, target and compile SDK 36 | Sections 2.3 and 10. |
+| D3 | Same upload keystore, versionName 2.5.0, versionCode 4, minSdk 24, target and compile SDK 36 | Sections 2.3 and 10. |
 | D4 | Proof = internal-track update, no uninstall | Sections 9 and 10. |
 | D5 | Start from main, PR #17 unmerged, carry only the ubuntu-24.04 pin, assetlinks untouched | Sections 2.1, 2.2, 10. |
 | D6 | Catalogue and lens photos stay on the server, fetched when online, cached, offline from cache. Bundled snapshot only as first-run fallback | Section 3.4 (the store) and section 3.4a (the page loads its own catalogue, David's decision of 2026-12-15 13:52, R2-1). Needs INTERNET. Data safety in section 8. |
@@ -23,7 +23,7 @@ All repo paths below were checked against the main branch of theDavidCoen/sensor
 ## 1. Architecture in one picture
 
 ~~~
-Android app (it.sensorlens.app, versionCode 3, 2.5.0)
+Android app (it.sensorlens.app, versionCode 4, 2.5.0)
   MainActivity (the only exported component)
     WebView loads https://appassets.androidplatform.net/index.html?mobile=1   (permanent origin)
       shouldInterceptRequest -> SitePathHandler
@@ -83,7 +83,7 @@ android/gradle/wrapper/gradle-wrapper.properties   distributionUrl and distribut
 android/gradle/wrapper/gradle-wrapper.jar          validated in CI
 android/gradle/verification-metadata.xml  SHA-256 of every dependency and plugin
 android/gradlew, android/gradlew.bat
-android/app/build.gradle.kts     applicationId it.sensorlens.app, versionCode 3, versionName "2.5.0", minSdk 24, targetSdk 36, compileSdk 36;
+android/app/build.gradle.kts     applicationId it.sensorlens.app, versionCode 4, versionName "2.5.0", minSdk 24, targetSdk 36, compileSdk 36;
                                  release: minify and shrinkResources on, NO signingConfig
 android/app/proguard-rules.pro
 android/app/lint.xml             security checks are errors
@@ -368,7 +368,7 @@ Plain Italian, one paragraph headed "App Android" and dated inside the paragraph
 | ID | Criterion | Proof |
 |---|---|---|
 | A1 | Play accepts the AAB as an update of it.sensorlens.app: same package, same upload certificate, versionCode above 1 | The SHA-256 of the signed AAB's certificate (`keytool -printcert -jarfile`) equals the upload key certificate SHA-256 recorded on 10 December (Play Console, App integrity, App signing, "Upload key certificate"); Play Console shows the release on Internal testing; the phone installs the update from Play (human) |
-| A2 | Same app after the update (icon, name), no uninstall | Recording: Play Update button, then open; `adb shell dumpsys package it.sensorlens.app` AFTER the update shows versionCode 3, versionName 2.5.0, and `firstInstallTime` equal to the value in the `before-package-<phone>.txt` file captured BEFORE the update on the same phone (R2-12; without the before file this item cannot be judged); the signer line equals the one before (human) |
+| A2 | Same app after the update (icon, name), no uninstall | Recording: Play Update button, then open; `adb shell dumpsys package it.sensorlens.app` AFTER the update shows versionCode 4, versionName 2.5.0, and `firstInstallTime` equal to the value in the `before-package-<phone>.txt` file captured BEFORE the update on the same phone (R2-12; without the before file this item cannot be judged); the signer line equals the one before (human) |
 | A3 | Works with the Chrome app disabled and System WebView enabled | Recording with Settings showing Chrome disabled; `adb shell dumpsys webviewupdate` shows the provider is Android System WebView, not Chrome (human). If a phone refuses to disable Chrome (HyperOS, One UI), try `adb shell pm disable-user --user 0 com.android.chrome`; if that is refused too, A3 is proven on the other phone, and the refusal is recorded in the PR; the emulator job (API 34 image) is the third witness, it never claims to replace the phone |
 | A4 | Works offline | Airplane mode ON before the first launch of 2.5.0: calculator opens, 23 mm f/1.8 on APS-C gives 35 mm f/2.8, four tabs open, a lens added to the kit survives force-close and reopen (human), plus the emulator offline tests |
 | A5 | Standalone window | No address bar, Recent Apps shows SensorLens (human recording) |
@@ -435,7 +435,7 @@ Commit messages are English with no long dashes. Any commit after QA PASS goes b
 ## 12. Rollback
 
 - Before release: close the draft PR. Nothing else changed. The website at www.sensorlens.it is unaffected until David's merge OK and the separate website deploy (step 11 of section 10).
-- After release 2 on Internal testing: Play cannot go back to a lower versionCode. Fix forward: build the corrected commit as versionCode 3, or stop the internal release in Play Console. Restoring the Chrome TWA would also be a new versionCode 3 build from the PR #17 recipe (still open), and it needs the live assetlinks file to stay as it is today, which is why that file is never touched here.
+- After release 2 on Internal testing: Play cannot go back to a lower versionCode. Fix forward: build the corrected commit as versionCode 4, or stop the internal release in Play Console. Restoring the Chrome TWA would also be a new versionCode 4 build from the PR #17 recipe (still open), and it needs the live assetlinks file to stay as it is today, which is why that file is never touched here.
 - Website side: the privacy paragraph is reverted by putting back the backup of `privacy-cookie.html` taken in step 3 of section 10; the page (version, catalogue loading, "Salva file" button) and the cache name by redeploying the previous `site/` files (index.html, sw.js), always excluding assetlinks. The lead takes a backup of the live `index.html` and `sw.js` before the step 11 deploy. The service worker cache rename is safe both ways (README: activation deletes older caches).
 
 ## 13. Risks the plan reviewer should attack

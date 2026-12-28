@@ -39,7 +39,8 @@ class ShellBridge(
     ) {
         if (!isMainFrame || !originOk(sourceOrigin)) return
         val raw = message.data ?: return
-        val touched = now() - touchAt() in 0..SiteConfig.TOUCH_WINDOW_MS
+        val touchedAt = touchAt()
+        val touched = touchedAt >= 0L && now() - touchedAt in 0..SiteConfig.TOUCH_WINDOW_MS
         val decision = BridgeValidator.check(raw, touched, dialogPending)
         if (!decision.ok) {
             post(replyProxy, decision.id, false, decision.error)
@@ -86,6 +87,7 @@ class ShellBridge(
         val scheme = origin.scheme ?: return false
         val host = origin.host ?: return false
         if (!scheme.equals("https", ignoreCase = true)) return false
+        if (!origin.userInfo.isNullOrEmpty()) return false
         if (!host.equals(SiteConfig.PAGE_HOST, ignoreCase = true)) return false
         val port = origin.port
         return port == -1 || port == 443

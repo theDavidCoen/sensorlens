@@ -49,13 +49,29 @@ import kotlin.math.max
  * The only screen. The page is the bundled site on the permanent origin.
  * Back goes one history step and finishes only from the first entry.
  */
+/** Last intercept answer for a host other than the app origin. */
+object InterceptProbe {
+    @Volatile var host: String? = null
+    @Volatile var status: Int = -1
+
+    fun clear() {
+        host = null
+        status = -1
+    }
+
+    fun note(answeredHost: String?, answeredStatus: Int) {
+        host = answeredHost
+        status = answeredStatus
+    }
+}
+
 class MainActivity : ComponentActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var container: LinearLayout? = null
     private var webView: WebView? = null
     private var store: CatalogueStore? = null
     private var bridge: ShellBridge? = null
-    private var lastTouch = 0L
+    private var lastTouch = -1L
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: BridgeValidator.Decision? = null
     private var saveReply: ShellBridge.Reply? = null
@@ -531,13 +547,35 @@ class MainActivity : ComponentActivity() {
     ) : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
             val url = request.url
-            val rawPath = url.encodedPath ?: "/"
-            val route = SitePolicy.route(request.method, url.host, rawPath)
-            if (route.status != 200) {
-                return errorResponse(route.status, route.reason, route.body ?: "not found")
+            val response = try {
+                if (!pageOrigin(url)) {
+                    errorResponse(403, "Forbidden", "forbidden")
+                } else {
+                    val rawPath = url.encodedPath ?: "/"
+                    val route = SitePolicy.route(request.method, url.host, rawPath)
+                    if (route.status != 200) {
+                        errorResponse(route.status, route.reason, route.body ?: "not found")
+                    } else {
+                        loader.shouldInterceptRequest(url)
+                            ?: errorResponse(404, "Not Found", "not found")
+                    }
+                }
+            } catch (_: Exception) {
+                errorResponse(404, "Not Found", "not found")
             }
-            return loader.shouldInterceptRequest(url)
-                ?: errorResponse(404, "Not Found", "not found")
+            val host = url.host
+            if (host.isNullOrEmpty() || !host.equals(SiteConfig.PAGE_HOST, ignoreCase = true)) {
+                InterceptProbe.note(host, response.statusCode)
+            }
+            return response
+        }
+
+        private fun pageOrigin(url: Uri): Boolean {
+            val scheme = url.scheme ?: return false
+            if (!scheme.equals("https", ignoreCase = true)) return false
+            if (!url.userInfo.isNullOrEmpty()) return false
+            val port = url.port
+            return port == -1 || port == 443
         }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {

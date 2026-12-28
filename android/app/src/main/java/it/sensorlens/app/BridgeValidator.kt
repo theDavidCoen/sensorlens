@@ -37,6 +37,8 @@ object BridgeValidator {
             return Decision(false, "schema", id.ifEmpty { null }, type.ifEmpty { null })
         }
         if (type == "theme") {
+            // Theme stays exempt from the touch window so the first paint can
+            // sync the system bars before the user taps.
             val color = obj.optString("color", "")
             if (!COLOR.matches(color)) return Decision(false, "schema", id.ifEmpty { null }, type)
             return Decision(true, id = id.ifEmpty { null }, type = type, color = color)

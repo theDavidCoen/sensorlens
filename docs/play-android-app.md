@@ -1,7 +1,7 @@
 # SensorLens Android app
 
 versionName 2.5.0
-versionCode 3
+versionCode 4
 
 This runbook is for David. Continuous integration builds an unsigned release bundle. Nothing in this file signs a bundle, uploads a bundle, or writes the live site. A later candidate uses the next versionCode and keeps versionName 2.5.0. The static test requires this versionCode to match `android/app/build.gradle.kts`.
 

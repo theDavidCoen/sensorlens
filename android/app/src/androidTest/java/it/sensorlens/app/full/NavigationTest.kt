@@ -8,6 +8,9 @@ import android.os.SystemClock
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import it.sensorlens.app.InterceptProbe
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,6 +86,58 @@ class NavigationTest {
     }
 
     @Test(timeout = 120000)
+    fun externalImageIsForbiddenAndLeavesTheCatalogueLogUnchanged() {
+        control("""{"op":"listen"}""")
+        control("""{"op":"reset"}""")
+        InterceptProbe.clear()
+        val activity = launch()
+        try {
+            awaitReady(activity)
+            val before = requestPaths()
+            eval(webView(activity), """
+                (function(){
+                  var img = document.createElement("img");
+                  img.src = "https://evil.example/pixel.webp";
+                  document.documentElement.appendChild(img);
+                  fetch("https://evil.example/pixel.webp").then(function(){}, function(){});
+                  return {ok:true};
+                })()
+            """.trimIndent())
+            // The shipped CSP can refuse the request before intercept. Ask again
+            // from a document on this WebView that does not carry that policy,
+            // so the shell answer is the one under test.
+            if (!awaitForbidden("evil.example", 2500)) {
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    webView(activity).loadDataWithBaseURL(
+                        "https://appassets.androidplatform.net/",
+                        "<!doctype html><title>probe</title>",
+                        "text/html",
+                        "utf-8",
+                        null,
+                    )
+                }
+                SystemClock.sleep(400)
+                eval(webView(activity), """
+                    (function(){
+                      var img = document.createElement("img");
+                      img.src = "https://evil.example/pixel.webp";
+                      document.documentElement.appendChild(img);
+                      fetch("https://evil.example/pixel.webp").then(function(){}, function(){});
+                      return {ok:true};
+                    })()
+                """.trimIndent())
+                assertTrue(awaitForbidden("evil.example", 8000))
+            }
+            assertEquals("evil.example", InterceptProbe.host)
+            assertEquals(403, InterceptProbe.status)
+            assertEquals(before, requestPaths())
+            assertTrue(requestPaths().none { it.contains("evil.example") })
+        } finally {
+            finish(activity)
+        }
+    }
+
+    @Test(timeout = 120000)
     fun windowOpenFollowsTheGestureAndThePolicy() {
         val activity = launch()
         try {
@@ -126,6 +181,15 @@ class NavigationTest {
             finish(activity)
         }
     }
+}
+
+private fun awaitForbidden(host: String, timeoutMs: Long): Boolean {
+    val deadline = SystemClock.uptimeMillis() + timeoutMs
+    while (SystemClock.uptimeMillis() < deadline) {
+        if (InterceptProbe.host == host && InterceptProbe.status == 403) return true
+        SystemClock.sleep(100)
+    }
+    return InterceptProbe.host == host && InterceptProbe.status == 403
 }
 
 private fun openAbout(activity: Activity) {

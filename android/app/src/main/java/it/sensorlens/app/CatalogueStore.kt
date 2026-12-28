@@ -7,8 +7,10 @@ import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 data class StoredResponse(
     val status: Int,
@@ -29,6 +31,7 @@ class CatalogueStore(
     cacheDir: File,
     private val bundled: (String) -> ByteArray?,
     private val now: () -> Long = { System.currentTimeMillis() },
+    private val waitMs: Long = 30_000L,
 ) {
     private val cacheDir = File(cacheDir, "catalogue")
     private val pool = Executors.newFixedThreadPool(SiteConfig.PARALLEL)
@@ -36,23 +39,46 @@ class CatalogueStore(
     private val negativeUntil = HashMap<String, Long>()
 
     fun serve(path: String): StoredResponse {
-        val ready = inflight[path]
-        if (ready != null) return await(ready)
-        val created = CompletableFuture<StoredResponse>()
-        val raced = inflight.putIfAbsent(path, created)
-        if (raced != null) return await(raced)
-        pool.execute {
-            val result = try {
-                load(path)
-            } catch (_: Exception) {
-                fallback(path, null)
+        var pending: CompletableFuture<StoredResponse>? = null
+        return try {
+            val ready = inflight[path]
+            if (ready != null) {
+                pending = ready
+                return await(ready)
             }
-            // Drop the slot before completing so the next caller cannot observe a finished
-            // future and replay the previous response.
-            inflight.remove(path, created)
-            created.complete(result)
+            val created = CompletableFuture<StoredResponse>()
+            val raced = inflight.putIfAbsent(path, created)
+            if (raced != null) {
+                pending = raced
+                return await(raced)
+            }
+            pending = created
+            pool.execute {
+                val result = try {
+                    load(path)
+                } catch (_: Exception) {
+                    safeFallback(path)
+                }
+                // Drop the slot before completing so the next caller cannot observe a finished
+                // future and replay the previous response.
+                inflight.remove(path, created)
+                created.complete(result)
+            }
+            await(created)
+        } catch (error: InterruptedException) {
+            Thread.currentThread().interrupt()
+            pending?.cancel(true)
+            if (pending != null) inflight.remove(path, pending)
+            safeFallback(path)
+        } catch (_: TimeoutException) {
+            pending?.cancel(true)
+            if (pending != null) inflight.remove(path, pending)
+            safeFallback(path)
+        } catch (_: ExecutionException) {
+            safeFallback(path)
+        } catch (_: Exception) {
+            safeFallback(path)
         }
-        return await(created)
     }
 
     fun shutdown() {
@@ -60,7 +86,20 @@ class CatalogueStore(
     }
 
     private fun await(fut: CompletableFuture<StoredResponse>): StoredResponse {
-        return fut.get(30, TimeUnit.SECONDS)
+        return fut.get(waitMs, TimeUnit.MILLISECONDS)
+    }
+
+    private fun safeFallback(path: String): StoredResponse {
+        val cached = try {
+            readEntry(path)
+        } catch (_: Exception) {
+            null
+        }
+        return try {
+            fallback(path, cached)
+        } catch (_: Exception) {
+            StoredResponse(404, "text/plain", "not found".toByteArray(), emptyMap(), "none")
+        }
     }
 
     private fun load(path: String): StoredResponse {
@@ -68,13 +107,13 @@ class CatalogueStore(
         val cap = if (image) SiteConfig.IMAGE_CAP else SiteConfig.JSON_CAP
         val cached = readEntry(path)
         if (image && cached != null && now() - cached.fetchedAt < SiteConfig.IMAGE_FRESH_MS) {
-            return fromEntry(cached, "cache")
+            return fromEntry(path, cached, "cache")
         }
         if (!negative(path)) {
             val net = fetch(path, cached, cap, image)
             if (net != null) return net
         }
-        if (cached != null) return fromEntry(cached, "cache")
+        if (cached != null) return fromEntry(path, cached, "cache")
         val snap = bundled(path.trimStart('/'))
         if (snap != null && snap.isNotEmpty() && acceptBundled(path, snap)) {
             val etag = "\"" + sha256(snap) + "\""
@@ -90,7 +129,7 @@ class CatalogueStore(
     }
 
     private fun fallback(path: String, cached: Entry?): StoredResponse {
-        if (cached != null) return fromEntry(cached, "cache")
+        if (cached != null) return fromEntry(path, cached, "cache")
         val snap = bundled(path.trimStart('/'))
         if (snap != null && acceptBundled(path, snap)) {
             return StoredResponse(
@@ -122,14 +161,14 @@ class CatalogueStore(
             } else {
                 val updated = cached.copy(
                     etag = header(result.headers, "ETag") ?: cached.etag,
-                    contentType = header(result.headers, "Content-Type") ?: cached.contentType,
+                    contentType = SitePolicy.mime(path),
                     fetchedAt = now(),
                     xState = header(result.headers, "X-Lenses-State") ?: cached.xState,
                     xUpdated = header(result.headers, "X-Lenses-Updated-At") ?: cached.xUpdated,
                     xTtl = header(result.headers, "X-Lenses-TTL") ?: cached.xTtl,
                 )
                 writeMeta(path, updated)
-                return fromEntry(updated.copy(body = cached.body), "network")
+                return fromEntry(path, updated.copy(body = cached.body), "network")
             }
         }
         if (result.status != 200) return null
@@ -150,7 +189,7 @@ class CatalogueStore(
         )
         writeEntry(path, entry)
         if (image) evict(path)
-        return fromEntry(entry, "network")
+        return fromEntry(path, entry, "network")
     }
 
     private fun sameEtag(result: FetchResult, etag: String): Boolean {
@@ -158,7 +197,7 @@ class CatalogueStore(
         return got == etag && etag.isNotEmpty()
     }
 
-    private fun fromEntry(entry: Entry, source: String): StoredResponse {
+    private fun fromEntry(path: String, entry: Entry, source: String): StoredResponse {
         val headers = linkedMapOf(
             "ETag" to entry.etag,
             "X-SensorLens-Source" to source,
@@ -166,7 +205,7 @@ class CatalogueStore(
         if (entry.xState.isNotEmpty()) headers["X-Lenses-State"] = entry.xState
         if (entry.xUpdated.isNotEmpty()) headers["X-Lenses-Updated-At"] = entry.xUpdated
         if (entry.xTtl.isNotEmpty()) headers["X-Lenses-TTL"] = entry.xTtl
-        return StoredResponse(200, entry.contentType.ifEmpty { "application/octet-stream" }, entry.body, headers, source)
+        return StoredResponse(200, SitePolicy.mime(path), entry.body, headers, source)
     }
 
     private fun negative(path: String): Boolean {

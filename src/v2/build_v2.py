@@ -50,7 +50,7 @@ BOOT = """(function(){
         var tag="";
         try{tag=res.headers&&res.headers.get?(res.headers.get("ETag")||""):"";}catch(e){tag="";}
         var box=window.__sl2cat;
-        if(box.etag[file]===tag)return;
+        if(tag&&box.etag[file]===tag)return;
         box.etag[file]=tag;
         res.clone().json().then(function(body){
           var item={file:file,body:body};

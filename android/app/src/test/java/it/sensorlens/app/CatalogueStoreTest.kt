@@ -258,6 +258,164 @@ class CatalogueStoreTest {
     }
 
     @Test
+    fun waitTimeoutFallsBackWithoutThrowing() {
+        val dir = temp()
+        val snap = lenses(110, "2026-11-10")
+        val blocked = BlockingFetcher()
+        val missing = CatalogueStore(
+            "https://www.sensorlens.it",
+            blocked,
+            dir,
+            { null },
+            { 1_000L },
+            250L,
+        )
+        val absent = serveWithin(missing, "/lenses.json", 2000)
+        assertEquals(404, absent.status)
+        missing.shutdown()
+
+        val bundledDir = temp()
+        val bundled = CatalogueStore(
+            "https://www.sensorlens.it",
+            blocked,
+            bundledDir,
+            { if (it == "lenses.json") snap else null },
+            { 1_000L },
+            250L,
+        )
+        val fromBundle = serveWithin(bundled, "/lenses.json", 2000)
+        assertEquals(200, fromBundle.status)
+        assertEquals("bundled", fromBundle.source)
+        assertTrue(fromBundle.body.contentEquals(snap))
+        bundled.shutdown()
+
+        val cacheDir = temp()
+        val fake = Fake()
+        val cachedBody = lenses(120, "2026-12-14T10:00:00Z")
+        fake.queue.add(ok(cachedBody, mapOf("ETag" to "\"keep\"")))
+        val primed = store(fake, dir = cacheDir)
+        assertEquals("network", primed.serve("/lenses.json").source)
+        primed.shutdown()
+        val stalled = CatalogueStore(
+            "https://www.sensorlens.it",
+            blocked,
+            cacheDir,
+            { if (it == "lenses.json") snap else null },
+            { 1_000L },
+            250L,
+        )
+        val fromCache = serveWithin(stalled, "/lenses.json", 2000)
+        assertEquals(200, fromCache.status)
+        assertEquals("cache", fromCache.source)
+        assertTrue(fromCache.body.contentEquals(cachedBody))
+        stalled.shutdown()
+        blocked.release()
+    }
+
+    @Test
+    fun writeFailureKeepsTheExistingDiskCache() {
+        val dir = temp()
+        val fake = Fake()
+        val cachedBody = lenses(120, "2026-12-14T10:00:00Z")
+        val snap = lenses(110, "2026-11-10")
+        fake.queue.add(ok(cachedBody, mapOf("ETag" to "\"disk\"")))
+        val s = store(fake, mapOf("lenses.json" to snap), dir)
+        assertEquals("network", s.serve("/lenses.json").source)
+        val catalogue = File(dir, "catalogue")
+        assertTrue(catalogue.setWritable(false, false))
+        try {
+            fake.queue.add(ok(lenses(130, "2026-12-16T00:00:00Z"), mapOf("ETag" to "\"next\"")))
+            val kept = s.serve("/lenses.json")
+            assertEquals(200, kept.status)
+            assertEquals("cache", kept.source)
+            assertTrue(kept.body.contentEquals(cachedBody))
+        } finally {
+            catalogue.setWritable(true, false)
+            s.shutdown()
+        }
+    }
+
+    @Test
+    fun corruptMetaFallsBackWithoutThrowing() {
+        val dir = temp()
+        val fake = Fake()
+        val cachedBody = lenses(120, "2026-12-14T10:00:00Z")
+        val snap = lenses(110, "2026-11-10")
+        fake.queue.add(ok(cachedBody, mapOf("ETag" to "\"disk\"")))
+        val s = store(fake, mapOf("lenses.json" to snap), dir)
+        assertEquals("network", s.serve("/lenses.json").source)
+        File(dir, "catalogue/lenses.json.meta").writeText("etag=%ZZ\nctype=application/json\nfetched=1\n")
+        fake.queue.add(ok(lenses(140, "2026-12-18T00:00:00Z"), mapOf("ETag" to "\"later\"")))
+        val served = s.serve("/lenses.json")
+        assertEquals(200, served.status)
+        assertEquals("bundled", served.source)
+        assertTrue(served.body.contentEquals(snap))
+        s.shutdown()
+    }
+
+    @Test
+    fun notModifiedKeepsTheFixedMime() {
+        val dir = temp()
+        val fake = Fake()
+        val body = lenses(120, "2026-12-14T10:00:00Z")
+        fake.queue.add(ok(body, mapOf("ETag" to "\"a\"", "Content-Type" to "application/json")))
+        val s = store(fake, dir = dir)
+        val first = s.serve("/lenses.json")
+        assertEquals("application/json", first.mime)
+        fake.queue.add(
+            ok(
+                ByteArray(0),
+                mapOf("ETag" to "\"a\"", "Content-Type" to "text/html"),
+                304,
+            ),
+        )
+        val notModified = s.serve("/lenses.json")
+        assertEquals(200, notModified.status)
+        assertEquals("application/json", notModified.mime)
+        assertTrue(notModified.body.contentEquals(body))
+        fake.queue.add(
+            ok(
+                body,
+                mapOf("ETag" to "\"a\"", "Content-Type" to "text/html"),
+                200,
+            ),
+        )
+        val sameTag = s.serve("/lenses.json")
+        assertEquals(200, sameTag.status)
+        assertEquals("application/json", sameTag.mime)
+        assertTrue(sameTag.body.contentEquals(body))
+        s.shutdown()
+    }
+
+    private fun serveWithin(store: CatalogueStore, path: String, budgetMs: Long): StoredResponse {
+        val box = arrayOfNulls<Any>(1)
+        val thread = Thread {
+            box[0] = try {
+                store.serve(path)
+            } catch (error: Exception) {
+                error
+            }
+        }
+        thread.start()
+        thread.join(budgetMs)
+        assertFalse("serve still waiting", thread.isAlive)
+        val value = box[0]
+        if (value is StoredResponse) return value
+        throw AssertionError("serve threw $value")
+    }
+
+    private class BlockingFetcher : Fetcher {
+        private val gate = java.util.concurrent.CountDownLatch(1)
+        override fun get(url: String, headers: Map<String, String>, cap: Int): FetchResult {
+            gate.await(30, java.util.concurrent.TimeUnit.SECONDS)
+            return FetchResult(0, emptyMap(), ByteArray(0), true, false)
+        }
+        fun release() {
+            gate.countDown()
+        }
+    }
+
+    @Test
     fun httpFetcherRefusesOtherHosts() {
         val f = HttpFetcher("www.sensorlens.it", 443)
         assertTrue(f.get("http://www.sensorlens.it/lenses.json", emptyMap(), 100).failed)

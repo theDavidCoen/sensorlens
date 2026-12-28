@@ -12,7 +12,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ### Added
 
-- Standalone Android app, package `it.sensorlens.app`, versionCode 3. It shows the bundled site in the system WebView and works offline. A kit stored by the previous Chrome packaging is not migrated. Backup import reads the chosen file in the app, because the WebView keeps content access off.
+- Standalone Android app, package `it.sensorlens.app`, versionCode 4. It shows the bundled site in the system WebView and works offline. A kit stored by the previous Chrome packaging is not migrated. Backup import reads the chosen file in the app, because the WebView keeps content access off.
 
 ### Changed
 
