@@ -341,6 +341,49 @@ missed += ["(no-op) " + k for k, m in MT.items() if m == DOC]
 missed += [k for k, m in MT.items() if not run(m) is False and not run(m)]
 chk("every mutation is caught (%d appended or inserted forms, %d rewritten-document forms)" % (len(M), len(MT)), not missed, missed)
 chk("rewritten docs/DEPLOY.md passes", not run(DOC), run(DOC)[:3])
+APP_PATH = os.path.join(REPO, "docs", "play-android-app.md")
+APP = read(APP_PATH)
+chk("docs/play-android-app.md passes with its allowlist",
+    not run(APP, name="docs/play-android-app.md", canon=None),
+    run(APP, name="docs/play-android-app.md", canon=None)[:3])
+chk("a line added to docs/play-android-app.md fails",
+    bool(run(APP + "An extra runbook line.\n", name="docs/play-android-app.md", canon=None)))
+_app_lines = APP.splitlines(True)
+_removed = "".join(_app_lines[:2] + _app_lines[3:])
+chk("a line removed from docs/play-android-app.md fails",
+    bool(run(_removed, name="docs/play-android-app.md", canon=None)))
+_moved_lines = list(_app_lines)
+_nonblank = [i for i, line in enumerate(_moved_lines) if line.strip()]
+_moved_lines[_nonblank[0]], _moved_lines[_nonblank[1]] = _moved_lines[_nonblank[1]], _moved_lines[_nonblank[0]]
+chk("a line moved in docs/play-android-app.md fails",
+    bool(run("".join(_moved_lines), name="docs/play-android-app.md", canon=None)))
+chk("a line repeated in docs/play-android-app.md fails",
+    bool(run(APP + _app_lines[2], name="docs/play-android-app.md", canon=None)))
+_unknown = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
+_unknown.write("[docs/unknown-runbook.md]\n+ x\n")
+_unknown.close()
+chk("a header for an unknown document fails",
+    any("not in the known DOCS" in b[0] for b in G.lint_headers(_unknown.name, REPO)))
+os.unlink(_unknown.name)
+import subprocess
+_main_allow = subprocess.check_output(
+    ["git", "show", "f85e88cbcfbf7d495849ce016dd807d2fe2dd87d:tests/deploy/fixtures/deploy_allowed_lines.txt"],
+    cwd=REPO, text=True)
+_main_path = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
+_main_path.write(_main_allow)
+_main_path.close()
+_main_entries = set()
+_scope = None
+for _line in _main_allow.splitlines():
+    if _line.startswith("["):
+        _scope = _line
+    elif _scope == "[docs/DEPLOY.md]" and _line.startswith("+ "):
+        _main_entries.add(G.norm(_line[2:]))
+_changed = [n for n in G.needed(DOC_PATH).get(None, []) if n not in _main_entries]
+chk("the five changed docs/DEPLOY.md lines fail against main's old allowlist entries",
+    len(_changed) == 5 and bool(G.check(DOC_PATH, "docs/DEPLOY.md", G.load_allow(_main_path.name, "docs/DEPLOY.md"), CANON)),
+    _changed)
+os.unlink(_main_path.name)
 old_bad = run(read(OLD_PATH))
 chk("docs/DEPLOY.md of main at ddb62d3 fails", len(old_bad) >= 10, len(old_bad))
 BLOCK_LINE = DOC.replace(F + "\n<!-- deploy-site-end -->", "ls -l docs\n" + F + "\n<!-- deploy-site-end -->", 1)
@@ -583,7 +626,7 @@ import shutil
 ROOT = tempfile.mkdtemp()
 os.makedirs(ROOT + "/docs")
 OTHER = "# Other\n\nA note.\n"
-for _n, _t in (("DEPLOY.md", DOC), ("other.md", OTHER)):
+for _n, _t in (("DEPLOY.md", DOC), ("other.md", OTHER), ("play-android-app.md", APP)):
     with open(ROOT + "/docs/" + _n, "w", encoding="utf-8", newline="") as _f:
         _f.write(_t)
 COMB = ROOT + "/allow.txt"

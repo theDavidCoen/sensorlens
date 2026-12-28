@@ -19,6 +19,7 @@ sleep 1
 export URL="http://127.0.0.1:$PORT/index.html?mobile=0"
 run test_deploy_text_rule python3 "$REPO/tests/deploy/test_deploy_text_rule.py"
 run test_deploy_safety    python3 "$REPO/tests/deploy/test_deploy_safety.py"
+run test_deploy_recovery_facts python3 "$REPO/tests/deploy/test_deploy_recovery_facts.py"
 run test_v9g          python3 "$REPO/tests/v9g/test_v9g.py"
 run test_v9g_ui       python3 "$REPO/tests/v9g/test_v9g_ui.py"
 run test_v9i_frames   python3 "$REPO/tests/v9i/test_v9i_frames.py"

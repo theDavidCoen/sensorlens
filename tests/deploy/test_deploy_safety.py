@@ -137,6 +137,82 @@ def part_b():
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
+    # R8-6: a new site file is created, a changed one is replaced, an absent generated
+    # file stays absent, and new repository photos are not copied by deploy-site.
+    work = tempfile.mkdtemp(prefix="sl-deploy-r86-")
+    try:
+        site = os.path.join(work, "site")
+        shutil.copytree(os.path.join(REPO, "site"), site, symlinks=True)
+        os.makedirs(os.path.join(site, "icons"), exist_ok=True)
+        with open(os.path.join(site, "icons", "new.png"), "wb") as fh:
+            fh.write(b"new-icon\n")
+        with open(os.path.join(site, "manifest.webmanifest"), "wb") as fh:
+            fh.write(b'{"changed":true}\n')
+        os.makedirs(os.path.join(site, "lens-img"), exist_ok=True)
+        os.makedirs(os.path.join(site, "cam-img"), exist_ok=True)
+        with open(os.path.join(site, "lens-img", "new.webp"), "wb") as fh:
+            fh.write(b"new-lens-photo\n")
+        with open(os.path.join(site, "cam-img", "new.webp"), "wb") as fh:
+            fh.write(b"new-cam-photo\n")
+        with open(os.path.join(site, "resolving-power.json"), "wb") as fh:
+            fh.write(b'{"repo":true}\n')
+        doc = os.path.join(work, "doc")
+        root = os.path.join(doc, "obiettivi")
+        plant_sentinels(root)
+        os.remove(os.path.join(root, "resolving-power.json"))
+        code, err, _ = run_block("deploy-site", work, doc)
+        chk("R8-6 deploy-site block exits 0", code == 0, err)
+        chk("R8-6 deploy-site creates a new non-generated site file",
+            os.path.isfile(os.path.join(root, "icons", "new.png"))
+            and open(os.path.join(root, "icons", "new.png"), "rb").read() == b"new-icon\n")
+        chk("R8-6 deploy-site replaces a changed site file",
+            open(os.path.join(root, "manifest.webmanifest"), "rb").read() == b'{"changed":true}\n')
+        chk("R8-6 deploy-site leaves an absent generated file absent",
+            not os.path.exists(os.path.join(root, "resolving-power.json")))
+        chk("R8-6 deploy-site does not copy a new repository photo",
+            not os.path.exists(os.path.join(root, "lens-img", "new.webp"))
+            and not os.path.exists(os.path.join(root, "cam-img", "new.webp")))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+    # R8-6: first-install creates missing generated files and does not overwrite existing ones.
+    work = tempfile.mkdtemp(prefix="sl-deploy-r86-first-")
+    try:
+        site = os.path.join(work, "site")
+        shutil.copytree(os.path.join(REPO, "site"), site, symlinks=True)
+        with open(os.path.join(site, "resolving-power.json"), "wb") as fh:
+            fh.write(b'{"repo":true}\n')
+        os.makedirs(os.path.join(site, "lens-img"), exist_ok=True)
+        os.makedirs(os.path.join(site, "cam-img"), exist_ok=True)
+        with open(os.path.join(site, "lens-img", "new.webp"), "wb") as fh:
+            fh.write(b"new-lens-photo\n")
+        with open(os.path.join(site, "cam-img", "new.webp"), "wb") as fh:
+            fh.write(b"new-cam-photo\n")
+        doc = os.path.join(work, "doc")
+        root = os.path.join(doc, "obiettivi")
+        os.makedirs(os.path.join(root, "lens-img"), exist_ok=True)
+        os.makedirs(os.path.join(root, "cam-img"), exist_ok=True)
+        code, err, _ = run_block("deploy-first-install", work, doc)
+        chk("R8-6 first-install block exits 0", code == 0, err)
+        chk("R8-6 first-install creates missing generated files",
+            open(os.path.join(root, "resolving-power.json"), "rb").read() == b'{"repo":true}\n'
+            and open(os.path.join(root, "lens-img", "new.webp"), "rb").read() == b"new-lens-photo\n"
+            and open(os.path.join(root, "cam-img", "new.webp"), "rb").read() == b"new-cam-photo\n")
+        with open(os.path.join(root, "resolving-power.json"), "wb") as fh:
+            fh.write(b'{"live":true}\n')
+        with open(os.path.join(root, "lens-img", "new.webp"), "wb") as fh:
+            fh.write(b"live-lens-photo\n")
+        with open(os.path.join(root, "cam-img", "new.webp"), "wb") as fh:
+            fh.write(b"live-cam-photo\n")
+        code2, err2, _ = run_block("deploy-first-install", work, doc)
+        chk("R8-6 first-install block exits 0 on the second run", code2 == 0, err2)
+        chk("R8-6 first-install does not overwrite existing generated files",
+            open(os.path.join(root, "resolving-power.json"), "rb").read() == b'{"live":true}\n'
+            and open(os.path.join(root, "lens-img", "new.webp"), "rb").read() == b"live-lens-photo\n"
+            and open(os.path.join(root, "cam-img", "new.webp"), "rb").read() == b"live-cam-photo\n")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
 
 S_FIELDS = [
     "lenses.updated_at", "fotocamere.updated_at", "catalog.updated_at", "photos.updated_at",
