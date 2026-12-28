@@ -16,7 +16,7 @@ adb reverse tcp:8444 tcp:8444
 # executeShellCommand runs the first word directly. The control helper is a script.
 adb push tests/android/catalogue_control.sh /data/local/tmp/sensorlens-catalogue-control.sh
 adb shell chmod 755 /data/local/tmp/sensorlens-catalogue-control.sh
-adb shell rm -f /data/local/tmp/sensorlens-control.log /data/local/tmp/sensorlens-control-trace.txt /data/local/tmp/sensorlens-control-out.txt
+adb shell rm -f /data/local/tmp/sensorlens-control.log /data/local/tmp/sensorlens-control-trace.txt /data/local/tmp/sensorlens-control-out.txt /data/local/tmp/sensorlens-control-err.txt /data/local/tmp/sensorlens-control-done.txt /data/local/tmp/sensorlens-control-fifo
 adb reverse --list || true
 # The host must still answer before the device probe. A dead server and a
 # broken reverse both look like an empty device response.
