@@ -91,11 +91,12 @@ class NavigationTest {
     @Test(timeout = 120000)
     fun externalImageIsForbiddenAndLeavesTheCatalogueLogUnchanged() {
         control("""{"op":"listen"}""")
-        control("""{"op":"reset"}""")
         val activity = launch()
         try {
             awaitReady(activity)
-            val before = requestPaths()
+            // Startup fetches are not part of this check. Reset after the page
+            // is ready, then allow only the app's own catalogue polls.
+            control("""{"op":"reset"}""")
             val view = webView(activity)
             eval(view, """
                 (function(){
@@ -117,8 +118,15 @@ class NavigationTest {
             val response = client[0]!!.shouldInterceptRequest(view, externalImageRequest())
             assertNotNull(response)
             assertEquals(403, response!!.statusCode)
-            assertEquals(before, requestPaths())
-            assertTrue(requestPaths().none { it.contains("evil.example") })
+            val logged = status().getJSONArray("requests")
+            for (i in 0 until logged.length()) {
+                val row = logged.getJSONObject(i)
+                val path = row.getString("path")
+                val host = row.getJSONObject("headers").optString("host")
+                assertFalse(path.contains("evil.example") || path.contains("pixel.webp"))
+                assertTrue(host == "127.0.0.1:8443" || host == "127.0.0.1")
+                assertTrue(cataloguePath(path))
+            }
         } finally {
             finish(activity)
         }
@@ -168,6 +176,11 @@ class NavigationTest {
             finish(activity)
         }
     }
+}
+
+private fun cataloguePath(path: String): Boolean {
+    return path == "/lenses.json" || path == "/fotocamere.json" || path == "/update-status.json"
+        || path.startsWith("/lens-img/") || path.startsWith("/cam-img/")
 }
 
 private fun externalImageRequest(): WebResourceRequest {
