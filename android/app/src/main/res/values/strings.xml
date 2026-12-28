@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SensorLens</string>
+    <string name="tab_calcola">Calcola</string>
+    <string name="tab_esplora">Esplora</string>
+    <string name="tab_corredo">Corredo</string>
+    <string name="tab_corredo_long">Il mio corredo</string>
+    <string name="tab_guida">Guida</string>
+    <string name="webview_title">Aggiorna Android System WebView</string>
+    <string name="webview_body">SensorLens ha bisogno di Android System WebView. Aggiornalo dal Play Store, poi riapri l\'app.</string>
+    <string name="webview_button">Apri il Play Store</string>
+    <string name="toast_saved">File salvato</string>
+    <string name="toast_save_failed">Salvataggio non riuscito</string>
+    <string name="toast_no_app">Nessuna app può aprire questo collegamento</string>
+</resources>

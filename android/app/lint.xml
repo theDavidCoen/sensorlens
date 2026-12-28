@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <issue id="AllowBackup" severity="error" />
+    <issue id="HardcodedDebugMode" severity="error" />
+    <issue id="ExportedContentProvider" severity="error" />
+    <issue id="ExportedReceiver" severity="error" />
+    <issue id="ExportedService" severity="error" />
+    <issue id="TrustAllX509TrustManager" severity="error" />
+    <issue id="UnsafeProtectedBroadcastReceiver" severity="error" />
+    <issue id="InsecureBaseConfiguration" severity="error" />
+    <issue id="UnintendedExposedUrl" severity="error" />
+    <issue id="SetWorldReadable" severity="error" />
+    <issue id="SetWorldWritable" severity="error" />
+    <issue id="HardwareIds" severity="error" />
+    <issue id="UsingHttp" severity="error" />
+    <issue id="WebViewClientOnReceivedSslError" severity="error" />
+    <issue id="QueryAllPackagesPermission" severity="error" />
+</lint>

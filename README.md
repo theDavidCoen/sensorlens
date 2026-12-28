@@ -2,7 +2,7 @@
 
 SensorLens is a full-frame equivalence calculator for focal length and aperture. It shows what a lens does on another sensor, and on a phone it keeps your kit, wishlist, and calculations on the device.
 
-Current version: **2.4.0**. See [CHANGELOG.md](CHANGELOG.md). The interface is in Italian.
+Current version: **2.5.0**. See [CHANGELOG.md](CHANGELOG.md). The interface is in Italian.
 
 Live site: [https://www.sensorlens.it](https://www.sensorlens.it).
 
@@ -29,7 +29,7 @@ The phone UI has four tabs: Calcola, Esplora, Corredo, and Guida. It reads the c
 - **Quiz.** A bank of 62 Italian questions. Each session draws 3 that have not been seen, then reshuffles. The end screen has a score, a recap, and actions to retry, return to the guide, or share.
 - **Che fotografo sei.** Import an EXIF count summary, not the photos. The file is JSON, at most 256 KB. Accepted shape: `version` 1, `camera` (body name), `shots`, and `lenses`. Each lens has `lensModel`, `focalLength`, `focalLength35mm`, `fNumber`, and `count`. File names, paths, dates, and GPS are rejected. Unknown models can be matched by hand or ignored.
 - **Wishlist.** Real RCE Foto prices and product links where the catalogue has them. "L'ho comprato" moves a lens into the kit and opens a full-screen note. A saved used-price target stays on the device, and the control that edits it is hidden until price monitoring exists.
-- **Sharing.** Only when you choose it. The profile image carries the title, the shot count, the preferred focal length, the aperture, and the words Scarica SensorLens. A calculation shares focal length, aperture, crop factor, and the body name or the format. The bag and the quiz can share a recap image (the chosen lenses, or the score and the verdict) with Scarica SensorLens and no link. Text shares still end with https://www.sensorlens.it/. Text and images stay on the device until you send them. Steps for a future store link: [docs/play-store-twa.md](docs/play-store-twa.md).
+- **Sharing.** Only when you choose it. The profile image carries the title, the shot count, the preferred focal length, the aperture, and the words Scarica SensorLens. A calculation shares focal length, aperture, crop factor, and the body name or the format. The bag and the quiz can share a recap image (the chosen lenses, or the score and the verdict) with Scarica SensorLens and no link. Text shares still end with https://www.sensorlens.it/. Text and images stay on the device until you send them. The Android app runbook is [docs/play-android-app.md](docs/play-android-app.md).
 - **Backup.** Export and import the kit as JSON. The file carries price targets and the day streak. It does not carry saved guide cards or saved calculations. A file that omits one of the keys it does carry leaves the value already on the device. Import rejects a file over 256 KB and a document the app cannot read. An unreadable kit is kept. A copy is written to `sensorlens.v2.unreadable` only when it fits (not over 2 MB, and only while storage accepts it). At most three copies are kept, and pruning never deletes the copy of the document that is held. "Esporta copia" downloads the raw file. A download click is not treated as proof that the file was saved. When that copy failed, Ricomincia, Azzera, and Importa backup ask before replacing the original.
 - **Light and dark theme.** The home header has one icon: a moon while the theme is light (the label is "Tema scuro") and a sun while it is dark (the label is "Tema chiaro"). Light is the default. The choice is stored in the kit, applied with `data-theme` on `html` before first paint, and included in the backup. Only `light` and `dark` are stored. The phone UI does not follow `prefers-color-scheme`.
 - **About.** The information button on Guida opens a sheet with the logo, the name, a short description, the version (`APP_VERSION`), the GitHub repository, and a link to `privacy-cookie.html` on the same host.
@@ -46,9 +46,15 @@ Privacy page: [https://www.sensorlens.it/privacy-cookie.html](https://www.sensor
 
 ## Install as a PWA
 
-`site/manifest.webmanifest` uses `display: standalone`, with maskable icons. `site/sw.js` keeps a versioned cache. In 2.4.0 the cache name is `sensorlens-v2-5`. Activation deletes older `sensorlens-*` caches. The worker precaches the page, `privacy-cookie.html`, the icons, and the catalogues. Pages and JSON are network-first, so an update is used when the network is up, and the last copy is used offline.
+`site/manifest.webmanifest` uses `display: standalone`, with maskable icons. `site/sw.js` keeps a versioned cache. In 2.5.0 the cache name is `sensorlens-v2-6`. Activation deletes older `sensorlens-*` caches. The worker precaches the page, `privacy-cookie.html`, the icons, and the catalogues. Pages and JSON are network-first, so an update is used when the network is up, and the last copy is used offline.
 
 After a calculation or a return visit, Chromium can show an install banner. iOS and iPadOS Safari show how to add the app to the Home Screen. "Non ora", and cancelling the browser install dialog, store only an expiry about 30 days ahead, in `localStorage` key `equivFF.installa`. That value is not a visit counter and is not sent to a server.
+
+## Android app
+
+Version 2.5.0 ships a standalone Android app, package `it.sensorlens.app`, versionCode 4. The app shows the bundled page in the system WebView. The page and its scripts come from the package. The lens list, the camera list, and the photos are requested from the SensorLens server when the phone is online, and the last copy is used offline. A kit stored by the previous Chrome packaging is not migrated. The kit of the new app starts empty.
+
+The unsigned release bundle is built in continuous integration. Signing, the Play upload, and the phone recording are described in [docs/play-android-app.md](docs/play-android-app.md). The earlier Trusted Web Activity checklist is kept only as a historical note in [docs/play-store-twa.md](docs/play-store-twa.md).
 
 ## Classic calculator
 
@@ -125,7 +131,7 @@ Versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
 
 `APP_VERSION` in `src/v2/logic.js` is the single source of truth. It is exported as `VERSION`. `site/sw.js` repeats the same string as `APP_VERSION`. The top `## [x.y.z]` heading in `CHANGELOG.md` must match. The About sheet reads that version.
 
-The service worker cache name is the separate constant `VERSION` in `site/sw.js`. It changes when a precached file changes (the page or `privacy-cookie.html`). In 2.4.0 it is `sensorlens-v2-5`.
+The service worker cache name is the separate constant `VERSION` in `site/sw.js`. It changes when a precached file changes (the page or `privacy-cookie.html`). In 2.5.0 the cache name is `sensorlens-v2-6`.
 
 ## Deployment
 

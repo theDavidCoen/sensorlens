@@ -53,7 +53,7 @@ MARK = re.compile(r"^<!-- (deploy-site|deploy-first-install)-(begin|end) -->$")
 UPDATER = ["sensorlens_web_server", "sensorlens_update", "sensorlens_cameras_update", "conta-foto"]
 PLACEHOLDER = re.compile(r"<[A-Za-z_0-9]+>")
 SCOPES = (None, "deploy-site", "deploy-first-install")
-DOCS = ["docs/DEPLOY.md"]  # documents that own a section in the allowlist file; WMSE-25 adds docs/play-android-app.md in its commit
+DOCS = ["docs/DEPLOY.md", "docs/play-android-app.md"]  # documents that own a section in the allowlist file
 BLOCKS = {"docs/DEPLOY.md": ("deploy-site", "deploy-first-install")}
 
 
@@ -353,7 +353,8 @@ RESTORES = ['sudo cp -p <DOCROOT>/obiettivi/sw.v<prev>.js <DOCROOT>/obiettivi/sw
 # Per document: every file-operation or site-touching command line (it names the site and may write or fetch),  as exact strings, in document order (compared literally; not
 # regex-shaped). A new such line is a deliberate edit of this constant; a document without a key has none.
 FILE_OPS = {
-    "docs/DEPLOY.md": ['sudo install -d -o <SERVICE_USER> -g <SERVICE_USER> <DOCROOT>/obiettivi <CACHE_DIR>', 'sudo chown -R <SERVICE_USER>:<SERVICE_USER> <DOCROOT>/obiettivi', 'sed -e \'s#<SERVICE_USER>#sensorlens#g\' -e \'s#<INSTALL_DIR>#/opt/sensorlens#g\' \\ -e \'s#<DOCROOT>#/srv/sensorlens#g\' -e \'s#<CACHE_DIR>#/var/cache/sensorlens#g\' \\ -e \'s#<BIND_ADDR>#127.0.0.1#g\' -e \'s#<PORT>#8099#g\' "$f" \\ | sudo tee /etc/systemd/system/$(basename "$f") >/dev/null', "curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8099/obiettivi/ # 200", 'sudo install -d <BACKUP_DIR>', 'sudo cp -a <DOCROOT>/obiettivi/lenses.json <DOCROOT>/obiettivi/fotocamere.json <DOCROOT>/obiettivi/update-status.json <DOCROOT>/obiettivi/resolving-power.json <BACKUP_DIR>/', 'sudo cp -a <DOCROOT>/obiettivi/lens-img <DOCROOT>/obiettivi/cam-img <BACKUP_DIR>/', 'sudo cp -p <DOCROOT>/obiettivi/index.html <DOCROOT>/obiettivi/index.v<prev>.html', 'sudo cp -p <DOCROOT>/obiettivi/sw.js <DOCROOT>/obiettivi/sw.v<prev>.js', 'sudo cp -p <DOCROOT>/obiettivi/manifest.webmanifest <DOCROOT>/obiettivi/manifest.v<prev>.webmanifest', 'sudo cp -p <DOCROOT>/obiettivi/sw.v<prev>.js <DOCROOT>/obiettivi/sw.js', 'sudo cp -p <DOCROOT>/obiettivi/manifest.v<prev>.webmanifest <DOCROOT>/obiettivi/manifest.webmanifest', 'sudo cp -p <DOCROOT>/obiettivi/index.v<prev>.html <DOCROOT>/obiettivi/index.html', 'sudo cp -a <DOCROOT>/obiettivi/.well-known/assetlinks.json <BACKUP_DIR>/', 'sudo cp -p <DOCROOT>/obiettivi/sw.v0.17.0.js <DOCROOT>/obiettivi/sw.js', 'sudo cp -p <DOCROOT>/obiettivi/manifest.v0.17.0.webmanifest <DOCROOT>/obiettivi/manifest.webmanifest', 'sudo cp -p <DOCROOT>/obiettivi/index.v0.17.0.html <DOCROOT>/obiettivi/index.html'],
+    "docs/DEPLOY.md": ['sudo install -d -o <SERVICE_USER> -g <SERVICE_USER> <DOCROOT>/obiettivi <CACHE_DIR>', 'sudo chown -R <SERVICE_USER>:<SERVICE_USER> <DOCROOT>/obiettivi', 'sed -e \'s#<SERVICE_USER>#sensorlens#g\' -e \'s#<INSTALL_DIR>#/opt/sensorlens#g\' \\ -e \'s#<DOCROOT>#/srv/sensorlens#g\' -e \'s#<CACHE_DIR>#/var/cache/sensorlens#g\' \\ -e \'s#<BIND_ADDR>#127.0.0.1#g\' -e \'s#<PORT>#8099#g\' "$f" \\ | sudo tee /etc/systemd/system/$(basename "$f") >/dev/null', "curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8099/obiettivi/ # 200", 'sudo install -d <BACKUP_DIR>', 'sudo cp -a <DOCROOT>/obiettivi/lenses.json <DOCROOT>/obiettivi/fotocamere.json <DOCROOT>/obiettivi/update-status.json <DOCROOT>/obiettivi/resolving-power.json <BACKUP_DIR>/', 'sudo cp -a <DOCROOT>/obiettivi/lens-img <DOCROOT>/obiettivi/cam-img <BACKUP_DIR>/', 'sudo cp -p <DOCROOT>/obiettivi/index.html <DOCROOT>/obiettivi/index.v<prev>.html', 'sudo cp -p <DOCROOT>/obiettivi/sw.js <DOCROOT>/obiettivi/sw.v<prev>.js', 'sudo cp -p <DOCROOT>/obiettivi/manifest.webmanifest <DOCROOT>/obiettivi/manifest.v<prev>.webmanifest', 'sudo cp -p <DOCROOT>/obiettivi/sw.v<prev>.js <DOCROOT>/obiettivi/sw.js', 'sudo cp -p <DOCROOT>/obiettivi/manifest.v<prev>.webmanifest <DOCROOT>/obiettivi/manifest.webmanifest', 'sudo cp -p <DOCROOT>/obiettivi/index.v<prev>.html <DOCROOT>/obiettivi/index.html', 'sudo cp -a <DOCROOT>/obiettivi/.well-known/assetlinks.json <BACKUP_DIR>/', 'sudo cp -p <DOCROOT>/obiettivi/sw.v0.17.0.js <DOCROOT>/obiettivi/sw.js', 'sudo cp -p <DOCROOT>/obiettivi/manifest.v0.17.0.webmanifest <DOCROOT>/obiettivi/manifest.webmanifest',     'sudo cp -p <DOCROOT>/obiettivi/index.v0.17.0.html <DOCROOT>/obiettivi/index.html'],
+    "docs/play-android-app.md": [],
 }
 
 
@@ -407,8 +408,8 @@ def lint_entries(allow, canon_all, exceptions, doc="docs/DEPLOY.md"):
                 bad.append(("LINT:--ignore-existing outside first-install", str(scope) + " | " + e[:100]))
             if re.search(r"--exclude='/(lenses|fotocamere)\.json'", e) and scope != "deploy-site":
                 bad.append(("LINT:exclude pair outside deploy-site", str(scope) + " | " + e[:100]))
-            if re.search(r"systemctl\s+start", e) and e not in ("sudo systemctl start sensorlens-cameras.service", "sudo systemctl start sensorlens-catalog.service"):
-                bad.append(("LINT:systemctl start other than the two recovery lines", str(scope) + " | " + e[:100]))
+            if re.search(r"systemctl\s+start", e) and e != "systemctl --user start sensorlens-cameras.service sensorlens-catalog.service":
+                bad.append(("LINT:systemctl start other than the user recovery line", str(scope) + " | " + e[:100]))
     found = [e for e in allow.get(None, []) if e in fo]
     if found != FILE_OPS.get(doc, []):
         bad.append(("LINT:the FILE_OPS lines of the document are not exactly the hard-coded lines in the hard-coded order",

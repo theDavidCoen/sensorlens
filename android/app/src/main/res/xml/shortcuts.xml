@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="calcola"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/tab_calcola"
+        android:shortcutLongLabel="@string/tab_calcola">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="it.sensorlens.app"
+            android:targetClass="it.sensorlens.app.MainActivity">
+            <extra android:name="tab" android:value="calcola" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="esplora"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/tab_esplora"
+        android:shortcutLongLabel="@string/tab_esplora">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="it.sensorlens.app"
+            android:targetClass="it.sensorlens.app.MainActivity">
+            <extra android:name="tab" android:value="esplora" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="corredo"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/tab_corredo"
+        android:shortcutLongLabel="@string/tab_corredo_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="it.sensorlens.app"
+            android:targetClass="it.sensorlens.app.MainActivity">
+            <extra android:name="tab" android:value="corredo" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="guida"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/tab_guida"
+        android:shortcutLongLabel="@string/tab_guida">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="it.sensorlens.app"
+            android:targetClass="it.sensorlens.app.MainActivity">
+            <extra android:name="tab" android:value="guida" />
+        </intent>
+    </shortcut>
+</shortcuts>
