@@ -1,13 +1,13 @@
 # SensorLens Android app
 
-versionName 2.5.0
-versionCode 4
+versionName 2.6.0
+versionCode 5
 
-This runbook is for David. Continuous integration builds an unsigned release bundle. Nothing in this file signs a bundle, uploads a bundle, or writes the live site. A later candidate uses the next versionCode and keeps versionName 2.5.0. The static test requires this versionCode to match `android/app/build.gradle.kts`.
+This runbook is for David. Continuous integration builds an unsigned release bundle. Nothing in this file signs a bundle, uploads a bundle, or writes the live site. A later candidate uses the next versionCode and keeps versionName 2.6.0. The static test requires this versionCode to match `android/app/build.gradle.kts`.
 
 ## 1. Download the unsigned bundle
 
-Download the artifact `sensorlens-2.5.0-unsigned-aab` from the green `android-build` job of the candidate commit. Check the SHA-256 of `app-release.aab` against the hash recorded on the pull request. Do not rebuild the bundle for signing.
+Download the artifact `sensorlens-2.6.0-unsigned-aab` from the green `android-build` job of the candidate commit. Check the SHA-256 of `app-release.aab` against the hash recorded on the pull request. Do not rebuild the bundle for signing.
 
 ```bash
 sha256sum app-release.aab

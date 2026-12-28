@@ -1763,6 +1763,14 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .sl2-quiz b{display:block;font-weight:700;font-size:15px}
 #sl2 .sl2-quiz small{display:block;font-weight:500;font-size:12.5px;color:#C9C6E0;margin-top:2px}
 #sl2 .sl2-quiz .go{height:44px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;color:var(--acc);font-weight:700;font-size:13.5px;width:auto}
+#sl2 .sl2-pose-cta{display:flex;align-items:center;gap:12px;min-height:72px;margin-top:12px;margin-bottom:20px;padding:12px 14px;border-radius:16px;box-sizing:border-box;background:#FFF7E8;border:1px solid #E5D3B3}
+#sl2 .sl2-pose-cta .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;background:#B45309;color:#FFFFFF}
+#sl2 .sl2-pose-cta .ic svg{stroke:currentColor}
+#sl2 .sl2-pose-cta .t{flex:1;min-width:0}
+#sl2 .sl2-pose-cta .t b{display:block;font-size:15px;line-height:1.25;color:#1E1B2E}
+#sl2 .sl2-pose-cta .t small{display:block;font-size:12px;line-height:1.35;margin-top:2px;color:#5B4636}
+#sl2 .sl2-pose-cta-btn,#sl2 .sl2-pose-cta-btn:visited{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;font-family:inherit;font-size:14px;font-weight:700;white-space:nowrap;flex-shrink:0;background:#9A3412;color:#FFFFFF}
+#sl2 .sl2-pose-cta-btn:focus-visible{outline:2px solid #9A3412;outline-offset:2px}
 #sl2 .sl2-qopt{width:100%;text-align:left;min-height:56px;border-radius:16px;border:0;margin-top:8px;background:#fff;color:var(--ink);font-weight:700;padding:0 14px}
 #sl2 .sl2-qopt.on{outline:3px solid #6D5CFF}
 #sl2 .sl2-diagram{background:var(--accSoft);border-radius:16px;padding:12px;margin:8px 0}
@@ -2483,6 +2491,12 @@ html.sl2[data-theme="dark"] #sl2 .hand-field{background:#12142C;color:#F4F1FA;bo
 html.sl2[data-theme="dark"] #sl2 .hand-field input{color:#F4F1FA}
 html.sl2[data-theme="dark"] #sl2 .hand-hit{background:#4F3AD6;color:#fff}
 html.sl2[data-theme="dark"] #sl2 .hand-hit .tx small{color:#E4DCFF}
+html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta{background:#2B2118;border:1px solid #6B4F35}
+html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta .ic{background:#D97706;color:#1A120B}
+html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta .t b{color:#FFF7E8}
+html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta .t small{color:#E7D3BC}
+html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta-btn,html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta-btn:visited{background:#F59E0B;color:#1A120B}
+html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta-btn:focus-visible{outline:2px solid #FDE68A;outline-offset:2px}
 </style>
 <!--/sl2-css-->
 </head>
@@ -6091,7 +6105,7 @@ window.v9oAfterLogos=lensBrandFilter;
   if (typeof module === "object" && module.exports) module.exports = api;
   root.SL2 = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  var APP_VERSION = "2.5.0";
+  var APP_VERSION = "2.6.0";
   var STORAGE_KEY = "sensorlens.v2";
   var IDB_NAME = "sensorlens-v2";
   var RCE_ORIGIN = "https://www.rcefoto.com";
@@ -9550,7 +9564,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           '<span class="st' + (done ? " ok" : "") + '">' + (done ? icon(I.check) : "") + "</span></button>";
       }).join("") + (list.length ? "" : '<p class="sl2-foot">Nessuna scheda trovata.</p>') +
       '</div><section class="sl2-quiz"><span class="ic">' + icon(I.eye) + '</span><span class="t"><b>Metti alla prova l\'occhio</b><small>Mini-quiz · 3 domande</small></span>' +
-      '<button type="button" class="go" data-act="quiz-start">Inizia</button></section></div>';
+      '<button type="button" class="go" data-act="quiz-start">Inizia</button></section>' +
+      '<section class="sl2-pose-cta"><span class="ic" aria-hidden="true">' + icon(I.down) + '</span><span class="t"><b>Guida alle Pose</b><small>PDF a colori · 1.000 pose · circa 86 MB · gratuito</small></span>' +
+      '<a class="sl2-pose-cta-btn" href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download" target="_blank" rel="noopener noreferrer">Scarica</a></section></div>';
   }
   function fnum(n) { return L.formatF(n); }
   function guideOpen(id) {

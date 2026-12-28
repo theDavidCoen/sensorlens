@@ -203,7 +203,7 @@ private fun assertCleanLog() {
         val names = headers.keys().asSequence().map { it.lowercase() }.toSet()
         assertFalse(names.contains("cookie"))
         assertFalse(names.contains("referer"))
-        assertEquals("SensorLensApp/2.5.0", header(headers, "user-agent"))
+        assertEquals("SensorLensApp/2.6.0", header(headers, "user-agent"))
     }
 }
 

@@ -114,7 +114,7 @@ jobs:
       # actions/upload-artifact v4
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: sensorlens-2.5.0-unsigned-aab
+          name: sensorlens-2.6.0-unsigned-aab
           path: |
             android/app/build/ci-bundle/app-release.aab
             android/app/build/ci-bundle/mapping.txt

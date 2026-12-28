@@ -58,6 +58,34 @@ class NavigationTest {
     }
 
     @Test(timeout = 120000)
+    fun posePdfDownloadLeavesTheAppAndKeepsTheWebViewOrigin() {
+        val activity = launch()
+        try {
+            awaitReady(activity)
+            until(activity, """
+                (function(){
+                  var tab = document.querySelector("#sl2 .sl2-nav [data-tab='guida']");
+                  if (tab && tab.getAttribute("aria-current") !== "page") tab.click();
+                  return {ok: !!document.querySelector(".sl2-pose-cta-btn")};
+                })()
+            """.trimIndent(), 10000)
+            withIntents {
+                Intents.intending(hasAction(Intent.ACTION_VIEW)).respondWith(cancelled())
+                tap(activity, ".sl2-pose-cta-btn")
+                SystemClock.sleep(500)
+                val view = Intents.getIntents().lastOrNull { it.action == Intent.ACTION_VIEW }
+                assertEquals(
+                    "https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download",
+                    view?.dataString,
+                )
+                assertTrue(pageUrl(activity).startsWith("https://appassets.androidplatform.net/"))
+            }
+        } finally {
+            finish(activity)
+        }
+    }
+
+    @Test(timeout = 120000)
     fun mailtoReachesSendToAndAMissingAppShowsTheToast() {
         val activity = launch()
         try {

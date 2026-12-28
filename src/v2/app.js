@@ -2625,7 +2625,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           '<span class="st' + (done ? " ok" : "") + '">' + (done ? icon(I.check) : "") + "</span></button>";
       }).join("") + (list.length ? "" : '<p class="sl2-foot">Nessuna scheda trovata.</p>') +
       '</div><section class="sl2-quiz"><span class="ic">' + icon(I.eye) + '</span><span class="t"><b>Metti alla prova l\'occhio</b><small>Mini-quiz · 3 domande</small></span>' +
-      '<button type="button" class="go" data-act="quiz-start">Inizia</button></section></div>';
+      '<button type="button" class="go" data-act="quiz-start">Inizia</button></section>' +
+      '<section class="sl2-pose-cta"><span class="ic" aria-hidden="true">' + icon(I.down) + '</span><span class="t"><b>Guida alle Pose</b><small>PDF a colori · 1.000 pose · circa 86 MB · gratuito</small></span>' +
+      '<a class="sl2-pose-cta-btn" href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download" target="_blank" rel="noopener noreferrer">Scarica</a></section></div>';
   }
   function fnum(n) { return L.formatF(n); }
   function guideOpen(id) {

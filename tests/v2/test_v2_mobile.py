@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2.5.0 phone UI at 390x844, plus a desktop regression of the classic page.
+"""2.6.0 phone UI at 390x844, plus a desktop regression of the classic page.
 
 The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
 This file derives the origin from that URL and opts in with ?mobile=1.
@@ -1559,11 +1559,11 @@ with sync_playwright() as p:
     chk("the about sheet shows the name, the claim and the shared version",
         "SensorLens" in about_text and "3 tocchi" in about_text and ("Versione " + ver) in about_text, about_text[:240])
     sw_src = open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()
-    chk("the about version matches sw.js, the cache is sensorlens-v2-6, and the 2.2.0 comment is gone",
+    chk("the about version matches sw.js, the cache is sensorlens-v2-7, and the 2.2.0 comment is gone",
         ('const APP_VERSION = "%s";' % ver) in sw_src
-        and 'const VERSION = "sensorlens-v2-6";' in sw_src
+        and 'const VERSION = "sensorlens-v2-7";' in sw_src
         and "(2.2.0)" not in sw_src
-        and ver == "2.5.0", ver)
+        and ver == "2.6.0", ver)
     link_info = ap.evaluate("""() => [...document.querySelectorAll('[data-about] a')].map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target')}))""")
     chk("about links use rel=noopener",
         link_info[0]["href"] == "https://github.com/theDavidCoen/sensorlens"
@@ -4277,6 +4277,114 @@ with sync_playwright() as p:
     chk("ArrowLeft on the focal ring collapses 24-70 to 50 mm f/1,8",
         focal_step == "50 mm f/1,8", focal_step)
     rev.close()
+
+    pose_href = "https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download"
+    banned_a = "foto" + "grafo"
+    banned_b = "photo" + "grapher"
+
+    def pose_cta_state(page):
+        return page.evaluate("""() => {
+          const quiz = document.querySelector('.sl2-quiz');
+          const cta = document.querySelector('.sl2-pose-cta');
+          const btn = document.querySelector('.sl2-pose-cta-btn');
+          const cs = cta ? getComputedStyle(cta) : null;
+          const bs = btn ? getComputedStyle(btn) : null;
+          const qs = quiz ? getComputedStyle(quiz) : null;
+          const root = getComputedStyle(document.querySelector('#sl2'));
+          return {
+            quizNext: !!(quiz && cta && quiz.nextElementSibling === cta),
+            href: btn ? btn.getAttribute('href') : null,
+            target: btn ? btn.getAttribute('target') : null,
+            rel: btn ? btn.getAttribute('rel') : null,
+            ctaBg: cs ? cs.backgroundColor : null,
+            quizBg: qs ? qs.backgroundColor : null,
+            bgToken: root.getPropertyValue('--bg').trim(),
+            btnH: btn ? btn.getBoundingClientRect().height : 0,
+            deco: bs ? bs.textDecorationLine : null,
+            html: cta ? cta.outerHTML : '',
+            text: cta ? cta.innerText : '',
+            visible: !!(cta && cta.getClientRects().length && cs && cs.display !== 'none' && cs.visibility !== 'hidden'),
+            theme: document.documentElement.getAttribute('data-theme')
+          };
+        }""")
+
+    def rgb_of(value):
+        raw = (value or "").strip().lower()
+        if raw.startswith("#") and len(raw) == 7:
+            return tuple(int(raw[i:i + 2], 16) for i in (1, 3, 5))
+        nums = [int(x) for x in re.findall(r"\d+", raw)[:3]]
+        return tuple(nums) if len(nums) == 3 else None
+
+    for theme_name, want_theme in (("light", "light"), ("dark", "dark")):
+        pose = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+        pp = pose.new_page()
+        open_mobile(pp)
+        if want_theme == "dark":
+            pp.wait_for_selector("[data-theme-toggle='1']")
+            pp.locator("[data-theme-toggle='1']").click()
+            pp.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'")
+        pp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+        pp.wait_for_selector(".sl2-pose-cta")
+        st = pose_cta_state(pp)
+        chk("Guida shows the pose card immediately below the quiz card (%s)" % theme_name,
+            st["quizNext"] and st["href"] == pose_href and st["target"] == "_blank" and st["rel"] == "noopener noreferrer" and st["theme"] == want_theme,
+            st)
+        chk("pose card background differs from the quiz card (%s)" % theme_name,
+            st["ctaBg"] and st["quizBg"] and st["ctaBg"] != st["quizBg"], st)
+        if want_theme == "dark":
+            dark_bg = rgb_of(st["ctaBg"])
+            chk("dark pose card background differs from #12142C and --bg",
+                dark_bg not in ((18, 20, 44), rgb_of("#12142C"), rgb_of(st["bgToken"])) and st["ctaBg"] != "rgb(18, 20, 44)",
+                st)
+        chk("Scarica is at least 44px tall and has no underline (%s)" % theme_name,
+            st["btnH"] >= 44 and st["deco"] == "none", st)
+        blob = ((st["html"] or "") + " " + (st["text"] or "")).lower()
+        chk("pose card copy has none of the banned profile words (%s)" % theme_name,
+            banned_a not in blob and banned_b not in blob, blob[:200])
+        pose.close()
+
+    search = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    sp = search.new_page()
+    open_mobile(sp)
+    sp.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+    sp.wait_for_selector(".sl2-pose-cta")
+    sp.locator("[data-act='guide-search']").click()
+    sp.wait_for_selector("#sl2-gq")
+    sp.locator("#sl2-gq").fill("crop")
+    sp.wait_for_timeout(250)
+    chk("pose card stays visible for a matching guide search",
+        sp.locator(".sl2-pose-cta").is_visible() and sp.locator(".gcard").count() >= 1,
+        sp.locator("#sl2").inner_text()[:240])
+    sp.locator("#sl2-gq").fill("zzzz-no-match")
+    sp.wait_for_timeout(250)
+    chk("pose card stays visible when guide search finds no card",
+        sp.locator(".sl2-pose-cta").is_visible() and "Nessuna scheda trovata." in sp.locator("#sl2").inner_text(),
+        sp.locator("#sl2").inner_text()[:240])
+    sp.locator("#sl2-gq").fill("")
+    sp.wait_for_timeout(250)
+    sp.locator(".gcard").first.click()
+    sp.wait_for_timeout(250)
+    chk("pose card is hidden on a guide detail card", sp.locator(".sl2-pose-cta").count() == 0)
+    sp.locator("[data-act='back']").click()
+    sp.wait_for_selector(".sl2-pose-cta")
+    sp.locator("[data-act='quiz-start']").click()
+    sp.wait_for_selector("[data-quiz='1']")
+    chk("pose card is hidden while the quiz is open", sp.locator(".sl2-pose-cta").count() == 0)
+    search.close()
+
+    desk_pose = browser.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")
+    dpz = desk_pose.new_page()
+    dpz.goto(ORIGIN + "/index.html?mobile=0", wait_until="load", timeout=30000)
+    dpz.wait_for_selector("main#home")
+    desk_info = dpz.evaluate("""() => {
+      const cta = document.querySelector('.sl2-pose-cta');
+      const home = document.querySelector('main#home');
+      const shown = !!(cta && cta.getClientRects().length && getComputedStyle(cta).display !== 'none' && getComputedStyle(cta).visibility !== 'hidden');
+      return {shown: shown, homeHas: !!(home && home.querySelector('.sl2-pose-cta'))};
+    }""")
+    chk("classic desktop hides the pose card and #home has no pose card descendant",
+        (not desk_info["shown"]) and (not desk_info["homeHas"]), desk_info)
+    desk_pose.close()
 
     browser.close()
 
