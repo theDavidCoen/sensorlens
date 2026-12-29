@@ -167,6 +167,9 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
   function mtn() {
     return '<svg class="mtn" viewBox="0 0 360 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V44l40-18 34 14 46-30 52 28 38-16 44 22 40-26 66 30v22z" fill="#2E1F9E"/></svg>';
   }
+  function gtileMtn() {
+    return '<svg class="sl2-gtile-mtn" viewBox="0 0 360 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V44l40-18 34 14 46-30 52 28 38-16 44 22 40-26 66 30v22z"/></svg>';
+  }
   function readJson(id) {
     var el = document.getElementById(id);
     if (!el) return null;
@@ -2624,8 +2627,14 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
         return '<button type="button" class="gcard' + (isNext ? " next" : "") + '" data-act="guide" data-guide="' + g.id + '"><span class="th">' + guideThumb(g.id) + '</span><span class="t"><b>' + esc(g.t) + '</b><span class="row">' + icon(I.clock) + esc(g.d) + (isNext ? '<span class="nx">Prossima</span>' : "") + "</span></span>" +
           '<span class="st' + (done ? " ok" : "") + '">' + (done ? icon(I.check) : "") + "</span></button>";
       }).join("") + (list.length ? "" : '<p class="sl2-foot">Nessuna scheda trovata.</p>') +
-      '</div><section class="sl2-quiz"><span class="ic">' + icon(I.eye) + '</span><span class="t"><b>Metti alla prova l\'occhio</b><small>Mini-quiz · 3 domande</small></span>' +
-      '<button type="button" class="go" data-act="quiz-start">Inizia</button></section></div>';
+      '</div><div class="sl2-gtiles">' +
+      '<button type="button" class="sl2-gtile sl2-gtile-quiz" data-act="quiz-start">' + gtileMtn() +
+      '<span class="sl2-gtile-ic" aria-hidden="true">' + icon(I.eye) + '</span>' +
+      '<b>Mini-quiz</b><small>3 domande</small><span class="sl2-gtile-pill">Inizia</span></button>' +
+      '<a class="sl2-gtile sl2-gtile-pose" href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download" target="_blank" rel="noopener noreferrer">' + gtileMtn() +
+      '<span class="sl2-gtile-ic" aria-hidden="true">' + icon(I.down) + '</span>' +
+      '<b>Guida alle Pose</b><small>PDF · 86 MB</small><span class="sl2-gtile-pill">Scarica</span></a>' +
+      '</div></div>';
   }
   function fnum(n) { return L.formatF(n); }
   function guideOpen(id) {

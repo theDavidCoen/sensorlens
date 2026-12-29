@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2.5.0 phone UI at 390x844, plus a desktop regression of the classic page.
+"""2.6.0 phone UI at 390x844, plus a desktop regression of the classic page.
 
 The shared suite URL ends with ?mobile=0 so older tests stay on the classic UI.
 This file derives the origin from that URL and opts in with ?mobile=1.
@@ -439,7 +439,7 @@ with sync_playwright() as p:
 
     page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
     page.wait_for_selector("[data-guide]")
-    chk("guida has five cards and the quiz", page.locator("[data-guide]").count() >= 5 and "Metti alla prova" in page.locator("#sl2").inner_text())
+    chk("guida has five cards and the quiz", page.locator("[data-guide]").count() >= 5 and "Mini-quiz" in page.locator("#sl2").inner_text() and page.locator("[data-act='quiz-start']").count() == 1)
     shot(page, "sl2-10-guida")
     page.locator("[data-guide='crop']").click()
     page.wait_for_selector(".sl2-diagram, .sl2-main svg")
@@ -1559,11 +1559,11 @@ with sync_playwright() as p:
     chk("the about sheet shows the name, the claim and the shared version",
         "SensorLens" in about_text and "3 tocchi" in about_text and ("Versione " + ver) in about_text, about_text[:240])
     sw_src = open(os.path.join(REPO, "site", "sw.js"), encoding="utf-8").read()
-    chk("the about version matches sw.js, the cache is sensorlens-v2-6, and the 2.2.0 comment is gone",
+    chk("the about version matches sw.js, the cache is sensorlens-v2-7, and the 2.2.0 comment is gone",
         ('const APP_VERSION = "%s";' % ver) in sw_src
-        and 'const VERSION = "sensorlens-v2-6";' in sw_src
+        and 'const VERSION = "sensorlens-v2-7";' in sw_src
         and "(2.2.0)" not in sw_src
-        and ver == "2.5.0", ver)
+        and ver == "2.6.0", ver)
     link_info = ap.evaluate("""() => [...document.querySelectorAll('[data-about] a')].map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target')}))""")
     chk("about links use rel=noopener",
         link_info[0]["href"] == "https://github.com/theDavidCoen/sensorlens"
@@ -4277,6 +4277,368 @@ with sync_playwright() as p:
     chk("ArrowLeft on the focal ring collapses 24-70 to 50 mm f/1,8",
         focal_step == "50 mm f/1,8", focal_step)
     rev.close()
+
+    pose_href = "https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download"
+    banned_a = "foto" + "grafo"
+    banned_b = "photo" + "grapher"
+
+    def rgb_of(value):
+        raw = (value or "").strip().lower()
+        if raw.startswith("#") and len(raw) == 7:
+            return tuple(int(raw[i:i + 2], 16) for i in (1, 3, 5))
+        nums = [int(float(x)) for x in re.findall(r"[\d.]+", raw)[:3]]
+        return tuple(nums) if len(nums) == 3 else None
+
+    def rel_lum(rgb):
+        def chan(c):
+            x = c / 255.0
+            return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+        r, g, b = (chan(v) for v in rgb)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    def contrast_ratio(fg, bg):
+        a, b = rel_lum(fg), rel_lum(bg)
+        lighter, darker = max(a, b), min(a, b)
+        return (lighter + 0.05) / (darker + 0.05)
+
+    def tile_state(page):
+        return page.evaluate("""() => {
+          const row = document.querySelector('.sl2-gtiles');
+          const quiz = document.querySelector('.sl2-gtile-quiz');
+          const pose = document.querySelector('.sl2-gtile-pose');
+          const last = document.querySelector('.gl .gcard:last-of-type') || document.querySelector('.gl');
+          const prog = document.querySelector('.prog2');
+          const cs = (el) => el ? getComputedStyle(el) : null;
+          const box = (el) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return {w: r.width, h: r.height, left: r.left, right: r.right, top: r.top, bottom: r.bottom};
+          };
+          const paint = (el) => {
+            if (!el) return null;
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const r = range.getBoundingClientRect();
+            return {left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height};
+          };
+          const qs = cs(quiz), ps = cs(pose), rs = cs(row);
+          const qTitle = quiz && quiz.querySelector('b');
+          const pTitle = pose && pose.querySelector('b');
+          const qSub = quiz && quiz.querySelector('small');
+          const pSub = pose && pose.querySelector('small');
+          const qPill = quiz && quiz.querySelector('.sl2-gtile-pill');
+          const pPill = pose && pose.querySelector('.sl2-gtile-pill');
+          const nested = (el) => el ? el.querySelectorAll('a, button, input, select, textarea').length : -1;
+          return {
+            afterList: !!(row && last && (last.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING)),
+            quizTag: quiz ? quiz.tagName : null,
+            poseTag: pose ? pose.tagName : null,
+            quizType: quiz ? quiz.getAttribute('type') : null,
+            quizAct: quiz ? quiz.getAttribute('data-act') : null,
+            poseAct: pose ? pose.getAttribute('data-act') : null,
+            href: pose ? pose.getAttribute('href') : null,
+            target: pose ? pose.getAttribute('target') : null,
+            rel: pose ? pose.getAttribute('rel') : null,
+            quizNested: nested(quiz),
+            poseNested: nested(pose),
+            quizBox: box(quiz),
+            poseBox: box(pose),
+            quizBg: qs ? qs.backgroundColor : null,
+            poseBg: ps ? ps.backgroundColor : null,
+            quizImage: qs ? qs.backgroundImage : null,
+            poseImage: ps ? ps.backgroundImage : null,
+            progBg: prog ? getComputedStyle(prog).backgroundColor : null,
+            quizBorder: qs ? qs.borderTopColor : null,
+            poseBorder: ps ? ps.borderTopColor : null,
+            quizBorderW: qs ? parseFloat(qs.borderTopWidth) : 0,
+            poseBorderW: ps ? parseFloat(ps.borderTopWidth) : 0,
+            quizDeco: qs ? qs.textDecorationLine : null,
+            poseDeco: ps ? ps.textDecorationLine : null,
+            quizColor: qs ? qs.color : null,
+            poseColor: ps ? ps.color : null,
+            quizTitle: qTitle ? qTitle.textContent : null,
+            poseTitle: pTitle ? pTitle.textContent : null,
+            quizSub: qSub ? qSub.textContent : null,
+            poseSub: pSub ? pSub.textContent : null,
+            quizPill: qPill ? qPill.textContent : null,
+            posePill: pPill ? pPill.textContent : null,
+            quizPillH: qPill ? qPill.getBoundingClientRect().height : 0,
+            posePillH: pPill ? pPill.getBoundingClientRect().height : 0,
+            quizPillColor: qPill ? getComputedStyle(qPill).color : null,
+            posePillColor: pPill ? getComputedStyle(pPill).color : null,
+            quizPillBg: qPill ? getComputedStyle(qPill).backgroundColor : null,
+            posePillBg: pPill ? getComputedStyle(pPill).backgroundColor : null,
+            quizTitleColor: qTitle ? getComputedStyle(qTitle).color : null,
+            poseTitleColor: pTitle ? getComputedStyle(pTitle).color : null,
+            quizSubColor: qSub ? getComputedStyle(qSub).color : null,
+            poseSubColor: pSub ? getComputedStyle(pSub).color : null,
+            quizTitlePaint: paint(qTitle),
+            poseTitlePaint: paint(pTitle),
+            quizSubPaint: paint(qSub),
+            poseSubPaint: paint(pSub),
+            quizMtn: box(quiz && quiz.querySelector('.sl2-gtile-mtn')),
+            poseMtn: box(pose && pose.querySelector('.sl2-gtile-mtn')),
+            quizMtnH: quiz && quiz.querySelector('.sl2-gtile-mtn') ? getComputedStyle(quiz.querySelector('.sl2-gtile-mtn')).height : null,
+            poseMtnOp: pose && pose.querySelector('.sl2-gtile-mtn') ? getComputedStyle(pose.querySelector('.sl2-gtile-mtn')).opacity : null,
+            quizMtnFill: quiz && quiz.querySelector('.sl2-gtile-mtn path') ? getComputedStyle(quiz.querySelector('.sl2-gtile-mtn path')).fill : null,
+            poseMtnFill: pose && pose.querySelector('.sl2-gtile-mtn path') ? getComputedStyle(pose.querySelector('.sl2-gtile-mtn path')).fill : null,
+            rowMarginBottom: rs ? parseFloat(rs.marginBottom) : 0,
+            html: row ? row.outerHTML : '',
+            text: row ? row.innerText : '',
+            oldQuiz: document.querySelectorAll('.sl2-quiz').length,
+            oldPose: document.querySelectorAll('.sl2-pose-cta, .sl2-pose-cta-btn').length,
+            theme: document.documentElement.getAttribute('data-theme'),
+            pageBg: getComputedStyle(document.querySelector('#sl2')).backgroundColor
+          };
+        }""")
+
+    def open_guida(page, theme, font_css=None):
+        if font_css:
+            page.add_style_tag(content=font_css)
+        if theme == "dark":
+            page.wait_for_selector("[data-theme-toggle='1']")
+            page.locator("[data-theme-toggle='1']").click()
+            page.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'")
+        page.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+        page.wait_for_selector(".sl2-gtile-pose")
+
+    def end_clearance(page):
+        return page.evaluate("""() => {
+          const scroll = document.querySelector('.sl2-scroll');
+          scroll.scrollTop = scroll.scrollHeight;
+          const quiz = document.querySelector('.sl2-gtile-quiz').getBoundingClientRect();
+          const pose = document.querySelector('.sl2-gtile-pose').getBoundingClientRect();
+          const nav = document.querySelector('.sl2-nav').getBoundingClientRect();
+          const row = getComputedStyle(document.querySelector('.sl2-gtiles'));
+          return {
+            quizBottom: quiz.bottom,
+            poseBottom: pose.bottom,
+            navTop: nav.top,
+            marginBottom: parseFloat(row.marginBottom),
+            scrollTop: scroll.scrollTop
+          };
+        }""")
+
+    def focus_ring(page, selector):
+        page.locator("#sl2 .sl2-nav [data-tab='guida']").focus()
+        for _ in range(40):
+            page.keyboard.press("Tab")
+            hit = page.evaluate("(sel) => document.activeElement === document.querySelector(sel)", selector)
+            if hit:
+                break
+        return page.evaluate("""(sel) => {
+          const el = document.querySelector(sel);
+          const cs = getComputedStyle(el);
+          return {
+            focused: document.activeElement === el,
+            focusVisible: el.matches(':focus-visible'),
+            width: cs.outlineWidth,
+            style: cs.outlineStyle,
+            color: cs.outlineColor,
+            offset: cs.outlineOffset
+          };
+        }""", selector)
+
+    font_cases = (
+        ("default", None),
+        ("DejaVu Sans", '#sl2, #sl2 * { font-family: "DejaVu Sans", sans-serif !important; }'),
+    )
+
+    for theme_name, want_theme in (("light", "light"), ("dark", "dark")):
+        pose = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+        pp = pose.new_page()
+        seen = []
+        pp.on("request", lambda req: seen.append(req.url))
+        open_mobile(pp)
+        open_guida(pp, want_theme)
+        st = tile_state(pp)
+        label = "390x844 " + theme_name
+        chk("Guida shows the quiz tile left and the pose tile right (%s)" % label,
+            st["afterList"] and st["quizTag"] == "BUTTON" and st["poseTag"] == "A" and st["quizType"] == "button"
+            and st["quizAct"] == "quiz-start" and not st["poseAct"] and st["href"] == pose_href
+            and st["target"] == "_blank" and st["rel"] == "noopener noreferrer" and st["theme"] == want_theme
+            and st["quizBox"]["right"] <= st["poseBox"]["left"] + 1 and st["quizNested"] == 0 and st["poseNested"] == 0
+            and st["oldQuiz"] == 0 and st["oldPose"] == 0,
+            st)
+        chk("tile copy is the approved Italian strings (%s)" % label,
+            st["quizTitle"] == "Mini-quiz" and st["quizSub"] == "3 domande" and st["quizPill"] == "Inizia"
+            and st["poseTitle"] == "Guida alle Pose" and st["poseSub"] == "PDF · 86 MB" and st["posePill"] == "Scarica",
+            st)
+        chk("tiles are square, at least 44px, and capped at 180px (%s)" % label,
+            abs(st["quizBox"]["w"] - st["quizBox"]["h"]) <= 1 and abs(st["poseBox"]["w"] - st["poseBox"]["h"]) <= 1
+            and st["quizBox"]["w"] >= 44 and st["poseBox"]["w"] >= 44
+            and st["quizBox"]["w"] <= 180.5 and st["poseBox"]["w"] <= 180.5,
+            st)
+        chk("tile fills differ from each other and from Il tuo percorso (%s)" % label,
+            st["quizBg"] and st["poseBg"] and st["quizBg"] != st["poseBg"] and st["quizBg"] != st["progBg"] and st["poseBg"] != st["progBg"]
+            and st["quizImage"] == "none" and st["poseImage"] == "none",
+            st)
+        if want_theme == "dark":
+            chk("dark tiles use the lifted fills and a #7A74A6 border",
+                rgb_of(st["quizBg"]) == (28, 32, 56) and rgb_of(st["poseBg"]) == (20, 53, 40)
+                and rgb_of(st["quizBorder"]) == (122, 116, 166) and rgb_of(st["poseBorder"]) == (122, 116, 166)
+                and st["quizBorderW"] >= 1 and st["poseBorderW"] >= 1
+                and contrast_ratio(rgb_of(st["quizBorder"]), rgb_of("#12142C")) >= 3,
+                st)
+        else:
+            chk("light tiles use the approved flat fills",
+                rgb_of(st["quizBg"]) == (18, 20, 44) and rgb_of(st["poseBg"]) == (23, 120, 75), st)
+        chk("tile links and buttons keep white type and no underline (%s)" % label,
+            st["quizDeco"] == "none" and st["poseDeco"] == "none"
+            and rgb_of(st["quizColor"]) == (255, 255, 255) and rgb_of(st["poseColor"]) == (255, 255, 255),
+            st)
+        chk("white pills are at least 32px and meet 4.5:1 (%s)" % label,
+            st["quizPillH"] >= 32 and st["posePillH"] >= 32
+            and contrast_ratio(rgb_of(st["quizPillColor"]), rgb_of(st["quizPillBg"])) >= 4.5
+            and contrast_ratio(rgb_of(st["posePillColor"]), rgb_of(st["posePillBg"])) >= 4.5,
+            st)
+        for part, fg, bg in (
+            ("quiz title", st["quizTitleColor"], st["quizBg"]),
+            ("quiz subtitle", st["quizSubColor"], st["quizBg"]),
+            ("pose title", st["poseTitleColor"], st["poseBg"]),
+            ("pose subtitle", st["poseSubColor"], st["poseBg"]),
+        ):
+            chk("%s contrast is at least 4.5:1 (%s)" % (part, label),
+                contrast_ratio(rgb_of(fg), rgb_of(bg)) >= 4.5, (fg, bg, contrast_ratio(rgb_of(fg), rgb_of(bg))))
+        chk("tile titles and subtitles stay inside the square (%s)" % label,
+            st["quizTitlePaint"]["left"] >= st["quizBox"]["left"] - 0.5 and st["quizTitlePaint"]["right"] <= st["quizBox"]["right"] + 0.5
+            and st["quizTitlePaint"]["top"] >= st["quizBox"]["top"] - 0.5 and st["quizTitlePaint"]["bottom"] <= st["quizBox"]["bottom"] + 0.5
+            and st["poseTitlePaint"]["left"] >= st["poseBox"]["left"] - 0.5 and st["poseTitlePaint"]["right"] <= st["poseBox"]["right"] + 0.5
+            and st["poseTitlePaint"]["top"] >= st["poseBox"]["top"] - 0.5 and st["poseTitlePaint"]["bottom"] <= st["poseBox"]["bottom"] + 0.5
+            and st["quizSubPaint"]["bottom"] <= st["quizBox"]["bottom"] + 0.5 and st["poseSubPaint"]["bottom"] <= st["poseBox"]["bottom"] + 0.5,
+            st)
+        chk("tile mountains are about 40px, fully opaque, and use the tile fills (%s)" % label,
+            st["quizMtnH"] == "40px" and st["poseMtnOp"] == "1"
+            and "255, 255, 255" in (st["quizMtnFill"] or "") and "0, 0, 0" in (st["poseMtnFill"] or ""),
+            st)
+        blob = ((st["html"] or "") + " " + (st["text"] or "")).lower()
+        chk("tile copy has none of the banned profile words (%s)" % label,
+            banned_a not in blob and banned_b not in blob, blob[:200])
+        chk("opening Guida issues no Nextcloud request (%s)" % label,
+            not any("nextcloud.davidcoen.it" in url for url in seen), seen[-8:])
+        want_ring = (196, 184, 255) if want_theme == "dark" else (79, 58, 214)
+        page_bg = rgb_of("#12142C") if want_theme == "dark" else rgb_of("#F4F1FA")
+        for sel in (".sl2-gtile-quiz", ".sl2-gtile-pose"):
+            ring = focus_ring(pp, sel)
+            chk("focus ring is visible on %s (%s)" % (sel, label),
+                ring["focused"] and ring["focusVisible"] and ring["style"] != "none" and float(ring["width"].replace("px", "")) >= 2
+                and ring["offset"] == "2px" and rgb_of(ring["color"]) == want_ring
+                and contrast_ratio(rgb_of(ring["color"]), page_bg) >= 3,
+                ring)
+        pose.close()
+
+    for width, height in ((360, 800), (360, 844), (390, 844)):
+        for theme_name, want_theme in (("light", "light"), ("dark", "dark")):
+            for font_name, font_css in font_cases:
+                narrow = browser.new_context(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True, service_workers="block")
+                np = narrow.new_page()
+                open_mobile(np)
+                open_guida(np, want_theme, font_css)
+                st = tile_state(np)
+                fit = end_clearance(np)
+                label = "%sx%s %s %s" % (width, height, theme_name, font_name)
+                chk("tiles stay square and at least 44px (%s)" % label,
+                    abs(st["quizBox"]["w"] - st["quizBox"]["h"]) <= 1 and abs(st["poseBox"]["w"] - st["poseBox"]["h"]) <= 1
+                    and st["quizBox"]["w"] >= 44 and st["poseBox"]["w"] >= 44
+                    and st["quizBox"]["right"] <= st["poseBox"]["left"] + 1,
+                    st)
+                chk("tile copy stays inside the square (%s)" % label,
+                    st["poseTitlePaint"]["right"] <= st["poseBox"]["right"] + 0.5
+                    and st["poseTitlePaint"]["left"] >= st["poseBox"]["left"] - 0.5
+                    and st["poseTitlePaint"]["bottom"] <= st["poseBox"]["bottom"] + 0.5
+                    and st["quizTitlePaint"]["bottom"] <= st["quizBox"]["bottom"] + 0.5
+                    and st["quizPillH"] >= 32 and st["posePillH"] >= 32,
+                    st)
+                chk("both tiles clear the nav after scrolling to the end (%s)" % label,
+                    fit["quizBottom"] <= fit["navTop"] - 4 and fit["poseBottom"] <= fit["navTop"] - 4 and fit["marginBottom"] >= 20,
+                    fit)
+                prog = np.evaluate("""() => {
+                  const title = document.querySelector('.prog2 b');
+                  const chip = document.querySelector('.prog2 .tm');
+                  const range = document.createRange();
+                  range.selectNodeContents(title);
+                  return {titleRight: range.getBoundingClientRect().right, chipLeft: chip.getBoundingClientRect().left};
+                }""")
+                chk("percorso title stays clear of the time chip (%s)" % label,
+                    prog["titleRight"] <= prog["chipLeft"], prog)
+                narrow.close()
+
+    for width in (320, 360, 390, 820):
+        wide = browser.new_context(viewport={"width": width, "height": 844}, is_mobile=True, has_touch=True, service_workers="block")
+        wp = wide.new_page()
+        open_mobile(wp)
+        open_guida(wp, "light")
+        st = tile_state(wp)
+        overflow = wp.evaluate("() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, body: document.body.scrollWidth})")
+        chk("tiles stay square and the page has no horizontal overflow at %spx" % width,
+            abs(st["quizBox"]["w"] - st["quizBox"]["h"]) <= 1 and abs(st["poseBox"]["w"] - st["poseBox"]["h"]) <= 1
+            and st["quizBox"]["w"] <= 180.5 and st["poseBox"]["w"] <= 180.5
+            and overflow["sw"] <= overflow["cw"] + 1 and overflow["body"] <= overflow["cw"] + 1,
+            (st["quizBox"], st["poseBox"], overflow))
+        wide.close()
+
+    mobile_wide = browser.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")
+    mw = mobile_wide.new_page()
+    mw.goto(ORIGIN + "/index.html?mobile=1", wait_until="load", timeout=30000)
+    mw.wait_for_selector("#sl2[data-ready='1']")
+    open_guida(mw, "light")
+    st = tile_state(mw)
+    chk("phone shell at 1280 keeps square tiles capped at 180px",
+        abs(st["quizBox"]["w"] - st["quizBox"]["h"]) <= 1 and abs(st["poseBox"]["w"] - st["poseBox"]["h"]) <= 1
+        and st["quizBox"]["w"] <= 180.5 and st["poseBox"]["w"] <= 180.5
+        and st["quizBox"]["right"] <= st["poseBox"]["left"] + 1,
+        st)
+    mobile_wide.close()
+
+    search = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
+    sp = search.new_page()
+    open_mobile(sp)
+    open_guida(sp, "light")
+    sp.locator("[data-act='guide-search']").click()
+    sp.wait_for_selector("#sl2-gq")
+    sp.locator("#sl2-gq").fill("crop")
+    sp.wait_for_timeout(250)
+    chk("tiles stay visible for a matching guide search",
+        sp.locator(".sl2-gtile-quiz").is_visible() and sp.locator(".sl2-gtile-pose").is_visible() and sp.locator(".gcard").count() >= 1,
+        sp.locator("#sl2").inner_text()[:240])
+    sp.locator("#sl2-gq").fill("zzzz-no-match")
+    sp.wait_for_timeout(250)
+    chk("tiles stay visible when guide search finds no card",
+        sp.locator(".sl2-gtile-pose").is_visible() and "Nessuna scheda trovata." in sp.locator("#sl2").inner_text(),
+        sp.locator("#sl2").inner_text()[:240])
+    sp.locator("#sl2-gq").fill("")
+    sp.wait_for_timeout(250)
+    sp.locator(".gcard").first.click()
+    sp.wait_for_timeout(250)
+    chk("tiles are hidden on a guide detail card", sp.locator(".sl2-gtiles").count() == 0)
+    sp.locator("[data-act='back']").click()
+    sp.wait_for_selector(".sl2-gtile-pose")
+    sp.locator("[data-act='quiz-start']").click()
+    sp.wait_for_selector("[data-quiz='1']")
+    chk("tiles are hidden while the quiz is open", sp.locator(".sl2-gtiles").count() == 0)
+    sp.locator("[data-act='quiz-pick']").first.click()
+    sp.locator("[data-act='quiz-next']").click()
+    sp.locator("[data-act='quiz-pick']").first.click()
+    sp.locator("[data-act='quiz-next']").click()
+    sp.locator("[data-act='quiz-pick']").first.click()
+    sp.locator("[data-act='quiz-next']").click()
+    sp.wait_for_selector("[data-quiz-end='1']")
+    chk("tiles are hidden on the quiz end screen", sp.locator(".sl2-gtiles").count() == 0)
+    search.close()
+
+    desk_pose = browser.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")
+    dpz = desk_pose.new_page()
+    dpz.goto(ORIGIN + "/index.html?mobile=0", wait_until="load", timeout=30000)
+    dpz.wait_for_selector("main#home")
+    desk_info = dpz.evaluate("""() => {
+      const row = document.querySelector('.sl2-gtiles');
+      const home = document.querySelector('main#home');
+      const shown = !!(row && row.getClientRects().length && getComputedStyle(row).display !== 'none' && getComputedStyle(row).visibility !== 'hidden');
+      return {shown: shown, homeHas: !!(home && home.querySelector('.sl2-gtiles, .sl2-gtile'))};
+    }""")
+    chk("classic desktop hides the Guida tiles and #home has no tile descendant",
+        (not desk_info["shown"]) and (not desk_info["homeHas"]), desk_info)
+    desk_pose.close()
 
     browser.close()
 

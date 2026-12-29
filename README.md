@@ -2,7 +2,7 @@
 
 SensorLens is a full-frame equivalence calculator for focal length and aperture. It shows what a lens does on another sensor, and on a phone it keeps your kit, wishlist, and calculations on the device.
 
-Current version: **2.5.0**. See [CHANGELOG.md](CHANGELOG.md). The interface is in Italian.
+Current version: **2.6.0**. See [CHANGELOG.md](CHANGELOG.md). The interface is in Italian.
 
 Live site: [https://www.sensorlens.it](https://www.sensorlens.it).
 
@@ -46,13 +46,13 @@ Privacy page: [https://www.sensorlens.it/privacy-cookie.html](https://www.sensor
 
 ## Install as a PWA
 
-`site/manifest.webmanifest` uses `display: standalone`, with maskable icons. `site/sw.js` keeps a versioned cache. In 2.5.0 the cache name is `sensorlens-v2-6`. Activation deletes older `sensorlens-*` caches. The worker precaches the page, `privacy-cookie.html`, the icons, and the catalogues. Pages and JSON are network-first, so an update is used when the network is up, and the last copy is used offline.
+`site/manifest.webmanifest` uses `display: standalone`, with maskable icons. `site/sw.js` keeps a versioned cache. In 2.6.0 the cache name is `sensorlens-v2-7`. Activation deletes older `sensorlens-*` caches. The worker precaches the page, `privacy-cookie.html`, the icons, and the catalogues. Pages and JSON are network-first, so an update is used when the network is up, and the last copy is used offline.
 
 After a calculation or a return visit, Chromium can show an install banner. iOS and iPadOS Safari show how to add the app to the Home Screen. "Non ora", and cancelling the browser install dialog, store only an expiry about 30 days ahead, in `localStorage` key `equivFF.installa`. That value is not a visit counter and is not sent to a server.
 
 ## Android app
 
-Version 2.5.0 ships a standalone Android app, package `it.sensorlens.app`, versionCode 4. The app shows the bundled page in the system WebView. The page and its scripts come from the package. The lens list, the camera list, and the photos are requested from the SensorLens server when the phone is online, and the last copy is used offline. A kit stored by the previous Chrome packaging is not migrated. The kit of the new app starts empty.
+Version 2.6.0 ships a standalone Android app, package `it.sensorlens.app`, versionCode 5. The app shows the bundled page in the system WebView. The page and its scripts come from the package. The lens list, the camera list, and the photos are requested from the SensorLens server when the phone is online, and the last copy is used offline. A kit stored by the previous Chrome packaging is not migrated. The kit of the new app starts empty.
 
 The unsigned release bundle is built in continuous integration. Signing, the Play upload, and the phone recording are described in [docs/play-android-app.md](docs/play-android-app.md). The earlier Trusted Web Activity checklist is kept only as a historical note in [docs/play-store-twa.md](docs/play-store-twa.md).
 
@@ -131,7 +131,7 @@ Versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
 
 `APP_VERSION` in `src/v2/logic.js` is the single source of truth. It is exported as `VERSION`. `site/sw.js` repeats the same string as `APP_VERSION`. The top `## [x.y.z]` heading in `CHANGELOG.md` must match. The About sheet reads that version.
 
-The service worker cache name is the separate constant `VERSION` in `site/sw.js`. It changes when a precached file changes (the page or `privacy-cookie.html`). In 2.5.0 the cache name is `sensorlens-v2-6`.
+The service worker cache name is the separate constant `VERSION` in `site/sw.js`. It changes when a precached file changes (the page or `privacy-cookie.html`). In 2.6.0 the cache name is `sensorlens-v2-7`.
 
 ## Deployment
 

@@ -8,6 +8,17 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-28
+
+### Added
+
+- The phone Guida tab shows two tiles under the 5 schede: Mini-quiz on the left and Guida alle Pose on the right. Scarica is a click-only link to the colour PDF on Nextcloud.
+
+### Changed
+
+- Page version 2.6.0. Service worker cache `sensorlens-v2-7`. Android app versionName 2.6.0, versionCode 5, user agent `SensorLensApp/2.6.0`.
+- Privacy page: the Nextcloud download link is listed with the other click-only outbound links.
+
 ## [2.5.0] - 2026-12-16
 
 ### Added
