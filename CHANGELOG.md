@@ -12,7 +12,7 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ### Added
 
-- The phone Guida tab has a Guida alle Pose card under the quiz card. Scarica is a click-only link to the colour PDF on Nextcloud.
+- The phone Guida tab shows two tiles under the 5 schede: Mini-quiz on the left and Guida alle Pose on the right. Scarica is a click-only link to the colour PDF on Nextcloud.
 
 ### Changed
 

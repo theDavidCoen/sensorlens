@@ -66,12 +66,12 @@ class NavigationTest {
                 (function(){
                   var tab = document.querySelector("#sl2 .sl2-nav [data-tab='guida']");
                   if (tab && tab.getAttribute("aria-current") !== "page") tab.click();
-                  return {ok: !!document.querySelector(".sl2-pose-cta-btn")};
+                  return {ok: !!document.querySelector(".sl2-gtile-pose")};
                 })()
             """.trimIndent(), 10000)
             withIntents {
                 Intents.intending(hasAction(Intent.ACTION_VIEW)).respondWith(cancelled())
-                tap(activity, ".sl2-pose-cta-btn")
+                tap(activity, ".sl2-gtile-pose")
                 SystemClock.sleep(500)
                 val view = Intents.getIntents().lastOrNull { it.action == Intent.ACTION_VIEW }
                 assertEquals(
