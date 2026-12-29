@@ -1736,11 +1736,12 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .prog2{position:relative;border-radius:22px;padding:14px 8px;color:#fff;overflow:hidden;background-image:linear-gradient(155deg,#4C38D4 0%,#5B3FE8 48%,#6D3AED 100%);box-shadow:0 12px 32px #4F3AD640}
 #sl2 .prog2 .r{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:1}
 #sl2 .prog2 small{font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#E4DCFF}
-#sl2 .prog2 b{display:block;font-weight:750;font-size:19px;letter-spacing:-.02em;margin-top:2px;white-space:nowrap}
+#sl2 .prog2 .r > span{min-width:0;overflow:hidden}
+#sl2 .prog2 b{display:block;font-weight:750;font-size:19px;letter-spacing:-.02em;margin-top:2px;white-space:normal;overflow-wrap:break-word}
 #sl2 .prog2 .seg5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px;position:relative;z-index:1}
 #sl2 .prog2 .seg5 i{height:7px;border-radius:7px;background:#ffffff33;display:block}
 #sl2 .prog2 .seg5 i.on{background:#fff}
-#sl2 .prog2 .tm{height:32px;padding:0 8px;border-radius:999px;background:#ffffff26;font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#sl2 .prog2 .tm{height:32px;padding:0 8px;border-radius:999px;background:#ffffff26;font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
 #sl2 .prog2 .tm svg{width:16px;height:16px}
 #sl2 .sl2-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #sl2 #sl2-hits{display:grid;gap:8px;margin-top:10px;min-width:0}
@@ -1759,10 +1760,10 @@ html.sl2,html.sl2 body{background:#F4F1FA;margin:0;height:100%;overflow:hidden;t
 #sl2 .gcard .st.ok svg{width:16px;height:16px;stroke-width:3}
 #sl2 .sl2-quiz{margin-top:8px;min-height:72px;border-radius:22px;background:#12142C;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 8px 10px 10px;box-shadow:0 12px 30px rgba(18,20,44,.25)}
 #sl2 .sl2-quiz .ic{width:48px;height:48px;border-radius:14px;background:#4F3AD6;display:grid;place-items:center;flex:none}
-#sl2 .sl2-quiz .t{flex:1;min-width:0}
-#sl2 .sl2-quiz b{display:block;font-weight:700;font-size:15px;white-space:nowrap}
+#sl2 .sl2-quiz .t{flex:1;min-width:0;overflow:hidden}
+#sl2 .sl2-quiz b{display:block;font-weight:700;font-size:15px;white-space:normal;overflow-wrap:break-word}
 #sl2 .sl2-quiz small{display:block;font-weight:500;font-size:12.5px;color:#C9C6E0;margin-top:2px}
-#sl2 .sl2-quiz .go{height:44px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;color:var(--acc);font-weight:700;font-size:13.5px;width:auto}
+#sl2 .sl2-quiz .go{height:44px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;color:var(--acc);font-weight:700;font-size:13.5px;width:auto;flex:none}
 #sl2 .sl2-pose-cta{display:flex;align-items:center;gap:12px;min-height:72px;margin-top:8px;margin-bottom:20px;padding:12px 14px;border-radius:16px;box-sizing:border-box;background:#FFF7E8;border:1px solid #E5D3B3}
 #sl2 .sl2-pose-cta .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;background:#B45309;color:#FFFFFF}
 #sl2 .sl2-pose-cta .ic svg{stroke:currentColor}
@@ -2497,6 +2498,15 @@ html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta .t b{color:#FFF7E8}
 html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta .t small{color:#E7D3BC}
 html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta-btn,html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta-btn:visited{background:#F59E0B;color:#1A120B}
 html.sl2[data-theme="dark"] #sl2 .sl2-pose-cta-btn:focus-visible{outline:2px solid #FDE68A;outline-offset:2px}
+@media (max-width:380px){
+#sl2 .prog2{padding:8px}
+#sl2 .prog2 .seg5{margin-top:6px}
+#sl2 .sl2-mini:has(+ .gl){margin-top:6px;margin-bottom:4px}
+#sl2 .gl{gap:4px}
+#sl2 .gcard{min-height:60px;padding-top:4px;padding-bottom:4px}
+#sl2 .sl2-quiz{margin-top:4px;padding-top:6px;padding-bottom:6px}
+#sl2 .sl2-pose-cta{margin-top:4px;min-height:64px;padding-top:8px;padding-bottom:8px}
+}
 </style>
 <!--/sl2-css-->
 </head>

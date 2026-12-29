@@ -4362,6 +4362,69 @@ with sync_playwright() as p:
             rest)
         pose.close()
 
+    def guida_rest_fit(page):
+        return page.evaluate("""() => {
+          const scroll = document.querySelector('.sl2-scroll');
+          scroll.scrollTop = 0;
+          const cta = document.querySelector('.sl2-pose-cta');
+          const btn = document.querySelector('.sl2-pose-cta-btn');
+          const nav = document.querySelector('.sl2-nav');
+          const quizTitle = document.querySelector('.sl2-quiz b');
+          const go = document.querySelector('.sl2-quiz .go');
+          const progTitle = document.querySelector('.prog2 b');
+          const chip = document.querySelector('.prog2 .tm');
+          const paint = (el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return range.getBoundingClientRect();
+          };
+          const cb = cta.getBoundingClientRect();
+          const bb = btn.getBoundingClientRect();
+          const nb = nav.getBoundingClientRect();
+          const qp = paint(quizTitle);
+          const pp = paint(progTitle);
+          return {
+            scrollTop: scroll.scrollTop,
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            ctaBottom: cb.bottom,
+            btnBottom: bb.bottom,
+            btnH: bb.height,
+            navTop: nb.top,
+            quizPaintRight: qp.right,
+            goLeft: go.getBoundingClientRect().left,
+            progPaintRight: pp.right,
+            chipLeft: chip.getBoundingClientRect().left
+          };
+        }""")
+
+    for width, height in ((360, 800), (360, 844)):
+        for theme_name, want_theme in (("light", "light"), ("dark", "dark")):
+            for font_name, font_css in (
+                ("default", None),
+                ("DejaVu Sans", '#sl2, #sl2 * { font-family: "DejaVu Sans", sans-serif !important; }'),
+            ):
+                narrow = browser.new_context(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True, service_workers="block")
+                np = narrow.new_page()
+                open_mobile(np)
+                if font_css:
+                    np.add_style_tag(content=font_css)
+                if want_theme == "dark":
+                    np.wait_for_selector("[data-theme-toggle='1']")
+                    np.locator("[data-theme-toggle='1']").click()
+                    np.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'")
+                np.locator("#sl2 .sl2-nav [data-tab='guida']").click()
+                np.wait_for_selector(".sl2-pose-cta")
+                fit = guida_rest_fit(np)
+                label = "%sx%s %s %s" % (width, height, theme_name, font_name)
+                chk("pose card and Scarica sit fully above the bottom nav at rest (%s)" % label,
+                    fit["vw"] == width and fit["vh"] == height and fit["scrollTop"] == 0 and fit["btnH"] >= 44 and fit["ctaBottom"] <= fit["navTop"] - 4 and fit["btnBottom"] <= fit["navTop"] - 4,
+                    fit)
+                chk("Guida titles stay clear of the adjacent controls (%s)" % label,
+                    fit["quizPaintRight"] <= fit["goLeft"] and fit["progPaintRight"] <= fit["chipLeft"],
+                    fit)
+                narrow.close()
+
     search = browser.new_context(viewport=MOBILE, is_mobile=True, has_touch=True, service_workers="block")
     sp = search.new_page()
     open_mobile(sp)
