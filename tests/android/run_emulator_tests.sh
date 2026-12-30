@@ -69,6 +69,45 @@ adb shell "echo '_ --disable-features=AutofillServerCommunication' > /data/local
 adb shell chmod 644 /data/local/tmp/webview-command-line
 adb shell cat /data/local/tmp/webview-command-line
 
+# A cold API 34 image often restarts Play services shortly after boot.
+# If that restart lands while the app is bound to FontsProvider, Android
+# kills the app and instrumentation stops on the first test. Wait until
+# that restart has happened and the persistent Play services process is back.
+wait_for_play_services() {
+  local deadline=$((SECONDS + 180))
+  local saw=0
+  echo "waiting for the post-boot Play services restart"
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    if adb logcat -d 2>/dev/null | grep -q "ChimeraModuleLdr: Module config changed, forcing restart"; then
+      saw=1
+      break
+    fi
+    sleep 2
+  done
+  if [ "$saw" -eq 0 ]; then
+    echo "Play services did not restart within 180s; continuing"
+    return 0
+  fi
+  echo "Play services restarted; waiting for com.google.android.gms.persistent"
+  local stable=0
+  local ready_deadline=$((SECONDS + 60))
+  while [ "$SECONDS" -lt "$ready_deadline" ]; do
+    if adb shell pidof com.google.android.gms.persistent >/dev/null 2>&1; then
+      stable=$((stable + 1))
+      if [ "$stable" -ge 4 ]; then
+        echo "Play services persistent process is up"
+        return 0
+      fi
+    else
+      stable=0
+    fi
+    sleep 2
+  done
+  echo "Play services persistent process did not stay up; continuing"
+  return 0
+}
+wait_for_play_services | tee "$EVIDENCE/gms-wait.txt"
+
 SAMPLE="$EVIDENCE/socket-sample.txt"
 UID_FILE="$EVIDENCE/app-uid.txt"
 : > "$SAMPLE"
