@@ -10,7 +10,7 @@ class SitePolicyTest {
         assertEquals("https://appassets.androidplatform.net", SiteConfig.PAGE_ORIGIN)
         assertEquals("https://www.sensorlens.it", BuildConfig.CATALOGUE_ORIGIN)
         assertEquals(false, BuildConfig.WEBVIEW_DEBUGGING)
-        assertEquals("SensorLensApp/2.6.1", SiteConfig.USER_AGENT)
+        assertEquals("SensorLensApp/2.7.0", SiteConfig.USER_AGENT)
     }
 
     @Test

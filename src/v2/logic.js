@@ -4,7 +4,9 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   root.SL2 = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  var APP_VERSION = "2.6.1";
+  var APP_VERSION = "2.7.0";
+  var TESTER_CARD = true;
+  var TESTER_GROUP_URL = "https://groups.google.com/g/sensorlens-tester";
   var STORAGE_KEY = "sensorlens.v2";
   var IDB_NAME = "sensorlens-v2";
   var RCE_ORIGIN = "https://www.rcefoto.com";
@@ -723,6 +725,8 @@
 
   return {
     VERSION: APP_VERSION,
+    TESTER_CARD: TESTER_CARD,
+    TESTER_GROUP_URL: TESTER_GROUP_URL,
     STORAGE_KEY: STORAGE_KEY,
     IDB_NAME: IDB_NAME,
     RCE_ORIGIN: RCE_ORIGIN,

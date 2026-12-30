@@ -61,7 +61,7 @@ No occurrence in the code. Empty at runtime.
 
 ## 5. Service worker cache (since v9i)
 
-`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-6-*` in 0.15.0, `sensorlens-v9m-7-*` in 0.16.0, `sensorlens-v9m-8-*` in 0.17.0, `sensorlens-v2-1-*` in 2.0.0, `sensorlens-v2-2-*` in 2.1.0, `sensorlens-v2-3-*` in 2.2.0, `sensorlens-v2-4-*` in 2.3.0, `sensorlens-v2-5-*` in 2.4.0, `sensorlens-v2-6-*` in 2.5.0, `sensorlens-v2-7-*` in 2.6.0, `sensorlens-v2-8-*` in 2.6.1) of the page, its static files and the last JSON data,
+`sw.js` keeps a versioned cache (`sensorlens-v9i-1-*` in v9i, `sensorlens-v9j-5-*` in 0.11.0, `sensorlens-v9m-6-*` in 0.15.0, `sensorlens-v9m-7-*` in 0.16.0, `sensorlens-v9m-8-*` in 0.17.0, `sensorlens-v2-1-*` in 2.0.0, `sensorlens-v2-2-*` in 2.1.0, `sensorlens-v2-3-*` in 2.2.0, `sensorlens-v2-4-*` in 2.3.0, `sensorlens-v2-5-*` in 2.4.0, `sensorlens-v2-6-*` in 2.5.0, `sensorlens-v2-7-*` in 2.6.0, `sensorlens-v2-8-*` in 2.6.1, `sensorlens-v2-9-*` in 2.7.0) of the page, its static files and the last JSON data,
 only to open the app offline. Same origin, no identifiers, nothing sent anywhere.
 
 ## 6. Third-party resources
@@ -74,8 +74,7 @@ script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 
 ```
 
 No scripts, fonts, iframes, pixels or images from other domains. Photos (hero, carousel, thumbnails, logos)
-are local files or data URIs. Links to RCE Foto, Fujifilm, Wikimedia Commons and `nextcloud.davidcoen.it` are plain `<a href>`: they
-open only when the user clicks them, and then those sites' policies apply. The Nextcloud link is the click-only share page for the Guida alle Pose PDF.
+are local files or data URIs. Links to RCE Foto, Fujifilm, Wikimedia Commons, `nextcloud.davidcoen.it` and `groups.google.com` are plain `<a href>`: they open only when the user clicks them, and then those sites' policies apply. The Nextcloud link is the click-only share page for the Guida alle Pose PDF. The Google Group link is the click-only page for the Android app test.
 
 ## 7. `lenses.json` and `update-status.json`
 

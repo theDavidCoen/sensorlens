@@ -12,7 +12,7 @@ ANDROID = os.path.join(REPO, "android")
 NS = {"a": "http://schemas.android.com/apk/res/android"}
 OK, FAIL = [], []
 
-OLD_CACHE = "sensorlens-v2-" + "7"
+OLD_CACHE = "sensorlens-v2-" + "8"
 CACHE_ALLOW = {
     "tests/v9j/test_v9j_pwa.py": (
         re.compile(r"caches\.open\('%s-core'\)" % OLD_CACHE),
@@ -22,13 +22,13 @@ CACHE_ALLOW = {
     ),
     "docs/DEPLOY.md": (
         re.compile(
-            r"^The service worker cache for 2\.6\.1 is `sensorlens-v2-8`\. "
+            r"^The service worker cache for 2\.7\.0 is `sensorlens-v2-9`\. "
             r"Older releases used `%s`" % OLD_CACHE
         ),
     ),
     "tests/deploy/fixtures/deploy_allowed_lines.txt": (
         re.compile(
-            r"The service worker cache for 2\.6\.1 is `sensorlens-v2-8`\. "
+            r"The service worker cache for 2\.7\.0 is `sensorlens-v2-9`\. "
             r"Older releases used `%s`" % OLD_CACHE
         ),
     ),
@@ -130,7 +130,7 @@ def main():
     runbook = read("docs/play-android-app.md")
     runbook_code = re.search(r"versionCode\s+(\d+)", runbook)
     chk("application id", app_id and app_id.group(1) == "it.sensorlens.app")
-    chk("versionName matches APP_VERSION", ver and version_name and ver.group(1) == version_name.group(1) == "2.6.1", (ver, version_name))
+    chk("versionName matches APP_VERSION", ver and version_name and ver.group(1) == version_name.group(1) == "2.7.0", (ver, version_name))
     chk("versionCode matches the runbook and is at least 2",
         version_code and runbook_code and int(version_code.group(1)) >= 2 and version_code.group(1) == runbook_code.group(1),
         (version_code.group(1) if version_code else None, runbook_code.group(1) if runbook_code else None))
@@ -229,7 +229,7 @@ def main():
     privacy = read("site/privacy-cookie.html")
     for phrase in ("nginx", "user agent", "server di origine", "formato combined", "Cloudflare", "non lo user agent"):
         chk("privacy still says %s" % phrase, phrase in privacy)
-    chk("privacy has the Android paragraph", "App Android" in privacy and "circa 15 giorni" in privacy and "SensorLensApp/2.6.1" in privacy)
+    chk("privacy has the Android paragraph", "App Android" in privacy and "circa 15 giorni" in privacy and "SensorLensApp/2.7.0" in privacy)
     chk("privacy date sentence stays", "Ultimo aggiornamento: 25 novembre 2026." in privacy)
 
     smoke_dir = os.path.join(ANDROID, "app/src/androidTest/java/it/sensorlens/app/smoke")
@@ -288,7 +288,7 @@ def main():
         "run-as it.sensorlens.app cat files/sample-backup.json" not in runner)
     ci = read(".github/workflows/ci.yml")
     chk("android-build and android-emulator jobs", "\n  android-build:" in ci and "\n  android-emulator:" in ci)
-    chk("unsigned bundle artifact name", "sensorlens-2.6.1-unsigned-aab" in ci)
+    chk("unsigned bundle artifact name", "sensorlens-2.7.0-unsigned-aab" in ci)
     for action in (
         "actions/setup-java@",
         "gradle/actions/wrapper-validation@",

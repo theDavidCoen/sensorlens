@@ -9,6 +9,7 @@ The mobile UI is a separate layer, enabled by html.sl2.
 """
 import hashlib
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -99,12 +100,52 @@ BOOT = """(function(){
 
 THEME = '<script>(function(){try{var t=localStorage.getItem("equivFF.theme");if(t==="system"){localStorage.removeItem("equivFF.theme");t=null}if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>\n'
 
+TESTER_BOOT_JS = """(function(){
+  try{
+    var inAndroidApp=location.hostname==="appassets.androidplatform.net"||!!window.SensorLensNative;
+    if(inAndroidApp)document.documentElement.classList.add("sl-android-app");
+  }catch(e){}
+})();"""
+
+TESTER_CSS = """.sl-tester{box-sizing:border-box;background:#FFFFFF;color:#12142C;max-width:560px;width:100%;border-radius:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;margin-top:16px;box-shadow:0 10px 28px rgba(7,11,28,.28)}
+.sl-tester-ic{width:42px;height:42px;border-radius:13px;background:#EEEAFF;color:#4F3AD6;display:grid;place-items:center;flex:none}
+.sl-tester-ic svg{width:22px;height:22px;display:block}
+.sl-tester-tx{flex:1 1 180px;min-width:0}
+.sl-tester-tx b{display:block;font-size:.95rem;color:#12142C}
+.sl-tester-tx small{display:block;font-size:.82rem;color:#4A4C68}
+.sl-tester-btn{display:inline-flex;align-items:center;background:#4F3AD6;color:#FFFFFF;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;font-weight:650}
+.sl-tester-btn:focus-visible{outline:2px solid #4F3AD6;outline-offset:2px}
+html[data-theme="dark"] .sl-tester{background:#FFFFFF;color:#12142C}
+@media (prefers-color-scheme: dark){.sl-tester{background:#FFFFFF;color:#12142C}}
+@media (min-width:900px){body:has(.sl-tester) .mast{min-height:460px}}
+@media (min-width:640px) and (max-width:899px){body:has(.sl-tester) .mast{min-height:500px;max-height:none}}
+@media (max-width:639px){body:has(.sl-tester) .mast{min-height:500px}}
+html.sl-android-app .sl-tester{display:none!important}"""
+
+GOCALC = '<a class="cta" href="#calcolatore" id="goCalc">Vai al Calcolatore <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>'
+
 
 def engine(h):
     i = h.index("\nconst FF=Math.hypot(36,24);")
     a = h.rindex("<script>", 0, i)
     b = h.index("\n},{timeout:1500});", i)
     return h[a:b]
+
+
+def tester_card_html(url):
+    return (
+        '<aside class="sl-tester" data-tester-card="1">\n'
+        '  <span class="sl-tester-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>\n'
+        '  <span class="sl-tester-tx">\n'
+        "    <b>Diventa tester dell'app Android</b>\n"
+        "    <small>Ci servono 12 persone per 14 giorni. È gratis.</small>\n"
+        "  </span>\n"
+        '  <a class="sl-tester-btn" href="' + url + '" target="_blank" rel="noopener noreferrer">\n'
+        '    Voglio provarla <span aria-hidden="true">→</span>\n'
+        '    <span class="sr"> (si apre in una nuova scheda)</span>\n'
+        "  </a>\n"
+        "</aside>"
+    )
 
 
 def main():
@@ -118,6 +159,11 @@ def main():
     for name, text in (("css", css), ("logic", logic), ("quiz", quiz), ("app", app), ("boot", BOOT)):
         assert "</script>" not in text and "</style>" not in text, name
         assert "<!--sl2-" not in text, name
+    flag_m = re.search(r"var TESTER_CARD = (true|false);", logic)
+    url_m = re.search(r'var TESTER_GROUP_URL = "([^"]*)";', logic)
+    assert flag_m and url_m, "tester constants missing from logic.js"
+    tester_on = flag_m.group(1) == "true" and url_m.group(1) != ""
+    tester_url = url_m.group(1)
     assert src.count(THEME) == 1
     boot = "<!--sl2-boot-->\n<script>\n" + BOOT + "\n</script>\n<!--/sl2-boot-->\n"
     style = "<!--sl2-css-->\n<style>\n" + css + "\n</style>\n<!--/sl2-css-->\n"
@@ -130,6 +176,26 @@ def main():
     out = out.replace("</head>", style + "</head>", 1)
     assert out.count("</body>") == 1
     out = out.replace("</body>", mount + "</body>", 1)
+    if tester_on:
+        for name, text in (("tester-css", TESTER_CSS), ("tester-boot", TESTER_BOOT_JS)):
+            assert "</script>" not in text and "</style>" not in text, name
+            assert "<!--sl2-" not in text, name
+            assert "<!--sl-tester-" not in text, name
+        card = tester_card_html(tester_url)
+        assert "<!--sl2-" not in card and "<!--sl-tester-" not in card
+        tester_boot = "<!--sl-tester-boot-->\n<script>\n" + TESTER_BOOT_JS + "\n</script>\n<!--/sl-tester-boot-->\n"
+        tester_style = "<!--sl-tester-css-->\n<style>\n" + TESTER_CSS + "\n</style>\n<!--/sl-tester-css-->\n"
+        tester_html = "<!--sl-tester-card-->\n" + card + "\n<!--/sl-tester-card-->\n"
+        assert out.count(THEME) == 1
+        out = out.replace(THEME, THEME + tester_boot, 1)
+        assert out.count("</head>") == 1
+        out = out.replace("</head>", tester_style + "</head>", 1)
+        needle = GOCALC + "\n"
+        assert out.count(needle) == 1
+        out = out.replace(needle, GOCALC + "\n" + tester_html, 1)
+        assert out.count("<!--sl-tester-boot-->") == 1
+        assert out.count("<!--sl-tester-css-->") == 1
+        assert out.count("<!--sl-tester-card-->") == 1
     assert engine(out) == before
     logos = out.count('src="data:image/png;base64,')
     assert logos == src.count('src="data:image/png;base64,'), logos

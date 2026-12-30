@@ -46,8 +46,8 @@ logo_srcs = re.findall(r'src="(data:image/png;base64,[A-Za-z0-9+/=]+)"', H)
 chk("page still inlines the judgement logo once", len(logo_srcs) == 1, len(logo_srcs))
 sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
 chk(
-    "SW cache sensorlens-v2-8",
-    'const VERSION = "sensorlens-v2-8";' in sw and "opticallimits-logo.png" not in sw,
+    "SW cache sensorlens-v2-9",
+    'const VERSION = "sensorlens-v2-9";' in sw and "opticallimits-logo.png" not in sw,
 )
 
 def strip_v9o(page):
@@ -80,11 +80,14 @@ window.logoSync=logoSync;
 
 
 def strip_v2(page):
-    """Inverse of src/v2/build_v2.py. Markers are unique and each block ends with a newline."""
+    """Inverse of src/v2/build_v2.py. Markers are unique and each block ends with a newline. After 2.7.0 the three sl-tester blocks are removed with the three sl2 blocks."""
     for start, end in (
         ("<!--sl2-boot-->", "<!--/sl2-boot-->"),
         ("<!--sl2-css-->", "<!--/sl2-css-->"),
         ("<!--sl2-mount-->", "<!--/sl2-mount-->"),
+        ("<!--sl-tester-boot-->", "<!--/sl-tester-boot-->"),
+        ("<!--sl-tester-css-->", "<!--/sl-tester-css-->"),
+        ("<!--sl-tester-card-->", "<!--/sl-tester-card-->"),
     ):
         i = page.index(start)
         j = page.index(end, i) + len(end)
