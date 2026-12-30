@@ -460,7 +460,7 @@ def self_test():
     try:
         control = serve()
         ca = os.path.join(tmp, "ca.pem")
-        status, headers, body = fetch("https://127.0.0.1:18443/lenses.json", ca, {"Accept": "application/json", "User-Agent": "SensorLensApp/2.6.0"})
+        status, headers, body = fetch("https://127.0.0.1:18443/lenses.json", ca, {"Accept": "application/json", "User-Agent": "SensorLensApp/2.6.1"})
         if status != 200 or b"ZZ Test 50mm" not in body:
             print("fresh catalogue did not return the marker", status, body[:80])
             return 1

@@ -10,12 +10,12 @@ class SitePolicyTest {
         assertEquals("https://appassets.androidplatform.net", SiteConfig.PAGE_ORIGIN)
         assertEquals("https://www.sensorlens.it", BuildConfig.CATALOGUE_ORIGIN)
         assertEquals(false, BuildConfig.WEBVIEW_DEBUGGING)
-        assertEquals("SensorLensApp/2.6.0", SiteConfig.USER_AGENT)
+        assertEquals("SensorLensApp/2.6.1", SiteConfig.USER_AGENT)
     }
 
     @Test
     fun nextcloudPosePdfIsExternal() {
-        val raw = "https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download"
+        val raw = "https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A"
         val resolved = SitePolicy.resolve(raw)
         assertEquals(SitePolicy.Nav.EXTERNAL, SitePolicy.navigation(resolved))
     }

@@ -75,7 +75,7 @@ class NavigationTest {
                 SystemClock.sleep(500)
                 val view = Intents.getIntents().lastOrNull { it.action == Intent.ACTION_VIEW }
                 assertEquals(
-                    "https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download",
+                    "https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A",
                     view?.dataString,
                 )
                 assertTrue(pageUrl(activity).startsWith("https://appassets.androidplatform.net/"))

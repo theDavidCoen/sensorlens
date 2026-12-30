@@ -16,7 +16,7 @@ In `guidePage()`, immediately after `.sl2-quiz` inside `.sl2-main`, add:
 <section class="sl2-pose-cta">
   <span class="ic" aria-hidden="true">${I.down}</span>
   <span class="t"><b>Guida alle Pose</b><small>PDF a colori · 1.000 pose · circa 86 MB · gratuito</small></span>
-  <a class="sl2-pose-cta-btn" href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download" target="_blank" rel="noopener noreferrer">Scarica</a>
+  <a class="sl2-pose-cta-btn" href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A" target="_blank" rel="noopener noreferrer">Scarica</a>
 </section>
 ```
 
@@ -87,14 +87,14 @@ Update pins:
 
 New tests:
 - `tests/v2/test_v2_mobile.py`:
-  - Mobile Guida tab renders `.sl2-pose-cta` immediately below `.sl2-quiz` with exact `href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download"`, `target="_blank"`, `rel="noopener noreferrer"`.
+  - Mobile Guida tab renders `.sl2-pose-cta` immediately below `.sl2-quiz` with exact `href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A"`, `target="_blank"`, `rel="noopener noreferrer"`.
   - Computed background of `.sl2-pose-cta` differs from `.sl2-quiz` in both light and dark themes, and in dark theme differs from `#12142C` / `--bg`.
   - `.sl2-pose-cta-btn` height `>= 44px`, computed `text-decoration-line == "none"`.
   - Guide search (`#sl2-gq`): type a partial matching query AND a non-matching query (`Nessuna scheda trovata.`), verifying `.sl2-pose-cta` stays visible in both; open a guide detail card and start the quiz, verifying `.sl2-pose-cta` is hidden in both.
   - Zero case-insensitive occurrences of the two banned profile words inside `.sl2-pose-cta` outerHTML/text. Assemble those words at runtime so the new test source does not contain them.
   - Classic desktop (`?mobile=0`): `.sl2-pose-cta` is not visible and `#home` has no `.sl2-pose-cta` descendant.
 - Keep `tests/android/test_android_web.py` Guida origin-isolation test green without clicking Scarica.
-- `SitePolicyTest.kt`: unit test confirming `https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download` returns `EXTERNAL`.
+- `SitePolicyTest.kt`: unit test confirming `https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A` returns `EXTERNAL`.
 - `NavigationTest.kt`: instrumented test navigating to Guida, tapping `.sl2-pose-cta-btn`, asserting an `ACTION_VIEW` intent for the Nextcloud download URL and that the WebView stays on `appassets.androidplatform.net`.
 
 ## 5. Verification

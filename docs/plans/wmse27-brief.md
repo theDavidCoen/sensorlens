@@ -41,7 +41,7 @@ Status: APPROVED for execution, 2026-12-28. Plan Review Round 3 ended APPROVE by
 - Title: `Guida alle Pose`
 - Subtitle: `PDF a colori · 1.000 pose · circa 86 MB · gratuito`
 - Button: `Scarica`
-- Link: `https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download` with `target="_blank"` and `rel="noopener noreferrer"`
+- Link: `https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A` with `target="_blank"` and `rel="noopener noreferrer"`
 
 The card stays visible when guide search filters cards or shows `Nessuna scheda trovata.` It is hidden on a guide detail (`S.guide`) and on the quiz (`S.quiz`).
 

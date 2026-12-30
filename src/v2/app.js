@@ -2631,7 +2631,7 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       '<button type="button" class="sl2-gtile sl2-gtile-quiz" data-act="quiz-start">' + gtileMtn() +
       '<span class="sl2-gtile-ic" aria-hidden="true">' + icon(I.eye) + '</span>' +
       '<b>Mini-quiz</b><small>3 domande</small><span class="sl2-gtile-pill">Inizia</span></button>' +
-      '<a class="sl2-gtile sl2-gtile-pose" href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A/download" target="_blank" rel="noopener noreferrer">' + gtileMtn() +
+      '<a class="sl2-gtile sl2-gtile-pose" href="https://nextcloud.davidcoen.it/s/mBb2WHCQ5WxWP5A" target="_blank" rel="noopener noreferrer">' + gtileMtn() +
       '<span class="sl2-gtile-ic" aria-hidden="true">' + icon(I.down) + '</span>' +
       '<b>Guida alle Pose</b><small>PDF · 86 MB</small><span class="sl2-gtile-pill">Scarica</span></a>' +
       '</div></div>';
