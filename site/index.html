@@ -8,6 +8,16 @@
 <meta name="theme-color" content="#0B1226" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'">
 <script>(function(){try{var t=localStorage.getItem("equivFF.theme");if(t==="system"){localStorage.removeItem("equivFF.theme");t=null}if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+<!--sl-tester-boot-->
+<script>
+(function(){
+  try{
+    var inAndroidApp=location.hostname==="appassets.androidplatform.net"||!!window.SensorLensNative;
+    if(inAndroidApp)document.documentElement.classList.add("sl-android-app");
+  }catch(e){}
+})();
+</script>
+<!--/sl-tester-boot-->
 <!--sl2-boot-->
 <script>
 (function(){
@@ -2502,6 +2512,19 @@ html.sl2[data-theme="dark"] #sl2 .sl2-gtile-pose,html.sl2[data-theme="dark"] #sl
 html.sl2[data-theme="dark"] #sl2 .sl2-gtile-pose small{color:#7DDEA8}
 html.sl2[data-theme="dark"] #sl2 .sl2-gtile-pose .sl2-gtile-pill{color:#143528}
 html.sl2[data-theme="dark"] #sl2 .sl2-gtile:focus-visible{outline-color:#C4B8FF}
+#sl2 .sl2-tester{margin-top:12px}
+#sl2 .sl2-tester-top{display:flex;align-items:center;gap:12px}
+#sl2 .sl2-tester-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:#EEEAFF;color:#4F3AD6}
+#sl2 .sl2-tester b{display:block;font-size:15px;color:var(--ink)}
+#sl2 .sl2-tester small{display:block;font-size:13px;color:var(--mut)}
+#sl2 .sl2-tester-btn{display:flex;width:100%;min-height:44px;margin-top:12px;border-radius:999px;color:#FFFFFF;background:#4F3AD6;text-decoration:none;align-items:center;justify-content:center}
+#sl2 .sl2-tester-btn:focus-visible{outline:2px solid #4F3AD6;outline-offset:2px}
+html.sl2[data-theme="dark"] #sl2 .sl2-tester{background:#1C2038;border-color:#7A74A6}
+html.sl2[data-theme="dark"] #sl2 .sl2-tester b{color:#F4F1FA}
+html.sl2[data-theme="dark"] #sl2 .sl2-tester small{color:#C8C6DC}
+html.sl2[data-theme="dark"] #sl2 .sl2-tester-ic{background:#2A2458;color:#C4B8FF}
+html.sl2[data-theme="dark"] #sl2 .sl2-tester-btn{background:#4F3AD6;color:#FFFFFF}
+html.sl2[data-theme="dark"] #sl2 .sl2-tester-btn:focus-visible{outline-color:#C4B8FF}
 @media (max-width:380px){
 #sl2 .prog2{padding:8px}
 #sl2 .prog2 .seg5{margin-top:6px}
@@ -2514,6 +2537,24 @@ html.sl2[data-theme="dark"] #sl2 .sl2-gtile:focus-visible{outline-color:#C4B8FF}
 }
 </style>
 <!--/sl2-css-->
+<!--sl-tester-css-->
+<style>
+.sl-tester{box-sizing:border-box;background:#FFFFFF;color:#12142C;max-width:560px;width:100%;border-radius:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;margin-top:16px;box-shadow:0 10px 28px rgba(7,11,28,.28)}
+.sl-tester-ic{width:42px;height:42px;border-radius:13px;background:#EEEAFF;color:#4F3AD6;display:grid;place-items:center;flex:none}
+.sl-tester-ic svg{width:22px;height:22px;display:block}
+.sl-tester-tx{flex:1 1 180px;min-width:0}
+.sl-tester-tx b{display:block;font-size:.95rem;color:#12142C}
+.sl-tester-tx small{display:block;font-size:.82rem;color:#4A4C68}
+.sl-tester-btn{display:inline-flex;align-items:center;background:#4F3AD6;color:#FFFFFF;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;font-weight:650}
+.sl-tester-btn:focus-visible{outline:2px solid #4F3AD6;outline-offset:2px}
+html[data-theme="dark"] .sl-tester{background:#FFFFFF;color:#12142C}
+@media (prefers-color-scheme: dark){.sl-tester{background:#FFFFFF;color:#12142C}}
+@media (min-width:900px){body:has(.sl-tester) .mast{min-height:460px}}
+@media (min-width:640px) and (max-width:899px){body:has(.sl-tester) .mast{min-height:500px;max-height:none}}
+@media (max-width:639px){body:has(.sl-tester) .mast{min-height:500px}}
+html.sl-android-app .sl-tester{display:none!important}
+</style>
+<!--/sl-tester-css-->
 </head>
 <body>
 <a class="skip" href="#calcolatore">Vai al calcolatore</a>
@@ -2598,6 +2639,19 @@ html.sl2[data-theme="dark"] #sl2 .sl2-gtile:focus-visible{outline-color:#C4B8FF}
     <h1 id="mastH">Trova il tuo<br>equivalente <em>perfetto</em></h1>
     <p class="lead">Calcola, confronta e scopri come un obiettivo si comporta sul tuo sensore, con risultati immediati.</p>
     <a class="cta" href="#calcolatore" id="goCalc">Vai al Calcolatore <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<!--sl-tester-card-->
+<aside class="sl-tester" data-tester-card="1">
+  <span class="sl-tester-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+  <span class="sl-tester-tx">
+    <b>Diventa tester dell'app Android</b>
+    <small>Ci servono 12 persone per 14 giorni. È gratis.</small>
+  </span>
+  <a class="sl-tester-btn" href="https://groups.google.com/g/sensorlens-tester" target="_blank" rel="noopener noreferrer">
+    Voglio provarla <span aria-hidden="true">→</span>
+    <span class="sr"> (si apre in una nuova scheda)</span>
+  </a>
+</aside>
+<!--/sl-tester-card-->
   </div>
   </div>
 </header>
@@ -6120,7 +6174,9 @@ window.v9oAfterLogos=lensBrandFilter;
   if (typeof module === "object" && module.exports) module.exports = api;
   root.SL2 = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  var APP_VERSION = "2.6.1";
+  var APP_VERSION = "2.7.0";
+  var TESTER_CARD = true;
+  var TESTER_GROUP_URL = "https://groups.google.com/g/sensorlens-tester";
   var STORAGE_KEY = "sensorlens.v2";
   var IDB_NAME = "sensorlens-v2";
   var RCE_ORIGIN = "https://www.rcefoto.com";
@@ -6839,6 +6895,8 @@ window.v9oAfterLogos=lensBrandFilter;
 
   return {
     VERSION: APP_VERSION,
+    TESTER_CARD: TESTER_CARD,
+    TESTER_GROUP_URL: TESTER_GROUP_URL,
     STORAGE_KEY: STORAGE_KEY,
     IDB_NAME: IDB_NAME,
     RCE_ORIGIN: RCE_ORIGIN,
@@ -7091,6 +7149,7 @@ window.v9oAfterLogos=lensBrandFilter;
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h0"/>',
     shield: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
     flower: '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="6.6" r="2.1"/><circle cx="16.7" cy="9.3" r="2.1"/><circle cx="15" cy="14.8" r="2.1"/><circle cx="9" cy="14.8" r="2.1"/><circle cx="7.3" cy="9.3" r="2.1"/>',
     run: '<circle cx="16" cy="5" r="2"/><path d="M5 20l3.5-5.5 2.5 1.5 2.2-4.2 2.4 1.6M13.2 12.2 16 14l3 .6"/>',
     bird: '<path d="M3 14c4-1 6-5 9-5 2.2 0 3.2 1.2 4.2 1.2C19 10.2 21 8 21 8c-1 3.2-3.4 5-6.4 5H8.5"/><path d="M9 16c1.2 2.6 4 3.6 7 2.6"/>',
@@ -8292,6 +8351,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       });
     });
   }
+  function inAndroidApp() {
+    try {
+      return location.hostname === "appassets.androidplatform.net"
+        || !!window.SensorLensNative
+        || document.documentElement.classList.contains("sl-android-app");
+    } catch (e) {
+      return false;
+    }
+  }
   function home() {
     var hits = homeHits();
     var shown = hits.slice(0, S.homeLimit || 8);
@@ -8326,6 +8394,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           "</div>";
       })() +
       "</section>" +
+      ((L.TESTER_CARD && L.TESTER_GROUP_URL && !inAndroidApp())
+        ? '<section class="card sl2-tester" data-tester-card="1">' +
+          '<div class="sl2-tester-top">' +
+          '<span class="sl2-tester-ic" aria-hidden="true">' + icon(I.phone) + "</span>" +
+          "<span>" +
+          "<b>Diventa tester dell'app Android</b>" +
+          "<small>Ci servono 12 persone per 14 giorni. È gratis.</small>" +
+          "</span>" +
+          "</div>" +
+          '<a class="sl2-tester-btn" href="' + esc(L.TESTER_GROUP_URL) + '" target="_blank" rel="noopener noreferrer" aria-label="Voglio provarla (si apre in una nuova scheda)">Voglio provarla →</a>' +
+          "</section>"
+        : "") +
       '<div class="sl2-hrow"><h2 class="sl2-h">Che foto vuoi fare oggi?</h2><button type="button" class="sl2-linkish" data-act="sheet" data-sheet="presets">Tutti i preset</button></div>' +
       '<div class="sl2-presets" data-home-presets="1">' + homePresetCards() + "</div>" +
       (S.presetId ? '<div class="preset-go"><button type="button" class="cta" data-act="preset-go"><span>Avanti</span> ' + icon(I.fwd) + "</button></div>" : "") +

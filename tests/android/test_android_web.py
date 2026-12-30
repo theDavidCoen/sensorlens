@@ -253,6 +253,19 @@ def main():
             chk("mobile=1 stays after a tab change and Back",
                 "mobile=1" in search and "mobile=1" in page.evaluate("() => location.search"),
                 (search, page.evaluate("() => location.search")))
+            hidden = page.evaluate("""() => {
+              const desk = document.querySelector('.sl-tester');
+              const style = desk ? getComputedStyle(desk) : null;
+              const box = desk ? desk.getBoundingClientRect() : null;
+              return {
+                app: document.documentElement.classList.contains('sl-android-app'),
+                phoneAbsent: document.querySelector('.sl2-tester') == null,
+                deskHidden: !desk || style.display === 'none' || style.visibility === 'hidden' || box.height === 0
+              };
+            }""")
+            chk("the Android harness hides the tester card",
+                hidden.get("app") is True and hidden.get("phoneAbsent") is True and hidden.get("deskHidden") is True,
+                hidden)
 
             page.locator("#sl2-q").fill("85mm")
             page.wait_for_selector("[data-act='pick-lens']", timeout=8000)

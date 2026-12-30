@@ -317,8 +317,8 @@ curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/.well-known/assetli
 curl -so /dev/null -w '%{http_code}\n' https://<SERVER_NAME>/                              # 200
 ```
 
-The service worker cache for 2.6.1 is `sensorlens-v2-8`. Older releases used `sensorlens-v2-7` (2.6.0), `sensorlens-v2-6` (2.5.0), `sensorlens-v2-5` (2.4.0), `sensorlens-v2-4` (2.3.0), `sensorlens-v2-3` (2.2.0) and `sensorlens-v2-1` (2.0.0); activation deletes older `sensorlens-*` caches.
-No unit, updater, or `daemon-reload` change is required for 2.6.1.
+The service worker cache for 2.7.0 is `sensorlens-v2-9`. Older releases used `sensorlens-v2-8` (2.6.1), `sensorlens-v2-7` (2.6.0), `sensorlens-v2-6` (2.5.0), `sensorlens-v2-5` (2.4.0), `sensorlens-v2-4` (2.3.0), `sensorlens-v2-3` (2.2.0) and `sensorlens-v2-1` (2.0.0); activation deletes older `sensorlens-*` caches.
+No unit, updater, or `daemon-reload` change is required for 2.7.0.
 
 ### 4.4 Rollback to 0.17.0
 

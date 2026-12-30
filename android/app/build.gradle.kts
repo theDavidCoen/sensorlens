@@ -29,7 +29,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 5
-        versionName = "2.6.1"
+        versionName = "2.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         if (slTestBuildType == "releaseSmoke") {
             testInstrumentationRunnerArguments["package"] = "it.sensorlens.app.smoke"

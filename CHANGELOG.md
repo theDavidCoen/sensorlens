@@ -8,6 +8,16 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-30
+
+### Added
+
+- Home tester card for the Android app closed test, with a click-only link to the Google Group. The card stays hidden inside the installed Android app.
+
+### Changed
+
+- Page version 2.7.0. Service worker cache `sensorlens-v2-9`. Android app versionName 2.7.0 (versionCode unchanged). User agent `SensorLensApp/2.7.0`.
+
 ## [2.6.1] - 2026-12-30
 
 ### Changed

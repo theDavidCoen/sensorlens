@@ -137,6 +137,7 @@
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h0"/>',
     shield: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
     flower: '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="6.6" r="2.1"/><circle cx="16.7" cy="9.3" r="2.1"/><circle cx="15" cy="14.8" r="2.1"/><circle cx="9" cy="14.8" r="2.1"/><circle cx="7.3" cy="9.3" r="2.1"/>',
     run: '<circle cx="16" cy="5" r="2"/><path d="M5 20l3.5-5.5 2.5 1.5 2.2-4.2 2.4 1.6M13.2 12.2 16 14l3 .6"/>',
     bird: '<path d="M3 14c4-1 6-5 9-5 2.2 0 3.2 1.2 4.2 1.2C19 10.2 21 8 21 8c-1 3.2-3.4 5-6.4 5H8.5"/><path d="M9 16c1.2 2.6 4 3.6 7 2.6"/>',
@@ -1338,6 +1339,15 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
       });
     });
   }
+  function inAndroidApp() {
+    try {
+      return location.hostname === "appassets.androidplatform.net"
+        || !!window.SensorLensNative
+        || document.documentElement.classList.contains("sl-android-app");
+    } catch (e) {
+      return false;
+    }
+  }
   function home() {
     var hits = homeHits();
     var shown = hits.slice(0, S.homeLimit || 8);
@@ -1372,6 +1382,18 @@ var BRANDS = {"fujifilm":["0 0 1029 171.2","<g transform=\"matrix(2.066 0 0 2.06
           "</div>";
       })() +
       "</section>" +
+      ((L.TESTER_CARD && L.TESTER_GROUP_URL && !inAndroidApp())
+        ? '<section class="card sl2-tester" data-tester-card="1">' +
+          '<div class="sl2-tester-top">' +
+          '<span class="sl2-tester-ic" aria-hidden="true">' + icon(I.phone) + "</span>" +
+          "<span>" +
+          "<b>Diventa tester dell'app Android</b>" +
+          "<small>Ci servono 12 persone per 14 giorni. È gratis.</small>" +
+          "</span>" +
+          "</div>" +
+          '<a class="sl2-tester-btn" href="' + esc(L.TESTER_GROUP_URL) + '" target="_blank" rel="noopener noreferrer" aria-label="Voglio provarla (si apre in una nuova scheda)">Voglio provarla →</a>' +
+          "</section>"
+        : "") +
       '<div class="sl2-hrow"><h2 class="sl2-h">Che foto vuoi fare oggi?</h2><button type="button" class="sl2-linkish" data-act="sheet" data-sheet="presets">Tutti i preset</button></div>' +
       '<div class="sl2-presets" data-home-presets="1">' + homePresetCards() + "</div>" +
       (S.presetId ? '<div class="preset-go"><button type="button" class="cta" data-act="preset-go"><span>Avanti</span> ' + icon(I.fwd) + "</button></div>" : "") +
