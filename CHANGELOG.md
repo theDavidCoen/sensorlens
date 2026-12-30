@@ -8,6 +8,13 @@ Internal names (v9e, v9g, v9i, ...) are kept in parentheses for reference.
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-30
+
+### Changed
+
+- The Guida alle Pose tile and the privacy page link open the Nextcloud share page instead of a direct PDF download URL, so mobile browsers show the file instead of a blank download screen.
+- Page version 2.6.1. Service worker cache `sensorlens-v2-8`. Android app versionName 2.6.1 (versionCode unchanged). User agent `SensorLensApp/2.6.1`.
+
 ## [2.6.0] - 2026-12-28
 
 ### Added

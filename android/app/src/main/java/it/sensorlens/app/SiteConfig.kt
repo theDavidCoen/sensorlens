@@ -8,7 +8,7 @@ object SiteConfig {
     const val PAGE_ORIGIN = "https://appassets.androidplatform.net"
     const val PAGE_HOST = "appassets.androidplatform.net"
     const val START_PATH = "/index.html?mobile=1"
-    const val USER_AGENT = "SensorLensApp/2.6.0"
+    const val USER_AGENT = "SensorLensApp/2.6.1"
     const val JSON_CAP = 8 * 1024 * 1024
     const val IMAGE_CAP = 1 * 1024 * 1024
     const val MESSAGE_CAP = 8 * 1024 * 1024
